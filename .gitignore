@@ -3,6 +3,7 @@ target/
 
 # Content of a SnipSnap started here
 /data/
+/snipsnap/data/
 
 # IntelliJ IDEA
 .idea/

@@ -3,8 +3,8 @@
 Dockerfile
 docker-compose*.yml
 README.md
-src/test/smoke
+snipsnap/src/test/smoke
 docs
 contrib
-target
+**/target
 data

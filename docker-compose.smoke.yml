@@ -31,7 +31,7 @@ services:
     user: root
     depends_on: [app]
     volumes:
-      - ./src/test/smoke/smoke.sh:/smoke.sh:ro
+      - ./snipsnap/src/test/smoke/smoke.sh:/smoke.sh:ro
       - ctl:/ctl
     command: ["sh", "/smoke.sh", "app", "smoketest", "${DATABASE:-file}", "${CACHE:-full}"]
     networks: [smoke]

@@ -8,8 +8,8 @@ Stephan J. Schmidt; Matthias L. Jugel
 :icons: font
 :source-highlighter: rouge
 :imagesdir: images
-:main: ../src/main/java/org/snipsnap
-:examples: ../src/test/java/org/snipsnap/examples
+:main: ../snipsnap/src/main/java/org/snipsnap
+:examples: ../snipsnap/src/test/java/org/snipsnap/examples
 
 This guide explains how SnipSnap works inside and how to extend it with macros, filters
 and storages. To set up your computer and to run SnipSnap, read xref:development.adoc[Getting started as a developer] first.
@@ -104,7 +104,7 @@ include::{examples}/MessageSendMacro.java[tag=code]
 
 ==== Registering a macro
 
-Add the name of the class to `src/main/resources/META-INF/services/org.radeox.macro.Macro` and restart SnipSnap.
+Add the name of the class to `snipsnap/src/main/resources/META-INF/services/org.radeox.macro.Macro` and restart SnipSnap.
 
 === Writing filters
 
