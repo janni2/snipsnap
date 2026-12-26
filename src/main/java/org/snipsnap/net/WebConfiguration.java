@@ -63,6 +63,7 @@ public class WebConfiguration {
       context.setRequestCharacterEncoding("UTF-8");
       context.setResponseCharacterEncoding("UTF-8");
       context.addListener(new SessionListener());
+      context.addListener(new BeanProperties());
       add(context, new RequestGuard());
       add(context, new InitFilter(home.getAbsoluteFile(), installKey, port));
       addServlets(context);

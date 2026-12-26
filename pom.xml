@@ -246,6 +246,12 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <!-- for spring-boot:run only: changed pages are compiled again without a restart -->
+          <systemPropertyVariables>
+            <server.servlet.jsp.init-parameters.development>true</server.servlet.jsp.init-parameters.development>
+          </systemPropertyVariables>
+        </configuration>
       </plugin>
     </plugins>
   </build>
