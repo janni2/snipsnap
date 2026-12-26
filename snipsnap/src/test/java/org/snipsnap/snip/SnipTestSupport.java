@@ -25,18 +25,15 @@
 
 package org.snipsnap.snip;
 
-import org.jmock.MockObjectTestCase;
+import org.junit.jupiter.api.BeforeEach;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.config.ConfigurationProxy;
 
-public class SnipTestSupport extends MockObjectTestCase {
+public class SnipTestSupport {
   public final static String TEST_CONTENT = "Test Content";
 
-  public SnipTestSupport(String s) {
-    super(s);
-  }
-
+  @BeforeEach
   protected void setUp() throws Exception {
     // set some basic properties
     Configuration config = ConfigurationProxy.newInstance();
@@ -44,6 +41,5 @@ public class SnipTestSupport extends MockObjectTestCase {
     config.set(Configuration.APP_HOST, "snipsnap.org");
     config.set(Configuration.APP_PATH, "");
     Application.get().setConfiguration(config);
-    super.setUp();
   }
 }

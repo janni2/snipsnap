@@ -16,31 +16,32 @@
  *  limitations under the License.
  */
 
-
 package org.radeox.test.filter;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.radeox.filter.KeyFilter;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class KeyFilterTest extends FilterTestSupport {
+  @BeforeEach
   protected void setUp() throws Exception {
     filter = new KeyFilter();
     super.setUp();
   }
 
-  public static Test suite() {
-    return new TestSuite(KeyFilterTest.class);
-  }
-
+  @Test
   public void testAltKey() {
     assertEquals("<span class=\"key\">Alt-1</span>", filter.filter("Alt-1", context));
   }
 
+  @Test
   public void testCtrlKey() {
     assertEquals("<span class=\"key\">Ctrl-1</span>", filter.filter("Ctrl-1", context));
   }
 
+  @Test
   public void testShiftKey() {
     assertEquals("<span class=\"key\">Shift-1</span>", filter.filter("Shift-1", context));
   }

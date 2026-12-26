@@ -18,29 +18,31 @@
 
 package org.radeox.test.filter;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.radeox.filter.BoldFilter;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class BoldFilterTest extends FilterTestSupport {
 
+   @BeforeEach
    protected void setUp() throws Exception {
     filter = new BoldFilter();
     super.setUp();
   }
 
-  public static Test suite() {
-    return new TestSuite(BoldFilterTest.class);
-  }
-
+  @Test
   public void testBold() {
     assertEquals("<b class=\"bold\">Text</b>", filter.filter("__Text__", context));
   }
 
+  @Test
   public void testBoldMustStartAndEndWithSpace() {
     assertEquals("Test__Text__Test", filter.filter("Test__Text__Test", context));
   }
 
+  @Test
   public void testBoldWithPunctuation() {
     assertEquals("<b class=\"bold\">Text</b>:", filter.filter("__Text__:", context));
   }

@@ -24,22 +24,22 @@
  */
 package org.snipsnap.render.macro.list;
 
-
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collection;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class AtoZListFormatterTest extends ListFormatterSupport {
-  public AtoZListFormatterTest(String name) {
-    super(name);
-  }
-
+  @BeforeEach
   protected void setUp() throws Exception {
     super.setUp();
     formatter = new AtoZListFormatter();
   }
 
+  @Test
   public void testSingeItem() {
     Collection<?> c = Arrays.asList(new String[]{"test"});
     try {
@@ -48,8 +48,7 @@ public class AtoZListFormatterTest extends ListFormatterSupport {
       e.printStackTrace();
     }
 
-    assertEquals("Single item is rendered",
-        "<table width=\"100%\" class=\"index-top\" cellpadding=\"0\" cellspacing=\"0\" border=" +
+    assertEquals("<table width=\"100%\" class=\"index-top\" cellpadding=\"0\" cellspacing=\"0\" border=" +
         "\"0\"><colgroup width='5.5%' span='18'/><tr><th><b> &nbsp;<a href=\"#idxA\">A</a></b></th><th>...</th><th>0&nbsp; </th><th><b> &nbsp;<a href=\"#idxB\">B</a></b></th><th>...</th><th>0&nbsp; </th><th><b> &nbsp;<a h" +
         "ref=\"#idxC\">C</a></b></th><th>...</th><th>0&nbsp; </th><th><b> &nbsp;<a href=\"#idxD\">D</a></b></th><th>...</th><th>0&nbsp; </th><th><b> &nbsp;<a href=\"#idxE\">E</a></b></th>" +
         "<th>...</th><th>0&nbsp; </th><th><b> &nbsp;<a href=\"#idxF\">F</a></b></th><th>...</th><th>0&nbsp; </th></tr><tr><th><b> &nbsp;<a href=\"#idxG\">G</a></b></th><th>...</th><th>0" +
@@ -71,6 +70,7 @@ public class AtoZListFormatterTest extends ListFormatterSupport {
         "th></tr><tr><th><b><a name=\"idxS\"></a>S</b></th><th> </th><th><b><a name=\"idxT\"></a>T</b></th></tr><tr><td></td><td> </td><td>test</td></tr><tr><th><b><a name=\"idxU\"></a>U<" +
         "/b></th><th> </th><th><b><a name=\"idxV\"></a>V</b></th></tr><tr><th><b><a name=\"idxW\"></a>W</b></th><th> </th><th><b><a name=\"idxX\"></a>X</b></th></tr><tr><th><b><a name=\"id" +
         "xY\"></a>Y</b></th><th> </th><th><b><a name=\"idxZ\"></a>Z</b></th></tr><tr><th><b><a name=\"idx0-9\"></a>0-9</b></th><th> </th><th><b><a name=\"idxAT\"></a>@</b></th></tr></table>",
-        writer.toString());
+        writer.toString(),
+        "Single item is rendered");
   }
 }

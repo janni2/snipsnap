@@ -25,7 +25,9 @@
 
 package org.snipsnap.net;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.apache.catalina.core.StandardContext;
 import org.springframework.util.FileSystemUtils;
 
@@ -36,17 +38,24 @@ import java.nio.file.Path;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 
-public class UnpackedWarTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.fail;
+
+public class UnpackedWarTest {
   private Path directory;
 
+  @BeforeEach
   protected void setUp() throws Exception {
     directory = Files.createTempDirectory("snipsnap-test");
   }
 
+  @AfterEach
   protected void tearDown() {
     FileSystemUtils.deleteRecursively(directory.toFile());
   }
 
+  @Test
   public void testWarInPathWithSpaceIsUnpacked() throws Exception {
     File war = createWar("with space.war", "WEB-INF/snipsnap.tld");
     StandardContext context = new StandardContext();
@@ -56,6 +65,7 @@ public class UnpackedWarTest extends TestCase {
     assertEquals("content", Files.readString(unpacked.resolve("WEB-INF/snipsnap.tld")));
   }
 
+  @Test
   public void testFilesStayInTheDirectory() throws Exception {
     File war = createWar("evil.war", "../outside.txt");
     try {

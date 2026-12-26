@@ -25,12 +25,15 @@
 
 package org.snipsnap.net;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 import org.snipsnap.api.config.Configuration;
 
 import java.lang.reflect.Proxy;
 
-public class MailPasswordKeyServletTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class MailPasswordKeyServletTest {
   private static String getContent(String autodetect, String host) {
     Configuration configuration = (Configuration) Proxy.newProxyInstance(Configuration.class.getClassLoader(),
       new Class<?>[]{Configuration.class}, (proxy, method, args) -> switch (method.getName()) {
@@ -42,14 +45,16 @@ public class MailPasswordKeyServletTest extends TestCase {
     return MailPasswordKeyServlet.getContent(configuration, "KEY");
   }
 
+  @Test
   public void testLinkNeedsConfiguredAddress() {
     assertTrue(getContent("false", "wiki.example").contains("http://wiki.example/exec/changepass.jsp?key=KEY"));
   }
 
+  @Test
   public void testAddressOfTheRequestIsNotUsed() {
     for (String content : new String[]{getContent("true", null), getContent("true", "wiki.example"), getContent("false", null)}) {
-      assertFalse(content, content.contains("http"));
-      assertTrue(content, content.contains("KEY"));
+      assertFalse(content.contains("http"), content);
+      assertTrue(content.contains("KEY"), content);
     }
   }
 }

@@ -18,48 +18,44 @@
 
 package org.radeox.test;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.RenderContext;
 import org.radeox.engine.BaseRenderEngine;
 import org.radeox.engine.context.BaseRenderContext;
 import org.radeox.test.filter.mock.MockWikiRenderEngine;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class BaseRenderEngineTest extends TestCase {
+public class BaseRenderEngineTest {
   private RenderContext context;
   private RenderEngine engine;
 
-  public BaseRenderEngineTest(String name) {
-    super(name);
-  }
-
+  @BeforeEach
   protected void setUp() throws Exception {
     context = new BaseRenderContext();
     engine = new BaseRenderEngine();
-    super.setUp();
   }
 
-  public static Test suite() {
-    return new TestSuite(BaseRenderEngineTest.class);
-  }
-
+  @Test
   public void testBoldInList() {
     assertEquals("<ul class=\"minus\">\n<li><b class=\"bold\">test</b></li>\n</ul>", engine.render("- __test__", context));
   }
 
+  @Test
   public void testRenderEngine() {
     String result = engine.render("__SnipSnap__ {link:Radeox|http://radeox.org}", context);
     assertEquals("<b class=\"bold\">SnipSnap</b> <span class=\"nobr\"><a href=\"http://radeox.org\">Radeox</a></span>", result);
   }
 
+  @Test
   public void testEmpty() {
     String result = engine.render("", context);
     assertEquals("", result);
   }
 
+  @Test
   public void testFilterOrder() {
     context.setRenderEngine(new MockWikiRenderEngine());
     assertEquals("'<link>' - '&#60;link&#62;'", engine.render("[<link>]", context));

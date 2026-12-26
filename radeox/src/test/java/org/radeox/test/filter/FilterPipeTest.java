@@ -18,8 +18,8 @@
 
 package org.radeox.test.filter;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.radeox.api.engine.context.InitialRenderContext;
 import org.radeox.filter.BoldFilter;
 import org.radeox.filter.Filter;
@@ -30,15 +30,17 @@ import org.radeox.filter.context.FilterContext;
 import org.radeox.test.filter.mock.MockReplacedFilter;
 import org.radeox.test.filter.mock.MockReplacesFilter;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 public class FilterPipeTest extends FilterTestSupport {
+  @BeforeEach
   protected void setUp() throws Exception {
     super.setUp();
   }
 
-  public static Test suite() {
-    return new TestSuite(FilterPipeTest.class);
-  }
-
+  @Test
   public void testBefore() {
     FilterPipe fp = new FilterPipe();
 
@@ -77,9 +79,10 @@ public class FilterPipeTest extends FilterTestSupport {
     };
     fp.addFilter(f1);
     fp.addFilter(f2);
-    assertEquals("'FIRST_BEFORE Filter is first in FilterPipe", fp.getFilter(0), f2 );
+    assertEquals(fp.getFilter(0), f2, "'FIRST_BEFORE Filter is first in FilterPipe");
   }
 
+  @Test
   public void testReplace() {
     FilterPipe fp = new FilterPipe();
 
@@ -91,10 +94,11 @@ public class FilterPipeTest extends FilterTestSupport {
 
     fp.init();
 
-    assertTrue("MockReplacedFilter is removed from FilterPipe", -1 == fp.index("org.radeox.test.filter.mock.MockReplacedFilter"));
-    assertTrue("MockReplacesFilter is not removed from FilterPipe", -1 != fp.index("org.radeox.test.filter.mock.MockReplacesFilter"));
+    assertTrue(-1 == fp.index("org.radeox.test.filter.mock.MockReplacedFilter"), "MockReplacedFilter is removed from FilterPipe");
+    assertTrue(-1 != fp.index("org.radeox.test.filter.mock.MockReplacesFilter"), "MockReplacesFilter is not removed from FilterPipe");
   }
 
+  @Test
   public void testBeforeNamedFilter() {
     FilterPipe fp = new FilterPipe();
     Filter bold = new BoldFilter();

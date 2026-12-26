@@ -16,10 +16,9 @@
  *  limitations under the License.
  */
 
-
 package org.radeox.test.macro;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.BeforeEach;
 import org.radeox.engine.context.BaseRenderContext;
 import org.radeox.engine.BaseRenderEngine;
 import org.radeox.api.engine.context.RenderContext;
@@ -31,17 +30,13 @@ import org.radeox.api.engine.RenderEngine;
  * @version $Id: MacroTestSupport.java,v 1.3 2004/05/26 08:56:20 stephan Exp $
  */
 
-public class MacroTestSupport extends TestCase {
+public class MacroTestSupport {
   protected RenderContext context;
   protected RenderEngine engine;
 
-  public MacroTestSupport(String s) {
-    super(s);
-  }
-
+  @BeforeEach
   protected void setUp() throws Exception {
     engine = new BaseRenderEngine();
     context = new BaseRenderContext();
-    super.setUp();
   }
 }

@@ -25,6 +25,10 @@
 
 package org.snipsnap.snip;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ModifiedTest extends SnipTestSupport {
   private final static long ONE_SECOND = 1000;
@@ -35,33 +39,36 @@ public class ModifiedTest extends SnipTestSupport {
 
   private final static long NOW = ONE_YEAR;
 
-  public ModifiedTest(String name) {
-    super(name);
-  }
+  @BeforeEach
   protected void setUp() throws Exception {
     super.setUp();
   }
 
+  @Test
   public void testNiceSeconds() {
     assertEquals("just a blink of an eye", Modified.getNiceTime(NOW, NOW - ONE_SECOND));
   }
 
+  @Test
   public void testNiceMinutes() {
     assertEquals("one minute", Modified.getNiceTime(NOW, NOW - (ONE_MINUTE + 30 * ONE_SECOND)));
     assertEquals("5 minutes", Modified.getNiceTime(NOW, NOW - (5 * ONE_MINUTE)));
   }
 
+  @Test
   public void testNiceHours() {
     assertEquals("one hour", Modified.getNiceTime(NOW, NOW - ONE_HOUR));
     assertEquals("one hour and one minute", Modified.getNiceTime(NOW, NOW - (ONE_HOUR + ONE_MINUTE)));
     assertEquals("one hour and 5 minutes", Modified.getNiceTime(NOW, NOW - (ONE_HOUR + 5 * ONE_MINUTE)));
   }
 
+  @Test
   public void testNiceDays() {
     assertEquals("one day", Modified.getNiceTime(NOW, NOW - ONE_DAY));
     assertEquals("5 days", Modified.getNiceTime(NOW, NOW -  5 * ONE_DAY));
   }
 
+  @Test
   public void testNiceYears() {
     assertEquals("one year", Modified.getNiceTime(NOW, NOW - ONE_YEAR));
     assertEquals("2 years", Modified.getNiceTime(NOW, NOW - 2 * ONE_YEAR));

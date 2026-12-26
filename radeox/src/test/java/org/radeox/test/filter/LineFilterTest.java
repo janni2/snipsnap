@@ -18,32 +18,35 @@
 
 package org.radeox.test.filter;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.radeox.filter.LineFilter;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class LineFilterTest extends FilterTestSupport {
+   @BeforeEach
    protected void setUp() throws Exception {
     filter = new LineFilter();
     super.setUp();
   }
 
-  public static Test suite() {
-    return new TestSuite(LineFilterTest.class);
-  }
-
+  @Test
   public void test3Line() {
     assertEquals("Test---Text", filter.filter("Test---Text", context));
   }
 
+  @Test
   public void test4Line() {
     assertEquals("Test<hr class=\"line\"/>Text", filter.filter("Test----Text", context));
   }
 
+  @Test
   public void test5Line() {
     assertEquals("Test<hr class=\"line\"/>Text", filter.filter("Test-----Text", context));
   }
 
+  @Test
   public void testSimpleLine() {
     assertEquals("<hr class=\"line\"/>\n", filter.filter("-----\n", context));
   }

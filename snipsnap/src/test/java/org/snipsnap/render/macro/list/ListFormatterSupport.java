@@ -26,13 +26,11 @@
 
 package org.snipsnap.render.macro.list;
 
-import junit.framework.TestCase;
-
-
+import org.junit.jupiter.api.BeforeEach;
 import java.io.Writer;
 import java.io.StringWriter;
 
-public class ListFormatterSupport extends TestCase {
+public class ListFormatterSupport {
   protected ListFormatter formatter;
   protected Writer writer;
   protected Linkable emptyLinkable = new Linkable() {
@@ -41,12 +39,8 @@ public class ListFormatterSupport extends TestCase {
     }
   };
 
-  public ListFormatterSupport(String name) {
-    super(name);
-  }
-
+  @BeforeEach
   protected void setUp() throws Exception {
-    super.setUp();
     writer = new StringWriter();
   }
 }

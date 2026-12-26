@@ -18,18 +18,12 @@
 
 package org.radeox.test.macro;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class AsinMacroTest extends MacroTestSupport {
-  public AsinMacroTest(String name) {
-    super(name);
-  }
-
-  public static Test suite() {
-    return new TestSuite(AsinMacroTest.class);
-  }
-
+  @Test
   public void testAsin() {
     String result = engine.render("{asin:B00005YVUD}", context);
     assertEquals("(<a href=\"http://www.amazon.de/exec/obidos/ASIN/B00005YVUD\">Amazon.de</a>)", result);

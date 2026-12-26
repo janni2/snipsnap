@@ -1,6 +1,6 @@
 package org.snipsnap.util;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 import org.dom4j.DocumentException;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.render.PageParameters;
@@ -10,14 +10,20 @@ import java.io.StringReader;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-public class SafeInputTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.fail;
+
+public class SafeInputTest {
   private final File base = new File("target", "safefile");
 
+  @Test
   public void testNamesInsideAreAccepted() {
     assertEquals(new File(base, "a/b c"), SafeFile.resolve(base, "a/b c"));
     assertEquals(new File(base, "a..b"), SafeFile.resolve(base, "a..b"));
   }
 
+  @Test
   public void testNamesOutsideAreRefused() {
     String[] names = {"../x", "a/../../x", "../safefile2/x", "a\0b"};
     for (String name : names) {
@@ -30,6 +36,7 @@ public class SafeInputTest extends TestCase {
     }
   }
 
+  @Test
   public void testXmlWithDoctypeIsRefused() throws DocumentException {
     assertEquals("x", SafeXml.createReader().read(new StringReader("<a>x</a>")).getRootElement().getText());
     try {
@@ -41,13 +48,14 @@ public class SafeInputTest extends TestCase {
     }
   }
 
+  @Test
   public void testPageParametersContainNoMarkup() {
     String text = "<b>{link:a|b} $c \\ [d] \"ä & #";
     Map<String, Object> old = Application.get().getParameters();
     Application.get().setParameters(Map.of("text", text));
     String escaped = (String) PageParameters.get().get("text");
     Application.get().setParameters(old);
-    assertFalse(escaped, Pattern.compile("[<>{}|\\\\$\\[\\]\"]").matcher(escaped).find());
+    assertFalse(Pattern.compile("[<>{}|\\\\$\\[\\]\"]").matcher(escaped).find(), escaped);
     assertEquals(text, PageParameters.unescape(escaped));
   }
 }

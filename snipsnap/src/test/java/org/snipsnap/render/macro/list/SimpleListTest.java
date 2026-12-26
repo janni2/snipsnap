@@ -24,22 +24,22 @@
  */
 package org.snipsnap.render.macro.list;
 
-
-
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collection;
 
-public class SimpleListTest extends ListFormatterSupport {
-  public SimpleListTest(String name) {
-    super(name);
-  }
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
+public class SimpleListTest extends ListFormatterSupport {
+  @BeforeEach
   protected void setUp() throws Exception {
     super.setUp();
     formatter = new SimpleList();
   }
 
+  @Test
   public void testNameable() {
     Collection<?> c = Arrays.asList(new Nameable[]{
       new Nameable() {
@@ -54,11 +54,12 @@ public class SimpleListTest extends ListFormatterSupport {
       e.printStackTrace();
     }
 
-    assertEquals("Nameable is rendered",
-        "<div class=\"list\"><div class=\"list-title\"></div><blockquote>name:test</blockquote></div>",
-        writer.toString());
+    assertEquals("<div class=\"list\"><div class=\"list-title\"></div><blockquote>name:test</blockquote></div>",
+        writer.toString(),
+        "Nameable is rendered");
   }
 
+  @Test
   public void testLinkable() {
     Collection<?> c = Arrays.asList(new Linkable[]{
       new Linkable() {
@@ -73,11 +74,12 @@ public class SimpleListTest extends ListFormatterSupport {
       e.printStackTrace();
     }
 
-    assertEquals("Linkable is rendered",
-        "<div class=\"list\"><div class=\"list-title\"></div><blockquote>link:test</blockquote></div>",
-        writer.toString());
+    assertEquals("<div class=\"list\"><div class=\"list-title\"></div><blockquote>link:test</blockquote></div>",
+        writer.toString(),
+        "Linkable is rendered");
   }
 
+  @Test
   public void testSingeItem() {
     Collection<?> c = Arrays.asList(new String[]{"test"});
     try {
@@ -85,12 +87,12 @@ public class SimpleListTest extends ListFormatterSupport {
     } catch (IOException e) {
       e.printStackTrace();
     }
-    assertEquals("Single item is rendered",
-        "<div class=\"list\"><div class=\"list-title\"></div><blockquote>test</blockquote></div>",
-        writer.toString());
+    assertEquals("<div class=\"list\"><div class=\"list-title\"></div><blockquote>test</blockquote></div>",
+        writer.toString(),
+        "Single item is rendered");
   }
 
-
+  @Test
   public void testSize() {
     Collection<?> c = Arrays.asList(new String[]{"test"});
     try {
@@ -98,11 +100,12 @@ public class SimpleListTest extends ListFormatterSupport {
     } catch (IOException e) {
       e.printStackTrace();
     }
-    assertEquals("Size is rendered",
-        "<div class=\"list\"><div class=\"list-title\"> (1)</div><blockquote>test</blockquote></div>",
-        writer.toString());
+    assertEquals("<div class=\"list\"><div class=\"list-title\"> (1)</div><blockquote>test</blockquote></div>",
+        writer.toString(),
+        "Size is rendered");
   }
 
+  @Test
   public void testEmpty() {
     Collection<?> c = Arrays.asList(new String[]{});
     try {
@@ -110,11 +113,12 @@ public class SimpleListTest extends ListFormatterSupport {
     } catch (IOException e) {
       e.printStackTrace();
     }
-    assertEquals("Empty list is rendered",
-        "<div class=\"list\"><div class=\"list-title\"></div>No items</div>",
-        writer.toString());
+    assertEquals("<div class=\"list\"><div class=\"list-title\"></div>No items</div>",
+        writer.toString(),
+        "Empty list is rendered");
   }
 
+  @Test
   public void testTwoItems() {
     Collection<?> c = Arrays.asList(new String[]{"test1", "test2"});
     try {
@@ -122,9 +126,9 @@ public class SimpleListTest extends ListFormatterSupport {
     } catch (IOException e) {
       e.printStackTrace();
     }
-    assertEquals("Two items are rendered",
-        "<div class=\"list\"><div class=\"list-title\"></div><blockquote>test1, test2</blockquote></div>",
-        writer.toString());
+    assertEquals("<div class=\"list\"><div class=\"list-title\"></div><blockquote>test1, test2</blockquote></div>",
+        writer.toString(),
+        "Two items are rendered");
   }
 
 }

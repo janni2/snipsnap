@@ -25,21 +25,22 @@
 
 package org.snipsnap.snip;
 
-
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import java.io.StringWriter;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class AccessTest extends SnipTestSupport {
   protected StringWriter writer;
 
-  public AccessTest(String name) {
-    super(name);
-  }
-
+  @BeforeEach
   protected void setUp() throws Exception {
     super.setUp();
   }
 
+  @Test
   public void testLocalhost() {
-    assertTrue("Host is local", !Access.isValidReferrer("http://localhost"));
+    assertTrue(!Access.isValidReferrer("http://localhost"), "Host is local");
   }
 }

@@ -1,6 +1,8 @@
 package org.snipsnap.snip.storage;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.h2.jdbcx.JdbcDataSource;
 import org.snipsnap.app.JDBCApplicationStorage;
 import org.snipsnap.jdbc.Tables;
@@ -20,20 +22,27 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.Properties;
 
-public class JDBCStorageTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class JDBCStorageTest {
   private DataSource dataSource;
   private Object oldOid;
   private User oldUser;
 
   protected DataSource createDataSource() throws Exception {
     JdbcDataSource h2 = new JdbcDataSource();
-    h2.setURL("jdbc:h2:mem:" + getName() + ";DB_CLOSE_DELAY=-1");
+    h2.setURL("jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
     return h2;
   }
 
+  @BeforeEach
   protected void setUp() throws Exception {
     dataSource = createDataSource();
     Tables.create(dataSource);
@@ -46,11 +55,13 @@ public class JDBCStorageTest extends TestCase {
     app.setUser(admin);
   }
 
+  @AfterEach
   protected void tearDown() {
     Application.get().storeObject(Application.OID, oldOid);
     Application.get().setUser(oldUser);
   }
 
+  @Test
   public void testApplications() {
     JDBCApplicationStorage storage = new JDBCApplicationStorage(dataSource);
     Properties created = storage.createApplication("Wiki", "/");
@@ -59,11 +70,12 @@ public class JDBCStorageTest extends TestCase {
     assertTrue(storage.getApplications().isEmpty());
   }
 
+  @Test
   public void testUsers() {
     JDBCUserStorage storage = new JDBCUserStorage(dataSource);
     storage.storageCreate("fred", "password", "fred@example.com");
     User user = storage.storageLoad("fred");
-    assertTrue("hash is not hashed again", user.getPasswd().equals(storage.storageLoad("fred").getPasswd()));
+    assertTrue(user.getPasswd().equals(storage.storageLoad("fred").getPasswd()), "hash is not hashed again");
     assertTrue(PasswordHash.matches("password", user.getPasswd()));
 
     user.setRoles(new Roles("Editor"));
@@ -79,6 +91,7 @@ public class JDBCStorageTest extends TestCase {
     assertNull(storage.storageLoad("fred"));
   }
 
+  @Test
   public void testSnips() {
     JDBCSnipStorage storage = new JDBCSnipStorage(dataSource);
     storage.storageCreate("Parent", "p");
@@ -107,7 +120,7 @@ public class JDBCStorageTest extends TestCase {
     assertEquals(3, storage.storageByDateSince(new Timestamp(0)).size());
     assertEquals(2, storage.storageByRecent("test", 2).size());
     assertEquals(1, storage.storageByParent(storage.storageLoad("Parent")).size());
-    assertEquals("_ is no wildcard", 1, storage.match("some_").length);
+    assertEquals(1, storage.match("some_").length, "_ is no wildcard");
     assertEquals(2, storage.match("some").length);
     assertEquals(3, storage.match("a", "z").length);
 
@@ -115,6 +128,7 @@ public class JDBCStorageTest extends TestCase {
     assertNull(storage.storageLoad("some_Page"));
   }
 
+  @Test
   public void testWeblogPosts() {
     JDBCSnipStorage storage = new JDBCSnipStorage(dataSource);
     for (String name : List.of("blog", "blog/2004-08-01/1", "blog/2004-08-02/1", "blog/2004-08-02/2", "blog/2004-09-01/1",
@@ -123,11 +137,12 @@ public class JDBCStorageTest extends TestCase {
     }
     new JdbcTemplate(dataSource).update("UPDATE Snip SET parentSnip='blog' WHERE name='2003-01-01'");
 
-    assertEquals("newest first, then those with the old names",
-      List.of("blog/2004-08-02/2", "blog/2004-08-02/1", "blog/2004-08-01/1", "2003-01-01"),
-      names(storage.storageByDateInName("blog", "2003-01-01", "2004-08-03")));
+    assertEquals(List.of("blog/2004-08-02/2", "blog/2004-08-02/1", "blog/2004-08-01/1", "2003-01-01"),
+      names(storage.storageByDateInName("blog", "2003-01-01", "2004-08-03")),
+      "newest first, then those with the old names");
   }
 
+  @Test
   public void testSameSnipForAllRequests() throws Exception {
     new JDBCSnipStorage(dataSource).storageCreate("Shared", "content");
     JDBCSnipStorage storage = new JDBCSnipStorage(dataSource);
@@ -158,6 +173,7 @@ public class JDBCStorageTest extends TestCase {
     return snips.stream().map(Snip::getName).toList();
   }
 
+  @Test
   public void testVersions() {
     JDBCVersionStorage versions = new JDBCVersionStorage(dataSource);
     Snip snip = new JDBCSnipStorage(dataSource).storageCreate("Page", "one");

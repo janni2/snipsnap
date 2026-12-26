@@ -25,24 +25,26 @@
 
 package org.snipsnap.snip;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 
 import java.io.IOException;
 import java.io.StringWriter;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class PermalinkTest extends SnipTestSupport {
   protected StringWriter writer;
 
-  public PermalinkTest(String name) {
-    super(name);
-  }
-
+  @BeforeEach
   protected void setUp() throws Exception {
     writer = new StringWriter();
     super.setUp();
   }
 
+  @Test
   public void testUrl() {
     Snip snip = new SnipImpl("test", "test");
     String anchor = "anchor";
@@ -51,7 +53,7 @@ public class PermalinkTest extends SnipTestSupport {
     } catch (IOException e) {
       // Ignore
     }
-    assertEquals("Url with Permalink is rendered correctly",
-        "space/test#anchor", writer.getBuffer().toString());
+    assertEquals("space/test#anchor",
+        writer.getBuffer().toString(), "Url with Permalink is rendered correctly");
   }
 }

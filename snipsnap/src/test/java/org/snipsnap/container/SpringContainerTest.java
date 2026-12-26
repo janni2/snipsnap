@@ -1,6 +1,6 @@
 package org.snipsnap.container;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 import org.aopalliance.intercept.MethodInterceptor;
 import org.snipsnap.interceptor.Aspects;
 import org.snipsnap.interceptor.custom.MissingInterceptor;
@@ -9,12 +9,16 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class SpringContainerTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+
+public class SpringContainerTest {
 
   public interface Service {
     String call(String argument) throws Exception;
   }
 
+  @Test
   public void testInterceptorsAreCalledInOrder() throws Exception {
     final List<String> calls = new ArrayList<>();
     MethodInterceptor first = invocation -> {
@@ -30,6 +34,7 @@ public class SpringContainerTest extends TestCase {
     assertEquals(List.of("first", "second"), calls);
   }
 
+  @Test
   public void testExceptionsAreNotWrapped() {
     Service service = (Service) Aspects.wrap((Service) argument -> {
       throw new IOException(argument);

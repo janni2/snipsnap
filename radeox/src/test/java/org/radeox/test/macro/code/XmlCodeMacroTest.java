@@ -18,11 +18,12 @@
 
 package org.radeox.test.macro.code;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.Test;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.engine.BaseRenderEngine;
 import org.radeox.test.macro.MacroTestSupport;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class XmlCodeMacroTest extends MacroTestSupport {
   final String S_CODE = "<div class=\"code\"><pre>";
@@ -34,13 +35,7 @@ public class XmlCodeMacroTest extends MacroTestSupport {
   final String S_XML_QUOTE = "<span class=\"xml&#45;quote\">\"";
   final String E_XML_QUOTE = "\"</span>";
 
-  public XmlCodeMacroTest(String name) {
-    super(name);
-  }
-
-  public static Test suite() {
-    return new TestSuite(XmlCodeMacroTest.class);
-  }
+  @Test
   public void testXmlCodeXmlElement() {
     RenderEngine engine = new BaseRenderEngine();
     String result = engine.render("{code:xml}<xml a=\"attr\"><node>text</node></xml>{code}", context);
@@ -55,6 +50,7 @@ public class XmlCodeMacroTest extends MacroTestSupport {
       result);
   }
 
+  @Test
   public void testXmlCodeXsl() {
     String sInput = "{code:xml}<xsl:anytag/>{code}";
     String sExpected =
@@ -68,6 +64,7 @@ public class XmlCodeMacroTest extends MacroTestSupport {
     assertEquals(sExpected, sResult);
   }
 
+  @Test
   public void testXmlCodeXslWithAttr() {
     String sInput = "{code:xml}<xsl:anytag attr=\"1\"/>{code}";
     String sExpected =

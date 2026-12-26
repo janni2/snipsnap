@@ -25,38 +25,43 @@
 
 package org.snipsnap.snip;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
-import org.jmock.Mock;
 
 import java.io.StringWriter;
 import java.io.IOException;
+import java.lang.reflect.Proxy;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public class SnipPathTest extends SnipTestSupport {
   private StringWriter writer;
-  private Mock mockSpace;
+  private SnipSpace emptySpace;
 
-  public SnipPathTest(String name) {
-    super(name);
-  }
-
+  @BeforeEach
   protected void setUp() throws Exception {
     super.setUp();
     writer = new StringWriter();
-    mockSpace = mock(SnipSpace.class);
+    emptySpace = (SnipSpace) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{SnipSpace.class},
+      (proxy, method, args) -> {
+        assertEquals("exists", method.getName());
+        return false;
+      });
   }
 
+  @Test
   public void testPathWithoutSnips() {
-    mockSpace.expects(atLeastOnce()).method("exists").will(returnValue(false));
-
     Snip snip = new SnipImpl("SWT/Stephan/Students", "Test Content");
     try {
-      snip.getPath().append(writer, (SnipSpace) mockSpace.proxy());
+      snip.getPath().append(writer, emptySpace);
     } catch (IOException e) {
       fail("Exception thrown "+e.getMessage());
     }
-    assertEquals("Path without existing snips", "<a href=\"space/start\">start</a> > SWT > Stephan > Students",
-        writer.getBuffer().toString());
+    assertEquals("<a href=\"space/start\">start</a> > SWT > Stephan > Students", writer.getBuffer().toString(),
+        "Path without existing snips");
   }
 
 }

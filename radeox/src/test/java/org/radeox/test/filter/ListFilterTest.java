@@ -18,13 +18,15 @@ package org.radeox.test.filter;
  *  limitations under the License.
  */
 
-
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.radeox.filter.ListFilter;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ListFilterTest extends FilterTestSupport {
 
+  @BeforeEach
   protected void setUp() throws Exception {
     filter = new ListFilter();
 //    context.getRenderContext().setRenderEngine((RenderEngine)
@@ -33,10 +35,7 @@ public class ListFilterTest extends FilterTestSupport {
     super.setUp();
   }
 
-  public static Test suite() {
-    return new TestSuite(ListFilterTest.class);
-  }
-
+  @Test
   public void testListsWithStrike() {
     assertEquals("<ul class=\"minus\">\n" +
                  "<li>test</li>\n" +
@@ -45,19 +44,23 @@ public class ListFilterTest extends FilterTestSupport {
                  "</ul>", filter.filter("- test\n- test\n\n-----\n\n- test", context));
   }
 
+  @Test
   public void testUnnumberedListTwoItems() {
     assertEquals("<ul class=\"minus\">\n<li>test</li>\n<li>test</li>\n</ul>", filter.filter("- test\n- test", context));
   }
 
+  @Test
   public void testUnnumberedList() {
     assertEquals("<ul class=\"minus\">\n<li>test</li>\n</ul>", filter.filter("- test", context));
   }
 
+  @Test
   public void testOrderedList() {
     assertEquals("<ol>\n<li>test</li>\n<li>test</li>\n<li>test</li>\n</ol>",
                  filter.filter("1. test\n1. test\n 1. test", context));
   }
 
+  @Test
   public void testSimpleNestedList() {
     assertEquals("<ul class=\"minus\">\n" +
                  "<li>test</li>\n" +
@@ -69,6 +72,7 @@ public class ListFilterTest extends FilterTestSupport {
                  "</ul>", filter.filter("- test\r\n-- test\r\n-- test\r\n- test", context));
   }
 
+  @Test
   public void testNestedList() {
     assertEquals("<ul class=\"minus\">\n" +
                  "<li>test</li>\n" +
@@ -80,6 +84,7 @@ public class ListFilterTest extends FilterTestSupport {
                  "</ul>", filter.filter("- test\n-a. test\n-a. test\n- test", context));
   }
 
+  @Test
   public void testSequentialLists() {
     assertEquals("<ul class=\"minus\">\n" +
                  "<li>test</li>\n" +
@@ -89,6 +94,7 @@ public class ListFilterTest extends FilterTestSupport {
                  "</ul>", filter.filter("- test\nTEXT\n- test", context));
   }
 
+  @Test
   public void testListWithLinks() {
     assertEquals("<ul class=\"minus\">\n" +
                  "<li>[test]</li>\n" +

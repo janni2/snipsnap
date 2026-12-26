@@ -25,24 +25,25 @@
 
 package org.snipsnap.snip.name;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class NoneFormatterTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class NoneFormatterTest {
   private NameFormatter formatter;
 
-  public NoneFormatterTest(String name) {
-    super(name);
-  }
-
+  @BeforeEach
   protected void setUp() throws Exception {
-    super.setUp();
     formatter = new NoneFormatter();
   }
 
+  @Test
   public void testNotAltered() {
-    assertEquals("Name is not altered", "test", formatter.format("test"));
+    assertEquals("test", formatter.format("test"), "Name is not altered");
   }
 
+  @Test
   public void testUsesParent() {
     formatter.setParent( new NameFormatter() {
       public void setParent(NameFormatter parent) {
@@ -52,6 +53,6 @@ public class NoneFormatterTest extends TestCase {
         return "XXX";
       }
     });
-    assertEquals("Parent formatter is used", "XXX", formatter.format("test"));
+    assertEquals("XXX", formatter.format("test"), "Parent formatter is used");
   }
 }

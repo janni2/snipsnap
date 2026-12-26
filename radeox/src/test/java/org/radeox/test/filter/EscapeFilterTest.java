@@ -18,8 +18,8 @@
 
 package org.radeox.test.filter;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.radeox.api.engine.context.InitialRenderContext;
 import org.radeox.filter.EscapeFilter;
 import org.radeox.filter.Filter;
@@ -27,25 +27,27 @@ import org.radeox.filter.FilterPipe;
 import org.radeox.filter.context.FilterContext;
 import org.radeox.util.Encoder;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class EscapeFilterTest extends FilterTestSupport {
+  @BeforeEach
   protected void setUp() throws Exception {
     filter = new EscapeFilter();
     super.setUp();
   }
 
-  public static Test suite() {
-    return new TestSuite(EscapeFilterTest.class);
-  }
-
+  @Test
   public void testEscapeH() {
-    assertEquals("h is escaped", "&#104;", filter.filter("\\h", context));
+    assertEquals("&#104;", filter.filter("\\h", context), "h is escaped");
   }
 
+  @Test
   public void testBackslash() {
     // test "\\"
-    assertEquals("\\\\ is kept escaped", "\\\\", filter.filter("\\\\", context));
+    assertEquals("\\\\", filter.filter("\\\\", context), "\\\\ is kept escaped");
   }
 
+  @Test
   public void testBeforeEscape() {
     FilterPipe fp = new FilterPipe();
     Filter f = new Filter() {
@@ -71,18 +73,21 @@ public class EscapeFilterTest extends FilterTestSupport {
 
     fp.addFilter(f);
     fp.addFilter(filter);
-    assertEquals("EscapeFilter is first", fp.getFilter(0), filter);
+    assertEquals(fp.getFilter(0), filter, "EscapeFilter is first");
   }
 
+  @Test
   public void testHTMLEncoderEscape() {
     assertEquals("&#60;link&#62;", Encoder.escape("<link>"));
   }
 
+  @Test
   public void testHTMLEncoderUnescape() {
     assertEquals("<link>", Encoder.unescape("&#60;link&#62;"));
   }
 
   /** SnipSnap allows entities such as &amp;auml; in the text. */
+  @Test
   public void testAmpersandIsKept() {
     assertEquals("&", filter.filter("&", context));
   }

@@ -24,23 +24,22 @@
  */
 package org.snipsnap.render.macro.list;
 
-
-
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collection;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ExampleListFormatterTest extends ListFormatterSupport {
-  public ExampleListFormatterTest(String name) {
-    super(name);
-  }
-
+  @BeforeEach
   protected void setUp() throws Exception {
     super.setUp();
     formatter = new ExampleListFormatter();
   }
 
+  @Test
   public void testSize() {
     Collection<?> c = Arrays.asList(new String[]{"test"});
     try {
@@ -48,11 +47,12 @@ public class ExampleListFormatterTest extends ListFormatterSupport {
     } catch (IOException e) {
       e.printStackTrace();
     }
-    assertEquals("Size is rendered",
-        "<div class=\"list\"><div class=\"list-title\"> (1)</div><ol><li>test</li></ol></div>",
-        writer.toString());
+    assertEquals("<div class=\"list\"><div class=\"list-title\"> (1)</div><ol><li>test</li></ol></div>",
+        writer.toString(),
+        "Size is rendered");
   }
 
+  @Test
   public void testSingeItem() {
     Collection<?> c = Arrays.asList(new String[]{"test"});
     try {
@@ -60,8 +60,8 @@ public class ExampleListFormatterTest extends ListFormatterSupport {
     } catch (IOException e) {
       e.printStackTrace();
     }
-    assertEquals("Single item is rendered",
-        "<div class=\"list\"><div class=\"list-title\"></div><ol><li>test</li></ol></div>",
-        writer.toString());
+    assertEquals("<div class=\"list\"><div class=\"list-title\"></div><ol><li>test</li></ol></div>",
+        writer.toString(),
+        "Single item is rendered");
   }
 }

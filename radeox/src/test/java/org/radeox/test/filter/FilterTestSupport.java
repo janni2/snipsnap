@@ -16,16 +16,14 @@
  *  limitations under the License.
  */
 
-
 package org.radeox.test.filter;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.BeforeEach;
 import org.radeox.engine.context.BaseInitialRenderContext;
 import org.radeox.engine.context.BaseRenderContext;
 import org.radeox.filter.Filter;
 import org.radeox.filter.context.BaseFilterContext;
 import org.radeox.filter.context.FilterContext;
-import junit.framework.TestCase;
 
 /**
  * Support class for defning JUnit FilterTests.
@@ -34,7 +32,7 @@ import junit.framework.TestCase;
  * @version $Id: FilterTestSupport.java,v 1.7 2003/08/14 07:46:04 stephan Exp $
  */
 
-public class FilterTestSupport extends TestCase {
+public class FilterTestSupport {
   protected Filter filter;
   protected FilterContext context;
 
@@ -43,8 +41,8 @@ public class FilterTestSupport extends TestCase {
     context.setRenderContext(new BaseRenderContext());
   }
 
+  @BeforeEach
   protected void setUp() throws Exception {
-    super.setUp();
     if (null != filter) {
       filter.setInitialContext(new BaseInitialRenderContext());
     }

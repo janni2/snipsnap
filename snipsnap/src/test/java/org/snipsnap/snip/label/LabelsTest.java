@@ -20,6 +20,8 @@
  */
 package org.snipsnap.snip.label;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import java.util.Collection;
 
 import org.snipsnap.api.snip.Snip;
@@ -28,6 +30,8 @@ import org.snipsnap.api.label.Label;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.snip.SnipTestSupport;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * LabelsTest
@@ -39,10 +43,7 @@ public class LabelsTest extends SnipTestSupport {
   private int m_numberOfLabels;
   private Snip m_aSnip;
 
-  public LabelsTest(String name) {
-    super(name);
-  }
-
+  @BeforeEach
   protected void setUp() throws Exception {
     m_aSnip = new SnipImpl("Labeled Snip", "Test Content");
     m_emptyLabels = new Labels();
@@ -55,6 +56,7 @@ public class LabelsTest extends SnipTestSupport {
     super.setUp();
   }
 
+  @Test
   public void testInitLabels() {
     Collection<Label> c = m_emptyLabels.getAll();
     assertTrue(c.isEmpty());
@@ -63,11 +65,13 @@ public class LabelsTest extends SnipTestSupport {
     assertTrue(!c.isEmpty());
   }
 
+  @Test
   public void testGetAll() {
     assertEquals(0, m_emptyLabels.getAll().size());
     assertEquals(m_numberOfLabels, m_filledLabels.getAll().size());
   }
 
+  @Test
   public void testAddLabel() {
     Label label = new DefaultLabel();
     m_emptyLabels.addLabel(label);
@@ -114,6 +118,7 @@ public class LabelsTest extends SnipTestSupport {
     assertTrue(coll.contains(t2));
   }
 
+  @Test
   public void testGetLabels() {
     getLabels(m_emptyLabels, "m_emptyLabels");
     getLabels(m_filledLabels, "m_filledLabels");
@@ -137,9 +142,9 @@ public class LabelsTest extends SnipTestSupport {
     Collection<Label> coll = aLabels.getAll();
     assertEquals(before, coll.size());
 
-    assertTrue(name + ": remove labels", !coll.contains(c1));
-    assertTrue(name + ": remove labels", !coll.contains(c2));
-    assertTrue(name + ": remove labels", !coll.contains(t1));
+    assertTrue(!coll.contains(c1), name + ": remove labels");
+    assertTrue(!coll.contains(c2), name + ": remove labels");
+    assertTrue(!coll.contains(t1), name + ": remove labels");
 
     //assertTrue(false);
   }
@@ -148,7 +153,7 @@ public class LabelsTest extends SnipTestSupport {
     try {
       aLabels.removeLabel("any", "any");
     } catch (Exception ex) {
-      assertTrue(name + ": remove not existing label", false);
+      assertTrue(false, name + ": remove not existing label");
       ex.printStackTrace();
     }
 
@@ -160,16 +165,18 @@ public class LabelsTest extends SnipTestSupport {
     aLabels.removeLabel(c1.getName(), c1.getValue());
 
     Collection<Label> coll = aLabels.getAll();
-    assertEquals(name + ": remove a label", before, coll.size());
+    assertEquals(before, coll.size(), name + ": remove a label");
 
-    assertTrue(name + ": remove right label", !coll.contains(c1));
+    assertTrue(!coll.contains(c1), name + ": remove right label");
   }
 
+  @Test
   public void testRemoveOneLabel() {
     removeOneLabel(m_emptyLabels, "m_emptyLabels");
     removeOneLabel(m_filledLabels, "m_filledLabels");
   }
 
+  @Test
   public void testRemoveLabels() {
     removeLabels(m_emptyLabels, "m_emptyLabels");
     removeLabels(m_filledLabels, "m_filledLabels");

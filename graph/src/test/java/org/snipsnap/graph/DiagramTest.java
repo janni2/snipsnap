@@ -1,6 +1,6 @@
 package org.snipsnap.graph;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 import org.snipsnap.graph.builder.StringDirectedAcyclicGraphBuilder;
 import org.snipsnap.graph.builder.StringTreeBuilder;
 import org.snipsnap.graph.builder.StringUMLBuilder;
@@ -25,18 +25,25 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DiagramTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class DiagramTest {
   private static final String TREE = "(Root[attribute][:color:red](a(b[:url:http://example.org])(c))(d(e)))";
 
+  @Test
   public void testTree() {
     assertEquals("Root[attribute][:color:red] (a (b[:url:http://example.org]) (c)) (d (e))",
         new StringTreeBuilder(TREE).build().getRoot().toString());
   }
 
+  @Test
   public void testCommentInATree() {
     assertEquals("Root (a)", new StringTreeBuilder("(Root<not shown>(a))").build().getRoot().toString());
   }
 
+  @Test
   public void testTreesAreDrawn() throws IOException {
     for (Renderer renderer : List.of(new HorizontalRenderer(), new VerticalRenderer(), new MindMapRenderer(),
         new ExplorerRenderer())) {
@@ -46,16 +53,18 @@ public class DiagramTest extends TestCase {
     }
   }
 
+  @Test
   public void testLinkInATree() {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     new HtmlMapRenderer().render(new StringTreeBuilder(TREE).build(), out, new UrlContext("id", new MindMapRenderer()));
     String map = out.toString();
 
-    assertTrue(map, map.startsWith("<map name=\"id\">"));
-    assertTrue(map, map.contains("href=\"http://example.org\" alt=\"b\""));
-    assertEquals(map, map.indexOf("<area"), map.lastIndexOf("<area"));
+    assertTrue(map.startsWith("<map name=\"id\">"), map);
+    assertTrue(map.contains("href=\"http://example.org\" alt=\"b\""), map);
+    assertEquals(map.indexOf("<area"), map.lastIndexOf("<area"), map);
   }
 
+  @Test
   public void testPlanIsDrawn() throws IOException {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     new DirectedAcyclicGraphRenderer().render(new StringDirectedAcyclicGraphBuilder(
@@ -64,6 +73,7 @@ public class DiagramTest extends TestCase {
     assertDrawn("plan", out);
   }
 
+  @Test
   public void testUml() throws IOException {
     UMLGraph graph = new StringUMLBuilder("((Person[name:String]$a comment\u00a7)(Boss[:extends:Person][has:Person#1..*]))").build();
     assertEquals(new ArrayList<>(List.of("Person", "Boss")), new ArrayList<>(graph.getNodeList().keySet()));
@@ -75,6 +85,7 @@ public class DiagramTest extends TestCase {
     assertDrawn("uml", out);
   }
 
+  @Test
   public void testManyClasses() throws IOException {
     StringBuilder text = new StringBuilder("(");
     for (int i = 1; i <= 12; i++) {
@@ -87,7 +98,7 @@ public class DiagramTest extends TestCase {
 
   private static void assertDrawn(String name, ByteArrayOutputStream out) throws IOException {
     BufferedImage image = ImageIO.read(new ByteArrayInputStream(out.toByteArray()));
-    assertNotNull(name, image);
+    assertNotNull(image, name);
     int white = 0xffffffff;
     int drawn = 0;
     for (int pixel : image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth())) {
@@ -95,6 +106,6 @@ public class DiagramTest extends TestCase {
         drawn++;
       }
     }
-    assertTrue(name + " is empty", drawn > 100);
+    assertTrue(drawn > 100, name + " is empty");
   }
 }

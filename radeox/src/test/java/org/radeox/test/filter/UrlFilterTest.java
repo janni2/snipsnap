@@ -18,31 +18,33 @@
 
 package org.radeox.test.filter;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.radeox.filter.UrlFilter;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class UrlFilterTest extends FilterTestSupport {
 
+  @BeforeEach
   protected void setUp() throws Exception {
     filter = new UrlFilter();
     super.setUp();
   }
 
-  public static Test suite() {
-    return new TestSuite(UrlFilterTest.class);
-  }
-
+  @Test
   public void testHttp() {
     assertEquals("<span class=\"nobr\"><a href=\"http://radeox.org\">&#104;ttp://radeox.org</a></span>",
                  filter.filter("http://radeox.org", context));
   }
 
+  @Test
   public void testHttps() {
     assertEquals("<span class=\"nobr\"><a href=\"https://radeox.org\">&#104;ttps://radeox.org</a></span>",
                  filter.filter("https://radeox.org", context));
   }
 
+  @Test
   public void testFtp() {
     assertEquals("<span class=\"nobr\"><a href=\"ftp://radeox.org\">&#102;tp://radeox.org</a></span>",
                  filter.filter("ftp://radeox.org", context));

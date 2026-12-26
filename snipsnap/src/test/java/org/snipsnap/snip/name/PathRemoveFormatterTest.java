@@ -25,29 +25,30 @@
 
 package org.snipsnap.snip.name;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class PathRemoveFormatterTest extends TestCase {
+public class PathRemoveFormatterTest {
   private NameFormatter formatter;
 
-  public PathRemoveFormatterTest(String name) {
-    super(name);
-  }
-
+  @BeforeEach
   protected void setUp() throws Exception {
-    super.setUp();
     formatter = new PathRemoveFormatter();
   }
 
+  @Test
   public void testNameIsCapitalized() {
-    assertEquals("Path is removed", "test", formatter.format("/path1/path2/test"));
+    assertEquals("test", formatter.format("/path1/path2/test"), "Path is removed");
   }
 
+  @Test
   public void testLastSlashRemoved() {
-    assertEquals("Last slash is removed", "test", formatter.format("test/"));
+    assertEquals("test", formatter.format("test/"), "Last slash is removed");
   }
 
+  @Test
   public void testUsesParent() {
     formatter.setParent( new NameFormatter() {
       public void setParent(NameFormatter parent) {
@@ -57,6 +58,6 @@ public class PathRemoveFormatterTest extends TestCase {
         return "XXX";
       }
     });
-    assertEquals("Parent formatter is used", "XXX", formatter.format("test"));
+    assertEquals("XXX", formatter.format("test"), "Parent formatter is used");
   }
 }

@@ -18,18 +18,12 @@
 
 package org.radeox.test.macro;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class FilePathMacroTest extends MacroTestSupport {
-  public FilePathMacroTest(String name) {
-    super(name);
-  }
-
-  public static Test suite() {
-    return new TestSuite(FilePathMacroTest.class);
-  }
-
+  @Test
   public void testFile() {
     String result = engine.render("{file-path://share}", context);
     assertEquals("&#92;&#92;share", result);

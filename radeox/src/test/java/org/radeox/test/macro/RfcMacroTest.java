@@ -18,20 +18,14 @@
 
 package org.radeox.test.macro;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class RfcMacroTest extends MacroTestSupport {
-  public RfcMacroTest(String name) {
-    super(name);
-  }
-
-  public static Test suite() {
-    return new TestSuite(RfcMacroTest.class);
-  }
-
+  @Test
   public void testRfc() {
     String result = engine.render("{rfc:1}", context);
-    assertEquals("RFC is rendered","<a href=\"http://zvon.org/tmRFC/RFC1/Output/index.html\">RFC1</a>", result);
+    assertEquals("<a href=\"http://zvon.org/tmRFC/RFC1/Output/index.html\">RFC1</a>",result, "RFC is rendered");
   }
 }

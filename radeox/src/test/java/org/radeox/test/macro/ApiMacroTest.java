@@ -18,26 +18,21 @@
 
 package org.radeox.test.macro;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ApiMacroTest extends MacroTestSupport {
-  public ApiMacroTest(String name) {
-    super(name);
-  }
-
-  public static Test suite() {
-    return new TestSuite(ApiMacroTest.class);
-  }
-
+  @Test
   public void testApi() {
     String result = engine.render("{api:java.lang.object}", context);
     assertEquals("<a href=\"http://java.sun.com/j2se/1.4.1/docs/api/java/lang/object.html\">java.lang.object</a>", result);
   }
 
+  @Test
   public void testRuby() {
     String result = engine.render("{api:String@Ruby}", context);
-    assertEquals("Ruby namespace is used","<a href=\"http://www.rubycentral.com/book/ref_c_string.html\">String</a>", result);
+    assertEquals("<a href=\"http://www.rubycentral.com/book/ref_c_string.html\">String</a>",result, "Ruby namespace is used");
   }
 
 }

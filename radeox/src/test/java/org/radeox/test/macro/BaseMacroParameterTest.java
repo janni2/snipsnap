@@ -18,30 +18,25 @@
 
 package org.radeox.test.macro;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.Test;
 import org.radeox.macro.parameter.BaseMacroParameter;
 
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class BaseMacroParameterTest extends MacroTestSupport {
-  public BaseMacroParameterTest(String name) {
-    super(name);
-  }
-
-  public static Test suite() {
-    return new TestSuite(BaseMacroParameterTest.class);
-  }
-
+  @Test
   public void testSplitWithAmpersand() {
     BaseMacroParameter params = new BaseMacroParameter();
     Map<String, String> splitted = params.split("a=A|b=B&C", "|");
-    assertEquals("Split does split with ampersand", "B&C", splitted.get("b"));
+    assertEquals("B&C", splitted.get("b"), "Split does split with ampersand");
   }
 
+  @Test
   public void testSplitWithURL() {
     BaseMacroParameter params = new BaseMacroParameter();
     Map<String, String> splitted = params.split("test|http://foo.com/foo.cgi?test=aaa&test1=bbb", "|");
-    assertEquals("Split does split with URL", "http://foo.com/foo.cgi?test=aaa&test1=bbb", splitted.get("1"));
+    assertEquals("http://foo.com/foo.cgi?test=aaa&test1=bbb", splitted.get("1"), "Split does split with URL");
   }
 }

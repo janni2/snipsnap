@@ -25,47 +25,52 @@
 
 package org.snipsnap.snip;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 
 import java.io.IOException;
 import java.io.StringWriter;
 
-public class ImageTest extends SnipTestSupport {
-  public ImageTest(String name) {
-    super(name);
-  }
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
+public class ImageTest extends SnipTestSupport {
+  @BeforeEach
   protected void setUp() throws Exception {
     super.setUp();
   }
 
+  @Test
   public void testImage() throws IOException {
     StringWriter writer = new StringWriter();
     SnipLink.appendImage(writer, "test", null);
-    assertEquals("Image without alt is rendered",
-        "<img src=\"theme/images/test.png\" alt=\"test\" border=\"0\"/>", writer.toString());
+    assertEquals("<img src=\"theme/images/test.png\" alt=\"test\" border=\"0\"/>",
+        writer.toString(), "Image without alt is rendered");
   }
 
+  @Test
   public void testImageAlt() throws IOException {
     StringWriter writer = new StringWriter();
     SnipLink.appendImage(writer, "test", "alttext");
-    assertEquals("Image with alt is rendered",
-        "<img src=\"theme/images/test.png\" alt=\"alttext\" border=\"0\"/>", writer.toString());
+    assertEquals("<img src=\"theme/images/test.png\" alt=\"alttext\" border=\"0\"/>",
+        writer.toString(), "Image with alt is rendered");
   }
 
+  @Test
   public void testImageAltExtension() throws IOException {
     StringWriter writer = new StringWriter();
     SnipLink.appendImage(writer, "test", "alttext", "jpg");
-    assertEquals("Image with alt and extension is rendered",
-        "<img src=\"theme/images/test.jpg\" alt=\"alttext\" border=\"0\"/>", writer.toString());
+    assertEquals("<img src=\"theme/images/test.jpg\" alt=\"alttext\" border=\"0\"/>",
+        writer.toString(), "Image with alt and extension is rendered");
   }
 
+  @Test
   public void testSnipAttachedImage() throws IOException {
     StringWriter writer = new StringWriter();
     Snip snip = new SnipImpl("test", "test");
     SnipLink.appendImage(writer, snip, "test", "alttext", "jpg", null);
-    assertEquals("Image without position is rendered",
-        "<img src=\"space/test/test.jpg\" alt=\"alttext\" border=\"0\"/>", writer.toString());
+    assertEquals("<img src=\"space/test/test.jpg\" alt=\"alttext\" border=\"0\"/>",
+        writer.toString(), "Image without position is rendered");
   }
 }
