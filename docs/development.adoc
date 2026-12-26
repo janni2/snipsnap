@@ -50,15 +50,15 @@ which belongs to the current thread; `ReadGuard` shows the login if the user may
 
 == Where to find what
 
-There are two Maven modules with the usual directories:
+There are three Maven modules with the usual directories:
 
+* `graph`: draws the diagrams of the macro `{graph}`, link:../graph/README.md[its README] tells where it comes from
 * `radeox`: turns wiki markup into HTML and knows nothing about SnipSnap
 * `snipsnap`: the application
 
 In addition there are:
 
 * `docs`: documents. `./mvnw -Pdocs generate-resources` writes them as HTML and PDF to `target/docs`
-* `repo`: Maven repository with the libraries of 2006 that are not on Maven Central
 * `contrib`: extras that are not part of the application
 
 In `snipsnap/src/main/java`:
@@ -153,6 +153,5 @@ keep all snips in memory
 Only what is needed to log in belongs on the list in `ReadGuard`
 * A new setting needs a constant with getter and setter in `Configuration`, a default in
 `org/snipsnap/config/defaults.conf` and its texts in `i18n/setup.properties` (English) and the translations
-* J2H, graph-snipsnap and XML-RPC are libraries of 2006 without a current version, they come from `repo`
 * The xref:developer-guide.adoc[developer guide] explains rendering, attachments, labels and storages.
 Its examples are in `snipsnap/src/test/java/org/snipsnap/examples`

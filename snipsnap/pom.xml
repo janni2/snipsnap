@@ -19,13 +19,6 @@
     <VERSION>1.0</VERSION>
   </properties>
 
-  <repositories>
-    <repository>
-      <id>bundled</id>
-      <url>file://${project.basedir}/../repo</url>
-    </repository>
-  </repositories>
-
   <dependencies>
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -107,26 +100,15 @@
       <groupId>org.apache.groovy</groupId>
       <artifactId>groovy-templates</artifactId>
     </dependency>
-    <!-- not on Maven Central, served from repo/ -->
     <dependency>
-      <groupId>snipsnap.bundled</groupId>
-      <artifactId>graph-snipsnap</artifactId>
-      <version>2006</version>
-    </dependency>
-    <dependency>
-      <groupId>snipsnap.bundled</groupId>
-      <artifactId>j2h</artifactId>
-      <version>2006</version>
+      <groupId>org.snipsnap</groupId>
+      <artifactId>graph</artifactId>
+      <version>${project.version}</version>
     </dependency>
     <dependency>
       <groupId>org.snipsnap</groupId>
       <artifactId>radeox</artifactId>
       <version>${project.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>snipsnap.bundled</groupId>
-      <artifactId>xmlrpc</artifactId>
-      <version>2006</version>
     </dependency>
 
     <dependency>

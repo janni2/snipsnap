@@ -24,12 +24,12 @@
  */
 package org.snipsnap.net;
 
-import org.apache.xmlrpc.XmlRpcServer;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.config.Globals;
 import org.snipsnap.util.Base64;
 import org.snipsnap.xmlrpc.XmlRpcHandler;
+import org.snipsnap.xmlrpc.XmlRpcServer;
 
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
@@ -38,8 +38,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.util.Iterator;
-import java.util.Collection;
 
 /**
  * XmlRpc handler servlet
@@ -57,13 +55,7 @@ public class XmlRpcServlet extends HttpServlet {
   }
 
   private void initialize() {
-    Collection<XmlRpcHandler> components = Components.findComponents(XmlRpcHandler.class);
-
-    Iterator<XmlRpcHandler> iterator = components.iterator();
-    while (iterator.hasNext()) {
-        XmlRpcHandler handler = iterator.next();
-        xmlrpc.addHandler(handler.getName(), handler);
-    }
+    Components.findComponents(XmlRpcHandler.class).forEach(xmlrpc::addHandler);
     initalized = true;
   }
 
@@ -83,18 +75,14 @@ public class XmlRpcServlet extends HttpServlet {
     }
 
     String auth = request.getHeader("Authorization");
-    String login = "", password = "";
+    String login = null, password = null;
 
-    byte[] result = null;
     if (auth != null) {
       auth = new String(Base64.decode(auth.substring(auth.indexOf(' ') + 1)));
       login = auth.substring(0, auth.indexOf(':'));
       password = auth.substring(auth.indexOf(':') + 1);
-
-      result = xmlrpc.execute(request.getInputStream(), login, password);
-    } else {
-      result = xmlrpc.execute(request.getInputStream());
     }
+    byte[] result = xmlrpc.execute(request.getInputStream(), login, password);
 
     response.setContentType("text/xml");
     response.setContentLength(result.length);

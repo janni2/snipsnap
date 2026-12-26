@@ -14,7 +14,7 @@ Still to do:
 import and export, writing posts with a weblog client
 * One Spring context instead of two, constructor injection instead of `Components.getComponent`
 * Small mistakes of the filters, see the xref:rendering.adoc[limits of the rendering]
-* Replace the libraries of 2006 that are left: XML-RPC, J2H, graph-snipsnap, Mckoi
+* Replace the last library of 2006, the database Mckoi
 * The pages `SnipSnap/config/interwiki`, `apidocs`, `asinservices` and `bookservices` are created by the setup, but
 nothing reads them. Radeox only looks into a directory `conf`
 * Unit tests with JUnit 5

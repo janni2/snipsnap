@@ -122,13 +122,11 @@ for each application instead.
 ## Libraries
 
 - **Spring Boot** with embedded Tomcat: web server; Spring also creates the components and intercepts access to snips
-- **Radeox** (in [`radeox`](radeox/README.md)): renders the wiki syntax; **J2H** and **graph-snipsnap** (from `repo`)
-  draw code and graphs
+- **Radeox** (in [`radeox`](radeox/README.md)): renders the wiki syntax; **Graph** (in [`graph`](graph/README.md)): draws diagrams
 - **Lucene**: full-text search
 - **Spring JDBC** and **HikariCP**: storage in a database; drivers for MySQL, PostgreSQL and the embedded Mckoi are included
 - **dom4j**: import and export; **Rome**: RSS and Atom feeds
 - **Angus Mail**: password reset and posting by mail
-- **Apache XML-RPC** (from `repo`): weblog APIs at `/RPC2`
 - **Groovy**: `.gsp` templates of plugins
 
 ## License
