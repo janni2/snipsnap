@@ -50,6 +50,7 @@ import java.io.IOException;
  */
 public class LoginServlet extends HttpServlet {
   private final static String ERR_PASSWORD = "";
+  private final static int TOO_MANY_REQUESTS = 429;
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
@@ -70,7 +71,8 @@ public class LoginServlet extends HttpServlet {
     String referer = sanitize(request.getParameter("referer"));
 
     if (request.getParameter("cancel") == null) {
-      org.snipsnap.api.user.User user = ((AuthenticationService) Components.getComponent(AuthenticationService.class)).authenticate(login, password);
+      AuthenticationService authentication = (AuthenticationService) Components.getComponent(AuthenticationService.class);
+      org.snipsnap.api.user.User user = authentication.authenticate(login, password);
       if (Application.getCurrentUsers().contains(user)) {
         Application.getCurrentUsers().remove(user);
       }
@@ -80,6 +82,10 @@ public class LoginServlet extends HttpServlet {
         request.setAttribute("tmpLogin", login);
         request.setAttribute("referer", referer);
         request.setAttribute("error", ERR_PASSWORD);
+        if (authentication.isBlocked(login)) {
+          request.setAttribute("blocked", Boolean.TRUE);
+          response.setStatus(TOO_MANY_REQUESTS);
+        }
         RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/login.jsp");
         dispatcher.forward(request, response);
         return;

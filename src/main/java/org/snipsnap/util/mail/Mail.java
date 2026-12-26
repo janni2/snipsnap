@@ -35,8 +35,6 @@ import jakarta.mail.internet.MimeBodyPart;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.mail.internet.MimeMultipart;
 import java.net.InetAddress;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -101,16 +99,24 @@ public class Mail {
     recipientList.add(recipient);
     //@TODO get admin mail / host
     Configuration configuration = org.snipsnap.api.app.Application.get().getConfiguration();
-    String sender = configuration.getMailDomain();
-    if (null == sender) {
-      sender = configuration.getUrl();
-      try {
-        sender = new URL(sender).getHost();
-      } catch (MalformedURLException e) {
-        sender = "this-is-a-bug.org";
+    sendMail("do-not-reply@" + getSenderDomain(configuration), recipientList, subject, content);
+  }
+
+  /**
+   * Never uses the address of the request: mails that cannot be delivered return to the
+   * sender, somebody could send a request with the name of an own server to get them.
+   */
+  static String getSenderDomain(Configuration configuration) {
+    for (String domain : new String[]{configuration.getMailDomain(), configuration.getRealHost()}) {
+      if (domain != null && !domain.isEmpty()) {
+        return domain;
       }
     }
-    sendMail("do-not-reply@" + sender, recipientList, subject, content);
+    try {
+      return InetAddress.getLocalHost().getHostName();
+    } catch (UnknownHostException e) {
+      return "localhost";
+    }
   }
 
   public void sendMail(String sender, Collection recipientList, String subject, String content) {

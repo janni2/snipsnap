@@ -197,6 +197,18 @@ anon -o /dev/null -F login=../evil -F email= -F password=evil123 -F password2=ev
 hasnt "file names cannot be registered as user" "$(anon -F login=../evil -F password=evil123 \
   -L "$BASE/exec/authenticate")" "logoff=true"
 
+# --- guessing passwords -----------------------------------------------------
+for i in 1 2 3 4; do anon -o /dev/null -F login=reader -F password=guess$i "$BASE/exec/authenticate"; done
+has "some wrong passwords are possible" "$(status anon -F login=reader -F password=guess4 "$BASE/exec/authenticate")" 200
+has "guessing passwords is refused" "$(status anon -F login=reader -F password=guess5 "$BASE/exec/authenticate")" 429
+has "guessing is refused with the right password" "$(status anon -F login=reader -F password=reader123 "$BASE/exec/authenticate")" 429
+has "the login page tells to wait" "$(anon -F login=READER -F password=reader123 "$BASE/exec/authenticate")" "Too many wrong passwords"
+has "guessing is refused for XML-RPC" "$(rpc -d '<methodCall><methodName>snipSnap.authenticateUser</methodName><params><param><value>reader</value></param><param><value>reader123</value></param></params></methodCall>')" "<boolean>0<"
+has "other users can still log in" "$(curl -s -m 30 -o /dev/null -w '%{http_code}' -F login=admin -F password=smoke123 "$BASE/exec/authenticate")" 302
+has "forgotten password: a key can be entered" "$(anon "$BASE/exec/changepass.jsp")" '<input id="key" name="key" type="text"'
+has "forgotten password: the answer does not tell who exists" "$(anon -d login=nobody "$BASE/exec/mailkey")" "Check your inbox"
+has "forgotten password: a wrong key is refused" "$(anon -d key=wrong -d password=evil123 -d password2=evil123 "$BASE/exec/changepass")" "tampered"
+
 # --- restart ----------------------------------------------------------------
 has "login cookie is not readable by scripts" "$(grep SnipSnapUser $JAR)" "#HttpOnly_"
 if [ -d /ctl ]; then

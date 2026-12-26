@@ -49,6 +49,7 @@ import java.util.Map;
 public class Application {
   public final static String OID = "_applicationOid";
   public final static String URL = "_url";
+  public final static String REMOTE_ADDRESS = "_remoteAddress";
 
   private static ApplicationAwareMap currentUsers =
     new ApplicationAwareMap(HashMap.class, HashMap.class);

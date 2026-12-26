@@ -13,7 +13,7 @@
  <div class="snip-content">
    <%-- display error message --%>
    <c:if test="${error != null}">
-    <div class="error"><fmt:message key="login.error"/></div>
+    <div class="error"><fmt:message key="${blocked ? 'login.error.blocked' : 'login.error'}"/></div>
     <div><b><fmt:message key="login.password.forgot"/> <a href="exec/forgot.jsp?login=<c:out value='${tmpLogin}'/>"><fmt:message key="login.password.reset"/></a></b></div>
     <c:if test="${app.configuration.allowRegister}">
       <div><b><fmt:message key="login.not.registered"/> <a href="exec/register.jsp?login=<c:out value='${tmpLogin}'/>"><fmt:message key="login.register.now"/></a></b></div>

@@ -49,8 +49,7 @@ import java.io.IOException;
  * @version $Id$
  */
 public class MailPasswordKeyServlet extends HttpServlet {
-  private final static String CHECK_INBOX = "Check your inbox. You should receive an email with"
-                                             + " instructions soon if you registered with an Email.";
+  private final static String CHECK_INBOX = "login.forgot.sent";
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
@@ -75,11 +74,7 @@ public class MailPasswordKeyServlet extends HttpServlet {
       String receiver = user.getEmail();
       if (receiver != null && receiver.length() > 0) {
         String subject = "Forgotten password";
-        String url = configuration.getUrl("/exec/changepass.jsp?key=" + key);
-        String content = "To change your password go to <a href=\"" + url +
-          "\">" + url + "</a>";
-
-        Mail.getInstance().sendMail(receiver, subject, content);
+        Mail.getInstance().sendMail(receiver, subject, getContent(configuration, key));
       } else {
         request.setAttribute("error", CHECK_INBOX);
         RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/forgot.jsp");
@@ -96,5 +91,20 @@ public class MailPasswordKeyServlet extends HttpServlet {
     request.setAttribute("error", CHECK_INBOX);
     RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/forgot.jsp");
     dispatcher.forward(request, response);
+  }
+
+  /**
+   * An address that was detected comes from the request, somebody else could have sent it
+   * with the name of an own server to get the key. The mail only has a link if the
+   * address is configured.
+   */
+  static String getContent(Configuration configuration, String key) {
+    String host = configuration.getRealHost();
+    if ("true".equals(configuration.getRealAutodetect()) || host == null || host.isEmpty()) {
+      return "To change your password open the page \"Reset Password\" of your SnipSnap, choose"
+        + " \"I have already received a key\" and enter this key within an hour:<br><br>" + key;
+    }
+    String url = configuration.getUrl("/exec/changepass.jsp?key=" + key);
+    return "To change your password go to <a href=\"" + url + "\">" + url + "</a> within an hour.";
   }
 }

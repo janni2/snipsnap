@@ -29,7 +29,7 @@ public class PasswordTest extends TestCase {
 
   public void testLegacyHashIsReplacedOnLogin() {
     user.setPasswdHash(LEGACY);
-    DefaultAuthenticationService service = new DefaultAuthenticationService(storage);
+    DefaultAuthenticationService service = new DefaultAuthenticationService(storage, new LoginThrottle());
     assertNull(service.authenticate("Alice", "wrong"));
     assertEquals(LEGACY, user.getPasswd());
     assertNotNull(service.authenticate("Alice", "secret"));
@@ -39,21 +39,21 @@ public class PasswordTest extends TestCase {
 
   public void testHashIsNoPassword() {
     user.setPasswdHash(LEGACY);
-    assertNull(new DefaultAuthenticationService(storage).authenticate("Alice", LEGACY));
+    assertNull(new DefaultAuthenticationService(storage, new LoginThrottle()).authenticate("Alice", LEGACY));
   }
 
   public void testLongPasswordIsHashed() {
     String password = "a password with more than thirty characters";
     user.setPasswd(password);
     assertFalse(password.equals(user.getPasswd()));
-    assertNotNull(new DefaultAuthenticationService(storage).authenticate("Alice", password));
+    assertNotNull(new DefaultAuthenticationService(storage, new LoginThrottle()).authenticate("Alice", password));
   }
 
   public void testEmptyPasswordNeverMatches() {
     user.setPasswd("");
-    assertNull(new DefaultAuthenticationService(storage).authenticate("Alice", ""));
-    assertNull(new DefaultAuthenticationService(storage).authenticate("Alice", null));
-    assertNull(new DefaultAuthenticationService(storage).authenticate(null, null));
+    assertNull(new DefaultAuthenticationService(storage, new LoginThrottle()).authenticate("Alice", ""));
+    assertNull(new DefaultAuthenticationService(storage, new LoginThrottle()).authenticate("Alice", null));
+    assertNull(new DefaultAuthenticationService(storage, new LoginThrottle()).authenticate(null, null));
   }
 
   public void testResetKeyWorksOnce() {
@@ -66,5 +66,15 @@ public class PasswordTest extends TestCase {
     assertTrue(PasswordHash.matches("new", user.getPasswd()));
     assertNull(service.changePassWord(key, "again"));
     assertEquals(1, stored);
+  }
+
+  public void testGuessingIsRefused() {
+    DefaultAuthenticationService service = new DefaultAuthenticationService(storage, new LoginThrottle());
+    for (int i = 0; i < LoginThrottle.LIMIT; i++) {
+      assertFalse(service.isBlocked("Alice"));
+      assertNull(service.authenticate("Alice", "guess" + i));
+    }
+    assertTrue(service.isBlocked("Alice"));
+    assertNull("right password", service.authenticate("Alice", "secret"));
   }
 }

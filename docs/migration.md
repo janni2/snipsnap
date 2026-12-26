@@ -19,8 +19,8 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 | Feeds, RDF | Rome 0.5, Jena | Rome 2, written directly |
 | Database | DBCP, own JDBC code in a closed JAR | HikariCP, Spring JDBC |
 | Passwords | SHA-1 | PBKDF2 with salt |
-| Unit tests | never started, `junit.jar` was missing | 68 |
-| Tests over HTTP | none | 142 checks, with files and with a database |
+| Unit tests | never started, `junit.jar` was missing | 80 |
+| Tests over HTTP | none | 151 checks, with files and with a database |
 
 ## The rule: every step works
 
@@ -65,6 +65,8 @@ followed from that:
 - **The feeds did not work** at the address that every page announced
 - **Everybody was an administrator** at the XML-RPC port: it accepted any password
 - **Mckoi knows no `ESCAPE` in `LIKE`.** The tests with H2 were green, the bundled database failed
+- **A forged request could steal a password reset.** The link and even the sender of the
+  mail were taken from the request. Only a test that really sent a mail showed the sender
 - **The first pages after a start** could be wrong if they were requested at the same time.
   Only a test with parallel requests showed it
 - **GraalVM is different.** Tomcat evaluates expressions in JSPs in its own way there, and

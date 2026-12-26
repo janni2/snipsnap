@@ -33,5 +33,11 @@ public interface AuthenticationService {
 
   public User authenticate(String login, String passwd);
   public User authenticate(String login);
+
+  /** Are logins with this name refused for a while, because of too many wrong passwords? */
+  default boolean isBlocked(String login) {
+    return false;
+  }
+
   public boolean isAuthenticated(org.snipsnap.api.user.User user);
 }

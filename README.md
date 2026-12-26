@@ -103,6 +103,17 @@ The separate installer, the administration port 8574, its command line client
 and several web applications in one server no longer exist. Start one process
 for each application instead.
 
+### On the internet
+
+- Run it behind a proxy that offers HTTPS
+- Switch off "Autodetect URL" under Setup, Proxy Server and enter the address. Only then
+  the mail for a forgotten password contains a link, otherwise it only has a key to enter:
+  a detected address could be forged
+- After 5 wrong passwords for a user from the same address, further logins are refused for
+  30 seconds and longer, at most 15 minutes. Behind a proxy all requests seem to have the same
+  address, so anybody can block the login of a user for that time. With
+  `server.forward-headers-strategy=native` SnipSnap uses the address the proxy reports
+
 ## Libraries
 
 - **Spring Boot** with embedded Tomcat: web server; Spring also creates the components and intercepts access to snips

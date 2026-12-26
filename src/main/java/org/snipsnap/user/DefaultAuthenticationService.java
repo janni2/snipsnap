@@ -1,7 +1,10 @@
 package org.snipsnap.user;
 
+import org.snipsnap.api.app.Application;
 import org.snipsnap.api.storage.UserStorage;
 import org.snipsnap.api.user.User;
+
+import java.util.Locale;
 
 /*
  * This file is part of "SnipSnap Wiki/Weblog".
@@ -30,9 +33,11 @@ import org.snipsnap.api.user.User;
 
 public class DefaultAuthenticationService implements AuthenticationService {
   private UserStorage storage;
+  private final LoginThrottle throttle;
 
-  public DefaultAuthenticationService(UserStorage storage) {
+  public DefaultAuthenticationService(UserStorage storage, LoginThrottle throttle) {
     this.storage = storage;
+    this.throttle = throttle;
   }
 
   public org.snipsnap.api.user.User authenticate(String login, String passwd) {
@@ -40,6 +45,11 @@ public class DefaultAuthenticationService implements AuthenticationService {
       return null;
     }
     User user = storage.storageLoad(login);
+    String name = getName(login, user);
+    String address = getAddress();
+    if (!throttle.start(name, address)) {
+      return null;
+    }
 
     //@TODO split authenticate and lastLogin
     if (null != user && PasswordHash.matches(passwd, user.getPasswd())) {
@@ -48,10 +58,25 @@ public class DefaultAuthenticationService implements AuthenticationService {
       }
       user.lastLogin();
       storage.storageStore(user);
+      throttle.succeeded(name, address);
       return user;
     } else {
+      throttle.failed(name, address, passwd);
       return null;
     }
+  }
+
+  public boolean isBlocked(String login) {
+    return login != null && throttle.isBlocked(getName(login, storage.storageLoad(login)), getAddress());
+  }
+
+  /** A database may find the same user with different spellings. */
+  private static String getName(String login, User user) {
+    return (user != null ? user.getLogin() : login).toLowerCase(Locale.ROOT);
+  }
+
+  private static String getAddress() {
+    return (String) Application.get().getObject(Application.REMOTE_ADDRESS);
   }
 
   /** Used for password-less login, i.e. X509Certificate

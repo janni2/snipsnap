@@ -214,6 +214,7 @@ public class InitFilter implements Filter {
 
     HttpSession session = request.getSession();
     org.snipsnap.api.app.Application app = org.snipsnap.api.app.Application.forceGet();
+    app.storeObject(org.snipsnap.api.app.Application.REMOTE_ADDRESS, request.getRemoteAddr());
     ConfigurationManager configManager = ConfigurationManager.getInstance();
     ApplicationManager appManager = null;
 

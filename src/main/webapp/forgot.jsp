@@ -12,7 +12,7 @@
  <p/><fmt:message key="login.forgot.text"/><p/>
  <%-- display error message --%>
  <c:if test="${error != null}">
-  <div class="error"><c:out value="${error}"/><p/></div>
+  <div class="error"><fmt:message key="${error}"/><p/></div>
  </c:if>
  <div class="snip-content">
   <form class="form" method="post" action="exec/mailkey">
@@ -25,5 +25,6 @@
     </td></tr>
    </table>
   </form>
+  <p><a href="exec/changepass.jsp"><fmt:message key="login.forgot.enter.key"/></a></p>
  </div>
 </div>

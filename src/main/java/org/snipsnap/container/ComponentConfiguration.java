@@ -45,6 +45,7 @@ import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.user.DefaultAuthenticationService;
 import org.snipsnap.user.DefaultPermissionManager;
 import org.snipsnap.user.DefaultUserManager;
+import org.snipsnap.user.LoginThrottle;
 import org.snipsnap.user.PasswordService;
 import org.snipsnap.user.PermissionManager;
 import org.snipsnap.user.UserManager;
@@ -71,7 +72,7 @@ import org.snipsnap.api.storage.SnipStorage;
 @Configuration(proxyBeanMethods = false)
 @Import({
   DefaultPermissionManager.class, DefaultAccessController.class, DefaultUserManager.class,
-  DefaultAuthenticationService.class, PasswordService.class, DefaultSessionService.class,
+  LoginThrottle.class, DefaultAuthenticationService.class, PasswordService.class, DefaultSessionService.class,
   FileAttachmentStorage.class, PlainTextRenderEngine.class, LuceneIndexerService.class,
   SearchService.class, BloggerHandler.class, MetaWeblogHandler.class, WeblogsPingHandler.class,
   GeneratorHandler.class, WeblogHandler.class, SnipSnapHandler.class, MessageService.class,
