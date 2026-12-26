@@ -126,6 +126,7 @@ public class WebConfiguration {
     return factory -> {
       factory.addErrorPages(new ErrorPage(HttpStatus.INTERNAL_SERVER_ERROR, "/error.jsp"));
       factory.addContextCustomizers(context -> context.addWelcomeFile("index.jsp"));
+      factory.addContextCustomizers(UnpackedWar::use);
     };
   }
 
