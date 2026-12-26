@@ -66,7 +66,6 @@ public class Application {
   private Map<String, Object> objectStore = new HashMap<>();
   private User user;
   private Configuration config;
-  // TODO use private NotificationService notification;
   private Map<String, Object> params;
 
   public static Application get() {

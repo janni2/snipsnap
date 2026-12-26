@@ -36,28 +36,12 @@
         <c:if test="${newconfig.permWeblogsPing == 'allow'}">checked="checked"</c:if>>
     </td>
   </tr>
-    <tr>
-    <td><fmt:message key="config.app.perm.notification.text"/></td>
-    <td>
-      <fmt:message key="config.app.perm.notification"/><br/>
-      <input type="checkbox" name="app.perm.notification" value="allow"
-        <c:if test="${newconfig.permNotification == 'allow'}">checked="checked"</c:if>>
-    </td>
-  </tr>
   <tr>
     <td><fmt:message key="config.app.perm.externalImages.text"/></td>
     <td>
       <fmt:message key="config.app.perm.externalImages"/><br/>
       <input type="checkbox" name="app.perm.externalImages" value="allow"
         <c:if test="${newconfig.permExternalImages == 'allow'}">checked="checked"</c:if>>
-    </td>
-  </tr>
-    <tr>
-    <td><fmt:message key="config.app.perm.multiplePosts.text"/></td>
-    <td>
-      <fmt:message key="config.app.perm.multiplePosts"/><br/>
-      <input disabled="disabled" type="checkbox" name="app.perm.multiplePosts" value="allow"
-        <c:if test="${newconfig.permMultiplePosts == 'allow'}">checked="checked"</c:if>>
     </td>
   </tr>
 </table>

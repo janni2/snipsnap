@@ -40,11 +40,7 @@ import java.io.File;
  */
 public interface Configuration extends Globals {
   public final static String SNIPSNAP_CONFIG = "SnipSnap/config";
-  public final static String SNIPSNAP_CONFIG_API = "SnipSnap/config/apidocs";
-  public final static String SNIPSNAP_CONFIG_WIKI = "SnipSnap/config/interwiki";
   public final static String SNIPSNAP_CONFIG_PING = "SnipSnap/config/weblogsping";
-  public final static String SNIPSNAP_CONFIG_ASIN = "SnipSnap/config/asinservices";
-  public final static String SNIPSNAP_CONFIG_BOOK = "SnipSnap/config/bookservices";
   public final static String SNIPSNAP_CONFIG_ROBOTS = "SnipSnap/config/robots";
   public final static String SNIPSNAP_CONFIG_ROBOTS_TXT = "SnipSnap/config/robots.txt";
   public final static String SNIPSNAP_THEMES = "SnipSnap/themes";
@@ -153,12 +149,6 @@ public interface Configuration extends Globals {
   public final static String APP_PERM_EXTERNALIMAGES = "app.perm.externalImages";
   public String getPermExternalImages();
   public String setPermExternalImages(String value);
-  public final static String APP_PERM_MULTIPLEPOSTS = "app.perm.multiplePosts";
-  public String getPermMultiplePosts();
-  public String setPermMultiplePosts(String value);
-  public final static String APP_PERM_NOTIFICATION = "app.perm.notification";
-  public String getPermNotification();
-  public String setPermNotification(String value);
   public final static String APP_PERM_READ = "app.perm.read";
   public String getPermRead();
   public String setPermRead(String value);

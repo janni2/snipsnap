@@ -79,30 +79,8 @@ public class BlogImpl implements Blog {
 
   public Snip post(String content, Date date) {
     String snipName = name + "/" + SnipUtil.toName(date);
-    Snip snip = null;
-
-    // Should several posts per day be one snip or
-    // several snips?
-    int max = findMaxPost(snipName);
-    if (true) { // Application.get().getConfiguration().allow(Configuration.APP_PERM_MULTIPLEPOSTS)) {
-      // if (space.exists(snipName)) {
-      // }
-      // how many children do exist?
-      // get the highest count
-      // e.g. start/2003-05-06
-      snip = snip = space.create(snipName + "/" + (max + 1), content);
-    } else {
-      // there was a post with a least /1 then add to that post
-      if (max != 0) {
-        snipName = snipName + "/" + max;
-      }
-      if (space.exists(snipName)) {
-        snip = space.load(snipName);
-        snip.setContent(content + "\n\n" + snip.getContent());
-      } else {
-        snip = space.create(snipName, content);
-      }
-    }
+    // every post is a snip of its own: start/2003-05-06/1, start/2003-05-06/2 ...
+    Snip snip = space.create(snipName + "/" + (findMaxPost(snipName) + 1), content);
 
     //snip.setParent(weblog);
     snip.addPermission(Permissions.EDIT_SNIP, Roles.OWNER);

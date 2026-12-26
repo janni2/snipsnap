@@ -87,11 +87,9 @@ public class InitializeDatabase {
 
       createAdministrator(config);
 
-      // disable notifications and pings before loading snips and posting
+      // disable pings before loading snips and posting
       String ping = config.get(Configuration.APP_PERM_WEBLOGSPING);
-      String notify = config.get(Configuration.APP_PERM_NOTIFICATION);
       config.set(Configuration.APP_PERM_WEBLOGSPING, "deny");
-      config.set(Configuration.APP_PERM_NOTIFICATION, "deny");
 
       // load defaults
       InputStream data = getLocalizedResource("i18n.snipsnap", "snip", config.getLocale());
@@ -100,13 +98,9 @@ public class InitializeDatabase {
 
       message("loading defaults into configuration space");
       // load other configurations
-      createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_API, "/defaults/apidocs.txt", space);
-      createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_ASIN, "/defaults/asinservices.txt", space);
-      createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_BOOK, "/defaults/bookservices.txt", space);
       createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_PING, "/defaults/weblogsping.txt", space);
       createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_ROBOTS, "/defaults/robotdetect.txt", space);
       createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_ROBOTS_TXT, "/defaults/robots.txt", space);
-      createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_WIKI, "/defaults/intermap.txt", space);
 
       Map<String, Object> themeFiles = ThemeHelper.getThemeDocuments(config, ThemeHelper.FILES);
       XMLSnipImport.load(new FileInputStream((File) themeFiles.get(config.getTheme())),
@@ -115,7 +109,6 @@ public class InitializeDatabase {
       postFirstBlog(config, space);
 
       config.set(Configuration.APP_PERM_WEBLOGSPING, ping);
-      config.set(Configuration.APP_PERM_NOTIFICATION, notify);
 
       ConfigurationManager configManager = ConfigurationManager.getInstance();
       configManager.addConfiguration(appOid, config);

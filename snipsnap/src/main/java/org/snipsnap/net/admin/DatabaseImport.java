@@ -151,11 +151,9 @@ public class DatabaseImport implements SetupHandler {
 
       Configuration config = Application.get().getConfiguration();
 
-      LOG.info("Disabling weblogs ping and jabber notification ...");
+      LOG.info("Disabling weblogs ping ...");
       String ping = config.get(Configuration.APP_PERM_WEBLOGSPING);
-      String noty = config.get(Configuration.APP_PERM_NOTIFICATION);
       config.set(Configuration.APP_PERM_WEBLOGSPING, "deny");
-      config.set(Configuration.APP_PERM_NOTIFICATION, "deny");
 
       status = XMLSnipImport.getStatus();
 
@@ -167,9 +165,8 @@ public class DatabaseImport implements SetupHandler {
         errors.put("message", "import.failed");
       }
 
-      LOG.info("Resetting weblogs ping and jabber notification to config settings ...");
+      LOG.info("Resetting weblogs ping to config settings ...");
       config.set(Configuration.APP_PERM_WEBLOGSPING, ping);
-      config.set(Configuration.APP_PERM_NOTIFICATION, noty);
     }
   }
 }
