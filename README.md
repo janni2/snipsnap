@@ -1,33 +1,139 @@
-SnipSnap 
-Copyright (c) 2000-2006 Fraunhofer Gesellschaft
-Fraunhofer Institute for Computer Architecture and Software Technology
-All Rights Reserved. See License Agreement for terms and conditions of use.
-Responsible Authors: Stephan J. Schmidt, Matthias L. Jugel.
+# SnipSnap
 
-SnipSnap is a personal content management system in a box.
-It is available under the terms and conditions of the GNU
-General Public License (see license.txt).
+A project memory for small software teams: a weblog and a wiki that share the
+same pages, links and search. Written in Java from 2002 to 2006 at Fraunhofer
+FIRST, now running on Java 21 and Spring Boot.
 
-The latest version is always available here:
+| | |
+|---|---|
+| [Quickstart](#quickstart-with-docker) | Try it out with Docker |
+| [docs/development.adoc](docs/development.adoc) | Start here to change the code |
+| [docs/developer-guide.adoc](docs/developer-guide.adoc) | How it works inside: macros, filters, storages |
+| [docs/migration.adoc](docs/migration.adoc) | How it got from 2006 to Spring Boot |
+| [docs/roadmap.adoc](docs/roadmap.adoc) | What is being done and ideas for later |
+| [CHANGELOG.md](CHANGELOG.md) | What changed, since 2002 |
 
-	http://snipsnap.org/
+## The idea
 
-Installation instructions can be found here:
+### Where it comes from
 
-	http://snipsnap.org/space/install
+Stephan J. Schmidt and Matthias L. Jugel wrote SnipSnap from 2002 to 2006 at
+Fraunhofer FIRST in Berlin. It has its roots in knowledge management and was
+meant for research projects on how knowledge based technologies help in
+software development ([The Radeox Wiki Render Engine, WikiSym 2006](https://opensym.cs.fau.de/ws2006/proceedings/p33.pdf)).
 
-Enjoy your SnipSnap!
+In 2004 Stephan J. Schmidt [argued in a talk](https://www.yetanotherblog.com/2004/07/05/more-from-vienna/)
+that knowledge management fails when tools and processes are prescribed from
+above. His alternative grows from below: everybody in the team writes a weblog,
+and the wiki holds what turns out to be structured knowledge.
 
------------------------------------------------------------------------
+The code still shows this idea. Pages can be labelled as Person, Technology,
+Meeting, Book, Process or Summary, and there are macros for source code, API
+links, UML and mind maps.
 
-### Build & Run ('as is')
+### How it is meant to work
 
-- docker build -t snipsnap .
-- docker run -p 8668:8668 snipsnap
+This is our reading of the paper, the talk and the code:
 
-The server ideally started and shows a weired adress like
-http://9e897a7bdf64:8668/install/76f8b
-change to
-http://localhost:8668/install/76f8b
+1. **Write down**: a short weblog post, without thinking about where it belongs
+2. **Condense**: what stays important becomes a wiki page with links, a type and labels
+3. **Find again**: search, backlinks, labels and graphs
+4. **Notice**: feeds tell the team what is new
 
-![Screenshot](/screenshot.png?raw=true "Screenshot")
+### Where it is going
+
+This project tries out the original idea on a current technical basis. It is an
+experiment, not a product. For now it is only about modernization and fixing bugs,
+new functions come later. Every step has to leave a version that works. The
+[roadmap](docs/roadmap.adoc) has the details.
+
+One question is open: how does the idea change with AI? Condensing notes into
+linked pages is the work teams never found time for, and a machine could now
+help with it. What matters more then is what is true, what is still valid and
+why something was decided. Pages with an author and a history are a good start
+for that.
+
+## Quickstart with Docker
+
+For trying it out on your own computer:
+
+1. `docker compose up --build`
+2. Open http://localhost:8668/admin/configure?key=local
+3. Choose "File System Storage", create your administrator and choose "Intranet" as
+   usage. A public site tells weblog services on the internet about new posts
+4. Finish the installation, log in and write your first post
+
+Only your own computer can reach it. The content survives a restart.
+`docker compose down` stops SnipSnap, `docker compose down -v` also **deletes the
+content**.
+
+To change the code, read [Getting started as a developer](docs/development.adoc).
+
+## Build and run without Docker
+
+With a JDK (21 or later); on Windows use `.\mvnw` instead of `./mvnw`:
+
+- `./mvnw package` builds `target/snipsnap.war` and runs the unit tests
+- `java -jar target/snipsnap.war` starts it at http://localhost:8668
+
+The first start prints an address with an installation key. Open it to choose
+the storage and to create the administrator.
+
+## Configuration
+
+SnipSnap is a Spring Boot application. Options can be given as arguments
+(`--server.port=80`) or environment variables (`SERVER_PORT=80`):
+
+- `server.port`: 8668 by default
+- `snipsnap.home`: directory for configuration and content, `data` by default
+- `snipsnap.install-key`: the installation key, random by default. XML-RPC accepts it as the password of an
+  administrator, so keep it secret on a public site
+- `logging.level.org.snipsnap`: `info` by default, `debug` tells more. `logging.file.name` writes the log to a file
+
+Who can read is decided during the installation. On an intranet and in a closed
+community only users who are logged in can read, feed readers send the login with
+HTTP Basic authentication. An intranet still lets everybody register. Both can be
+changed later under Setup, Permissions. Existing installations stay readable for
+everybody until "Reading without Login" is switched off there.
+
+To continue with the content of an older version, make a backup and set
+`snipsnap.home` to its `WEB-INF` directory, for example
+`applications/_8668_/webapp/WEB-INF`. The search index is built again.
+
+The separate installer, the administration port 8574, its command line client
+and several web applications in one server no longer exist. Start one process
+for each application instead.
+
+### On the internet
+
+- Run it behind a proxy that offers HTTPS
+- Switch off "Autodetect URL" under Setup, Proxy Server and enter the address. Only then
+  the mail for a forgotten password contains a link, otherwise it only has a key to enter:
+  a detected address could be forged
+- After 5 wrong passwords for a user from the same address, further logins are refused for
+  30 seconds and longer, at most 15 minutes. Behind a proxy all requests seem to have the same
+  address, so anybody can block the login of a user for that time. With
+  `server.forward-headers-strategy=native` SnipSnap uses the address the proxy reports
+
+## Libraries
+
+- **Spring Boot** with embedded Tomcat: web server; Spring also creates the components and intercepts access to snips
+- **Radeox** (from `repo`): renders the wiki syntax; **J2H** and **graph-snipsnap** draw code and graphs
+- **Lucene**: full-text search
+- **Spring JDBC** and **HikariCP**: storage in a database; drivers for MySQL, PostgreSQL and the embedded Mckoi are included
+- **dom4j**: import and export; **Rome**: RSS and Atom feeds
+- **Angus Mail**: password reset and posting by mail
+- **Apache XML-RPC** (from `repo`): weblog APIs at `/RPC2`
+- **Groovy**: `.gsp` templates of plugins
+
+## License
+
+Copyright (c) 2000-2006 Fraunhofer Gesellschaft, Fraunhofer Institute for Computer
+Architecture and Software Technology. Responsible authors: Stephan J. Schmidt and
+Matthias L. Jugel.
+
+In 2026 SnipSnap got a major update by janni2 together with
+[Claude](https://claude.com/claude-code), see [how it was modernized](docs/migration.adoc).
+
+SnipSnap is available under the terms and conditions of the GNU General Public
+License, see [LICENSE](LICENSE).

@@ -1,0 +1,159 @@
+/*
+ * This file is part of "SnipSnap Wiki/Weblog".
+ *
+ * Copyright (c) 2002 Stephan J. Schmidt, Matthias L. Jugel
+ * All Rights Reserved.
+ *
+ * Please visit http://snipsnap.org/ for updates and contact.
+ *
+ * --LICENSE NOTICE--
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+ * --LICENSE NOTICE--
+ */
+
+package org.snipsnap.util.mail;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
+
+import jakarta.mail.*;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeBodyPart;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMultipart;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.Properties;
+
+/**
+ * Mail manager to send and receive mail
+ *
+ * @author Stephan J. Schmidt
+ * @version $Id$
+ */
+
+public class Mail {
+  private static final Logger LOG = LoggerFactory.getLogger(Mail.class);
+
+  public static Mail instance;
+
+  public static synchronized Mail getInstance() {
+    if (null == instance) {
+      instance = new Mail();
+    }
+    return instance;
+  }
+
+  private Session session;
+
+  public Mail() {
+    Properties props = new Properties();
+    Configuration config = Application.get().getConfiguration();
+    String mailhost = config.getMailHost();
+    InetAddress addr = null;
+    try {
+      addr = InetAddress.getByName(mailhost);
+    } catch (UnknownHostException e) {
+      LOG.debug("'{}': unknown host address", mailhost);
+      try {
+        addr = InetAddress.getByName("mailhost");
+      } catch (UnknownHostException e1) {
+        try {
+          addr = InetAddress.getByName("mail");
+        } catch (UnknownHostException e2) {
+          LOG.debug("unable to detect mail host automatically, please configure by hand");
+        }
+      }
+    }
+
+    if (null != mailhost) {
+      props.put("mail.smtp.host", addr.getHostName());
+      session = Session.getDefaultInstance(props, null);
+      // session.setDebug(true);          // Verbose!
+    }
+  }
+
+
+  public void sendMail(String sender, String recipient, String subject, String content) {
+    Collection<String> recientList = new ArrayList<>();
+    recientList.add(recipient);
+    sendMail(sender, recientList, subject, content);
+  }
+
+  public void sendMail(String recipient, String subject, String content) {
+    Collection<String> recipientList = new ArrayList<>();
+    recipientList.add(recipient);
+    //@TODO get admin mail / host
+    Configuration configuration = Application.get().getConfiguration();
+    sendMail("do-not-reply@" + getSenderDomain(configuration), recipientList, subject, content);
+  }
+
+  /**
+   * Never uses the address of the request: mails that cannot be delivered return to the
+   * sender, somebody could send a request with the name of an own server to get them.
+   */
+  static String getSenderDomain(Configuration configuration) {
+    for (String domain : new String[]{configuration.getMailDomain(), configuration.getRealHost()}) {
+      if (domain != null && !domain.isEmpty()) {
+        return domain;
+      }
+    }
+    try {
+      return InetAddress.getLocalHost().getHostName();
+    } catch (UnknownHostException e) {
+      return "localhost";
+    }
+  }
+
+  public void sendMail(String sender, Collection<String> recipientList, String subject, String content) {
+    try {
+      Message mesg = new MimeMessage(session);
+      mesg.setFrom(new InternetAddress(sender));
+//       InternetAddress toAddress = null;
+      Iterator<String> iterator = recipientList.iterator();
+      while (iterator.hasNext()) {
+        String recpt = iterator.next();
+        mesg.addRecipient(Message.RecipientType.TO, new InternetAddress(recpt));
+      }
+
+      // CC Address
+      //InternetAddress ccAddress = new InternetAddress(message_cc);
+      //mesg.addRecipient(Message.RecipientType.CC, ccAddress);
+      mesg.setSubject(subject);
+
+      // Now the message body.
+      Multipart mp = new MimeMultipart();
+
+      //BodyPart textPart = new MimeBodyPart();
+      //textPart.setText(message_body);       // sets type to "text/plain"
+
+      BodyPart htmlPart = new MimeBodyPart();
+      htmlPart.setContent(content, "text/html");
+      mp.addBodyPart(htmlPart);
+      mesg.setContent(mp);
+
+      Transport.send(mesg);
+
+    } catch (MessagingException ex) {
+      LOG.error("unable to send the mail", ex);
+    }
+    return;
+  }
+}

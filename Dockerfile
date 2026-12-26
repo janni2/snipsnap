@@ -1,17 +1,16 @@
-FROM openjdk:7
+# Builds and tests SnipSnap; not meant for production use.
+FROM maven:3.9.11-eclipse-temurin-21 AS build
+WORKDIR /app
+COPY . .
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -DskipTests package
 
-RUN apt-get -y update && apt-get -y install ant
+# docker build --target test .
+FROM build AS test
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp test
 
-ENV APPPATH /vagrant
-
-COPY . $APPPATH
-WORKDIR $APPPATH
-
-RUN ant -Dant.build.javac.target=1.5 -Dant.build.javac.source=1.5 clean all
-RUN rm -rf cls
-
-EXPOSE 8574 8668
-
-CMD java -cp $APPPATH/lib:$APPPATH/lib/* -server org.snipsnap.server.AppServer
-
-# OK needs debugging
+FROM eclipse-temurin:21-jdk AS runtime
+ENV LANG=C.UTF-8 LC_ALL=C.UTF-8
+WORKDIR /app
+COPY --from=build /app/target/snipsnap.war ./
+EXPOSE 8668
+CMD ["java", "--enable-native-access=ALL-UNNAMED", "-jar", "snipsnap.war"]

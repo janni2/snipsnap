@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 230" width="720" height="230" font-family="Helvetica, Arial, sans-serif">
+<rect width="720" height="230" fill="#ffffff"/>
+<rect x="20" y="20" width="220" height="46" rx="4" fill="#d6e6f5" stroke="#333333"/>
+<text x="130.0" y="39.0" font-size="13" text-anchor="middle" >AuthenticationService</text>
+<text x="130.0" y="56.0" font-size="11" text-anchor="middle" >checks passwords</text>
+<rect x="20" y="92" width="220" height="46" rx="4" fill="#d6e6f5" stroke="#333333"/>
+<text x="130.0" y="111.0" font-size="13" text-anchor="middle" >UserManager</text>
+<text x="130.0" y="128.0" font-size="11" text-anchor="middle" >creates, changes, removes users</text>
+<rect x="20" y="164" width="220" height="46" rx="4" fill="#d6e6f5" stroke="#333333"/>
+<text x="130.0" y="183.0" font-size="13" text-anchor="middle" >PasswordService</text>
+<text x="130.0" y="200.0" font-size="11" text-anchor="middle" >keys for forgotten passwords</text>
+<rect x="320" y="92" width="130" height="46" rx="4" fill="#ffffff" stroke="#333333"/>
+<text x="385.0" y="119.5" font-size="13" text-anchor="middle" >UserStorage</text>
+<rect x="520" y="40" width="185" height="46" rx="4" fill="#ffffff" stroke="#333333"/>
+<text x="612.5" y="59.0" font-size="13" text-anchor="middle" >PropertyFileUserStorage</text>
+<text x="612.5" y="76.0" font-size="11" text-anchor="middle" >files, the default</text>
+<rect x="520" y="144" width="185" height="46" rx="4" fill="#ffffff" stroke="#333333"/>
+<text x="612.5" y="163.0" font-size="13" text-anchor="middle" >JDBCUserStorage</text>
+<text x="612.5" y="180.0" font-size="11" text-anchor="middle" >database</text>
+<line x1="240" y1="43" x2="320" y2="115" stroke="#333333"/>
+<polygon points="320,115 316.2,106.8 311.5,112.1" fill="#333333"/>
+<line x1="240" y1="115" x2="320" y2="115" stroke="#333333"/>
+<polygon points="320,115 311.7,111.5 311.7,118.5" fill="#333333"/>
+<line x1="240" y1="187" x2="320" y2="115" stroke="#333333"/>
+<polygon points="320,115 311.5,117.9 316.2,123.2" fill="#333333"/>
+<line x1="520" y1="63" x2="450" y2="110" stroke="#333333" stroke-dasharray="5 3"/>
+<polygon points="450,110 458.8,108.3 454.9,102.5" fill="#333333"/>
+<line x1="520" y1="167" x2="450" y2="120" stroke="#333333" stroke-dasharray="5 3"/>
+<polygon points="450,120 454.9,127.5 458.8,121.7" fill="#333333"/>
+</svg>

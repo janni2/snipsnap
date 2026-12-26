@@ -1,0 +1,6 @@
+# shell scripts run in Linux containers, even when checked out on Windows
+*.sh text eol=lf
+*.pom text eol=lf
+repo/** -text
+mvnw text eol=lf
+*.cmd text eol=crlf

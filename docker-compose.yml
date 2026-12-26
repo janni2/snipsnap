@@ -1,0 +1,19 @@
+# SnipSnap for trying it out on your own computer, not for production use:
+#   docker compose up --build
+# then open http://localhost:8668/admin/configure?key=local
+name: snipsnap
+
+services:
+  app:
+    build: .
+    ports:
+      # only reachable from this computer, the installation key is no secret
+      - "127.0.0.1:8668:8668"
+    environment:
+      SNIPSNAP_HOME: /data
+      SNIPSNAP_INSTALL_KEY: local
+    volumes:
+      - data:/data
+
+volumes:
+  data:

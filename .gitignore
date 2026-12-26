@@ -1,0 +1,32 @@
+# Maven Build Artifacts
+target/
+
+# Content of a SnipSnap started here
+/data/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Eclipse
+.project
+.classpath
+.settings/
+
+# OS Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+snipsnap_*.log
+
+# Temporary Files
+tmp/
+temp/
+CVS/
+.cvsignore

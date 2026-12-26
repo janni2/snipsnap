@@ -1,0 +1,10 @@
+.git
+.dockerignore
+Dockerfile
+docker-compose*.yml
+README.md
+src/test/smoke
+docs
+contrib
+target
+data

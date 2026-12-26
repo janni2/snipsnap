@@ -1,0 +1,115 @@
+/*
+ * This file is part of "SnipSnap Wiki/Weblog".
+ *
+ * Copyright (c) 2002 Stephan J. Schmidt, Matthias L. Jugel
+ * All Rights Reserved.
+ *
+ * Please visit http://snipsnap.org/ for updates and contact.
+ *
+ * --LICENSE NOTICE--
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+ * --LICENSE NOTICE--
+ */
+package org.snipsnap.config;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.snipsnap.api.notification.Consumer;
+import org.snipsnap.notification.Message;
+import org.snipsnap.notification.MessageService;
+import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.Snip;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+
+/**
+ * Manages configurations of this web application (different contexts)
+ *
+ * @author Matthias L. Jugel
+ * @version $Id$
+ */
+public class ConfigurationManager implements Consumer {
+  private static final Logger LOG = LoggerFactory.getLogger(ConfigurationManager.class);
+
+  private static ConfigurationManager configManager = null;
+
+  // local configuration map
+  private Map<String, Configuration> configMap;
+  private Map<String, String> prefixMap;
+
+  public static ConfigurationManager getInstance() {
+    if (null == configManager) {
+      configManager = new ConfigurationManager();
+    }
+    return configManager;
+  }
+
+  private ConfigurationManager() {
+    configMap = new HashMap<>();
+    prefixMap = new HashMap<>();
+  }
+
+  public Configuration addConfiguration(String oid, Configuration config) {
+    if (config.isInstalled()) {
+      LOG.debug("Registering configuration manager at message service ...");
+      MessageService service = Components.getComponent(MessageService.class);
+      service.register(this);
+    }
+    configMap.put(oid, config);
+    prefixMap.put(config.getPrefix(), oid);
+    return config;
+  }
+
+  public void removeConfiguration(String oid) {
+    Configuration config = configMap.get(oid);
+    if (config != null) {
+      configMap.remove(oid);
+      prefixMap.remove(config);
+    }
+  }
+
+  public Configuration getConfiguration(String oid) {
+    return configMap.get(oid);
+  }
+
+  public String checkForPrefix(String prefix) {
+    return prefixMap.get(prefix);
+  }
+
+  public Iterator<String> getOids() {
+    return configMap.keySet().iterator();
+  }
+
+  public void consume(Message messsage) {
+    if (Message.SNIP_MODIFIED.equals(messsage.getType())) {
+      Snip snip = (Snip) messsage.getValue();
+      if ("SnipSnap/config".equals(snip.getName())) {
+        String appOid = snip.getApplication();
+        Configuration config = getConfiguration(appOid);
+        try {
+          LOG.info("reloading config for: {}", appOid);
+          config.load(new ByteArrayInputStream(snip.getContent().getBytes()));
+        } catch (IOException e) {
+          LOG.error("unable to reload configuration", e);
+        }
+      }
+    }
+  }
+}
