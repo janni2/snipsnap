@@ -27,9 +27,9 @@ import org.radeox.api.engine.context.InitialRenderContext;
 import org.radeox.filter.context.FilterContext;
 import org.radeox.filter.regex.RegexTokenFilter;
 import java.util.regex.MatchResult;
+import org.radeox.macro.LateMacro;
 import org.radeox.macro.Macro;
 import org.radeox.macro.MacroRepository;
-import org.radeox.macro.Repository;
 import org.radeox.macro.parameter.MacroParameter;
 import org.radeox.util.StringBufferWriter;
 
@@ -56,7 +56,7 @@ public class MacroFilter extends RegexTokenFilter {
 
 
   // Map of known macros with name and macro object
-  private MacroRepository macros;
+  protected MacroRepository macros;
   private final Filter escape = new EscapeFilter();
 
   public MacroFilter() {
@@ -71,8 +71,10 @@ public class MacroFilter extends RegexTokenFilter {
     escape.setInitialContext(context);
   }
 
-  protected Repository<Macro> getMacroRepository() {
-    return macros;
+  /** @return null if this filter does not call the macro */
+  protected Macro getMacro(String name) {
+    Macro macro = macros.get(name);
+    return macro instanceof LateMacro ? null : macro;
   }
 
   public void handleMatch(StringBuffer buffer, MatchResult result, FilterContext context) {
@@ -90,8 +92,8 @@ public class MacroFilter extends RegexTokenFilter {
 
         // @DANGER: recursive calls may replace macros in included source code
         try {
-          if (getMacroRepository().containsKey(command)) {
-            Macro macro = getMacroRepository().get(command);
+          Macro macro = getMacro(command);
+          if (null != macro) {
             // recursively filter macros within macros
             if (null != mParams.getContent()) {
               mParams.setContent(filter(mParams.getContent(), context));

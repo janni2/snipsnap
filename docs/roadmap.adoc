@@ -13,7 +13,7 @@ Still to do:
 * Test what nobody has tried yet: MySQL and PostgreSQL, receiving mail,
 import and export, writing posts with a weblog client
 * One Spring context instead of two, constructor injection instead of `Components.getComponent`
-* Weblog posts go through the filters twice, see the xref:rendering.adoc[limits of the rendering]
+* Small mistakes of the filters, see the xref:rendering.adoc[limits of the rendering]
 * Replace the libraries of 2006 that are left: XML-RPC, J2H, graph-snipsnap, Mckoi
 * The pages `SnipSnap/config/interwiki`, `apidocs`, `asinservices` and `bookservices` are created by the setup, but
 nothing reads them. Radeox only looks into a directory `conf`

@@ -25,6 +25,7 @@
 
 package org.snipsnap.render.macro;
 
+import org.radeox.macro.LateMacro;
 import org.radeox.util.Encoder;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.app.Application;
@@ -53,7 +54,7 @@ import java.util.List;
  * @version $Id$
  */
 
-public class WeblogMacro extends SnipMacro {
+public class WeblogMacro extends SnipMacro implements LateMacro {
   private SnipSpace space;
 
   public WeblogMacro() {
@@ -153,7 +154,7 @@ public class WeblogMacro extends SnipMacro {
       writer.write(entry.getComments().getCommentString());
       writer.write(" | ");
       writer.write(entry.getComments().getPostString());
-      writer.write("</div>\n\n");
+      writer.write("</div><p class=\"paragraph\"/>");
 
       if ("true".equals(conf.getFeatureReferrerShow())) {
         writer.write("<div class=\"snip-backlinks\">");

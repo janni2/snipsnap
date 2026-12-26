@@ -44,7 +44,7 @@ regular expression and the replacement from `radeox_markup.properties`, for exam
 The files `META-INF/services/org.radeox.filter.Filter` name the filters, first the one of SnipSnap, then the one of Radeox.
 They run in the order of the lines. A filter can ask for an earlier place with `before()`, only the `EscapeFilter` does.
 
-The three filters of SnipSnap therefore run right after the `EscapeFilter` and before all others of Radeox.
+The two filters of SnipSnap therefore run right after the `EscapeFilter` and before all others of Radeox.
 
 == The filters of Radeox
 
@@ -85,6 +85,9 @@ Finds `{name:parameters}` and `+{name}...{name}+`, looks for the macro with that
 The parameters are separated by `|` and can have names: `{link:text=Shop|url=http://shop.example}`. Macros in the content of another macro
 run first. If nobody knows the name, the text stays as it is. An error of a macro becomes a message on the page. A `$name` as parameter is
 replaced here as well.
+
+It also includes other pages: `{!Recipes}` stands for the text of that page. This text comes too late for the `EscapeFilter`,
+so the `MacroFilter` has it escaped.
 
 [source]
 ----
@@ -309,7 +312,7 @@ The filter that makes a wiki a wiki. It asks the engine whether the page exists.
 Without a login SnipSnap shows only the name of a missing page. `[text|page]` has another text, `[page#place]` leads to a place on the page and
 `[page@Wiki]` to another wiki.
 
-It is the last one. Whatever contains brackets and is not meant as a link has to be covered until then.
+It is the last one that looks for markup. Whatever contains brackets and is not meant as a link has to be covered until then.
 
 [source]
 ----
@@ -319,6 +322,22 @@ It is the last one. Whatever contains brackets and is not meant as a link has to
 [source,html]
 ----
 <a href="/space/Recipes">Recipes</a> and <a href="/space/Recipes">how to cook</a> and &#91;create <a href="/exec/new?name=Cakes">Cakes</a>&#93;
+----
+
+=== LateMacroFilter
+
+Some macros write finished HTML, for example `{weblog}`, which shows other pages. If the filters worked on them, the pages
+would be formatted twice. Such a macro is a `LateMacro`: the `MacroFilter` leaves it alone and this filter calls it at the very end.
+Radeox has none of its own, so nothing happens here:
+
+[source]
+----
+{weblog}
+----
+
+[source,html]
+----
+{weblog}
 ----
 
 == All filters
@@ -349,7 +368,6 @@ See <a href="/space/Recipes">Recipes</a>.
 == The filters of SnipSnap
 
 `CalendarFilter`:: shows a link to subscribe instead of the data of a calendar.
-`LateMacroFilter`:: calls a single macro, `{weblog}`. It is a `MacroFilter` with a list of its own.
 `PgpFilter`:: puts a picture of a key next to `--PGP SIGNED--`.
 
 They need a running SnipSnap, so there are no checked examples here.
@@ -358,9 +376,6 @@ They need a running SnipSnap, so there are no checked examples here.
 
 These follow from the way it works, and all of them are in the code today:
 
-* *Posts of a weblog are filtered twice.* `{weblog}` writes posts that are HTML already. `LateMacroFilter` was meant to run
-last, so that nothing touches them again. But the filters of SnipSnap are in front of those of Radeox, and so every post goes through all
-filters once more. `Ctrl-C` for example ends up in two nested `span` elements
 * *`{code}` does not cover everything.* `+__bold__+`, `+~~italic~~+`, addresses and three dots are still replaced
 * *Two bold words in a row.* The match includes the space after the word. Then it is missing in front of the next one, so only the
 first word in `+__a__ __b__+` becomes bold

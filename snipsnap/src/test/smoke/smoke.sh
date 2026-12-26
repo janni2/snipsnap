@@ -165,7 +165,7 @@ hasnt "anonymous user cannot upload" "$(anon "$BASE/space/SmokeTest")" "anon.txt
 
 admin -o /dev/null -F snipname=SmokeTest -F labeltype=SnipLabel -F label.name=kind -F label.value=smokelabel "$BASE/exec/storelabel"
 has "label can be added" "$(admin "$BASE/exec/labels?snipname=SmokeTest")" "smokelabel"
-admin -o /dev/null -F snipname=SmokeTest -F labeltype=SnipLabel -F label.name=x -F "label.value=<script>alert(1)</script>" "$BASE/exec/storelabel"
+admin -o /dev/null -F snipname=SmokeTest -F labeltype=SnipLabel -F label.name=x --form-string "label.value=<script>alert(1)</script>" "$BASE/exec/storelabel"
 hasnt "labels are escaped" "$(admin "$BASE/exec/labels?snipname=SmokeTest")" "<script>alert(1)"
 has "anonymous user cannot remove labels" \
   "$(status anon -F snipname=SmokeTest -F delete=1 -F "label=kind|smokelabel" "$BASE/exec/labels")" 403
@@ -174,6 +174,8 @@ admin -o /dev/null -F name=start -F post=weblog -F title=Post -F content=firstpo
 admin -o /dev/null -F name=start -F post=weblog -F title=Post -F content=secondpost -F save=1 "$BASE/exec/storepost"
 FEED=$(anon "$BASE/exec/rss")
 has "weblog shows a post" "$FEED" "firstpost"
+admin -o /dev/null -F name=start -F post=weblog -F title=Keys -F "content=Press Ctrl-C" -F save=1 "$BASE/exec/storepost"
+has "a post is formatted once" "$(anon "$BASE/space/start")" 'Press <span class="key">Ctrl-C</span>'
 has "weblog shows a second post on the same day" "$FEED" "secondpost"
 has "caching strategy is kept" "$(admin "$CONF?select=expert" | tr -d '\r\n' | tr -s ' ')" "value=\"$CACHE\" selected"
 
