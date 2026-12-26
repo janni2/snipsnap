@@ -42,6 +42,7 @@ import javax.sql.DataSource;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -125,8 +126,11 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
   }
 
   public Snip[] match(String pattern) {
-    String escaped = pattern.toUpperCase().replaceAll("[!%_]", "!$0");
-    return array(find("AND UPPER(name) LIKE ? ESCAPE '!' ORDER BY name", escaped + "%"));
+    // wildcards in the pattern find too much, not every database can escape them
+    String prefix = pattern.toUpperCase();
+    List<Snip> snips = new ArrayList<>(find("AND UPPER(name) LIKE ? ORDER BY name", prefix.replace('\\', '_') + "%"));
+    snips.removeIf(snip -> !snip.getName().toUpperCase().startsWith(prefix));
+    return array(snips);
   }
 
   public Snip[] match(String start, String end) {

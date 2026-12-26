@@ -13,17 +13,24 @@ import snipsnap.api.app.Application;
 import snipsnap.api.snip.Snip;
 import snipsnap.api.user.User;
 
+import javax.sql.DataSource;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Properties;
 
 public class JDBCStorageTest extends TestCase {
-  private final JdbcDataSource dataSource = new JdbcDataSource();
+  private DataSource dataSource;
   private Object oldOid;
   private User oldUser;
 
-  protected void setUp() {
-    dataSource.setURL("jdbc:h2:mem:" + getName() + ";DB_CLOSE_DELAY=-1");
+  protected DataSource createDataSource() throws Exception {
+    JdbcDataSource h2 = new JdbcDataSource();
+    h2.setURL("jdbc:h2:mem:" + getName() + ";DB_CLOSE_DELAY=-1");
+    return h2;
+  }
+
+  protected void setUp() throws Exception {
+    dataSource = createDataSource();
     Tables.create(dataSource);
     Application app = Application.get();
     oldOid = app.getObject(Application.OID);
