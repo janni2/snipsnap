@@ -40,7 +40,7 @@ public class Encoder {
   private final static Pattern RELATIVE_URL = Pattern.compile(
     "[^:&/?#]*([/?#].*)?", Pattern.DOTALL);
   private final static Pattern ENTITY = Pattern.compile("&(#?[0-9a-fA-F]+);");
-  private final static Map ESCAPED_CHARS = new HashMap();
+  private final static Map<String, String> ESCAPED_CHARS = new HashMap<>();
 
   static {
     ESCAPED_CHARS.put("&", toEntity('&'));

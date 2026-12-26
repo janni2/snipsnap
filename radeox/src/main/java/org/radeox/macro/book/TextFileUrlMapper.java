@@ -25,7 +25,6 @@ import org.radeox.util.Encoder;
 
 import java.io.*;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 
 /**
@@ -38,14 +37,13 @@ import java.util.Map;
 public abstract class TextFileUrlMapper implements UrlMapper {
   private static final Logger LOG = LoggerFactory.getLogger(TextFileUrlMapper.class);
 
-  private Map services;
+  private final Map<String, String> services = new HashMap<>();
 
   public abstract String getFileName();
 
   public abstract String getKeyName();
 
-  public TextFileUrlMapper(Class klass) {
-    services = new HashMap();
+  public TextFileUrlMapper(Class<?> klass) {
 
     boolean fileNotFound = false;
     try {
@@ -82,22 +80,19 @@ public abstract class TextFileUrlMapper implements UrlMapper {
   }
 
   public Writer appendTo(Writer writer) throws IOException {
-    Iterator iterator = services.entrySet().iterator();
     writer.write("{table}\n");
     writer.write("Service|Url\n");
-    while (iterator.hasNext()) {
-      Map.Entry entry = (Map.Entry) iterator.next();
-      writer.write((String) entry.getKey());
+    for (Map.Entry<String, String> entry : services.entrySet()) {
+      writer.write(entry.getKey());
       writer.write("|");
-      writer.write((String) entry.getValue());
+      writer.write(entry.getValue());
       writer.write("\n");
     }
     writer.write("{table}");
     return writer;
   }
 
-  public boolean contains(String
-      external) {
+  public boolean contains(String external) {
     return services.containsKey(external);
   }
 
@@ -107,20 +102,17 @@ public abstract class TextFileUrlMapper implements UrlMapper {
       writer.write(":");
       writer.write(key);
     } else {
-      //SnipLink.appendImage(writer, "external-link", "&gt;&gt;");
       writer.write("(");
-      Iterator iterator = services.entrySet().iterator();
-      while (iterator.hasNext()) {
-        Map.Entry entry = (Map.Entry) iterator.next();
+      String separator = "";
+      for (Map.Entry<String, String> entry : services.entrySet()) {
+        writer.write(separator);
         writer.write("<a href=\"");
-        writer.write((String) entry.getValue());
+        writer.write(entry.getValue());
         writer.write(Encoder.escapeAttribute(key));
         writer.write("\">");
-        writer.write((String) entry.getKey());
+        writer.write(entry.getKey());
         writer.write("</a>");
-        if (iterator.hasNext()) {
-          writer.write(" &#x7c; ");
-        }
+        separator = " &#x7c; ";
       }
       writer.write(")");
     }

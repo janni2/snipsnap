@@ -5,180 +5,75 @@ import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.Reader;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Enumeration;
+import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 /**
- * After the Service class from Sun and the Apache project.
- * With help from Frdric Miserey.
+ * What the files in META-INF/services list: filters, macros and other parts that can be added
+ * without a change of the code. The files of all JARs count, in the order of the class path.
+ * Unlike java.util.ServiceLoader a class can be listed twice, MacroFilter needs that.
  *
- * credits Frdric Miserey, Joseph Oettinger
- *
- * @author Matthias L. Jugel
- * @version $id$
+ * @author stephan
  */
 public class Service {
   private static final Logger LOG = LoggerFactory.getLogger(Service.class);
 
-  public static final int RESOURCE = 0;
-  public static final int CLASS = 1;
-  public static final int INSTANCE = 2;
+  private static final Map<Class<?>, List<Object>> instances = new HashMap<>();
 
-  static HashMap services = new HashMap();
-
-  public static synchronized Iterator providerNames(Class cls) {
-    return providers(cls, Service.RESOURCE);
+  private Service() {
   }
 
-  public static synchronized Iterator providerClasses(Class cls) {
-    return providers(cls, false);
-  }
-
-  public static synchronized Iterator providers(Class cls) {
-    return providers(cls, true);
-  }
-
-  public static synchronized Iterator providers(Class cls, boolean instantiate) {
-    return providers(cls, instantiate ? Service.INSTANCE : Service.CLASS);
-  }
-
-  public static synchronized Iterator providers(Class cls, int providerKind) {
-    ClassLoader classLoader = cls.getClassLoader();
-    String providerFile = "META-INF/services/" + cls.getName();
-
-    // check whether we already loaded the provider classes
-    List providers = (List) services.get(providerFile);
-    if (providers != null) {
-      return providers.iterator();
+  /** One object of each class, always the same ones. */
+  public static synchronized <T> List<T> providers(Class<T> service) {
+    List<Object> loaded = instances.get(service);
+    if (loaded == null) {
+      loaded = new ArrayList<>();
+      instances.put(service, loaded);
+      for (Class<? extends T> type : providerClasses(service)) {
+        try {
+          loaded.add(type.getDeclaredConstructor().newInstance());
+        } catch (ReflectiveOperationException e) {
+          LOG.warn("unable to create {}", type.getName(), e);
+        }
+      }
     }
+    return loaded.stream().map(service::cast).toList();
+  }
 
-    // create new list of providers
-    providers = new ArrayList();
-    services.put(providerFile, providers);
+  public static <T> List<Class<? extends T>> providerClasses(Class<T> service) {
+    List<Class<? extends T>> classes = new ArrayList<>();
+    for (String line : providerNames(service)) {
+      int comment = line.indexOf('#');
+      String name = (comment == -1 ? line : line.substring(0, comment)).trim();
+      if (!name.isEmpty()) {
+        try {
+          classes.add(service.getClassLoader().loadClass(name).asSubclass(service));
+        } catch (ClassNotFoundException | ClassCastException e) {
+          LOG.warn("unable to use {} as {}", name, service.getName(), e);
+        }
+      }
+    }
+    return classes;
+  }
 
+  /** The lines as they are, they do not have to be names of classes. */
+  public static List<String> providerNames(Class<?> service) {
+    List<String> lines = new ArrayList<>();
     try {
-      Enumeration providerFiles = classLoader.getResources(providerFile);
-
-      if (providerFiles.hasMoreElements()) {
-        // cycle through the provider files and load classes
-        while (providerFiles.hasMoreElements()) {
-          try {
-            URL url = (URL) providerFiles.nextElement();
-            Reader reader = new InputStreamReader(url.openStream(), "UTF-8");
-            switch (providerKind) {
-              case Service.RESOURCE:
-                loadResources(reader, classLoader, providers);
-                break;
-              case Service.CLASS:
-                loadClasses(reader, classLoader, providers);
-                break;
-              case Service.INSTANCE:
-                loadInstances(reader, classLoader, providers);
-                break;
-            }
-          } catch (Exception ex) {
-            //ex.printStackTrace();
-            // Just try the next file...
-          }
-        }
-      } else {
-        // Workaround for broken classloaders, e.g. Orion
-        InputStream is = classLoader.getResourceAsStream(providerFile);
-        if (is == null) {
-          providerFile = providerFile.substring(providerFile.lastIndexOf('.') + 1);
-          is = classLoader.getResourceAsStream(providerFile);
-        }
-        if (is != null) {
-          Reader reader = new InputStreamReader(is, "UTF-8");
-          loadInstances(reader, classLoader, providers);
+      for (URL file : Collections.list(service.getClassLoader().getResources("META-INF/services/" + service.getName()))) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.openStream(), StandardCharsets.UTF_8))) {
+          reader.lines().forEach(lines::add);
         }
       }
-    } catch (IOException ioe) {
-      //ioe.printStackTrace();
-      // ignore exception
+    } catch (IOException e) {
+      LOG.warn("unable to read the list of {}", service.getName(), e);
     }
-    return providers.iterator();
+    return lines;
   }
-
-  private static void loadResources(Reader input, ClassLoader classLoader, List providers) throws IOException {
-    BufferedReader reader = new BufferedReader(input);
-
-    String line = reader.readLine();
-    while (line != null) {
-      providers.add(line);
-      line = reader.readLine();
-    }
-  }
-
-  private static void loadInstances(Reader input, ClassLoader classLoader, List providers) throws IOException {
-    List classes = new ArrayList();
-    loadClasses(input, classLoader, classes);
-    Iterator iterator = classes.iterator();
-    while (iterator.hasNext()) {
-      Class klass = (Class) iterator.next();
-      try {
-        Object obj = klass.newInstance();
-        // stick it into our vector...
-        providers.add(obj);
-      } catch (InstantiationException | IllegalAccessException e) {
-        LOG.warn("unable to create {}", klass.getName(), e);
-      }
-    }
-  }
-
-  private static void loadClasses(Reader input, ClassLoader classLoader, List classes) throws IOException {
-    Iterator classesIt = readLines(input).iterator();
-    while (classesIt.hasNext()) {
-      String className = (String) classesIt.next();
-      try {
-        classes.add(classLoader.loadClass(className));
-      } catch (ClassNotFoundException e) {
-        // ignore silently
-      }
-    }
-  }
-
-  /**
-   * Read all lines from the reader and filter out comment lines starting
-   * with a hash mark (#)
-   *
-   * @param input the stream reader to contain lines
-   * @return a list containing all significant lines
-   * @throws IOException if the reader was interrupted
-   */
-  private static List readLines(Reader input) throws IOException {
-    List linesList = new ArrayList();
-
-    BufferedReader reader = new BufferedReader(input);
-    String line;
-    while ((line = reader.readLine()) != null) {
-      try {
-        // strip comments out of the stream
-        int idx = line.indexOf('#');
-        if (idx != -1) {
-          line = line.substring(0, idx);
-        }
-
-        // Trim whitespace
-        line = line.trim();
-
-        // store line if there is still more than spaces on it
-        if (line.length() > 0) {
-          linesList.add(line);
-        }
-      } catch (Exception ex) {
-        //ex.printStackTrace();
-        // Just try the next line
-      }
-    }
-    return linesList;
-  }
-
 }

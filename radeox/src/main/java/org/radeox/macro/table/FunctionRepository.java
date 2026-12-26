@@ -21,40 +21,26 @@ package org.radeox.macro.table;
 
 import org.radeox.macro.PluginRepository;
 import org.radeox.macro.Repository;
-
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
+import org.radeox.util.Service;
 
 /**
- * Repository for functions
+ * All functions listed in META-INF/services/org.radeox.macro.table.Function.
  *
  * @author Stephan J. Schmidt
- * @version $Id: FunctionRepository.java,v 1.2 2003/05/23 10:47:25 stephan Exp $
  */
+public class FunctionRepository extends PluginRepository<Function> {
+  private static Repository<Function> instance;
 
-public class FunctionRepository extends PluginRepository {
-  protected static Repository instance;
-  protected List loaders;
+  private FunctionRepository() {
+    for (Function function : Service.providers(Function.class)) {
+      put(function.getName().toLowerCase(), function);
+    }
+  }
 
-  public synchronized  static Repository getInstance() {
+  public static synchronized Repository<Function> getInstance() {
     if (null == instance) {
       instance = new FunctionRepository();
     }
     return instance;
-  }
-
- private void load() {
-    Iterator iterator = loaders.iterator();
-    while (iterator.hasNext()) {
-      FunctionLoader loader = (FunctionLoader) iterator.next();
-      loader.loadPlugins(this);
-    }
-  }
-  private FunctionRepository() {
-    loaders = new ArrayList();
-    loaders.add(new FunctionLoader());
-
-    load();
   }
 }

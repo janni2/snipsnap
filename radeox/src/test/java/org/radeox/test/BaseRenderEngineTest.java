@@ -27,8 +27,6 @@ import org.radeox.engine.BaseRenderEngine;
 import org.radeox.engine.context.BaseRenderContext;
 import org.radeox.test.filter.mock.MockWikiRenderEngine;
 
-import java.io.IOException;
-import java.io.StringWriter;
 
 public class BaseRenderEngineTest extends TestCase {
   private RenderContext context;
@@ -60,16 +58,6 @@ public class BaseRenderEngineTest extends TestCase {
   public void testEmpty() {
     String result = engine.render("", context);
     assertEquals("", result);
-  }
-
-  public void testWriter() {
-    StringWriter writer = new StringWriter();
-    try {
-      engine.render(writer, "__SnipSnap__", context);
-    } catch (IOException e) {
-      // never reach
-    }
-    assertEquals("BaseRenderEngine writes to Writer","<b class=\"bold\">SnipSnap</b>", writer.toString());
   }
 
   public void testFilterOrder() {

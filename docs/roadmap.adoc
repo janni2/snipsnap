@@ -13,8 +13,10 @@ Still to do:
 * Test what nobody has tried yet: MySQL and PostgreSQL, receiving mail,
 import and export, writing posts with a weblog client
 * One Spring context instead of two, constructor injection instead of `Components.getComponent`
-* Simplify Radeox and describe the way from wiki markup to HTML
+* Describe the way from wiki markup to HTML
 * Replace the libraries of 2006 that are left: XML-RPC, J2H, graph-snipsnap, Mckoi
+* The pages `SnipSnap/config/interwiki`, `apidocs`, `asinservices` and `bookservices` are created by the setup, but
+nothing reads them. Radeox only looks into a directory `conf`
 * Unit tests with JUnit 5
 * Decide about the setting for Jabber notifications, which has no effect
 

@@ -35,7 +35,7 @@ import java.io.Writer;
  * @version $Id: FilePathMacro.java,v 1.9 2004/04/27 19:30:38 leo Exp $
  */
 
-public class FilePathMacro extends LocalePreserved {
+public class FilePathMacro extends Preserved {
    public String getLocaleKey() {
     return "macro.filepath";
   }

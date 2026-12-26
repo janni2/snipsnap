@@ -47,7 +47,7 @@ public class UrlFilter extends LocaleRegexTokenFilter implements CacheFilter {
 
   public void setInitialContext(InitialRenderContext context) {
     super.setInitialContext(context);
-    String outputTemplate = outputMessages.getString(getLocaleKey() + ".print");
+    String outputTemplate = getOutputBundle().getString(getLocaleKey() + ".print");
     formatter = new MessageFormat("");
     formatter.applyPattern(outputTemplate);
   }

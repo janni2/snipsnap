@@ -20,7 +20,6 @@
 package org.radeox.filter;
 
 import org.radeox.api.engine.context.InitialRenderContext;
-import org.radeox.filter.context.FilterContext;
 
 /*
  * Abstract Filter Class that supplies the
@@ -50,9 +49,5 @@ public abstract class FilterSupport implements Filter {
 
   public void setInitialContext(InitialRenderContext context) {
      this.initialContext = context;
-  }
-
-  public String getDescription() {
-    return "";
   }
 }

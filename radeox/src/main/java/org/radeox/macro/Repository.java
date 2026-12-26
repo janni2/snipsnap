@@ -22,18 +22,16 @@ package org.radeox.macro;
 import java.util.List;
 
 /**
- * Repository for Macros
+ * Objects that are found by their name, for example macros.
  *
- * @author 
- * @version $Id: Repository.java,v 1.2 2003/06/11 10:04:27 stephan Exp $
+ * @author Stephan J. Schmidt
  */
+public interface Repository<T> {
+  boolean containsKey(String key);
 
-public interface Repository {
-  public boolean containsKey(String key);
+  T get(String key);
 
-  public Object get(String key);
+  List<T> getPlugins();
 
-  public List getPlugins();
-
-  public void put(String key, Object value);
+  void put(String key, T value);
 }

@@ -32,7 +32,7 @@ import java.io.Writer;
  * @version $Id: Macro.java,v 1.8 2003/12/16 17:08:24 stephan Exp $
  */
 
-public interface Macro extends Comparable {
+public interface Macro extends Comparable<Macro> {
   /**
    * Get the name of the macro. This is used to map a macro
    * in the input to the macro which should be called.

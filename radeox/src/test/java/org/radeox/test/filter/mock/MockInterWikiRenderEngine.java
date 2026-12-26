@@ -23,9 +23,6 @@ import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.WikiRenderEngine;
 import org.radeox.api.engine.context.RenderContext;
 
-import java.io.IOException;
-import java.io.Writer;
-import java.io.Reader;
 
 public class MockInterWikiRenderEngine implements RenderEngine, WikiRenderEngine {
 
@@ -51,13 +48,6 @@ public class MockInterWikiRenderEngine implements RenderEngine, WikiRenderEngine
   }
 
   public String render(String content, RenderContext context) {
-    return null;
-  }
-
-  public void render(Writer out, String content, RenderContext context) throws IOException {
-  }
-
-  public String render(Reader in, RenderContext context) throws IOException {
     return null;
   }
 }

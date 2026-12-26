@@ -33,7 +33,7 @@ import java.io.Writer;
  * @version $Id: MailToMacro.java,v 1.5 2004/04/27 19:30:38 leo Exp $
  */
 
-public class MailToMacro extends LocalePreserved {
+public class MailToMacro extends Preserved {
   public String getLocaleKey() {
     return "macro.mailto";
   }

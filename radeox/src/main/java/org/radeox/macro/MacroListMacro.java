@@ -25,9 +25,7 @@ import org.radeox.api.engine.context.RenderContext;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
-import java.util.ResourceBundle;
 
 /*
  * MacroListMacro displays a list of all known macros of the EngineManager
@@ -52,9 +50,8 @@ public class MacroListMacro extends BaseLocaleMacro {
   }
 
   public Writer appendTo(Writer writer, String bundleName) throws IOException {
-    List macroList = MacroRepository.getInstance().getPlugins();
+    List<Macro> macroList = MacroRepository.getInstance().getPlugins();
     Collections.sort(macroList);
-    Iterator iterator = macroList.iterator();
     writer.write("<table class=\"wiki-table\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n");
     writer.write("<tr><th>");
     writer.write(ResourceManager.getString(bundleName, getLocaleKey()+".title.macro"));
@@ -65,9 +62,8 @@ public class MacroListMacro extends BaseLocaleMacro {
     writer.write("<th>");
     writer.write(ResourceManager.getString(bundleName, getLocaleKey() + ".title.description"));
     writer.write("</th></tr>\n");
-    while (iterator.hasNext()) {
+    for (Macro macro : macroList) {
       writer.write("<tr>");
-      Macro macro = (Macro) iterator.next();
       writer.write("<td>");
       writer.write(macro.getName());
       writer.write("</td><td>");

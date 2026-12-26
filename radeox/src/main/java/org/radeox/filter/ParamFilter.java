@@ -37,7 +37,7 @@ import java.util.Map;
 
 public class ParamFilter extends LocaleRegexTokenFilter {
   public void handleMatch(StringBuffer buffer, MatchResult result, FilterContext context) {
-    Map param = context.getRenderContext().getParameters();
+    Map<String, Object> param = context.getRenderContext().getParameters();
 
     String name = result.group(1);
     if (param.containsKey(name)) {

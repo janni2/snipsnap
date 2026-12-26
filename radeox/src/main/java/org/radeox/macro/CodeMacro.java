@@ -31,7 +31,10 @@ import org.radeox.api.engine.context.RenderContext;
 
 import java.io.IOException;
 import java.io.Writer;
-import java.util.*;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.ResourceBundle;
 
 /*
  * Macro for displaying programming language source code. CodeMacro knows about
@@ -43,10 +46,10 @@ import java.util.*;
  * @version $Id: CodeMacro.java,v 1.16 2004/04/27 19:30:38 leo Exp $
  */
 
-public class CodeMacro extends LocalePreserved {
+public class CodeMacro extends Preserved {
   private static final Logger LOG = LoggerFactory.getLogger(CodeMacro.class);
 
-  private Map formatters;
+  private final Map<String, SourceCodeFormatter> formatters = new HashMap<>();
   private FilterContext nullContext = new BaseFilterContext();
 
   private String start;
@@ -67,25 +70,10 @@ public class CodeMacro extends LocalePreserved {
   }
 
   public CodeMacro() {
-    formatters = new HashMap();
-
-    Iterator formatterIt = Service.providers(SourceCodeFormatter.class);
-    while (formatterIt.hasNext()) {
-      try {
-        SourceCodeFormatter formatter = (SourceCodeFormatter) formatterIt.next();
-        String name = formatter.getName();
-        if (formatters.containsKey(name)) {
-          SourceCodeFormatter existing = (SourceCodeFormatter) formatters.get(name);
-          if (existing.getPriority() < formatter.getPriority()) {
-            formatters.put(name, formatter);
-            LOG.debug("Replacing formatter: {} ({})", formatter.getClass(), name);
-          }
-        } else {
-          formatters.put(name, formatter);
-          LOG.debug("Loaded formatter: {} ({})", formatter.getClass(), name);
-        }
-      } catch (Exception e) {
-        LOG.warn("CodeMacro: unable to load code formatter", e);
+    for (SourceCodeFormatter formatter : Service.providers(SourceCodeFormatter.class)) {
+      SourceCodeFormatter existing = formatters.get(formatter.getName());
+      if (existing == null || existing.getPriority() < formatter.getPriority()) {
+        formatters.put(formatter.getName(), formatter);
       }
     }
 
@@ -105,13 +93,13 @@ public class CodeMacro extends LocalePreserved {
     SourceCodeFormatter formatter = null;
 
     if (params.getLength() == 0 || !formatters.containsKey(params.get("0"))) {
-      formatter = (SourceCodeFormatter) formatters.get(initialContext.get(RenderContext.DEFAULT_FORMATTER));
+      formatter = formatters.get((String) initialContext.get(RenderContext.DEFAULT_FORMATTER));
       if (null == formatter) {
         LOG.warn("Formatter not found.");
-        formatter = (SourceCodeFormatter) formatters.get("java");
+        formatter = formatters.get("java");
       }
     } else {
-      formatter = (SourceCodeFormatter) formatters.get(params.get("0"));
+      formatter = formatters.get(params.get("0"));
     }
 
     String result = formatter.filter(params.getContent(), nullContext);

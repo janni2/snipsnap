@@ -36,10 +36,13 @@ import java.util.ResourceBundle;
  * @version $Id: BaseLocaleMacro.java,v 1.6 2004/04/27 19:30:38 leo Exp $
  */
 
-public abstract class BaseLocaleMacro extends BaseMacro implements LocaleMacro {
+public abstract class BaseLocaleMacro extends BaseMacro {
   private static final Logger LOG = LoggerFactory.getLogger(BaseLocaleMacro.class);
 
   private String name;
+
+  /** The name and the description are found in the bundles with this key. */
+  public abstract String getLocaleKey();
 
   public String getName() {
     return name;

@@ -33,13 +33,9 @@ import java.util.StringTokenizer;
 
 public class BaseMacroParameter implements MacroParameter {
   private String content;
-  protected Map params;
+  protected Map<String, String> params;
   private int size;
   protected RenderContext context;
-  private int start;
-  private int end;
-  private int contentStart;
-  private int contentEnd;
 
   public BaseMacroParameter() {
   }
@@ -57,7 +53,7 @@ public class BaseMacroParameter implements MacroParameter {
     return context;
   }
 
-  public Map getParams() {
+  public Map<String, String> getParams() {
     return params;
   }
 
@@ -82,7 +78,7 @@ public class BaseMacroParameter implements MacroParameter {
   }
 
   public String get(String index) {
-    return (String) params.get(index);
+    return params.get(index);
   }
 
   public String get(int index) {
@@ -99,8 +95,8 @@ public class BaseMacroParameter implements MacroParameter {
    * @return           a Array of splittet Strings
    */
 
-  public Map split(String aString, String delimiter) {
-    Map result = new HashMap();
+  public Map<String, String> split(String aString, String delimiter) {
+    Map<String, String> result = new HashMap<>();
 
     if (null != aString) {
       StringTokenizer st = new StringTokenizer(aString, delimiter);
@@ -130,7 +126,7 @@ public class BaseMacroParameter implements MacroParameter {
     int idx = s.indexOf('$');
     if (idx != -1) {
       StringBuffer tmp = new StringBuffer();
-      Map globals = context.getParameters();
+      Map<String, Object> globals = context.getParameters();
       String var = s.substring(idx + 1);
       if (idx > 0) tmp.append(s.substring(0, idx));
       if (globals.containsKey(var)) {
@@ -140,37 +136,4 @@ public class BaseMacroParameter implements MacroParameter {
     }
     return s;
   }
-
-  public void setStart(int start) {
-    this.start = start;
-  }
-
-  public void setEnd(int end) {
-    this.end = end;
-  }
-
-  public int getStart() {
-    return this.start;
-  }
-
-  public int getEnd() {
-    return this.end;
-  }
-
-  public int getContentStart() {
-    return contentStart;
-  }
-
-  public void setContentStart(int contentStart) {
-    this.contentStart = contentStart;
-  }
-
-  public int getContentEnd() {
-    return contentEnd;
-  }
-
-  public void setContentEnd(int contentEnd) {
-    this.contentEnd = contentEnd;
-  }
-
 }

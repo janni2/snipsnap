@@ -25,7 +25,7 @@
 
 package org.snipsnap.container;
 
-import org.snipsnap.util.Services;
+import org.radeox.util.Service;
 import org.snipsnap.config.ConfigurationProxy;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
@@ -42,7 +42,7 @@ public class SpringContainer implements Container {
     boolean files = "file".equals(ConfigurationProxy.getInstance().getDatabase());
     context.register(ComponentConfiguration.class,
                      files ? FileStorageConfiguration.class : DatabaseStorageConfiguration.class);
-    Iterator<Class<? extends Component>> plugins = Services.providerClasses(Component.class);
+    Iterator<Class<? extends Component>> plugins = Service.providerClasses(Component.class).iterator();
     while (plugins.hasNext()) {
       addComponent(plugins.next());
     }

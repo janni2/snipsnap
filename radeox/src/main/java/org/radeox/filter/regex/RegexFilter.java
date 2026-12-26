@@ -19,10 +19,13 @@
 
 package org.radeox.filter.regex;
 
+import org.radeox.api.engine.context.RenderContext;
 import org.radeox.filter.FilterSupport;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.ResourceBundle;
 import java.util.regex.Pattern;
 
 /**
@@ -40,6 +43,18 @@ public abstract class RegexFilter extends FilterSupport {
   }
 
   protected final List<Rule> rules = new ArrayList<>();
+
+  /** Holds what the wiki text looks like. */
+  protected ResourceBundle getInputBundle() {
+    return ResourceBundle.getBundle((String) initialContext.get(RenderContext.INPUT_BUNDLE_NAME),
+      (Locale) initialContext.get(RenderContext.INPUT_LOCALE));
+  }
+
+  /** Holds what the HTML looks like. */
+  protected ResourceBundle getOutputBundle() {
+    return ResourceBundle.getBundle((String) initialContext.get(RenderContext.OUTPUT_BUNDLE_NAME),
+      (Locale) initialContext.get(RenderContext.OUTPUT_LOCALE));
+  }
 
   public void clearRegex() {
     rules.clear();

@@ -37,7 +37,7 @@ public class ParamFilterTest extends FilterTestSupport {
   }
 
   public void testParam() {
-    Map params = new HashMap();
+    Map<String, Object> params = new HashMap<>();
     params.put("var1","test");
     context.getRenderContext().setParameters(params);
     assertEquals("test", filter.filter("{$var1}", context));

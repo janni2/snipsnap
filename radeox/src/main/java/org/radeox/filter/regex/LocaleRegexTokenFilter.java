@@ -20,48 +20,23 @@
 package org.radeox.filter.regex;
 
 import org.radeox.api.engine.context.InitialRenderContext;
-import org.radeox.api.engine.context.RenderContext;
 
-import java.util.Locale;
-import java.util.ResourceBundle;
-
-/*
- * Filter that extends RegexTokenFilter but reads regular expressions from
- * a locale
+/**
+ * Finds text like RegexTokenFilter, the regular expression comes from the bundle, for example
+ * radeox_markup.properties: getLocaleKey() + ".match".
  *
- * @author stephan
- * @team sonicteam
- * @version $Id: LocaleRegexTokenFilter.java,v 1.5 2003/10/07 08:20:24 stephan Exp $
+ * @author Stephan J. Schmidt
  */
-
-public abstract class LocaleRegexTokenFilter extends RegexTokenFilter  {  protected ResourceBundle inputMessages;
-  protected ResourceBundle outputMessages;
+public abstract class LocaleRegexTokenFilter extends RegexTokenFilter {
+  protected abstract String getLocaleKey();
 
   protected boolean isSingleLine() {
     return false;
   }
 
-  protected ResourceBundle getInputBundle() {
-    Locale inputLocale = (Locale) initialContext.get(RenderContext.INPUT_LOCALE);
-    String inputName = (String) initialContext.get(RenderContext.INPUT_BUNDLE_NAME);
-    return ResourceBundle.getBundle(inputName, inputLocale);
-  }
-
-  protected ResourceBundle getOutputBundle() {
-    Locale outputLocale = (Locale) initialContext.get(RenderContext.OUTPUT_LOCALE);
-    String outputName = (String) initialContext.get(RenderContext.OUTPUT_BUNDLE_NAME);
-    return ResourceBundle.getBundle(outputName, outputLocale);
-  }
-
   public void setInitialContext(InitialRenderContext context) {
     super.setInitialContext(context);
     clearRegex();
-
-    outputMessages = getOutputBundle();
-    inputMessages = getInputBundle();
-    String match = inputMessages.getString(getLocaleKey()+".match");
-    addRegex(match, "", isSingleLine() ? RegexReplaceFilter.SINGLELINE : RegexReplaceFilter.MULTILINE);
+    addRegex(getInputBundle().getString(getLocaleKey() + ".match"), "", isSingleLine() ? SINGLELINE : MULTILINE);
   }
-
-  protected abstract String getLocaleKey();
 }

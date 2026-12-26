@@ -25,7 +25,6 @@ import org.slf4j.LoggerFactory;
 
 import java.io.*;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.StringTokenizer;
 
@@ -41,7 +40,7 @@ public class ApiDoc {
   private static final Logger LOG = LoggerFactory.getLogger(ApiDoc.class);
 
   private static ApiDoc instance;
-  private Map apiDocs;
+  private final Map<String, ApiConverter> apiDocs = new HashMap<>();
 
   public static synchronized ApiDoc getInstance() {
     if (null == instance) {
@@ -51,7 +50,6 @@ public class ApiDoc {
   }
 
   public ApiDoc() {
-    apiDocs = new HashMap();
 
     boolean fileNotFound = false;
     try {
@@ -88,7 +86,7 @@ public class ApiDoc {
       String converterName = tokenizer.nextToken();
       ApiConverter converter = null;
       try {
-        converter = (ApiConverter) Class.forName("org.radeox.macro.api." + converterName + "ApiConverter").newInstance();
+        converter = (ApiConverter) Class.forName("org.radeox.macro.api." + converterName + "ApiConverter").getDeclaredConstructor().newInstance();
       } catch (Exception e) {
         LOG.warn("Unable to load converter: {}ApiConverter", converterName, e);
       }
@@ -105,7 +103,7 @@ public class ApiDoc {
     mode = mode.toLowerCase();
     if (apiDocs.containsKey(mode)) {
       writer.write("<a href=\"");
-      ((ApiConverter) apiDocs.get(mode)).appendUrl(writer, Encoder.escapeAttribute(className));
+      apiDocs.get(mode).appendUrl(writer, Encoder.escapeAttribute(className));
       writer.write("\">");
       writer.write(className);
       writer.write("</a>");
@@ -118,11 +116,9 @@ public class ApiDoc {
   public Writer appendTo(Writer writer) throws IOException {
     writer.write("{table}\n");
     writer.write("Binding|BaseUrl|Converter Name\n");
-    Iterator iterator = apiDocs.entrySet().iterator();
-    while (iterator.hasNext()) {
-      Map.Entry entry = (Map.Entry) iterator.next();
-      writer.write((String) entry.getKey());
-      ApiConverter converter = (ApiConverter) entry.getValue();
+    for (Map.Entry<String, ApiConverter> entry : apiDocs.entrySet()) {
+      writer.write(entry.getKey());
+      ApiConverter converter = entry.getValue();
       writer.write("|");
       writer.write(converter.getBaseUrl());
       writer.write("|");
@@ -132,5 +128,4 @@ public class ApiDoc {
     writer.write("{table}");
     return writer;
   }
-
 }

@@ -28,13 +28,10 @@ package org.snipsnap.render.filter;
 import org.radeox.macro.Macro;
 import org.radeox.api.engine.context.InitialRenderContext;
 import org.radeox.filter.MacroFilter;
+import org.radeox.macro.PluginRepository;
 import org.radeox.macro.Repository;
 import org.snipsnap.render.macro.WeblogMacro;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 /*
  * Macro filter that is called later than MacroFilter.
@@ -47,25 +44,7 @@ import java.util.Map;
  */
 
 public class LateMacroFilter extends MacroFilter {
-  protected Repository macroRepository = new Repository() {
-    private Map<String, Macro> macros = new HashMap<>();
-
-    public boolean containsKey(String key) {
-      return macros.containsKey(key);
-    }
-
-    public Object get(String key) {
-      return macros.get(key);
-    }
-
-    public List<Macro> getPlugins() {
-      return new ArrayList<>(macros.values());
-    }
-
-    public void put(String key, Object value) {
-      macros.put(key, (Macro) value);
-    }
-  };
+  private final Repository<Macro> macroRepository = new PluginRepository<>();
 
   public void setInitialContext(InitialRenderContext context) {
     super.setInitialContext(context);
@@ -73,7 +52,7 @@ public class LateMacroFilter extends MacroFilter {
     macroRepository.put(weblogMacro.getName(), weblogMacro);
   }
 
-  protected Repository getMacroRepository() {
+  protected Repository<Macro> getMacroRepository() {
     return macroRepository;
   }
 }

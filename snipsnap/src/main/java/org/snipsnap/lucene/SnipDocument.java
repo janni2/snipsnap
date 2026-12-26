@@ -39,8 +39,6 @@ import org.radeox.filter.context.BaseFilterContext;
 import org.snipsnap.snip.label.Indexable;
 import org.snipsnap.api.snip.Snip;
 
-import java.io.Reader;
-import java.io.Writer;
 
 /**
  * Describes a snip for the index.
@@ -91,13 +89,6 @@ public class SnipDocument {
     }
 
     public String render(String content, RenderContext context) {
-      return "";
-    }
-
-    public void render(Writer out, String content, RenderContext context) {
-    }
-
-    public String render(Reader in, RenderContext context) {
       return "";
     }
 

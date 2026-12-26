@@ -57,7 +57,6 @@ public class EscapeFilter extends LocaleRegexTokenFilter implements CacheFilter 
   }
 
   public String[] before() {
-    //return new String[]{ "BoldFilter.class", "BoingFilter.class" };
     return FilterPipe.FIRST_BEFORE;
   }
 }
