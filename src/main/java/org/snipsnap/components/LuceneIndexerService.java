@@ -63,7 +63,7 @@ public class LuceneIndexerService implements IndexerService {
     void apply(IndexWriter writer) throws IOException;
   }
 
-  public synchronized void rebuild(Collection snips) throws IOException {
+  public synchronized void rebuild(Collection<Snip> snips) throws IOException {
     write(IndexWriterConfig.OpenMode.CREATE, writer -> {
       for (Object snip : snips) {
         writer.addDocument(SnipDocument.create((Snip) snip));

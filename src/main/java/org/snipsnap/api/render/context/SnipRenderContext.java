@@ -37,8 +37,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.ResourceBundle;
-import java.util.Enumeration;
 
 /**
  * SnipRenderContext implements RenderContext and is used to
@@ -60,7 +58,7 @@ public class SnipRenderContext extends BaseRenderContext {
 
   private Snip snip;
   private SnipSpace space;
-  private Map attributes;
+  private Map<String, Object> attributes;
 
   public SnipRenderContext(Snip snip, SnipSpace space) {
     super();
@@ -97,7 +95,7 @@ public class SnipRenderContext extends BaseRenderContext {
   }
 
   private void initAttributes() {
-    attributes = new HashMap();
+    attributes = new HashMap<>();
     attributes.put(SNIP, snip);
     attributes.put(USER, Application.get().getUser());
     attributes.put(VIEWED, org.snipsnap.api.app.Application.get().getParameters().get("viewed"));
@@ -107,7 +105,7 @@ public class SnipRenderContext extends BaseRenderContext {
     attributes.put(HTTP_PARAMS, org.snipsnap.api.app.Application.get().getParameters());
   }
 
-  public void setAttribute(Object key, Object value) {
+  public void setAttribute(String key, Object value) {
     if (null == attributes) {
       initAttributes();
     }
@@ -121,7 +119,7 @@ public class SnipRenderContext extends BaseRenderContext {
     return attributes.get(key);
   }
 
-  public Map getAttributes() {
+  public Map<String, Object> getAttributes() {
     if (null == attributes) {
       initAttributes();
     }

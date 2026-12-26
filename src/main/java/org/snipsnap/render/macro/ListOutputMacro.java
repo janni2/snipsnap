@@ -25,7 +25,7 @@
 
 package org.snipsnap.render.macro;
 
-import org.radeox.util.Service;
+import org.snipsnap.util.Services;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.render.macro.list.ListFormatter;
@@ -48,14 +48,14 @@ import java.util.Map;
 
 public abstract class ListOutputMacro extends SnipMacro {
 
-  private static Map formatterMap = new HashMap();
+  private static Map<String, ListFormatter> formatterMap = new HashMap<>();
 
   static {
     /* load all list formatter found in the services plugin control file */
-    Iterator macroIt = Service.providers(ListFormatter.class);
+    Iterator<ListFormatter> macroIt = Services.providers(ListFormatter.class);
     while (macroIt.hasNext()) {
       try {
-        ListFormatter formatter = (ListFormatter) macroIt.next();
+        ListFormatter formatter = macroIt.next();
         formatterMap.put(formatter.getName().toLowerCase(), formatter);
         Logger.debug("Loaded list formatter: " + formatter.getName());
       } catch (Exception e) {
@@ -67,7 +67,7 @@ public abstract class ListOutputMacro extends SnipMacro {
 
   private final static ListFormatter defaultFormatter = new SimpleList();
 
-  public void output(Writer writer, Linkable root, String listComment, Collection c, String emptyText, String style, boolean showSize) throws IOException {
+  public void output(Writer writer, Linkable root, String listComment, Collection<?> c, String emptyText, String style, boolean showSize) throws IOException {
     ListFormatter formatter = (ListFormatter) ListOutputMacro.formatterMap.get(style != null ? style.toLowerCase() : null);
 
     if (formatter != null) {

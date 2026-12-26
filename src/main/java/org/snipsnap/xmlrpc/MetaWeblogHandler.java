@@ -26,23 +26,17 @@
 package org.snipsnap.xmlrpc;
 
 import org.apache.xmlrpc.XmlRpcException;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.net.FileUploadServlet;
 import org.snipsnap.feeder.custom.BlogFeeder;
 import org.snipsnap.snip.Blog;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
 import org.snipsnap.user.AuthenticationService;
-import org.snipsnap.user.Permissions;
-import org.snipsnap.user.Security;
 import org.snipsnap.api.user.User;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.*;
@@ -86,7 +80,7 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
                           String password,
                           String body,
                           boolean publish) throws Exception {
-        Hashtable content = new Hashtable(1);
+        Hashtable<String, Object> content = new Hashtable<>(1);
         content.put("description", body);
         return newPost(blogid, username, password, content, publish);
     }
@@ -97,24 +91,24 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
                             String password,
                             String body,
                             boolean publish) throws Exception {
-        Hashtable content = new Hashtable(1);
+        Hashtable<String, Object> content = new Hashtable<>(1);
         content.put("description", body);
         return editPost(postId, username, password, content, publish);
     }
 
-    public Vector getUsersBlogs(String appkey, String username, String password) throws Exception {
+    public Vector<Object> getUsersBlogs(String appkey, String username, String password) throws Exception {
         org.snipsnap.api.user.User user = authenticate(username, password);
 
-        Hashtable blog = new Hashtable(3);
+        Hashtable<String, Object> blog = new Hashtable<>(3);
         blog.put("url", Application.get().getConfiguration().getUrl());
         blog.put("blogid", "0");
         blog.put("blogName", Application.get().getConfiguration().getName());
-        Vector vector = new Vector(1);
+        Vector<Object> vector = new Vector<>(1);
         vector.add(blog);
         return vector;
     }
 
-    public Hashtable getPost(String appkeyIgnored,
+    public Hashtable<String, Object> getPost(String appkeyIgnored,
                              String postId,
                              String username,
                              String password) throws Exception {
@@ -132,7 +126,7 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
         return true;
     }
 
-    public Vector getRecentPosts(String ignoredAppkey,
+    public Vector<Object> getRecentPosts(String ignoredAppkey,
                                  String postId,
                                  String username,
                                  String password,
@@ -147,7 +141,7 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
     ///
 
 
-    public String newPost(String blogid, String username, String password, Hashtable postcontent, boolean publish) throws Exception {
+    public String newPost(String blogid, String username, String password, Hashtable<String, Object> postcontent, boolean publish) throws Exception {
         org.snipsnap.api.user.User user = authenticate(username, password);
 
         Blog blog = org.snipsnap.api.snip.SnipSpaceFactory.getInstance().getBlog(blogid);
@@ -165,12 +159,12 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
         return snip.getName();
     }
 
-    public Hashtable getPost(String postId,
+    public Hashtable<String, Object> getPost(String postId,
                              String username,
                              String password) throws XmlRpcException {
         org.snipsnap.api.user.User user = authenticate(username, password);
         org.snipsnap.api.snip.Snip snip = org.snipsnap.api.snip.SnipSpaceFactory.getInstance().load(postId);
-        Hashtable post = new Hashtable();
+        Hashtable<String, Object> post = new Hashtable<>();
         post.put("content", snip.getXMLContent());
         post.put("userid", snip.getOUser());  //todo: why does getOUser work here but not with RSSSnip? (see getRecentPosts())
         post.put("postid", snip.getName());  //todo: remove? I could not find postid in spec, should be guid, no?
@@ -195,7 +189,7 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
         return post;
     }
 
-    public boolean editPost(String postId, String username, String password, Hashtable content, boolean publish) throws Exception {
+    public boolean editPost(String postId, String username, String password, Hashtable<String, Object> content, boolean publish) throws Exception {
         org.snipsnap.api.user.User user = authenticate(username, password);
         org.snipsnap.api.snip.SnipSpace space = org.snipsnap.api.snip.SnipSpaceFactory.getInstance();
         org.snipsnap.api.snip.Snip snip = space.load(postId);
@@ -208,19 +202,19 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
     }
 
 
-    public Vector getRecentPosts(String blogid,
+    public Vector<Object> getRecentPosts(String blogid,
                                  String username,
                                  String password,
                                  int numberOfPosts) throws Exception {
         User user = authenticate(username, password);
 
         Feeder feeder = new BlogFeeder(blogid);
-        List children = feeder.getFeed(Integer.MAX_VALUE);
+        List<Snip> children = feeder.getFeed(Integer.MAX_VALUE);
 
-        Vector posts = new Vector(children.size());
-        for (Iterator i = children.iterator(); i.hasNext() && numberOfPosts-- > 0;) {
-            org.snipsnap.api.snip.Snip snip = (org.snipsnap.api.snip.Snip) i.next();
-            Hashtable data = new Hashtable();
+        Vector<Object> posts = new Vector<>(children.size());
+        for (Iterator<org.snipsnap.api.snip.Snip> i = children.iterator(); i.hasNext() && numberOfPosts-- > 0;) {
+            org.snipsnap.api.snip.Snip snip = i.next();
+            Hashtable<String, Object> data = new Hashtable<>();
             //todo: decide what the policy for null values should be.
             //todo: will require deciding (then comenting) what the postconditions of
             //todo: the Snip methods is.
@@ -247,10 +241,10 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
     }
 
     //todo: need comment about the "postid" data
-    public Hashtable newMediaObject(String blogid,
+    public Hashtable<String, Object> newMediaObject(String blogid,
                                     String username,
                                     String password,
-                                    Hashtable content) throws Exception {
+                                    Hashtable<String, Object> content) throws Exception {
         org.snipsnap.api.user.User user = authenticate(username, password);
         System.out.println("new media object.");
 
@@ -280,7 +274,7 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
                 }
               // make sure to store the changed snip
               SnipSpaceFactory.getInstance().store(snip);
-              Hashtable result = new Hashtable(1);
+              Hashtable<String, Object> result = new Hashtable<>(1);
               result.put("url", "");
               return result;
             }
@@ -300,7 +294,7 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
                 snip.getAttachments().addAttachment(attachment);
 
                 org.snipsnap.api.snip.SnipSpaceFactory.getInstance().store(snip);
-                Hashtable result = new Hashtable(1);
+                Hashtable<String, Object> result = new Hashtable<>(1);
                 // this most probably does not return an url
                 result.put("url", attachment.getLocation());//does this return a url?
                 //todo: find out what else one can return

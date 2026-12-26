@@ -41,13 +41,8 @@ import java.util.Comparator;
  * @version $Id$
  */
 
-public class PostNameComparator implements Comparator {
-  public int compare(Object o1, Object o2) {
-    if (! (o1 instanceof String) || !( o2 instanceof String)) {
-      throw new ClassCastException();
-    }
-    String name1 = (String) o1;
-    String name2 = (String) o2;
+public class PostNameComparator implements Comparator<String> {
+  public int compare(String name1, String name2) {
     int index1 = name1.lastIndexOf("/");
     int index2 = name2.lastIndexOf("/");
     int result = name2.substring(0, index2 != -1 ? index2 : name2.length())

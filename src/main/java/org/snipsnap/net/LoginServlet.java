@@ -32,7 +32,6 @@ import org.snipsnap.api.container.Components;
 import org.snipsnap.container.SessionService;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.user.AuthenticationService;
-import org.snipsnap.api.user.User;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -71,7 +70,7 @@ public class LoginServlet extends HttpServlet {
     String referer = sanitize(request.getParameter("referer"));
 
     if (request.getParameter("cancel") == null) {
-      AuthenticationService authentication = (AuthenticationService) Components.getComponent(AuthenticationService.class);
+      AuthenticationService authentication = Components.getComponent(AuthenticationService.class);
       org.snipsnap.api.user.User user = authentication.authenticate(login, password);
       if (Application.getCurrentUsers().contains(user)) {
         Application.getCurrentUsers().remove(user);
@@ -96,7 +95,7 @@ public class LoginServlet extends HttpServlet {
       session.removeAttribute("referer");
       Application.get().setUser(user, session);
 
-      SessionService service = (SessionService) Components.getComponent(SessionService.class);
+      SessionService service = Components.getComponent(SessionService.class);
       service.setUser(request, response, user);
     }
 
@@ -121,7 +120,7 @@ public class LoginServlet extends HttpServlet {
 
     if ("true".equals(request.getParameter("logoff"))) {
       HttpSession session = request.getSession();
-      SessionService service = (SessionService) Components.getComponent(SessionService.class);
+      SessionService service = Components.getComponent(SessionService.class);
       service.removeCookie(request, response);
       // maybe not necessary
       // Application.removeCurrentUser(session);

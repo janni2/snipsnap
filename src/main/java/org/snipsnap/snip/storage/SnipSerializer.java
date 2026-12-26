@@ -35,7 +35,6 @@ import org.snipsnap.user.Permissions;
 
 import java.sql.Timestamp;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 
 /**
@@ -77,15 +76,13 @@ public class SnipSerializer extends SnipDataSerializer {
    * @return the modified snip
    */
   public Snip deserialize(Element snipElement, Snip snip) {
-    Map snipMap = getElementMap(snipElement);
+    Map<String, Object> snipMap = getElementMap(snipElement);
     return deserialize(snipMap, snip);
   }
 
-  public Snip deserialize(Map snipMap, org.snipsnap.api.snip.Snip snip) {
+  public Snip deserialize(Map<String, Object> snipMap, org.snipsnap.api.snip.Snip snip) {
 //    System.out.println("deserializing: "+snipMap.get(SNIP_NAME));
-    Iterator elementIt = snipMap.keySet().iterator();
-    while (elementIt.hasNext()) {
-      String element = (String) elementIt.next();
+    for (String element : snipMap.keySet()) {
       String value = "";
       Object elementValue = snipMap.get(element);
       if (elementValue instanceof String) {
@@ -147,8 +144,8 @@ public class SnipSerializer extends SnipDataSerializer {
     return snip;
   }
 
-  public Map createSnipMap(org.snipsnap.api.snip.Snip snip) {
-    Map snipMap = new HashMap();
+  public Map<String, Object> createSnipMap(org.snipsnap.api.snip.Snip snip) {
+    Map<String, Object> snipMap = new HashMap<>();
     snipMap.put(SNIP_NAME, notNull(snip.getName()));
     snipMap.put(SNIP_OUSER, notNull(snip.getOUser()));
     snipMap.put(SNIP_CUSER, notNull(snip.getCUser()));

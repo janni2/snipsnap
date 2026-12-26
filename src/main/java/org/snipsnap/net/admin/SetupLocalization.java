@@ -42,10 +42,10 @@ public class SetupLocalization implements SetupHandler {
     return "localization";
   }
 
-  private final static List countries = Arrays.asList(Locale.getISOCountries());
-  private final static List languages = Arrays.asList(Locale.getISOLanguages());
+  private final static List<String> countries = Arrays.asList(Locale.getISOCountries());
+  private final static List<String> languages = Arrays.asList(Locale.getISOLanguages());
 
-  public Map setup(HttpServletRequest request, HttpServletResponse response, org.snipsnap.api.config.Configuration config, Map errors) {
+  public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, org.snipsnap.api.config.Configuration config, Map<String, String> errors) {
     String country = request.getParameter(Configuration.APP_COUNTRY);
     if (countries.contains(country)) {
       config.setCountry(country);

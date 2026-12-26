@@ -41,7 +41,7 @@ public interface ApplicationStorage {
   public final static String NAME = "name";
 
 
-  public Map getApplications();
+  public Map<String, Properties> getApplications();
   public void removeApplication(String oid);
   public Properties createApplication(String name, String prefix);
 }

@@ -45,12 +45,12 @@ public class Permissions {
   public final static String ATTACH_TO_SNIP = "Attach";
   public final static String POST_TO_SNIP = "Post";
 
-  private Map permissions;
+  private Map<String, Roles> permissions;
 
   public Permissions() {
   }
 
-  public Permissions(Map permissions) {
+  public Permissions(Map<String, Roles> permissions) {
     this.permissions = permissions;
   }
 
@@ -61,7 +61,7 @@ public class Permissions {
 
   private void init() {
     if (null == permissions) {
-      permissions = new HashMap();
+      permissions = new HashMap<>();
     }
   }
 
@@ -132,8 +132,8 @@ public class Permissions {
     return permRoles.containsAny(roles);
   }
 
-  public Map deserialize(String permissions) {
-    Map perms = new HashMap();
+  public Map<String, Roles> deserialize(String permissions) {
+    Map<String, Roles> perms = new HashMap<>();
     if (permissions == null || "".equals(permissions)) { return perms; }
 
     StringTokenizer tokenizer = new StringTokenizer(permissions, "|");
@@ -151,15 +151,15 @@ public class Permissions {
     if (null == permissions || permissions.isEmpty()) { return ""; }
 
     StringBuffer permBuffer = new StringBuffer();
-    Iterator iterator = permissions.keySet().iterator();
+    Iterator<String> iterator = permissions.keySet().iterator();
     while (iterator.hasNext()) {
-      String permission = (String) iterator.next();
+      String permission = iterator.next();
       permBuffer.append(permission);
       permBuffer.append(":");
       Roles roles = (Roles) permissions.get(permission);
-      Iterator rolesIterator = roles.iterator();
+      Iterator<String> rolesIterator = roles.iterator();
       while (rolesIterator.hasNext()) {
-        String role = (String) rolesIterator.next();
+        String role = rolesIterator.next();
         permBuffer.append(role);
         if (rolesIterator.hasNext()) {
           permBuffer.append(",");

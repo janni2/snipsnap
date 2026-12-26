@@ -73,7 +73,7 @@ public class JDBCVersionStorage implements VersionStorage {
     }
   }
 
-  public List getVersionHistory(Snip snip) {
+  public List<VersionInfo> getVersionHistory(Snip snip) {
     return template.query(
       "SELECT version, mTime, mUser, viewCount, content FROM SnipVersion " +
       "WHERE name=? AND applicationOid=? ORDER BY version DESC", (rs, row) -> {

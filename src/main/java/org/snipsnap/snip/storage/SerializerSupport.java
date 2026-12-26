@@ -39,11 +39,11 @@ public class SerializerSupport {
    * @param el the root element
    * @return the map with names and values
    */
-  public Map getElementMap(Element el) {
-    Map elements = new HashMap();
-    Iterator childIterator = el.elementIterator();
+  public Map<String, Object> getElementMap(Element el) {
+    Map<String, Object> elements = new HashMap<>();
+    Iterator<Element> childIterator = el.elementIterator();
     while (childIterator.hasNext()) {
-      Element element = (Element) childIterator.next();
+      Element element = childIterator.next();
       if (element.isTextOnly()) {
         elements.put(element.getName(), notNull(element.getText()));
       } else {

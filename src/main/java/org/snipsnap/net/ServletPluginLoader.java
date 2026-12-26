@@ -29,27 +29,26 @@ import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.plugin.ServletPlugin;
 import org.snipsnap.snip.label.TypeLabel;
-import org.radeox.util.Service;
+import org.snipsnap.util.Services;
 import org.radeox.util.logging.Logger;
 
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.Collection;
 
 public class ServletPluginLoader {
   // TODO make selectable via application OID
-  private static Map pluginServlets;
+  private static Map<String, String> pluginServlets;
 
   /**
    * Get a map of all plugins (jar and snip).
    *
    * @return the map of plugins
    */
-  public static Map getPlugins() {
+  public static Map<String, String> getPlugins() {
     initServletPlugins();
 
-    Map allPlugins = getSnipPlugins();
+    Map<String, String> allPlugins = getSnipPlugins();
     allPlugins.putAll(pluginServlets);
     return allPlugins;
   }
@@ -59,12 +58,12 @@ public class ServletPluginLoader {
    *
    * @return a map with snip name(handler) and type
    */
-  private static Map getSnipPlugins() {
-    Map snipPlugins = new HashMap();
-    org.snipsnap.api.snip.SnipSpace snipspace = (org.snipsnap.api.snip.SnipSpace) Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
-    Iterator iterator = snipspace.getAll().iterator();
+  private static Map<String, String> getSnipPlugins() {
+    Map<String, String> snipPlugins = new HashMap<>();
+    org.snipsnap.api.snip.SnipSpace snipspace = Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+    Iterator<Snip> iterator = snipspace.getAll().iterator();
     while (iterator.hasNext()) {
-      Snip snip = (Snip) iterator.next();
+      Snip snip = iterator.next();
       org.snipsnap.api.label.Labels labels = snip.getLabels();
       boolean noLabelsAll = labels.getAll().isEmpty();
 
@@ -88,12 +87,12 @@ public class ServletPluginLoader {
    */
   private static void initServletPlugins() {
     if (null == pluginServlets) {
-      pluginServlets = new HashMap();
+      pluginServlets = new HashMap<>();
 
       // load plugins from services api
-      Iterator pluginServletNames = Service.providerNames(ServletPlugin.class);
+      Iterator<String> pluginServletNames = Services.providerNames(ServletPlugin.class);
       while (pluginServletNames.hasNext()) {
-        String pluginLine = (String) pluginServletNames.next();
+        String pluginLine = pluginServletNames.next();
         if (!pluginLine.startsWith("#")) {
           String[] pluginInfo = pluginLine.split("\\p{Space}+");
           if (pluginInfo.length > 0) {

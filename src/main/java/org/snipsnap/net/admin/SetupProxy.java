@@ -36,7 +36,7 @@ public class SetupProxy implements SetupHandler {
     return "proxy";
   }
 
-  public Map setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map errors) {
+  public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
     String autodetect = request.getParameter(Configuration.APP_REAL_AUTODETECT) != null ? "true" : "false";
     config.setRealAutodetect(autodetect);
     if ("false".equals(autodetect)) {

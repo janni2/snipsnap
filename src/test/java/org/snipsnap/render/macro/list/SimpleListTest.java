@@ -41,7 +41,7 @@ public class SimpleListTest extends ListFormatterSupport {
   }
 
   public void testNameable() {
-    Collection c = Arrays.asList(new Nameable[]{
+    Collection<?> c = Arrays.asList(new Nameable[]{
       new Nameable() {
         public String getName() {
           return "name:test";
@@ -60,7 +60,7 @@ public class SimpleListTest extends ListFormatterSupport {
   }
 
   public void testLinkable() {
-    Collection c = Arrays.asList(new Linkable[]{
+    Collection<?> c = Arrays.asList(new Linkable[]{
       new Linkable() {
         public String getLink() {
           return "link:test";
@@ -79,7 +79,7 @@ public class SimpleListTest extends ListFormatterSupport {
   }
 
   public void testSingeItem() {
-    Collection c = Arrays.asList(new String[]{"test"});
+    Collection<?> c = Arrays.asList(new String[]{"test"});
     try {
       formatter.format(writer,emptyLinkable, "", c, "", false);
     } catch (IOException e) {
@@ -92,7 +92,7 @@ public class SimpleListTest extends ListFormatterSupport {
 
 
   public void testSize() {
-    Collection c = Arrays.asList(new String[]{"test"});
+    Collection<?> c = Arrays.asList(new String[]{"test"});
     try {
       formatter.format(writer, emptyLinkable, "", c, "", true);
     } catch (IOException e) {
@@ -104,7 +104,7 @@ public class SimpleListTest extends ListFormatterSupport {
   }
 
   public void testEmpty() {
-    Collection c = Arrays.asList(new String[]{});
+    Collection<?> c = Arrays.asList(new String[]{});
     try {
       formatter.format(writer, emptyLinkable, "", c, "No items", false);
     } catch (IOException e) {
@@ -116,7 +116,7 @@ public class SimpleListTest extends ListFormatterSupport {
   }
 
   public void testTwoItems() {
-    Collection c = Arrays.asList(new String[]{"test1", "test2"});
+    Collection<?> c = Arrays.asList(new String[]{"test1", "test2"});
     try {
       formatter.format(writer, emptyLinkable, "", c, "", false);
     } catch (IOException e) {

@@ -26,11 +26,8 @@
 package org.snipsnap.xmlrpc.ping;
 
 import org.apache.xmlrpc.XmlRpcClient;
-import org.apache.xmlrpc.XmlRpc;
 import org.radeox.util.logging.Logger;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.snip.Snip;
 
 import java.util.Vector;
 
@@ -53,7 +50,7 @@ public class RssPingHandler implements PingHandler {
 
   public void ping(org.snipsnap.api.snip.Snip weblog) {
     Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
-    Vector params = new Vector();
+    Vector<Object> params = new Vector<>();
     try {
       // Ping RSS weblogs.com
       XmlRpcClient weblogs_com = new XmlRpcClient(url);

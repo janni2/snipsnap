@@ -24,7 +24,6 @@
  */
 package org.snipsnap.render.macro.list;
 
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
@@ -33,7 +32,6 @@ import org.snipsnap.user.UserManagerFactory;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.Collection;
-import java.util.Iterator;
 
 /**
  * Vertical list formatter. If the collections contains snips then
@@ -56,7 +54,7 @@ public class VerticalListFormatter implements ListFormatter {
    * @param emptyText   Text to display if collection is empty
    * @param showSize    If showSize is true then the size of the collection is displayed
    */
-  public void format(Writer writer, Linkable current, String listComment, Collection c, String emptyText, boolean showSize)
+  public void format(Writer writer, Linkable current, String listComment, Collection<?> c, String emptyText, boolean showSize)
           throws IOException {
     writer.write("<div class=\"list\"><div class=\"list-title\">");
     writer.write(listComment);
@@ -68,9 +66,7 @@ public class VerticalListFormatter implements ListFormatter {
     writer.write("</div>");
     if (c.size() > 0) {
       writer.write("<ul>");
-      Iterator nameIterator = c.iterator();
-      while (nameIterator.hasNext()) {
-        Object object = nameIterator.next();
+      for (Object object : c) {
         writer.write("<li>");
         if (object instanceof org.snipsnap.api.snip.Snip) {
           formatSnipName(object, writer);
@@ -98,7 +94,7 @@ public class VerticalListFormatter implements ListFormatter {
     Snip commentedSnip = null;
     if (name.startsWith("comment-")) {
       int lastIndex = name.lastIndexOf("-");
-      SnipSpace space = (SnipSpace) org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+      SnipSpace space = org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
       // null if the page was removed but its comments were not
       commentedSnip = space.load(name.substring(name.indexOf("-") + 1, lastIndex));
     }

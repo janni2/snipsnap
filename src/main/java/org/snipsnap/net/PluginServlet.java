@@ -24,6 +24,7 @@
  */
 package org.snipsnap.net;
 
+import org.snipsnap.api.label.Label;
 import groovy.text.SimpleTemplateEngine;
 import groovy.text.Template;
 import org.radeox.util.logging.Logger;
@@ -46,7 +47,6 @@ import java.io.OutputStream;
 import java.io.Writer;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 
 import org.snipsnap.api.snip.SnipSpace;
@@ -56,8 +56,8 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.container.Components;
 
 public class PluginServlet extends HttpServlet {
-  private Map extTypeMap = new HashMap();
-  private Map servletCache = new HashMap();
+  private Map<String, String> extTypeMap = new HashMap<>();
+  private Map<String, ServletPlugin> servletCache = new HashMap<>();
 
   private final static Roles EXEC_ROLES = new Roles(Roles.ADMIN);
 
@@ -83,7 +83,7 @@ public class PluginServlet extends HttpServlet {
     }
 
     // check for the plugin in the snip space which overrides other plugins
-    SnipSpace space = (SnipSpace) Components.getComponent(SnipSpace.class);
+    SnipSpace space = Components.getComponent(SnipSpace.class);
     if (space.exists(pluginName)) {
       Snip snip = space.load(pluginName);
       // only execute plugins who are locked by an Admin
@@ -107,7 +107,7 @@ public class PluginServlet extends HttpServlet {
     }
 
     // check for registered plugins
-    Map plugins = ServletPluginLoader.getPlugins();
+    Map<String, String> plugins = ServletPluginLoader.getPlugins();
     if (plugins.containsKey(pluginName)) {
       String handlerMIMEType = (String) plugins.get(pluginName);
 
@@ -174,16 +174,15 @@ public class PluginServlet extends HttpServlet {
   }
 
   private ServletPlugin getServletPlugin(String pluginName) throws Exception {
-    Class pluginClass = Class.forName(pluginName);
+    Class<?> pluginClass = Class.forName(pluginName);
     return (ServletPlugin) pluginClass.newInstance();
   }
 
   private String getMIMEType(Snip snip) {
-    Collection mimeTypes = snip.getLabels().getLabels("TypeLabel");
+    Collection<Label> mimeTypes = snip.getLabels().getLabels("TypeLabel");
     if (!mimeTypes.isEmpty()) {
-      Iterator handlerIt = mimeTypes.iterator();
-      while (handlerIt.hasNext()) {
-        TypeLabel mimeType = (TypeLabel) handlerIt.next();
+      for (Label label : mimeTypes) {
+        TypeLabel mimeType = (TypeLabel) label;
         return mimeType.getTypeValue();
       }
     }

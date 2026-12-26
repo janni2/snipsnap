@@ -24,6 +24,7 @@
  */
 package org.snipsnap.render.macro;
 
+import org.snipsnap.api.snip.Snip;
 import org.radeox.util.logging.Logger;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
@@ -71,7 +72,7 @@ public class RecentChangesMacro extends ListOutputMacro {
     }
 
     if (params.getLength() <= 3) {
-      List changed = SnipSpaceFactory.getInstance().getChanged(length);
+      List<Snip> changed = SnipSpaceFactory.getInstance().getChanged(length);
       output(writer, params.getSnipRenderContext().getSnip(),
              ResourceManager.getString("i18n.messages", "macro.recentchanges.title"),
              changed,

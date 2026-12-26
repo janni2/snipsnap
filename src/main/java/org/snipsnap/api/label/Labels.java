@@ -29,10 +29,8 @@ import org.snipsnap.util.StringUtil;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.snip.label.LabelManager;
-import org.snipsnap.api.app.Application;
 
 import java.util.*;
-import java.util.logging.Logger;
 
 /**
  * Stores Label information for a snip
@@ -42,11 +40,11 @@ import java.util.logging.Logger;
  */
 
 public class Labels {
-  private Map labels;
+  private Map<String, Map<String, Label>> labels;
   private String cache;
 
   public Labels() {
-    this.labels = new HashMap();
+    this.labels = new HashMap<>();
   }
 
   public Labels(Snip snip, String labelString) {
@@ -59,9 +57,9 @@ public class Labels {
     // additional parameter 'overwrite' or exception or return value?
     // (decision should to be made by user)
     cache = null;
-    Map map = (Map) this.labels.get(label.getName());
+    Map<String, Label> map = this.labels.get(label.getName());
     if (map == null) {
-      map = new HashMap();
+      map = new HashMap<>();
       this.labels.put(label.getName(), map);
     }
     map.put(label.getValue(), label);
@@ -77,41 +75,35 @@ public class Labels {
   }
 
   public Label getLabel(String name) {
-    Map map = (Map) this.labels.get(name);
+    Map<String, Label> map = this.labels.get(name);
     if (map == null) return null;
-    Iterator it = map.values().iterator();
-    return it.hasNext() ? (org.snipsnap.api.label.Label) it.next() : null;
+    Iterator<org.snipsnap.api.label.Label> it = map.values().iterator();
+    return it.hasNext() ? it.next() : null;
   }
 
   public org.snipsnap.api.label.Label getLabel(String name, String value) {
-    Map map = (Map) this.labels.get(name);
+    Map<String, Label> map = this.labels.get(name);
     if (map == null) return null;
-    return (org.snipsnap.api.label.Label) map.get(value);
+    return map.get(value);
   }
 
-  public Collection getAll() {
-    Collection result = new ArrayList();
+  public Collection<Label> getAll() {
+    Collection<Label> result = new ArrayList<>();
 
-    Iterator iterator = this.labels.values().iterator();
-    while (iterator.hasNext()) {
-      Map map = (Map) iterator.next();
+    for (Map<String, Label> map : labels.values()) {
       result.addAll(map.values());
     }
     return result;
   }
 
-  public Collection getLabels(String type) {
-    ArrayList result = new ArrayList();
+  public Collection<Label> getLabels(String type) {
+    ArrayList<Label> result = new ArrayList<>();
     if (null == type) {
       return result;
     }
 
-    Iterator iterator = this.labels.values().iterator();
-    while (iterator.hasNext()) {
-      Map map = (Map) iterator.next();
-      Iterator it = map.values().iterator();
-      while (it.hasNext()) {
-        org.snipsnap.api.label.Label label = (Label) it.next();
+    for (Map<String, Label> map : labels.values()) {
+      for (org.snipsnap.api.label.Label label : map.values()) {
         if (null != label && type.equals(label.getType())) {
           result.add(label);
         }
@@ -122,16 +114,16 @@ public class Labels {
 
   public void removeLabel(String name, String value) {
     cache = null;
-    Map map = (Map) labels.get(name);
+    Map<String, Label> map = labels.get(name);
     if (map != null) {
-      org.snipsnap.api.label.Label label = (Label) map.get(value);
+      org.snipsnap.api.label.Label label = map.get(value);
       label.remove();
       map.remove(value);
     }
   }
 
   private Label createDefaultLabel(String name, String value) {
-    org.snipsnap.api.label.Label label = ((LabelManager) org.snipsnap.api.container.Components.getComponent(LabelManager.class)).getDefaultLabel();
+    org.snipsnap.api.label.Label label = (org.snipsnap.api.container.Components.getComponent(LabelManager.class)).getDefaultLabel();
     label.setName(name);
     label.setValue(value);
     return label;
@@ -139,7 +131,7 @@ public class Labels {
 
   private org.snipsnap.api.label.Label createLabel(String type, String name, String value) {
     // TODO: ? throw an exception (e.g. LabelTypeUnkownException ) ?
-    org.snipsnap.api.label.Label label = ((LabelManager) Components.getComponent(LabelManager.class)).getLabel(type);
+    org.snipsnap.api.label.Label label = (Components.getComponent(LabelManager.class)).getLabel(type);
     if (label != null) {
       label.setName(name);
       label.setValue(value);
@@ -151,7 +143,7 @@ public class Labels {
   }
 
   private void deserialize(org.snipsnap.api.snip.Snip snip, String labelString) {
-    labels = new HashMap();
+    labels = new HashMap<>();
     if (null == labelString || "".equals(labelString)) {
       return;
     }
@@ -178,14 +170,12 @@ public class Labels {
     }
 
     StringBuffer linkBuffer = new StringBuffer();
-    Iterator iterator = this.labels.entrySet().iterator();
+    Iterator<Map.Entry<String, Map<String, Label>>> iterator = this.labels.entrySet().iterator();
     while (iterator.hasNext()) {
-      Map.Entry entry = (Map.Entry) iterator.next();
-      String name = (String) entry.getKey();
-      Map map = (Map) entry.getValue();
-      Iterator it = map.values().iterator();
-      while (it.hasNext()) {
-        org.snipsnap.api.label.Label label = (org.snipsnap.api.label.Label) it.next();
+      Map.Entry<String, Map<String, Label>> entry = iterator.next();
+      String name = entry.getKey();
+      Map<String, Label> map = entry.getValue();
+      for (org.snipsnap.api.label.Label label : map.values()) {
         String type = label.getType();
         String value = label.getValue();
         linkBuffer.append(type);

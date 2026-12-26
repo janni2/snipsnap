@@ -25,6 +25,7 @@
 
 package org.snipsnap.xmlrpc;
 
+import org.snipsnap.api.snip.Snip;
 import org.snipsnap.user.AuthenticationService;
 
 import java.util.Hashtable;
@@ -99,7 +100,7 @@ public class BloggerHandler extends XmlRpcSupport implements BloggerAPI {
                 publish);
     }
 
-  public Vector getUsersBlogs(String appkey,
+  public Vector<Object> getUsersBlogs(String appkey,
                               String username,
                               String password) throws Exception {
        return metaHandler.getUsersBlogs(appkey,
@@ -107,7 +108,7 @@ public class BloggerHandler extends XmlRpcSupport implements BloggerAPI {
               password);
  }
 
-  public Vector getRecentPosts(String appkey,
+  public Vector<Object> getRecentPosts(String appkey,
                                String blogid,
                                String username,
                                String password,
@@ -121,13 +122,13 @@ public class BloggerHandler extends XmlRpcSupport implements BloggerAPI {
     User user = authenticate(username, password);
     Snip snip = SnipSpaceFactory.getInstance().getBlog().getSnip();
 
-    List children =
+    List<Snip> children =
         SnipSpaceFactory.getInstance().getChildrenDateOrder(snip, numberOfPosts);
 
-    Vector posts = new Vector(children.size());
-    for (Iterator i = children.iterator(); i.hasNext();) {
-      Snip each = (Snip) i.next();
-      Hashtable data = new Hashtable();
+    Vector<Object> posts = new Vector<>(children.size());
+    for (Iterator<Snip> i = children.iterator(); i.hasNext();) {
+      Snip each = i.next();
+      Hashtable<String, Object> data = new Hashtable<>();
       data.put("userid", each.getOUser() == null ? "" : each.getOUser());
       data.put("dateCreated", each.getCTime());
       data.put("content", each.getContent());
@@ -139,7 +140,7 @@ public class BloggerHandler extends XmlRpcSupport implements BloggerAPI {
   }
 
 
-  public Hashtable getPost(String appkey,
+  public Hashtable<String, Object> getPost(String appkey,
                            String postId,
                            String username,
                            String password) throws Exception {
@@ -151,7 +152,7 @@ public class BloggerHandler extends XmlRpcSupport implements BloggerAPI {
     /*
     User user = authenticate(username, password);
     Snip snip = SnipSpaceFactory.getInstance().load(postId);
-    Hashtable post = new Hashtable();
+    Hashtable<String, Object> post = new Hashtable<>();
     post.put("content", snip.getXMLContent());
     post.put("userid", snip.getOUser());
     post.put("postid", snip.getName());

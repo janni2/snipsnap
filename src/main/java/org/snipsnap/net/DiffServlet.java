@@ -24,11 +24,9 @@
  */
 package org.snipsnap.net;
 
-import org.snipsnap.api.app.Application;
+import org.snipsnap.versioning.ChangeInfo;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
-import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.versioning.VersionManager;
 
 import jakarta.servlet.RequestDispatcher;
@@ -61,11 +59,11 @@ public class DiffServlet extends HttpServlet {
     int oldVersion = Integer.parseInt(oldString);
     int newVersion = Integer.parseInt(newString);
 
-    org.snipsnap.api.snip.SnipSpace space = (org.snipsnap.api.snip.SnipSpace)org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+    org.snipsnap.api.snip.SnipSpace space = org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
     org.snipsnap.api.snip.Snip snip = space.load(name);
 
-    VersionManager versionManager = (VersionManager) Components.getComponent(VersionManager.class);
-    List diff = versionManager.diff(snip, oldVersion, newVersion);
+    VersionManager versionManager = Components.getComponent(VersionManager.class);
+    List<ChangeInfo> diff = versionManager.diff(snip, oldVersion, newVersion);
 
     request.setAttribute("oldVersion", new Integer(oldVersion));
     request.setAttribute("newVersion", new Integer(newVersion));

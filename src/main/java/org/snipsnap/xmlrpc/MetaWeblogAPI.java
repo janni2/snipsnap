@@ -42,7 +42,7 @@ import java.util.Vector;
 
 public interface MetaWeblogAPI extends BloggerAPI {
 
-  public Vector getRecentPosts(String blogid,
+  public Vector<Object> getRecentPosts(String blogid,
                                String username,
                                String password,
                                int numberOfPosts) throws Exception;
@@ -60,7 +60,7 @@ public interface MetaWeblogAPI extends BloggerAPI {
   public String newPost(String blogid,
                         String username,
                         String password,
-                        Hashtable struct,
+                        Hashtable<String, Object> struct,
                         boolean publish) throws Exception;
 
     /**
@@ -71,7 +71,7 @@ public interface MetaWeblogAPI extends BloggerAPI {
      * @return
      * @throws Exception
      */
-  public Hashtable getPost(String postId,
+  public Hashtable<String, Object> getPost(String postId,
                            String username,
                            String password) throws Exception;
 
@@ -90,7 +90,7 @@ public interface MetaWeblogAPI extends BloggerAPI {
   public boolean editPost(String postId,
                               String username,
                               String password,
-                              Hashtable content,
+                              Hashtable<String, Object> content,
                               boolean publish) throws Exception;
 
     /**
@@ -104,10 +104,10 @@ public interface MetaWeblogAPI extends BloggerAPI {
      * @return
      * @throws Exception
      */
-   public Hashtable  newMediaObject(String blogid,
+   public Hashtable<String, Object> newMediaObject(String blogid,
                                    String username,
                                    String password,
-                                   Hashtable content) throws Exception;
+                                   Hashtable<String, Object> content) throws Exception;
 
 
     /*  These methods were suggested for addition to the official metaweblog api on May 7, 2003.

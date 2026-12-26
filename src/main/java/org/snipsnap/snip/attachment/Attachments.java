@@ -34,7 +34,6 @@ import org.dom4j.io.SAXReader;
 import org.dom4j.io.XMLWriter;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
 import org.snipsnap.api.snip.SnipLink;
 
@@ -58,11 +57,7 @@ import java.util.Map;
 public class Attachments {
 
   private String cache = null;
-  private final static Comparator attSorter = new Comparator() {
-    public int compare(Object o1, Object o2) {
-      return ((Attachment) o1).getName().compareTo(((Attachment) o2).getName());
-    }
-  };
+  private final static Comparator<Attachment> attSorter = Comparator.comparing(Attachment::getName);
 
   /**
    * Initialize Attachments object with a serialized string.
@@ -85,7 +80,7 @@ public class Attachments {
     cache = "";
   }
 
-  private Map attachments = null;
+  private Map<String, Attachment> attachments = null;
 
   public Attachment addAttachment(Attachment attachment) {
     deserialize();
@@ -117,13 +112,13 @@ public class Attachments {
     attachments.remove(attachment.getName());
   }
 
-  public Iterator iterator() {
+  public Iterator<Attachment> iterator() {
     return getAll().iterator();
   }
 
-  public List getAll() {
+  public List<Attachment> getAll() {
     deserialize();
-    List list = new ArrayList(attachments.values());
+    List<Attachment> list = new ArrayList<>(attachments.values());
     Collections.sort(list, attSorter);
     return list;
   }
@@ -148,16 +143,16 @@ public class Attachments {
    */
   private synchronized void deserialize() {
     if (null == attachments) {
-      attachments = new HashMap();
+      attachments = new HashMap<>();
       if (null != cache && !"".equals(cache)) {
         Document attXml;
         try {
           SAXReader saxReader = SafeXml.createReader();
           attXml = saxReader.read(new StringReader(cache));
           Element root = attXml.getRootElement();
-          Iterator it = root.elementIterator(ATTACHMENT);
+          Iterator<Element> it = root.elementIterator(ATTACHMENT);
           while (it.hasNext()) {
-            Element attElement = (Element) it.next();
+            Element attElement = it.next();
             try {
               String name = attElement.element(NAME).getText();
               String contentType = attElement.element(CONTENTTYPE).getTextTrim();
@@ -182,9 +177,7 @@ public class Attachments {
     }
 
     Element attElement = DocumentHelper.createElement(ATTACHMENTS);
-    Iterator it = attachments.values().iterator();
-    while (it.hasNext()) {
-      Attachment attachment = (Attachment) it.next();
+    for (Attachment attachment : attachments.values()) {
       Element attachmentNode = attElement.addElement(ATTACHMENT);
       attachmentNode.addElement(NAME).addText(attachment.getName());
       attachmentNode.addElement(CONTENTTYPE).addText(attachment.getContentType());
@@ -216,12 +209,12 @@ public class Attachments {
   }
 
   public String getLinks(String name) {
-    AttachmentStorage storage = (AttachmentStorage) org.snipsnap.api.container.Components.getComponent(AttachmentStorage.class);
+    AttachmentStorage storage = org.snipsnap.api.container.Components.getComponent(AttachmentStorage.class);
 
     StringBuffer tmp = new StringBuffer();
-    Iterator it = iterator();
+    Iterator<Attachment> it = iterator();
     while (it.hasNext()) {
-      Attachment att = (Attachment) it.next();
+      Attachment att = it.next();
       if (storage.exists(att)) {
         tmp.append(org.snipsnap.api.snip.SnipLink.createLink(SnipLink.getSpaceRoot() + "/" + org.snipsnap.api.snip.SnipLink.encode(name), att.getName(), att.getName()));
         tmp.append(" (").append(att.getSize()).append(")");
@@ -236,12 +229,10 @@ public class Attachments {
   }
 
   public Attachments copy(String name) {
-    AttachmentStorage storage = (AttachmentStorage) org.snipsnap.api.container.Components.getComponent(AttachmentStorage.class);
+    AttachmentStorage storage = org.snipsnap.api.container.Components.getComponent(AttachmentStorage.class);
     Attachments copy = new Attachments();
-    List atts = getAll();
-    Iterator attsIt = atts.iterator();
-    while (attsIt.hasNext()) {
-      Attachment oldAtt = (Attachment) attsIt.next();
+    List<Attachment> atts = getAll();
+    for (Attachment oldAtt : atts) {
       Attachment att = copy.addAttachment(oldAtt.getName(), oldAtt.getContentType(), oldAtt.getSize(),
                                           new File(name, oldAtt.getName()).getPath());
 

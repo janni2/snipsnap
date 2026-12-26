@@ -9,7 +9,7 @@
                  org.snipsnap.api.container.Components,
                  org.snipsnap.api.snip.Snip,
                  java.util.Collection,
-                 java.util.Iterator,
+                 org.snipsnap.api.label.Label,
                  org.snipsnap.net.filter.ReadGuard,
                  org.snipsnap.snip.label.TypeLabel"%>
 <%@ page pageEncoding="iso-8859-1" %>
@@ -70,7 +70,7 @@
     <s:debug/>
    </div>
    <%
-     SnipSpace space = (SnipSpace) Components.getComponent(SnipSpace.class);
+     SnipSpace space = Components.getComponent(SnipSpace.class);
      for(int i = 1; mayRead && (space.exists("snipsnap-portlet-"+i) || space.exists("SnipSnap/portlet/"+i)); i++) {
        Snip snip = space.load("snipsnap-portlet-"+i);
        if(null == snip) {
@@ -82,11 +82,10 @@
 
            String viewHandler;
            String type;
-           Collection mimeTypes = snip.getLabels().getLabels("TypeLabel");
+           Collection<Label> mimeTypes = snip.getLabels().getLabels("TypeLabel");
            if (!mimeTypes.isEmpty()) {
-             Iterator handlerIt = mimeTypes.iterator();
-             while (handlerIt.hasNext()) {
-               TypeLabel typeLabel = (TypeLabel) handlerIt.next();
+             for (Label label : mimeTypes) {
+               TypeLabel typeLabel = (TypeLabel) label;
                viewHandler = typeLabel.getViewHandler();
                // search for default handler if non found
                if (null == viewHandler) {

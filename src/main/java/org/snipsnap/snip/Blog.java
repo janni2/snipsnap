@@ -48,9 +48,9 @@ public interface Blog {
 
   public Snip post(String content, Date date);
 
-  public List getFlatPosts();
+  public List<Snip> getFlatPosts();
 
-  public List getPosts(int count);
+  public List<Snip> getPosts(int count);
 
   public Snip getSnip();
 }

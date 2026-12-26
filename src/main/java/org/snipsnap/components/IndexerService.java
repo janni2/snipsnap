@@ -37,7 +37,7 @@ import java.util.Collection;
  */
 public interface IndexerService {
   /** Replaces the whole index. */
-  void rebuild(Collection snips) throws IOException;
+  void rebuild(Collection<Snip> snips) throws IOException;
 
   /** Adds a snip or replaces it, if it is already part of the index. */
   void index(Snip snip);

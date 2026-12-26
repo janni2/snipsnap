@@ -99,7 +99,7 @@ public class RenderEngineLabel implements org.snipsnap.api.label.Label {
     return ""; // this label is not displayed
   }
 
-  public void handleInput(Map input) {
+  public void handleInput(Map<String, String> input) {
     if (input.containsKey("label.renderEngine")) {
       this.engine = (String) input.get("label.renderEngine");
       this.name = "RenderEngine";

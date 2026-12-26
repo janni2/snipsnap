@@ -25,6 +25,7 @@
 
 package org.snipsnap.versioning.cookbook;
 
+import org.snipsnap.versioning.ChangeInfo;
 import org.snipsnap.versioning.DifferenceService;
 
 import java.util.List;
@@ -42,7 +43,7 @@ public class CookbookDifferenceService implements DifferenceService {
   public CookbookDifferenceService() {
   }
 
-  public List diff(String text1, String text2) {
+  public List<ChangeInfo> diff(String text1, String text2) {
     CookbookDiff diff = new CookbookDiff();
 //    System.err.println("old="+text1);
 //    System.err.println("new="+text2);

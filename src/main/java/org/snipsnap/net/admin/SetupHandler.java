@@ -53,5 +53,5 @@ public interface SetupHandler {
    * @param config the current configuration to make the changes in
    * @param errors a map of errors to be set by the handler
    */
-  public Map setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map errors);
+  public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors);
 }

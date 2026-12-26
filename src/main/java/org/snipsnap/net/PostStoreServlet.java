@@ -26,12 +26,10 @@ package org.snipsnap.net;
  */
 
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.config.Configuration;
 import org.snipsnap.snip.Blog;
 import org.snipsnap.snip.BlogKit;
 import org.snipsnap.snip.SnipFormatter;
 import org.snipsnap.api.snip.SnipLink;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.user.Roles;
 import org.snipsnap.user.Security;
 import org.snipsnap.api.user.User;
@@ -97,7 +95,7 @@ public class PostStoreServlet extends HttpServlet {
       HttpSession session = request.getSession();
       if (session != null) {
         User user = Application.get().getUser();
-//        AuthenticationService service = (AuthenticationService) Components.getComponent(AuthenticationService.class);
+//        AuthenticationService service = Components.getComponent(AuthenticationService.class);
         Blog blog = org.snipsnap.api.snip.SnipSpaceFactory.getInstance().getBlog(snipName);
 
         if (Security.hasRoles(user, blog.getSnip(), REQUIRED_ROLES)) {

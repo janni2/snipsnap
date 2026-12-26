@@ -38,5 +38,5 @@ public interface Serializer {
    * @param snipMap a map containing the snips data
    * @return an element that can be serializes as XML
    */
-  Element serialize(Map snipMap);
+  Element serialize(Map<String, Object> snipMap);
 }

@@ -1,5 +1,6 @@
 <%@ page import="org.snipsnap.user.UserManager,
                  org.snipsnap.api.container.Components,
+                 org.snipsnap.api.user.User,
                  java.util.List"
  %>
 <%--
@@ -16,7 +17,7 @@
 <div class="users-pages">
   <fmt:message key="config.users.page"/>
   <%
-    UserManager um = (UserManager) Components.getComponent(UserManager.class);
+    UserManager um = Components.getComponent(UserManager.class);
     String startStr = request.getParameter("start");
     if (startStr != null && !"".equals(startStr)) {
       session.setAttribute("__usersStart", startStr);
@@ -33,7 +34,7 @@
     }
     int displayCount = Integer.parseInt((String) session.getAttribute("__displayCount"));
     int pageCounter = 1;
-    List usersList = um.getAll();
+    List<User> usersList = um.getAll();
     for (int count = 0; count < usersList.size(); count += displayCount) {
       if (count < start || count >= start + displayCount) {
         out.print(" <a href=\"configure?select=users&amp;start=" + count + "\">" + (pageCounter++) + "</a>");

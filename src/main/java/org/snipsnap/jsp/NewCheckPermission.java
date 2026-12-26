@@ -26,15 +26,11 @@ package org.snipsnap.jsp;
 
 import org.snipsnap.security.acl.Permission;
 import org.snipsnap.security.acl.OwnerAccessContext;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.security.AccessController;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.api.user.User;
 
-import jakarta.servlet.jsp.JspException;
 import jakarta.servlet.jsp.JspTagException;
 import jakarta.servlet.jsp.jstl.core.ConditionalTagSupport;
 
@@ -71,7 +67,7 @@ public class NewCheckPermission extends ConditionalTagSupport {
   }
 
   protected boolean condition() throws JspTagException {
-    AccessController controller = (AccessController) org.snipsnap.api.container.Components.getComponent(AccessController.class);
+    AccessController controller = org.snipsnap.api.container.Components.getComponent(AccessController.class);
 
     Application app = org.snipsnap.api.app.Application.get();
     User user = app.getUser();

@@ -25,6 +25,7 @@
 
 package org.snipsnap.api.storage;
 
+import org.snipsnap.versioning.VersionInfo;
 import org.snipsnap.api.snip.Snip;
 
 import java.util.List;
@@ -45,7 +46,7 @@ public interface VersionStorage {
    * @param snip Snip for which the revision should be loaded
    * @return list of version infos
    */
-  public List getVersionHistory(Snip snip);
+  public List<VersionInfo> getVersionHistory(Snip snip);
 
   /**
    * Load a version of a snip from the storage

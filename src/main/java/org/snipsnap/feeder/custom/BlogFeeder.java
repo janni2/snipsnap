@@ -50,8 +50,8 @@ public class BlogFeeder implements Feeder {
     return "blog";
   }
 
-  public List getFeed(int count) {
-    List posts = blog.getFlatPosts();
+  public List<Snip> getFeed(int count) {
+    List<Snip> posts = blog.getFlatPosts();
     return posts.subList(0, Math.min(count, posts.size()));
   }
 

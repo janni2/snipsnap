@@ -44,7 +44,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.util.Iterator;
 import java.util.List;
 
 import org.snipsnap.api.snip.*;
@@ -57,17 +56,13 @@ import org.snipsnap.api.snip.Snip;
  */
 public class XMLSnipExport {
 
-  private static ThreadLocal instance = new ThreadLocal() {
-    protected synchronized Object initialValue() {
-      return new IntHolder(0);
-    }
-  };
+  private static final ThreadLocal<IntHolder> instance = ThreadLocal.withInitial(() -> new IntHolder(0));
 
   public static IntHolder getStatus() {
-    return (IntHolder) instance.get();
+    return instance.get();
   }
 
-  public static void store(OutputStream out, List snips, List users, String filter, List ignoreElements, File fileStore) {
+  public static void store(OutputStream out, List<Snip> snips, List<User> users, String filter, List<String> ignoreElements, File fileStore) {
     try {
       OutputFormat outputFormat = new OutputFormat();
       outputFormat.setEncoding("UTF-8");
@@ -84,32 +79,26 @@ public class XMLSnipExport {
     }
   }
 
-  private static void storeUsers(XMLWriter xmlWriter, List users) throws IOException {
+  private static void storeUsers(XMLWriter xmlWriter, List<User> users) throws IOException {
     if (users != null && users.size() > 0) {
       UserSerializer userSerializer = UserSerializer.getInstance();
-      Iterator userListIterator = users.iterator();
-      while (userListIterator.hasNext()) {
-        User user = (User) userListIterator.next();
+      for (User user : users) {
         xmlWriter.write(userSerializer.serialize(user));
         getStatus().inc();
       }
     }
   }
 
-  private static void storeSnips(XMLWriter xmlWriter, List snips, String filter, List ignoreElements, File fileStore)
+  private static void storeSnips(XMLWriter xmlWriter, List<Snip> snips, String filter, List<String> ignoreElements, File fileStore)
     throws IOException {
     if (snips != null && snips.size() > 0) {
       SnipSerializer snipSerializer = SnipSerializer.getInstance();
 
-      Iterator snipListIterator = snips.iterator();
-      while (snipListIterator.hasNext()) {
-        org.snipsnap.api.snip.Snip snip = (Snip) snipListIterator.next();
+      for (org.snipsnap.api.snip.Snip snip : snips) {
         if (filter == null || !snip.getName().matches(filter)) {
           Element snipEl = snipSerializer.serialize(snip);
           if (null != ignoreElements) {
-            Iterator filterIt = ignoreElements.iterator();
-            while (filterIt.hasNext()) {
-              String el = (String) filterIt.next();
+            for (String el : ignoreElements) {
               if (snipEl.element(el) != null) {
                 snipEl.remove(snipEl.element(el));
               }
@@ -127,13 +116,11 @@ public class XMLSnipExport {
   private static void storeVersions(Element snipEl, Snip snip) {
     SnipSerializer serializer = SnipSerializer.getInstance();
 
-    VersionManager versionManager = (VersionManager) Components.getComponent(VersionManager.class);
-    List snipVersions = versionManager.getHistory(snip);
+    VersionManager versionManager = Components.getComponent(VersionManager.class);
+    List<VersionInfo> snipVersions = versionManager.getHistory(snip);
 
     Element versionsElement = snipEl.addElement("versions");
-    Iterator versionsIt = snipVersions.iterator();
-    while (versionsIt.hasNext()) {
-      VersionInfo versionInfo = (VersionInfo) versionsIt.next();
+    for (VersionInfo versionInfo : snipVersions) {
       Snip versionSnip = versionManager.loadVersion(snip, versionInfo.getVersion());
       Element versionSnipEl = serializer.serialize(versionSnip);
 //      versionSnipEl.addAttribute("version", "" + versionInfo.getVersion());
@@ -143,9 +130,7 @@ public class XMLSnipExport {
 
   private static void storeAttachments(Element snipEl, File attRoot) {
     Element attachmentsEl = snipEl.element("attachments");
-    Iterator attIt = attachmentsEl.elements("attachment").iterator();
-    while (attIt.hasNext()) {
-      Element att = (Element) attIt.next();
+    for (Element att : attachmentsEl.elements("attachment")) {
       try {
         addAttachmentFile(att, new File(attRoot, att.elementText("location")));
       } catch (Exception e) {

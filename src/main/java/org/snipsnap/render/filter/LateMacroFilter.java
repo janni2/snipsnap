@@ -25,6 +25,7 @@
 
 package org.snipsnap.render.filter;
 
+import org.radeox.macro.Macro;
 import org.radeox.api.engine.context.InitialRenderContext;
 import org.radeox.filter.MacroFilter;
 import org.radeox.macro.Repository;
@@ -47,7 +48,7 @@ import java.util.Map;
 
 public class LateMacroFilter extends MacroFilter {
   protected Repository macroRepository = new Repository() {
-    private Map macros = new HashMap();
+    private Map<String, Macro> macros = new HashMap<>();
 
     public boolean containsKey(String key) {
       return macros.containsKey(key);
@@ -57,12 +58,12 @@ public class LateMacroFilter extends MacroFilter {
       return macros.get(key);
     }
 
-    public List getPlugins() {
-      return new ArrayList(macros.values());
+    public List<Macro> getPlugins() {
+      return new ArrayList<>(macros.values());
     }
 
     public void put(String key, Object value) {
-      macros.put(key, value);
+      macros.put(key, (Macro) value);
     }
   };
 

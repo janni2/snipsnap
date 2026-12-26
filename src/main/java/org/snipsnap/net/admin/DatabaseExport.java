@@ -25,12 +25,12 @@
  */
 package org.snipsnap.net.admin;
 
+import org.snipsnap.api.user.User;
+import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
-import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.snip.XMLSnipExport;
 import org.snipsnap.user.UserManager;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.util.IntHolder;
 import org.radeox.util.logging.Logger;
 
@@ -50,13 +50,13 @@ import java.util.Map;
 import java.util.HashMap;
 
 public class DatabaseExport implements SetupHandler {
-  private HashMap workerThreads = new HashMap();
+  private HashMap<String, Thread> workerThreads = new HashMap<>();
 
   public String getName() {
     return "export";
   }
 
-  public Map setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map errors) {
+  public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
     String appOid = (String) org.snipsnap.api.app.Application.get().getObject(org.snipsnap.api.app.Application.OID);
     ExportThread workerThread = (ExportThread) workerThreads.get(appOid);
     if (workerThread != null && workerThread.isAlive()) {
@@ -74,11 +74,11 @@ public class DatabaseExport implements SetupHandler {
     String exportTypes[] = request.getParameterValues("export.types");
     request.setAttribute("exportTypes", exportTypes);
 
-    UserManager um = (UserManager) org.snipsnap.api.container.Components.getComponent(UserManager.class);
-    org.snipsnap.api.snip.SnipSpace space = (SnipSpace) Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+    UserManager um = org.snipsnap.api.container.Components.getComponent(UserManager.class);
+    org.snipsnap.api.snip.SnipSpace space = Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
 
-    List users = null;
-    List snips = null;
+    List<User> users = null;
+    List<Snip> snips = null;
 
     String exportMatch = request.getParameter("export.match");
     if (null == exportMatch) {
@@ -144,12 +144,13 @@ public class DatabaseExport implements SetupHandler {
   }
 
   private void setRunning(ExportThread workerThread, HttpSession session) {
-    Map statusMap = (Map) session.getAttribute("running");
+    @SuppressWarnings("unchecked")
+    Map<String, Object> statusMap = (Map<String, Object>) session.getAttribute("running");
     if (null == statusMap) {
-      statusMap = new HashMap();
+      statusMap = new HashMap<>();
     }
-    statusMap.put("max", new Integer(workerThread.getMax()));
-    statusMap.put("current", new Integer(workerThread.getCurrent()));
+    statusMap.put("max", workerThread.getMax());
+    statusMap.put("current", workerThread.getCurrent());
     statusMap.put("export", "true");
     session.setAttribute("running", statusMap);
 
@@ -157,7 +158,8 @@ public class DatabaseExport implements SetupHandler {
 
   class ExportThread extends Thread {
     private OutputStream out;
-    private List snips, users;
+    private List<Snip> snips;
+    private List<User> users;
     private String exportIgnore;
     private File filePath;
 
@@ -175,7 +177,7 @@ public class DatabaseExport implements SetupHandler {
       return status.getValue();
     }
 
-    public ExportThread(OutputStream out, List snips, List users, String ignore, File filePath) {
+    public ExportThread(OutputStream out, List<Snip> snips, List<User> users, String ignore, File filePath) {
       this.out = out;
       this.snips = snips;
       this.users = users;

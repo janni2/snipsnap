@@ -35,7 +35,7 @@ import org.snipsnap.api.container.Components;
  */
 public class UserManagerFactory {
     public static synchronized UserManager getInstance() {
-      return (UserManager) Components.getComponent(UserManager.class);
+      return Components.getComponent(UserManager.class);
     }
 
     public static synchronized void removeInstance() {

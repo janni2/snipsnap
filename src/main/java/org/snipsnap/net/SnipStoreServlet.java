@@ -117,8 +117,8 @@ public class SnipStoreServlet extends HttpServlet {
     HttpSession session = request.getSession();
     if (session != null) {
       User user = org.snipsnap.api.app.Application.get().getUser();
-      AuthenticationService service = (AuthenticationService) org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
-      AccessController accessController = (AccessController) org.snipsnap.api.container.Components.getComponent(AccessController.class);
+      AuthenticationService service = org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
+      AccessController accessController = org.snipsnap.api.container.Components.getComponent(AccessController.class);
       String storeHandler = request.getParameter("store_handler");
       if (service.isAuthenticated(user) && (null == snip
                                             || accessController.checkPermission(org.snipsnap.api.app.Application.get().getUser(), AccessController.EDIT_SNIP, snip))) {

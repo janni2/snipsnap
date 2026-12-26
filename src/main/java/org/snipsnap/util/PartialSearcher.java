@@ -40,21 +40,12 @@ import java.util.*;
  * @version $Id$
  */
 
-public class PartialSearcher implements Map {
-  private Map hash;
+public class PartialSearcher implements Map<String, Snip> {
+  private final Map<String, Snip> hash = new HashMap<>();
   private String[] sortedArray;
 
   public PartialSearcher() {
-    this(HashMap.class);
-  }
-
-   public PartialSearcher(Class klass) {
-     try {
-       hash = (Map) klass.newInstance();
-     } catch (Exception e) {
-       hash = new HashMap();
-     }
-     createSortedArray();
+    createSortedArray();
   }
 
   public Snip[] match(String s) {
@@ -67,19 +58,14 @@ public class PartialSearcher implements Map {
 
     org.snipsnap.api.snip.Snip[] objs = new org.snipsnap.api.snip.Snip[endIdx - startIdx];
     for (int i = startIdx; i < endIdx; i++) {
-      objs[i - startIdx] = (org.snipsnap.api.snip.Snip) hash.get(sortedArray[i]);
+      objs[i - startIdx] = hash.get(sortedArray[i]);
     }
     return objs;
   }
 
   public void createSortedArray() {
-    sortedArray = new String[hash.size()];
-    // @replace with toArray?
-    Iterator iterator = hash.keySet().iterator();
-    for (int i = 0; iterator.hasNext(); i++) {
-      sortedArray[i] = (String) iterator.next();
-    }
-    quicksort(sortedArray, 0, sortedArray.length - 1);
+    sortedArray = hash.keySet().toArray(new String[0]);
+    Arrays.sort(sortedArray);
   }
 
   public static int binarySearch(String[] arr, String elem, int fromIndex, int toIndex) {
@@ -95,63 +81,6 @@ public class PartialSearcher implements Map {
       }
     }
     return fromIndex;
-  }
-
-  public void quicksort(String[] arr, int lo, int hi) {
-    if (lo >= hi) {
-      return;
-    }
-
-    int mid = (lo + hi) / 2;
-    String tmp;
-    String middle = arr[mid];
-
-    if (arr[lo].compareTo(middle) > 0) {
-      arr[mid] = arr[lo];
-      arr[lo] = middle;
-      middle = arr[mid];
-    }
-
-    if (middle.compareTo(arr[hi]) > 0) {
-      arr[mid] = arr[hi];
-      arr[hi] = middle;
-      middle = arr[mid];
-
-      if (arr[lo].compareTo(middle) > 0) {
-        arr[mid] = arr[lo];
-        arr[lo] = middle;
-        middle = arr[mid];
-      }
-    }
-
-    int left = lo + 1;
-    int right = hi - 1;
-
-    if (left >= right) {
-      return;
-    }
-
-    for (; ;) {
-      while (arr[right].compareTo(middle) > 0) {
-        right--;
-      }
-
-      while (left < right && arr[left].compareTo(middle) <= 0) {
-        left++;
-      }
-
-      if (left < right) {
-        tmp = arr[left];
-        arr[left] = arr[right];
-        arr[right] = tmp;
-        right--;
-      } else {
-        break;
-      }
-    }
-
-    quicksort(arr, lo, left);
-    quicksort(arr, left + 1, hi);
   }
 
   public int size() {
@@ -170,23 +99,23 @@ public class PartialSearcher implements Map {
     return hash.containsValue(o);
   }
 
-  public Object get(Object o) {
+  public Snip get(Object o) {
     return hash.get(o);
   }
 
-  public Object put(Object o, Object o1) {
-    Object object = hash.put(o,o1);
+  public Snip put(String o, Snip o1) {
+    Snip object = hash.put(o,o1);
     createSortedArray();
     return object;
   }
 
-  public Object remove(Object o) {
-    Object object = hash.remove(o);
+  public Snip remove(Object o) {
+    Snip object = hash.remove(o);
     createSortedArray();
     return object;
   }
 
-  public void putAll(Map map) {
+  public void putAll(Map<? extends String, ? extends Snip> map) {
     hash.putAll(map);
     createSortedArray();
   }
@@ -196,15 +125,15 @@ public class PartialSearcher implements Map {
     createSortedArray();
   }
 
-  public Set keySet() {
+  public Set<String> keySet() {
     return hash.keySet();
   }
 
-  public Collection values() {
+  public Collection<Snip> values() {
     return hash.values();
   }
 
-  public Set entrySet() {
+  public Set<Entry<String, Snip>> entrySet() {
     return hash.entrySet();
   }
 }

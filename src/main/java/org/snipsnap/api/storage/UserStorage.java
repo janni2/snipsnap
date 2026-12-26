@@ -82,5 +82,5 @@ public interface UserStorage  {
    *
    * @return
    */
-  public List storageAll();
+  public List<User> storageAll();
 }

@@ -25,6 +25,7 @@
 
 package org.snipsnap.snip.storage;
 
+import java.util.Map;
 import org.snipsnap.util.SafeFile;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
@@ -63,12 +64,12 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
   public static final String NOT_SUPPORTED_EXCEPTION_MSG =
       "Method not supported, do not call FileSnipStorage directly";
 
-  protected ApplicationAwareMap cache;
+  protected ApplicationAwareMap<? extends Map<String, Snip>> cache;
 
   private SnipSerializer serializer = SnipSerializer.getInstance();
 
   // Cacheable Storage
-  public void setCache(ApplicationAwareMap cache) {
+  public void setCache(ApplicationAwareMap<? extends Map<String, Snip>> cache) {
     this.cache = cache;
   }
 
@@ -107,7 +108,7 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
    */
   protected abstract void storageRemoveFile(Snip snip, File snipDir);
 
-  protected abstract Map createSnipFromFile(File snipDir) throws IOException;
+  protected abstract Map<String, Object> createSnipFromFile(File snipDir) throws IOException;
 
   /**
    * Load the snip from a directory. Navigate to
@@ -162,10 +163,10 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
    * @param snip Snip for which the revision should be loaded
    * @return
    */
-  public List getVersionHistory(Snip snip) {
+  public List<VersionInfo> getVersionHistory(Snip snip) {
     File snipDir = SafeFile.resolve(getWorkingDir(), snip.getName());
     File versionDir = new File(snipDir, "version");
-    List versions = getVersionHistory(snip, versionDir);
+    List<VersionInfo> versions = getVersionHistory(snip, versionDir);
     return versions;
   }
 
@@ -187,18 +188,18 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
    * @return
    */
 
-  protected List getVersionHistory(Snip snip, File versionDir) {
+  protected List<VersionInfo> getVersionHistory(Snip snip, File versionDir) {
     VersionFileNameChecker checker = getVersionFileNameChecker();
 
     String[] files = versionDir.list(checker);
 
 //    System.out.println("Version files="+Arrays.asList(files));
-    List versions = new ArrayList();
+    List<VersionInfo> versions = new ArrayList<>();
     try {
       for (int i = 0; i < files.length; i++) {
         String fileName = files[i];
         int version = checker.getVersion(fileName);
-        Map map = loadVersion(snip, versionDir, version);
+        Map<String, Object> map = loadVersion(snip, versionDir, version);
         VersionInfo info = new VersionInfo();
         info.setVersion(version);
         info.setViewCount(Integer.parseInt((String) map.get(SnipSerializer.SNIP_VIEWCOUNT)));
@@ -210,11 +211,7 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
     } catch (Exception e) {
       Logger.log("TwoFileSnipStorage: unable read version history of snip" + snip.getName(), e);
     }
-    Collections.sort(versions, new Comparator() {
-      public int compare(Object o1, Object o2) {
-        return ((VersionInfo) o1).getVersion() > ((VersionInfo) o2).getVersion() ? -1 : 1;
-      }
-    });
+    versions.sort(Comparator.comparingInt(VersionInfo::getVersion).reversed());
 
     return versions;
   }
@@ -227,7 +224,7 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
    * @param versionDir
    * @return
    */
-  protected abstract Map loadVersion(Snip snip, File versionDir, int version) throws IOException;
+  protected abstract Map<String, Object> loadVersion(Snip snip, File versionDir, int version) throws IOException;
 
   /**
    * Load a version of a snip from the storage
@@ -258,10 +255,10 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
    */
   protected abstract void storeSnip(org.snipsnap.api.snip.Snip snip, File snipDir);
 
-  public void storageStore(List snips) {
-    Iterator iterator = snips.iterator();
+  public void storageStore(List<Snip> snips) {
+    Iterator<Snip> iterator = snips.iterator();
     while (iterator.hasNext()) {
-      Snip snip = (Snip) iterator.next();
+      Snip snip = iterator.next();
       storageStore(snip);
     }
   }
@@ -301,12 +298,12 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
     return SnipFactory.wrap(snip);
   }
 
-  private org.snipsnap.api.snip.Snip parseSnip(Map snipMap) {
+  private org.snipsnap.api.snip.Snip parseSnip(Map<String, Object> snipMap) {
     // the application oid is a special for file snip storage
     String applicationOid = (String) snipMap.get(SnipSerializer.SNIP_APPLICATION);
     String name = (String) snipMap.get(SnipSerializer.SNIP_NAME);
-    if (cache.getMap(applicationOid).containsKey(name.toUpperCase())) {
-      return (Snip) cache.getMap(applicationOid).get(name.toUpperCase());
+    if (cache.get(applicationOid).containsKey(name.toUpperCase())) {
+      return cache.get(applicationOid).get(name.toUpperCase());
     }
 
     org.snipsnap.api.snip.Snip newSnip = SnipFactory.createSnip(name, (String) snipMap.get(SnipSerializer.SNIP_CONTENT));
@@ -315,12 +312,12 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
     // Aspects.setTarget(proxy, snip);
     // return proxy;
     snip = (org.snipsnap.api.snip.Snip) Aspects.wrap(snip);
-    cache.getMap(applicationOid).put(name.toUpperCase(), snip);
+    cache.get(applicationOid).put(name.toUpperCase(), snip);
     return snip;
   }
 
   // SnipStorage
-  public List storageAll() {
+  public List<Snip> storageAll() {
     String applicationOid = (String) Application.get().getObject(org.snipsnap.api.app.Application.OID);
     return storageAll(applicationOid);
   }
@@ -328,16 +325,16 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
   public int storageCount() {
     Application app = Application.get();
     File fileStore = new File(app.getConfiguration().getFileStore());
-    return traverseFileStore(fileStore, new ArrayList()).size();
+    return traverseFileStore(fileStore, new ArrayList<>()).size();
   }
 
-  public List storageAll(String applicationOid) {
-    return traverseFileStore(getWorkingDir(applicationOid), new ArrayList());
+  public List<Snip> storageAll(String applicationOid) {
+    return traverseFileStore(getWorkingDir(applicationOid), new ArrayList<>());
   }
 
-  private List traverseFileStore(File root, List list) {
+  private List<Snip> traverseFileStore(File root, List<Snip> list) {
     try {
-      Map map = createSnipFromFile(root);
+      Map<String, Object> map = createSnipFromFile(root);
       if (null != map) {
         list.add(parseSnip(map));
       }
@@ -381,39 +378,39 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
    * Not implemented, should be handled on a higher level
    * e.g. QuerySnipStorage
    */
-  public List storageByHotness(int size) {
+  public List<Snip> storageByHotness(int size) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public List storageByUser(final String login) {
+  public List<Snip> storageByUser(final String login) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public List storageByDateSince(final Timestamp date) {
+  public List<Snip> storageByDateSince(final Timestamp date) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public List storageByRecent(String applicationOid, int size) {
+  public List<Snip> storageByRecent(String applicationOid, int size) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG + " : storageByRecent(applicationOid,size)");
   }
 
-  public List storageByComments(final Snip parent) {
+  public List<Snip> storageByComments(final Snip parent) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public List storageByParent(final Snip parent) {
+  public List<Snip> storageByParent(final Snip parent) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public List storageByParentNameOrder(org.snipsnap.api.snip.Snip parent, int count) {
+  public List<Snip> storageByParentNameOrder(org.snipsnap.api.snip.Snip parent, int count) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public List storageByParentModifiedOrder(Snip parent, int count) {
+  public List<Snip> storageByParentModifiedOrder(Snip parent, int count) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public List storageByDateInName(String nameSpace, String start, String end) {
+  public List<Snip> storageByDateInName(String nameSpace, String start, String end) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 

@@ -24,6 +24,7 @@
  */
 package org.snipsnap.net;
 
+import java.util.Map;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
@@ -51,29 +52,29 @@ import java.util.HashMap;
 public class CssHandlerServlet extends HttpServlet {
   private final static String THEME_NAME = "snipsnap.theme.name";
 
-  ApplicationAwareMap styleSheets = new ApplicationAwareMap(HashMap.class, HashMap.class);
-  ApplicationAwareMap timeStamps = new ApplicationAwareMap(HashMap.class, HashMap.class);
+  ApplicationAwareMap<Map<String, Snip>> styleSheets = new ApplicationAwareMap<>(HashMap::new);
+  ApplicationAwareMap<Map<String, Timestamp>> timeStamps = new ApplicationAwareMap<>(HashMap::new);
 
   private String getStyleSheet(HttpServletRequest request) {
     String theme = getTheme(request);
     String id = request.getPathInfo();
     String themeId = theme + id;
     // get cssSnip for the theme id
-    Snip cssSnip = (Snip) styleSheets.getMap().get(themeId);
-    Timestamp cssTimestamp = (Timestamp) timeStamps.getMap().get(themeId);
+    Snip cssSnip = styleSheets.get().get(themeId);
+    Timestamp cssTimestamp = timeStamps.get().get(themeId);
     if (null == cssSnip || null == cssTimestamp || cssSnip.getMTime().after(cssTimestamp)) {
-      SnipSpace space = (SnipSpace) Components.getComponent(SnipSpace.class);
+      SnipSpace space = Components.getComponent(SnipSpace.class);
       String snipName = org.snipsnap.api.config.Configuration.SNIPSNAP_THEMES + "/" + theme + ("/default.css".equals(id) ? "/css" : id);
       cssSnip = space.load(snipName);
-      styleSheets.getMap().put(themeId, cssSnip);
-      timeStamps.getMap().put(themeId, cssSnip.getMTime().clone());
+      styleSheets.get().put(themeId, cssSnip);
+      timeStamps.get().put(themeId, (Timestamp) cssSnip.getMTime().clone());
     }
 
     return cssSnip.getContent();
   }
 
   protected long getLastModified(HttpServletRequest request) {
-    Timestamp ts = (Timestamp) timeStamps.getMap().get(getTheme(request) + request.getPathInfo());
+    Timestamp ts = timeStamps.get().get(getTheme(request) + request.getPathInfo());
     return (ts != null ? ts.getTime() / 1000 * 1000 : super.getLastModified(request));
   }
 
@@ -89,7 +90,7 @@ public class CssHandlerServlet extends HttpServlet {
     if (request.getParameter("theme") != null) {
       HttpSession session = request.getSession();
       session.setAttribute(THEME_NAME, request.getParameter("theme"));
-      timeStamps.getMap().clear();
+      timeStamps.get().clear();
       String referer = request.getHeader("REFERER");
       if (referer == null || referer.length() == 0) {
         Configuration config = Application.get().getConfiguration();

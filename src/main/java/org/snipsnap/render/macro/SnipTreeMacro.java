@@ -32,12 +32,10 @@ import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 
 import java.io.IOException;
 import java.io.Writer;
 import java.util.Collection;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -74,13 +72,13 @@ public class SnipTreeMacro extends BaseMacro {
   private class Node {
     private String name;
     private boolean isSnip;
-    private Map children;
+    private Map<String, Node> children;
     private String snipName;
 
     public Node(String name, boolean isSnip) {
       this.name = name;
       this.isSnip = isSnip;
-      this.children = new LinkedHashMap();
+      this.children = new LinkedHashMap<>();
     }
 
     public void setSnipName(String snipName) {
@@ -100,14 +98,14 @@ public class SnipTreeMacro extends BaseMacro {
     };
 
     public Node getChild(String name) {
-      return (Node) children.get(name);
+      return children.get(name);
     }
 
     public boolean hasChildren() {
       return children.size() > 0;
     }
 
-    public Collection getChildren() {
+    public Collection<Node> getChildren() {
       return children.values();
     }
 
@@ -179,10 +177,8 @@ public class SnipTreeMacro extends BaseMacro {
   }
 
   public void writeTree(Writer writer, Node node, int currentDepth, int maxDepth) throws IOException {
-    Iterator children = node.getChildren().iterator();
     writer.write("<ul>");
-    while (children.hasNext()) {
-      Node child = (Node) children.next();
+    for (Node child : node.getChildren()) {
       writer.write("<li>");
       if (child.isSnip()) {
         SnipLink.appendLink(writer, child.getSnipName(), child.getName());

@@ -19,7 +19,7 @@ public class AccessManagerImpl implements AccessManager {
     return "access";
   }
 
-  public boolean checkPermission(Set principals, Permission permission) {
+  public boolean checkPermission(Set<Principal> principals, Permission permission) {
     return this.acl.checkPermission(principals, permission);
   }
 
@@ -27,11 +27,11 @@ public class AccessManagerImpl implements AccessManager {
     this.acl.addEntry(this.owner, entry);
   }
 
-  public void addPermission(Principal principal, List permissions) {
+  public void addPermission(Principal principal, List<Permission> permissions) {
     AclEntry entry = new AclEntry(principal);
-    Iterator iterator = permissions.iterator();
+    Iterator<Permission> iterator = permissions.iterator();
     while (iterator.hasNext()) {
-      Permission permission = (Permission)iterator.next();
+      Permission permission = iterator.next();
       entry.addPermission(permission);
     }
     addEntry(entry);

@@ -10,7 +10,7 @@ public class OwnerAccessContext implements AccessContext {
     this.owned = owned;
   }
 
-  public Set modifyPrincipals(Set principals) {
+  public Set<Principal> modifyPrincipals(Set<Principal> principals) {
     if (principals.contains(owner)) {
       return principals;
     }

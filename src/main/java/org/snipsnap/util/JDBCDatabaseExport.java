@@ -44,12 +44,11 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.Properties;
 
 public class JDBCDatabaseExport {
-  private final static Map DBSER = new HashMap();
+  private final static Map<String, String> DBSER = new HashMap<>();
 
   static {
     DBSER.put("name", SnipDataSerializer.SNIP_NAME);
@@ -105,9 +104,7 @@ public class JDBCDatabaseExport {
   }
 
   public static void export(Properties config, String appOid, String webInf) {
-    Iterator configIt = config.keySet().iterator();
-    while(configIt.hasNext()) {
-      String key = (String)configIt.next();
+    for (String key : config.stringPropertyNames()) {
       String value = config.getProperty(key);
       config.setProperty(key, replaceTokens(value, webInf));
     }
@@ -178,7 +175,7 @@ public class JDBCDatabaseExport {
 
     while (results.next()) {
       // loop through columns and create map entries
-      Map elementMap = serializeData(results, meta);
+      Map<String, Object> elementMap = serializeData(results, meta);
       // store map content entries and close element
       Element snipElement = serializer.serialize(elementMap);
       // store versions information
@@ -189,8 +186,8 @@ public class JDBCDatabaseExport {
     }
   }
 
-  private static Map serializeData(ResultSet results, ResultSetMetaData meta) throws SQLException {
-    Map elementMap = new HashMap();
+  private static Map<String, Object> serializeData(ResultSet results, ResultSetMetaData meta) throws SQLException {
+    Map<String, Object> elementMap = new HashMap<>();
     int size = meta.getColumnCount();
 
     for (int i = 1; i <= size; i++) {

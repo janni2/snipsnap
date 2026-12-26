@@ -25,7 +25,6 @@
 
 package org.snipsnap.api.label;
 
-import org.snipsnap.api.snip.Snip;
 import org.snipsnap.snip.label.Indexable;
 import org.snipsnap.snip.label.LifeCycle;
 
@@ -45,7 +44,7 @@ public interface Label extends Indexable, LifeCycle {
 
   public String getInputProxy();
 
-  public void handleInput(Map input);
+  public void handleInput(Map<String, String> input);
 
   public String getType();
 

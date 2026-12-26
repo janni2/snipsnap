@@ -55,13 +55,13 @@ public class DefaultVersionManager implements VersionManager {
     return SnipFactory.wrap(storage.loadVersion(snip, version));
   };
 
-  public List diff(org.snipsnap.api.snip.Snip snip, int version1, int version2) {
+  public List<ChangeInfo> diff(org.snipsnap.api.snip.Snip snip, int version1, int version2) {
 //    System.err.println("old="+version1);
 //    System.err.println("new="+version2);
     return service.diff(loadVersion(snip, version1).getContent(), loadVersion(snip, version2).getContent());
   }
 
-  public List getHistory(org.snipsnap.api.snip.Snip snip) {
+  public List<VersionInfo> getHistory(org.snipsnap.api.snip.Snip snip) {
     return storage.getVersionHistory(snip);
   }
 }

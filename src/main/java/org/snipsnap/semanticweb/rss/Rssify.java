@@ -44,12 +44,12 @@ import java.util.regex.Matcher;
  */
 
 public class Rssify {
-  public static List rssify(org.snipsnap.api.snip.Snip snip) {
+  public static List<Snip> rssify(org.snipsnap.api.snip.Snip snip) {
     return rssify(snip.getChildrenDateOrder());
   }
 
-  public static List rssify(List snips) {
-    List result = new ArrayList();
+  public static List<Snip> rssify(List<Snip> snips) {
+    List<Snip> result = new ArrayList<>();
     Pattern pattern = null;
     MatchResult matchResult;
 
@@ -59,9 +59,9 @@ public class Rssify {
       Logger.warn("bad pattern", e);
     }
 
-    Iterator iterator = snips.iterator();
+    Iterator<org.snipsnap.api.snip.Snip> iterator = snips.iterator();
     while (iterator.hasNext() && result.size() <= 10) {
-      org.snipsnap.api.snip.Snip snip = (org.snipsnap.api.snip.Snip) iterator.next();
+      org.snipsnap.api.snip.Snip snip = iterator.next();
 
       String content = snip.getContent();
       Matcher matcher = pattern.matcher(content);
@@ -84,7 +84,7 @@ public class Rssify {
     return result;
   }
 
-  private static void add(List list, Snip snip, String content, String title) {
+  private static void add(List<Snip> list, Snip snip, String content, String title) {
     if (list.size() < 10) {
       list.add(createSnip(snip, content, title));
     }

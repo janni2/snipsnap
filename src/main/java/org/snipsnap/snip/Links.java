@@ -27,7 +27,6 @@ package org.snipsnap.snip;
 
 import org.radeox.util.logging.Logger;
 
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -47,10 +46,10 @@ import java.net.MalformedURLException;
  * @version $Id$
  */
 
-public class Links {
-  private Map linkMap;
+public class Links implements Iterable<String> {
+  private Map<String, Integer> linkMap;
   private String cache = null;
-  private SortedSet links;
+  private SortedSet<String> links;
 
   public Links() {
     cache = "";
@@ -107,9 +106,9 @@ public class Links {
     }
     cache = null;
     int removedLinks = 0;
-    Iterator linkIt = linkMap.keySet().iterator();
+    Iterator<String> linkIt = linkMap.keySet().iterator();
     while(linkIt.hasNext()) {
-      String url = (String) linkIt.next();
+      String url = linkIt.next();
       if(url.matches(pattern)) {
         linkIt.remove();
         removedLinks++;
@@ -125,9 +124,9 @@ public class Links {
     cache = null;
     int removedLinks = 0;
     domain = domain.toLowerCase();
-    Iterator linkIt = linkMap.keySet().iterator();
+    Iterator<String> linkIt = linkMap.keySet().iterator();
     while (linkIt.hasNext()) {
-      String url = (String) linkIt.next();
+      String url = linkIt.next();
       try {
         String host = new URL(url).getHost().toLowerCase();
         if(host.endsWith(domain)) {
@@ -150,17 +149,13 @@ public class Links {
    *
    * @return Iterator over the urls of Links
    */
-  public Iterator iterator() {
+  public Iterator<String> iterator() {
     if (null == linkMap) {
       linkMap = deserialize(cache);
     }
-    List keys = new LinkedList(linkMap.keySet());
-    Collections.sort(keys, new Comparator() {
-      public int compare(Object o1, Object o2) {
-        // use "-" because we want decreasing order
-        return -((Integer) linkMap.get(o1)).compareTo(((Integer) linkMap.get(o2)));
-      }
-    });
+    List<String> keys = new LinkedList<>(linkMap.keySet());
+    // decreasing order
+    keys.sort(Comparator.comparing(linkMap::get, Comparator.reverseOrder()));
     return keys.iterator();
   }
 
@@ -177,12 +172,12 @@ public class Links {
     return currentCount;
   }
 
-  public Map newLinkMap() {
-    return new HashMap();
+  public Map<String, Integer> newLinkMap() {
+    return new HashMap<>();
   }
 
-  public Map deserialize(String links) {
-    Map linkcounts = newLinkMap();
+  public Map<String, Integer> deserialize(String links) {
+    Map<String, Integer> linkcounts = newLinkMap();
     if (links == null || "".equals(links)) {
       return linkcounts;
     }
@@ -222,9 +217,9 @@ public class Links {
     }
 
     StringBuffer linkBuffer = new StringBuffer();
-    Iterator iterator = linkMap.keySet().iterator();
+    Iterator<String> iterator = linkMap.keySet().iterator();
     while (iterator.hasNext()) {
-      String url = (String) iterator.next();
+      String url = iterator.next();
       linkBuffer.append(url);
       linkBuffer.append(":");
       Integer count = (Integer) linkMap.get(url);

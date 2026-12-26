@@ -44,7 +44,7 @@ import java.util.Iterator;
 
 public class SnipLinks {
   public static void appendTo(Writer writer, Links snipLinks, int width, String start, String end) {
-    Iterator iterator = snipLinks.iterator();
+    Iterator<String> iterator = snipLinks.iterator();
     int size = snipLinks.getSize();
     int percentPerCell = 100 / width;
     ColorRange cr = new ColorRange(start, end, Math.max(size <= 20 ? size : 20, 8));
@@ -61,7 +61,7 @@ public class SnipLinks {
           if (i % width == 0 && i != 0) {
             writer.write("</tr><tr>");
           }
-          String url = (String) iterator.next();
+          String url = iterator.next();
           writer.write("<td bgcolor=\"");
           writer.write(cr.getColor(i++));
           writer.write("\" width=\"");

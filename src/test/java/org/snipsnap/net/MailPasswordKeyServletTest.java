@@ -33,7 +33,7 @@ import java.lang.reflect.Proxy;
 public class MailPasswordKeyServletTest extends TestCase {
   private static String getContent(String autodetect, String host) {
     Configuration configuration = (Configuration) Proxy.newProxyInstance(Configuration.class.getClassLoader(),
-      new Class[]{Configuration.class}, (proxy, method, args) -> switch (method.getName()) {
+      new Class<?>[]{Configuration.class}, (proxy, method, args) -> switch (method.getName()) {
         case "getRealAutodetect" -> autodetect;
         case "getRealHost" -> host;
         case "getUrl" -> "http://" + (host == null ? "evil.example" : host) + args[0];

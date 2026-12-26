@@ -31,7 +31,6 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.user.User;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -60,7 +59,7 @@ public class SnipRemoveServlet extends HttpServlet {
     String name = request.getParameter("name");
     // TODO include check for current snip (see Access)
     if (user != null && user.isAdmin()) {
-      org.snipsnap.api.snip.SnipSpace space = (SnipSpace) Components.getComponent(SnipSpace.class);
+      org.snipsnap.api.snip.SnipSpace space = Components.getComponent(SnipSpace.class);
       Snip snip = space.load(name);
       if (snip == null) {
         response.sendError(HttpServletResponse.SC_NOT_FOUND);

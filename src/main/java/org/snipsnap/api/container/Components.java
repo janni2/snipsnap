@@ -52,7 +52,7 @@ public class Components {
     return container;
   }
 
-  public static Object getComponent(Class c) {
+  public static <T> T getComponent(Class<T> c) {
     return getContainer().getComponent(c);
   }
 
@@ -60,7 +60,7 @@ public class Components {
     return getContainer().getComponent(id);
   }
 
-  public static Collection findComponents(Class c) {
+  public static <T> Collection<T> findComponents(Class<T> c) {
     return getContainer().findComponents(c);
   }
 }

@@ -55,20 +55,20 @@ public class WeblogsPing extends Thread implements Consumer {
   private final static String WEBLOGSPING = "SnipSnap/config/weblogsping";
 
   private org.snipsnap.api.config.Configuration config;
-  private Map appParams;
+  private Map<String, Object> appParams;
 
   private org.snipsnap.api.snip.Snip weblog;
-  private static List handlers;
+  private static List<PingHandler> handlers;
 
   public WeblogsPing(org.snipsnap.api.config.Configuration configuration, Snip weblog) {
     this.appParams = Application.get().getParameters();
     this.config = configuration;
     this.weblog = weblog;
 
-    MessageService service = (MessageService) Components.getComponent(MessageService.class);
+    MessageService service = Components.getComponent(MessageService.class);
     service.register(this);
 
-    SnipSpace space = (SnipSpace) Components.getComponent(SnipSpace.class);
+    SnipSpace space = Components.getComponent(SnipSpace.class);
     Snip weblogsPingSnip = space.load(WEBLOGSPING);
     try {
       updateHandlers(weblogsPingSnip.getContent());
@@ -84,9 +84,9 @@ public class WeblogsPing extends Thread implements Consumer {
     org.snipsnap.api.app.Application.get().setParameters(appParams);
     if (config.allow(org.snipsnap.api.config.Configuration.APP_PERM_WEBLOGSPING)) {
       if (handlers.size() > 0) {
-        Iterator iterator = handlers.iterator();
+        Iterator<PingHandler> iterator = handlers.iterator();
         while (iterator.hasNext()) {
-          PingHandler handler = (PingHandler) iterator.next();
+          PingHandler handler = iterator.next();
           handler.ping(weblog);
         }
       }
@@ -98,7 +98,7 @@ public class WeblogsPing extends Thread implements Consumer {
   }
 
   public void updateHandlers(String data) throws IOException {
-    handlers = new ArrayList();
+    handlers = new ArrayList<>();
 
     BufferedReader reader =
       new BufferedReader(new InputStreamReader(new ByteArrayInputStream(data.getBytes())));

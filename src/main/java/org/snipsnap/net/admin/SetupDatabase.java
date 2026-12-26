@@ -47,7 +47,7 @@ public class SetupDatabase implements SetupHandler {
   /**
    * Set up the database which is the central data store
    */
-  public Map setup(HttpServletRequest request, HttpServletResponse response, org.snipsnap.api.config.Configuration config, Map errors) {
+  public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, org.snipsnap.api.config.Configuration config, Map<String, String> errors) {
     String database = request.getParameter(Configuration.APP_DATABASE);
     config.setDatabase(database);
 

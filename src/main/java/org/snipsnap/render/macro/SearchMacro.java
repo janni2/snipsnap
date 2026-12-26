@@ -45,7 +45,7 @@ import java.util.Iterator;
  * @author Stephan J. Schmidt
  */
 public class SearchMacro extends BaseMacro {
-  private final SearchService searchService = (SearchService) Components.getComponent(SearchService.class);
+  private final SearchService searchService = Components.getComponent(SearchService.class);
 
   public String getName() {
     return "search";

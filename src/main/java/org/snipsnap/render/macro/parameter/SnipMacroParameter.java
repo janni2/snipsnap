@@ -28,7 +28,6 @@ package org.snipsnap.render.macro.parameter;
 import org.radeox.api.engine.context.RenderContext;
 import org.radeox.macro.parameter.BaseMacroParameter;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.render.context.SnipRenderContext;
 
 import java.util.HashMap;
 
@@ -45,7 +44,7 @@ import java.util.HashMap;
 public class SnipMacroParameter extends BaseMacroParameter  {
 
   public SnipMacroParameter(RenderContext context) {
-    params = new HashMap();
+    params = new HashMap<>();
     this.context = context;
   }
 

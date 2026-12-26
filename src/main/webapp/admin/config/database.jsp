@@ -14,16 +14,15 @@
 <%
   // put known drivers in session context
   if(null == session.getAttribute("jdbcDriver")) {
-    Map knownJdbcDriver = new HashMap();
+    Map<String, String> knownJdbcDriver = new HashMap<>();
     knownJdbcDriver.put("jdbc.mckoi", "com.mckoi.JDBCDriver");
     knownJdbcDriver.put("jdbc.mysql", "com.mysql.jdbc.Driver");
     knownJdbcDriver.put("jdbc.postgresql", "org.postgresql.Driver");
     //knownJdbcDriver.put("jdbc.oracle", "com.oracle.jdbc.Driver");
-    Iterator driverIt = knownJdbcDriver.keySet().iterator();
+    Iterator<String> driverIt = knownJdbcDriver.values().iterator();
     while (driverIt.hasNext()) {
-      String driver = (String) driverIt.next();
       try {
-        Class.forName((String)knownJdbcDriver.get(driver));
+        Class.forName(driverIt.next());
       } catch (Exception e) {
         driverIt.remove();
       } catch(Error err) {

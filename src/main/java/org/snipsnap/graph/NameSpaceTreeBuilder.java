@@ -38,7 +38,7 @@ public class NameSpaceTreeBuilder implements TreeBuilder {
   }
 
   public Tree build() {
-    SnipSpace space = (org.snipsnap.api.snip.SnipSpace) org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
+    SnipSpace space = org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
 
     org.snipsnap.api.snip.Snip[] snips = space.match(root);
 

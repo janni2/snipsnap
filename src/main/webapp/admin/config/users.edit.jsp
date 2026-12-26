@@ -56,7 +56,7 @@
     <td>
       <fmt:message key="config.users.roles"/><br/>
        <c:set var="userRoles" value="${editUser.roles.roleSet}"/>
-       <% Set userRoles = (Set) pageContext.findAttribute("userRoles"); %>
+       <% Set<?> userRoles = (Set<?>) pageContext.findAttribute("userRoles"); %>
        <c:forEach items="${editUser.roles.allRoles}" var="role">
          <input type="checkbox" name="config.users.roles" value="<c:out value='${role}'/>" <%= userRoles.contains(pageContext.findAttribute("role")) ? "checked=\"checked\"" : "" %>/>
          <c:out value="${role}"/><br/>

@@ -41,7 +41,7 @@ public class SetupMoblog implements SetupHandler {
     return "moblog";
   }
 
-  public Map setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map errors) {
+  public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
     String pop3Host = request.getParameter(Configuration.APP_MAIL_POP3_HOST);
     config.setMailPop3Host(pop3Host);
     if (null != pop3Host && !"".equals(pop3Host)) {

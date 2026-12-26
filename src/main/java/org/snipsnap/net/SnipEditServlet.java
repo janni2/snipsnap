@@ -71,18 +71,17 @@ public class SnipEditServlet extends HttpServlet {
     String type = request.getParameter("type");
     String editHandler = request.getParameter("handler");
 
-    org.snipsnap.api.snip.SnipSpace space = (org.snipsnap.api.snip.SnipSpace) Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
-    AccessController controller = (AccessController) org.snipsnap.api.container.Components.getComponent(AccessController.class);
+    org.snipsnap.api.snip.SnipSpace space = Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+    AccessController controller = org.snipsnap.api.container.Components.getComponent(AccessController.class);
 
     org.snipsnap.api.snip.Snip snip = null;
     if (name != null && space.exists(name)) {
       snip = space.load(name);
       // get all mime types associated with the snip
-      Collection snipTypes = snip.getLabels().getLabels("TypeLabel");
+      Collection<Label> snipTypes = snip.getLabels().getLabels("TypeLabel");
       if (!snipTypes.isEmpty()) {
-        Iterator handlerIt = snipTypes.iterator();
-        while (handlerIt.hasNext()) {
-          TypeLabel typeLabel = (TypeLabel) handlerIt.next();
+        for (Label label : snipTypes) {
+          TypeLabel typeLabel = (TypeLabel) label;
           editHandler = typeLabel.getEditHandler();
           if (null == editHandler) {
             editHandler = TypeLabel.getEditHandler(typeLabel.getTypeValue());
@@ -151,24 +150,22 @@ public class SnipEditServlet extends HttpServlet {
     dispatcher.forward(request, response);
   }
 
-  private List getTemplates() {
-    List templates = new ArrayList();
+  private List<String> getTemplates() {
+    List<String> templates = new ArrayList<>();
 
-    org.snipsnap.api.snip.SnipSpace snipspace = (org.snipsnap.api.snip.SnipSpace) org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
-    List snipList = snipspace.getAll();
+    org.snipsnap.api.snip.SnipSpace snipspace = org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+    List<Snip> snipList = snipspace.getAll();
 
-    Iterator iterator = snipList.iterator();
+    Iterator<org.snipsnap.api.snip.Snip> iterator = snipList.iterator();
     while (iterator.hasNext()) {
-      org.snipsnap.api.snip.Snip snip = (org.snipsnap.api.snip.Snip) iterator.next();
+      org.snipsnap.api.snip.Snip snip = iterator.next();
       Labels labels = snip.getLabels();
       boolean noLabelsAll = labels.getAll().isEmpty();
 
       if (!noLabelsAll) {
-        Collection labelsCat = labels.getLabels("TypeLabel");
+        Collection<Label> labelsCat = labels.getLabels("TypeLabel");
         if (!labelsCat.isEmpty()) {
-          Iterator iter = labelsCat.iterator();
-          while (iter.hasNext()) {
-            org.snipsnap.api.label.Label label = (Label) iter.next();
+          for (org.snipsnap.api.label.Label label : labelsCat) {
             if (label.getValue().equals("Template")) {
               templates.add(snip.getName());
             }

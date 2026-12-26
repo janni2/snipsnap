@@ -25,6 +25,7 @@
 
 package org.snipsnap.render.macro;
 
+import org.snipsnap.util.Weblog;
 import org.radeox.util.logging.Logger;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
@@ -74,7 +75,7 @@ public class RecentWeblogMacro extends ListOutputMacro {
     }
 
     if (params == null || params.getLength() <= 2) {
-      Collection c = SnipSnapPing.getInstance().getChanged(length);
+      Collection<Weblog> c = SnipSnapPing.getInstance().getChanged(length);
       output(writer, params.getSnipRenderContext().getSnip(),
              ResourceManager.getString("i18n.messages", "macro.weblogs.title"),
              c, ResourceManager.getString("i18n.messages", "macro.weblogs.nochanges"),

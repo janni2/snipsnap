@@ -43,7 +43,7 @@ public class ExampleListFormatter implements ListFormatter {
   /**
    * Create a simple list.
    */
-  public void format(Writer writer, Linkable current, String listComment, Collection c, String emptyText, boolean showSize)
+  public void format(Writer writer, Linkable current, String listComment, Collection<?> c, String emptyText, boolean showSize)
       throws IOException {
     writer.write("<div class=\"list\"><div class=\"list-title\">");
     writer.write(listComment);
@@ -55,7 +55,7 @@ public class ExampleListFormatter implements ListFormatter {
     writer.write("</div>");
     if (c.size() > 0) {
       writer.write("<ol>");
-      Iterator nameIterator = c.iterator();
+      Iterator<?> nameIterator = c.iterator();
       while (nameIterator.hasNext()) {
         writer.write("<li>");
         Object object = nameIterator.next();

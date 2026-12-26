@@ -33,12 +33,12 @@ import java.util.List;
  * @version $Id$
  */
 public class WeblogQueue {
-  private LinkedList queue;
+  private LinkedList<Weblog> queue;
   private int size;
 
   public WeblogQueue(int size) {
     this.size = size;
-    queue = new LinkedList();
+    queue = new LinkedList<>();
   }
 
   public Weblog add(Weblog weblog) {
@@ -57,13 +57,13 @@ public class WeblogQueue {
     queue.remove(weblog);
   }
 
-  public List get() {
-    return (List) queue;
+  public List<Weblog> get() {
+    return queue;
   }
 
-  public List get(int count) {
+  public List<Weblog> get(int count) {
     count = Math.min(count, queue.size());
-    return (List) queue.subList(0, count);
+    return queue.subList(0, count);
   }
 
 }

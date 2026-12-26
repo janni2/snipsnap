@@ -88,17 +88,17 @@ public class ConfigureServlet extends HttpServlet {
   protected final static String STEP_SEARCH = "search";
   protected final static String STEP_MAINTENANCE = "maintenance";
 
-  private final static List LOGIN_STEPS = Arrays.asList(new String[]{
+  private final static List<String> LOGIN_STEPS = Arrays.asList(new String[]{
           STEP_LOGIN
   });
 
-  private final static List BASIC_STEPS = Arrays.asList(new String[]{
+  private final static List<String> BASIC_STEPS = Arrays.asList(new String[]{
           STEP_ADMINISTRATOR,
           STEP_APPLICATION,
           STEP_FINISH,
   });
 
-  private final static List EXPERT_STEPS = Arrays.asList(new String[]{
+  private final static List<String> EXPERT_STEPS = Arrays.asList(new String[]{
           STEP_THEME,
           STEP_LOCALIZATION,
           STEP_PERMISSIONS,
@@ -108,7 +108,7 @@ public class ConfigureServlet extends HttpServlet {
           STEP_EXPERT,
   });
 
-  private final static List CONFIG_STEPS = Arrays.asList(new String[]{
+  private final static List<String> CONFIG_STEPS = Arrays.asList(new String[]{
           STEP_USERS,
           STEP_IMPORT,
           STEP_EXPORT,
@@ -116,7 +116,7 @@ public class ConfigureServlet extends HttpServlet {
           STEP_MAINTENANCE
   });
 
-  private final static List HANDLERS = Arrays.asList(new String[]{
+  private final static List<String> HANDLERS = Arrays.asList(new String[]{
           "org.snipsnap.net.admin.Maintenance",
           "org.snipsnap.net.admin.DatabaseExport",
           "org.snipsnap.net.admin.DatabaseImport",
@@ -135,17 +135,15 @@ public class ConfigureServlet extends HttpServlet {
   });
 
   // everything else changes something and requires a POST
-  private final static List READ_ONLY_PARAMETERS = Arrays.asList(new String[]{
+  private final static List<String> READ_ONLY_PARAMETERS = Arrays.asList(new String[]{
           "step", "select", "prefix", "key", "edit", "login", "start", "show", "expert"
   });
 
-  Map handlers = new HashMap();
+  Map<String, SetupHandler> handlers = new HashMap<>();
 
   public void init() throws ServletException {
     super.init();
-    Iterator handlerIt = HANDLERS.iterator();
-    while (handlerIt.hasNext()) {
-      String className = (String) handlerIt.next();
+    for (String className : HANDLERS) {
       try {
         SetupHandler handler = (SetupHandler) Class.forName(className).newInstance();
         String handlerName = handler.getName();
@@ -195,7 +193,7 @@ public class ConfigureServlet extends HttpServlet {
     ApplicationManager appManager;
     String appOid;
     if (config == null && ConfigurationProxy.getInstance().isInstalled()) {
-      appManager = (ApplicationManager) Components.getComponent(ApplicationManager.class);
+      appManager = Components.getComponent(ApplicationManager.class);
       appOid = appManager.getApplication(prefix != null && !"".equals(prefix) ? prefix : "/");
       Configuration existingConfig = ConfigurationManager.getInstance().getConfiguration(appOid);
       session.removeAttribute(ATT_USER);
@@ -261,10 +259,11 @@ public class ConfigureServlet extends HttpServlet {
 
     org.snipsnap.api.user.User user = org.snipsnap.api.app.Application.get().getUser();
     if (!config.isInstalled() || !config.isConfigured() || user.isAdmin()) {
-      List steps = (List) session.getAttribute(ATT_STEPS);
+      @SuppressWarnings("unchecked")
+      List<String> steps = (List<String>) session.getAttribute(ATT_STEPS);
       if (steps == null) {
         if (config.isConfigured() && null != user && user.isAdmin()) {
-          steps = new ArrayList(BASIC_STEPS);
+          steps = new ArrayList<>(BASIC_STEPS);
           steps.addAll(EXPERT_STEPS);
           steps.addAll(CONFIG_STEPS);
           steps.remove(STEP_FINISH);
@@ -287,7 +286,7 @@ public class ConfigureServlet extends HttpServlet {
             session.setAttribute(org.snipsnap.api.config.Configuration.APP_INSTALL_KEY, installKey);
           }
 
-          steps = new ArrayList(BASIC_STEPS);
+          steps = new ArrayList<>(BASIC_STEPS);
           if (!config.isInstalled()) {
             steps.add(0, STEP_DATABASE);
           }
@@ -318,17 +317,17 @@ public class ConfigureServlet extends HttpServlet {
           step = (String) steps.get(0);
         }
       } else {
-        Map errors = checkStep(step, request, response, config);
+        Map<String, String> errors = checkStep(step, request, response, config);
         if (null == errors) {
           return;
         } else if (errors.size() == 0) {
           if (request.getParameter("finish") != null) {
 //            TODO: What was that for?
 //            Map params = request.getParameterMap();
-//            Iterator iterator = params.keySet().iterator();
+//            Iterator<String> iterator = params.keySet().iterator();
 //            Map paramMap = new HashMap();
 //            while (iterator.hasNext()) {
-//              String key = (String) iterator.next();
+//              String key = iterator.next();
 //              String[] values = (String[]) params.get(key);
 //              paramMap.put(key, values[0]);
 //            }
@@ -351,10 +350,8 @@ public class ConfigureServlet extends HttpServlet {
                 if (request.getParameter("advanced.all") != null) {
                   steps = addSteps(steps, EXPERT_STEPS);
                 } else {
-                  List list = new ArrayList();
-                  Iterator it = request.getParameterMap().keySet().iterator();
-                  while (it.hasNext()) {
-                    String advStep = (String) it.next();
+                  List<String> list = new ArrayList<>();
+                  for (String advStep : request.getParameterMap().keySet()) {
                     if (advStep.startsWith("advanced.step.")) {
                       advStep = advStep.substring("advanced.step.".length());
                       list.add(advStep);
@@ -370,7 +367,7 @@ public class ConfigureServlet extends HttpServlet {
               int idx = steps.indexOf(step);
               step = (String) steps.get(idx - 1);
             } else if (request.getParameter("save") != null) {
-              SnipSpace space = (SnipSpace) org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+              SnipSpace space = org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
               ByteArrayOutputStream configStream = new ByteArrayOutputStream();
               config.store(configStream);
               Snip configSnip = space.load(Configuration.SNIPSNAP_CONFIG);
@@ -406,11 +403,11 @@ public class ConfigureServlet extends HttpServlet {
   }
 
 
-  private Map checkStep(String step,
+  private Map<String, String> checkStep(String step,
                         HttpServletRequest request,
                         HttpServletResponse response,
                         Configuration config) {
-    Map errors = new HashMap();
+    Map<String, String> errors = new HashMap<>();
 
     if (handlers.containsKey(step)) {
       SetupHandler handler = (SetupHandler) handlers.get(step);
@@ -422,11 +419,9 @@ public class ConfigureServlet extends HttpServlet {
     return errors;
   }
 
-  private List addSteps(List steps, List toAdd) {
+  private List<String> addSteps(List<String> steps, List<String> toAdd) {
     steps.remove(STEP_FINISH);
-    Iterator it = toAdd.iterator();
-    while (it.hasNext()) {
-      String step = (String) it.next();
+    for (String step : toAdd) {
       if (!steps.contains(step)) {
         steps.add(step);
       }

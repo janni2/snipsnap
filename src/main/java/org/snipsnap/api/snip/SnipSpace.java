@@ -49,15 +49,15 @@ public interface SnipSpace  {
 
   public int getSnipCount();
 
-  public List getChanged();
+  public List<Snip> getChanged();
 
-  public List getChanged(int count);
+  public List<Snip> getChanged(int count);
 
-  public List getAll();
+  public List<Snip> getAll();
 
-  public List getSince(Timestamp date);
+  public List<Snip> getSince(Timestamp date);
 
-  public List getByDate(String nameSpace, String start, String end);
+  public List<Snip> getByDate(String nameSpace, String start, String end);
 
   /**
    * A list of Snips, ordered by "hotness", currently
@@ -66,17 +66,17 @@ public interface SnipSpace  {
    * @param count number of snips in the result
    * @return List of snips, ordered by hotness
    */
-  public List getHot(int count);
+  public List<Snip> getHot(int count);
 
-  public List getComments(org.snipsnap.api.snip.Snip snip);
+  public List<Snip> getComments(org.snipsnap.api.snip.Snip snip);
 
-  public List getByUser(String login);
+  public List<Snip> getByUser(String login);
 
-  public List getChildren(org.snipsnap.api.snip.Snip snip);
+  public List<Snip> getChildren(org.snipsnap.api.snip.Snip snip);
 
-  public List getChildrenDateOrder(org.snipsnap.api.snip.Snip snip, int count);
+  public List<Snip> getChildrenDateOrder(org.snipsnap.api.snip.Snip snip, int count);
 
-  public List getChildrenModifiedOrder(org.snipsnap.api.snip.Snip snip, int count);
+  public List<Snip> getChildrenModifiedOrder(org.snipsnap.api.snip.Snip snip, int count);
 
   public void reIndex();
 
@@ -93,7 +93,7 @@ public interface SnipSpace  {
 
   public org.snipsnap.api.snip.Snip load(String name);
 
-  public void systemStore(List snips);
+  public void systemStore(List<Snip> snips);
 
   public void store(org.snipsnap.api.snip.Snip snip);
 

@@ -33,7 +33,6 @@ import org.snipsnap.user.Roles;
 import org.snipsnap.api.user.User;
 
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 
 /**
@@ -101,14 +100,12 @@ public class UserSerializer extends SerializerSupport {
    * @return the modified user
    */
   public org.snipsnap.api.user.User deserialize(Element userEl, org.snipsnap.api.user.User user) {
-    Map snipMap = getElementMap(userEl);
+    Map<String, Object> snipMap = getElementMap(userEl);
     return deserialize(snipMap, user);
   }
 
-  public User deserialize(Map userMap, org.snipsnap.api.user.User user) {
-    Iterator elementIt = userMap.keySet().iterator();
-    while (elementIt.hasNext()) {
-      String element = (String) elementIt.next();
+  public User deserialize(Map<String, Object> userMap, org.snipsnap.api.user.User user) {
+    for (String element : userMap.keySet()) {
       String value = "";
       Object elementValue = userMap.get(element);
       if (elementValue instanceof String) {
@@ -150,8 +147,8 @@ public class UserSerializer extends SerializerSupport {
     return user;
   }
 
-  public Map createUserMap(org.snipsnap.api.user.User user) {
-    Map userMap = new HashMap();
+  public Map<String, Object> createUserMap(org.snipsnap.api.user.User user) {
+    Map<String, Object> userMap = new HashMap<>();
     userMap.put(USER_NAME, user.getLogin());
     userMap.put(USER_PASSWORD, notNull(user.getPasswd()));
     userMap.put(USER_EMAIL, notNull(user.getEmail()));

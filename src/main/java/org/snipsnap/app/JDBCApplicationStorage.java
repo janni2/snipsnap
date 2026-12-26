@@ -46,7 +46,7 @@ public class JDBCApplicationStorage implements ApplicationStorage {
     template = new JdbcTemplate(dataSource);
   }
 
-  public Map getApplications() {
+  public Map<String, Properties> getApplications() {
     Map<String, Properties> applications = new HashMap<>();
     template.query("SELECT applicationOid, name, prefix FROM Application", rs -> {
       applications.put(rs.getString(3), properties(rs.getString(1), rs.getString(2), rs.getString(3)));

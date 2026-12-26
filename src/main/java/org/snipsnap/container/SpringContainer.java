@@ -25,7 +25,7 @@
 
 package org.snipsnap.container;
 
-import org.radeox.util.Service;
+import org.snipsnap.util.Services;
 import org.snipsnap.config.ConfigurationProxy;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
@@ -42,9 +42,9 @@ public class SpringContainer implements Container {
     boolean files = "file".equals(ConfigurationProxy.getInstance().getDatabase());
     context.register(ComponentConfiguration.class,
                      files ? FileStorageConfiguration.class : DatabaseStorageConfiguration.class);
-    Iterator plugins = Service.providerClasses(Component.class);
+    Iterator<Class<? extends Component>> plugins = Services.providerClasses(Component.class);
     while (plugins.hasNext()) {
-      addComponent((Class) plugins.next());
+      addComponent(plugins.next());
     }
     // components are created when they are needed, some of them only work in a complete installation
     context.addBeanFactoryPostProcessor(factory -> {
@@ -57,7 +57,7 @@ public class SpringContainer implements Container {
     context.getBeansOfType(Component.class);
   }
 
-  public Object getComponent(Class c) {
+  public <T> T getComponent(Class<T> c) {
     return context.getBeanProvider(c).getIfAvailable();
   }
 
@@ -65,15 +65,15 @@ public class SpringContainer implements Container {
     return context.containsBean(id) ? context.getBean(id) : null;
   }
 
-  public Collection findComponents(Class c) {
+  public <T> Collection<T> findComponents(Class<T> c) {
     return context.getBeansOfType(c).values();
   }
 
-  public boolean containsComponent(Class c) {
+  public boolean containsComponent(Class<?> c) {
     return context.getBeanNamesForType(c).length > 0;
   }
 
-  public void addComponent(Class c) {
+  public void addComponent(Class<?> c) {
     context.registerBean(c);
   }
 }

@@ -26,12 +26,10 @@
 package org.snipsnap.render.macro;
 
 import org.radeox.util.i18n.ResourceManager;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.label.Label;
-import org.snipsnap.api.label.Labels;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -70,19 +68,19 @@ public class LabelSearchMacro extends ListOutputMacro {
     String name = params.get("name");
     String value = params.get("value");
 
-    SnipSpace snipspace = (org.snipsnap.api.snip.SnipSpace) org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
-    List snipList = snipspace.getAll();
+    SnipSpace snipspace = org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
+    List<Snip> snipList = snipspace.getAll();
 
-    List result = new ArrayList();
+    List<Snip> result = new ArrayList<>();
 
-    Iterator iterator = snipList.iterator();
+    Iterator<Snip> iterator = snipList.iterator();
     while (iterator.hasNext()) {
-      Snip snip = (Snip) iterator.next();
+      Snip snip = iterator.next();
       org.snipsnap.api.label.Labels labels = snip.getLabels();
       boolean noLabelsAll = labels.getAll().isEmpty();
 
       if (!noLabelsAll) {
-        Collection LabelsCat;
+        Collection<Label> LabelsCat;
 // Search for all type labels
         Label label = labels.getLabel(name, value);
         if (label != null) {

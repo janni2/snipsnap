@@ -40,7 +40,7 @@ import java.security.GeneralSecurityException;
  */
 public class BlogACLInterceptor implements MethodInterceptor {
   private final AccessController access =
-    (AccessController) Components.getComponent(AccessController.class);
+    Components.getComponent(AccessController.class);
 
   public Object invoke(MethodInvocation invocation) throws Throwable {
     if (invocation.getMethod().getName().startsWith("post")

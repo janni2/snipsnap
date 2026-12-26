@@ -138,7 +138,7 @@ public interface Snip extends Linkable, org.snipsnap.security.acl.Ownable, Namea
 
   public void setMUser(String mUser);
 
-  public List getChildren();
+  public List<Snip> getChildren();
 
   public void setCommentedSnip(Snip comment);
 
@@ -148,9 +148,9 @@ public interface Snip extends Linkable, org.snipsnap.security.acl.Ownable, Namea
 
   public Comments getComments();
 
-  public List getChildrenDateOrder();
+  public List<Snip> getChildrenDateOrder();
 
-  public List getChildrenModifiedOrder();
+  public List<Snip> getChildrenModifiedOrder();
 
   /**
    * Add a child snip. Sets the parent of

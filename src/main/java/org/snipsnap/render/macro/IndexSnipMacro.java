@@ -31,8 +31,7 @@ import org.snipsnap.render.macro.list.Linkable;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.api.snip.SnipLink;
-import org.snipsnap.util.collection.Collections;
-import org.snipsnap.util.collection.Filterator;
+import org.snipsnap.snip.storage.query.QueryKit;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -75,17 +74,7 @@ public class IndexSnipMacro extends ListOutputMacro {
                }
              },
              ResourceManager.getString("i18n.messages", "macro.index.all.snips"),
-             Collections.filter(SnipSpaceFactory.getInstance().getAll(),
-                                new Filterator() {
-                                  public boolean filter(Object obj) {
-                                    String name = ((Snip) obj).getName();
-                                    if (name.startsWith("comment-")) {
-                                      return true;
-                                    }
-                                    return false;
-                                  }
-                                }
-             ), ResourceManager.getString("i18n.messages", "macro.index.none"), type, showSize);
+             QueryKit.query(SnipSpaceFactory.getInstance().getAll(), snipOfList -> !snipOfList.getName().startsWith("comment-")), ResourceManager.getString("i18n.messages", "macro.index.none"), type, showSize);
     } else {
       throw new IllegalArgumentException("Number of arguments does not match");
     }

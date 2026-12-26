@@ -38,7 +38,7 @@ public interface Feeder {
   String getName();
 
   /** The latest snips, not more than count. */
-  List getFeed(int count);
+  List<Snip> getFeed(int count);
 
   /** The snip the feed belongs to. */
   Snip getContextSnip();

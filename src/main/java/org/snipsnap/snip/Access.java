@@ -55,18 +55,18 @@ public class Access {
   private final static String BLACKLIST = "SnipSnap/blacklist/referrer";
 
   // cache of the blacklist
-  private static ApplicationAwareMap blackListCache = new ApplicationAwareMap(HashMap.class, ArrayList.class);
-  private static Map lastModified = new HashMap();
+  private static ApplicationAwareMap<List<String>> blackListCache = new ApplicationAwareMap<>(ArrayList::new);
+  private static Map<String, Timestamp> lastModified = new HashMap<>();
 
   /**
    * Get a list of blacklisted referrers as a list of patterns.
    *
    * @return the blacklist patterns
    */
-  public static List getReferrerBlackList() {
-    List cachedBlackList = (List) blackListCache.getObject();
+  public static List<String> getReferrerBlackList() {
+    List<String> cachedBlackList = blackListCache.get();
 
-    SnipSpace space = (SnipSpace) Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+    SnipSpace space = Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
     if (space.exists(BLACKLIST)) {
       Snip blackListSnip = space.load(BLACKLIST);
       Timestamp mTime = blackListSnip.getMTime();
@@ -217,11 +217,11 @@ public class Access {
       if (refURL.getHost().indexOf(".") == -1) {
         return false;
       }
-      List blackList = Access.getReferrerBlackList();
+      List<String> blackList = Access.getReferrerBlackList();
       if (null != blackList && !blackList.isEmpty()) {
-        Iterator blackListIt = blackList.iterator();
+        Iterator<String> blackListIt = blackList.iterator();
         while (blackListIt.hasNext()) {
-          String entry = ((String) blackListIt.next()).toLowerCase();
+          String entry = blackListIt.next().toLowerCase();
           if (entry.startsWith("pattern:")) {
             String pattern = entry.substring("pattern:".length()).trim();
             if (url.matches(pattern)) {

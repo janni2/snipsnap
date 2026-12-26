@@ -50,7 +50,7 @@ public interface ListFormatter {
   public void format(Writer writer,
                      Linkable current,
                      String listComment,
-                     Collection c,
+                     Collection<?> c,
                      String emptyText,
                      boolean showSize)
       throws IOException;

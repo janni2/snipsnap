@@ -25,8 +25,6 @@
 package org.snipsnap.net;
 
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.user.AuthenticationService;
@@ -50,7 +48,7 @@ public class SnipRawServlet extends HttpServlet {
       throws IOException, ServletException {
 
     User user = org.snipsnap.api.app.Application.get().getUser();
-    AuthenticationService service = (AuthenticationService) org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
+    AuthenticationService service = org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
 
     if (service.isAuthenticated(user)) {
       user.lastAccess();

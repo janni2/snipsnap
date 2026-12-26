@@ -75,7 +75,7 @@ public abstract class FileUserStorage implements UserStorage {
    * @param in Input stream from which the user is loaded
    * @return
    */
-  protected abstract Map loadUser(String login, InputStream in) throws IOException;
+  protected abstract Map<String, Object> loadUser(String login, InputStream in) throws IOException;
 
   /**
    * Return the base directory where all users are stored
@@ -198,7 +198,7 @@ public abstract class FileUserStorage implements UserStorage {
    * @return
    */
  public User storageLoad(String login) {
-    Map map = null;
+    Map<String, Object> map = null;
     try {
       File userFile = SafeFile.resolve(getWorkingDir(), getFileName(login));
       map = loadUser(login, new FileInputStream(userFile));
@@ -220,12 +220,12 @@ public abstract class FileUserStorage implements UserStorage {
    *
    * @return
    */
-  public List storageAll() {
+  public List<User> storageAll() {
     // load all users from directory
     return null;
   }
 
-  protected User parseUser(Map map) {
+  protected User parseUser(Map<String, Object> map) {
     return UserSerializer.getInstance().deserialize(map, new User());
   }
 }

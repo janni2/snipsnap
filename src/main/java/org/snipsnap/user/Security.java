@@ -28,7 +28,6 @@ package org.snipsnap.user;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.user.*;
 import org.snipsnap.api.user.User;
-import org.snipsnap.api.container.Components;
 
 /**
  * Security manager for checking permission, roles etc.
@@ -46,7 +45,7 @@ public class Security {
    */
   private static Roles getRoles(User user) {
     Roles userRoles = new Roles(user.getRoles());
-    AuthenticationService service = (AuthenticationService) org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
+    AuthenticationService service = org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
 
     if (service.isAuthenticated(user)) {
       userRoles.add(Roles.AUTHENTICATED);

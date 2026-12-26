@@ -41,7 +41,7 @@ abstract class ChangesFeeder implements Feeder {
 
   abstract boolean fits(Snip snip);
 
-  public List getFeed(int count) {
+  public List<Snip> getFeed(int count) {
     List<Snip> snips = new ArrayList<>();
     for (Object changed : SnipSpaceFactory.getInstance().getChanged(CONSIDERED)) {
       if (snips.size() < count && fits((Snip) changed)) {

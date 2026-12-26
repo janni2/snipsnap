@@ -72,7 +72,7 @@ public class SnipDataSerializer extends SerializerSupport implements Serializer 
    * @param snipMap a map containing the snips data
    * @return an element that can be serializes as XML
    */
-  public Element serialize(Map snipMap) {
+  public Element serialize(Map<String, Object> snipMap) {
     Element snipElement = DocumentHelper.createElement(SNIP);
 
     snipElement.addElement(SNIP_NAME).addText((String) snipMap.get(SNIP_NAME));

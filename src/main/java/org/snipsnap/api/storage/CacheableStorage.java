@@ -25,8 +25,10 @@
 
 package org.snipsnap.api.storage;
 
+import org.snipsnap.api.snip.Snip;
+import java.util.Map;
 import org.snipsnap.util.ApplicationAwareMap;
 
 public interface CacheableStorage {
-  void setCache(ApplicationAwareMap cache);
+  void setCache(ApplicationAwareMap<? extends Map<String, Snip>> cache);
 }

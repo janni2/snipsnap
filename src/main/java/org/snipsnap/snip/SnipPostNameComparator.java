@@ -44,15 +44,10 @@ import java.util.Comparator;
  * @version $Id$
  */
 
-public class SnipPostNameComparator implements Comparator {
-  private Comparator comparator = new PostNameComparator();
+public class SnipPostNameComparator implements Comparator<Snip> {
+  private final Comparator<String> comparator = new PostNameComparator();
 
-  public int compare(Object o1, Object o2) {
-    if (! (o1 instanceof Snip) || !( o2 instanceof org.snipsnap.api.snip.Snip)) {
-      throw new ClassCastException();
-    }
-    Snip snip1 = (Snip) o1;
-    Snip snip2 = (Snip) o2;
+  public int compare(Snip snip1, Snip snip2) {
     return comparator.compare(snip1.getName(), snip2.getName());
   }
 }

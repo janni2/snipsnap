@@ -35,7 +35,7 @@ import java.util.*;
  */
 
 public class Roles {
-  private Set roleSet;
+  private Set<String> roleSet;
 
   public final static String AUTHENTICATED = "Authenticated";
   public final static String OWNER = "Owner";
@@ -43,11 +43,11 @@ public class Roles {
   public final static String EDITOR = "Editor";
   public final static String NOCOMMENT = "NoComment";
 
-  private static Set ROLES = null;
+  private static Set<String> ROLES = null;
 
-  public static Set allRoles() {
+  public static Set<String> allRoles() {
     if (ROLES == null) {
-      ROLES = new TreeSet();
+      ROLES = new TreeSet<>();
       ROLES.add(EDITOR);
       ROLES.add(ADMIN);
       ROLES.add(NOCOMMENT);
@@ -56,12 +56,12 @@ public class Roles {
     return ROLES;
   }
 
-  public Set getAllRoles() {
+  public Set<String> getAllRoles() {
     return Roles.allRoles();
   }
 
   public Roles(Roles roles) {
-    roleSet = new HashSet(roles.roleSet);
+    roleSet = new HashSet<>(roles.roleSet);
   }
 
   public Roles(String roleString) {
@@ -69,11 +69,11 @@ public class Roles {
   }
 
   public Roles() {
-    roleSet = new HashSet();
+    roleSet = new HashSet<>();
   }
 
-  public Roles(Set roleSet) {
-    this.roleSet = new HashSet(roleSet);
+  public Roles(Set<String> roleSet) {
+    this.roleSet = new HashSet<>(roleSet);
   }
 
   public boolean isEmpty() {
@@ -94,7 +94,7 @@ public class Roles {
     this.roleSet.addAll(roles.getRoleSet());
   }
 
-  public Iterator iterator() {
+  public Iterator<String> iterator() {
     return roleSet.iterator();
   }
 
@@ -105,15 +105,15 @@ public class Roles {
   public boolean containsAny(Roles r1) {
     // Optimize to use the smaller set
     Roles r2 = this;
-    Iterator iterator = r1.iterator();
+    Iterator<String> iterator = r1.iterator();
     while (iterator.hasNext()) {
-      String s = (String) iterator.next();
+      String s = iterator.next();
       if (r2.contains(s)) { return true; }
     }
     return false;
   }
 
-  public Set getRoleSet() {
+  public Set<String> getRoleSet() {
     return Collections.unmodifiableSet(roleSet);
   }
 
@@ -121,24 +121,24 @@ public class Roles {
     return serialize(roleSet);
   }
 
-  private String serialize(Set roles) {
+  private String serialize(Set<String> roles) {
     if (null == roles || roles.isEmpty()) { return ""; }
 
     StringBuffer buffer = new StringBuffer();
-    Iterator iterator = roles.iterator();
+    Iterator<String> iterator = roles.iterator();
     while (iterator.hasNext()) {
-      String role = (String) iterator.next();
+      String role = iterator.next();
       buffer.append(role);
       if (iterator.hasNext()) { buffer.append(":"); }
     }
     return buffer.toString();
   }
 
-  private Set deserialize(String roleString) {
-    if (null == roleString || "".equals(roleString)) { return new HashSet(); }
+  private Set<String> deserialize(String roleString) {
+    if (null == roleString || "".equals(roleString)) { return new HashSet<>(); }
 
     StringTokenizer st = new StringTokenizer(roleString, ":");
-    Set roles = new HashSet();
+    Set<String> roles = new HashSet<>();
 
     while (st.hasMoreTokens()) {
       roles.add(st.nextToken());

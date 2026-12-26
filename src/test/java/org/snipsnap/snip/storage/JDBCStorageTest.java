@@ -165,9 +165,9 @@ public class JDBCStorageTest extends TestCase {
     snip.setContent("two two");
     versions.storeVersion(snip);
 
-    List history = versions.getVersionHistory(snip);
+    List<VersionInfo> history = versions.getVersionHistory(snip);
     assertEquals(2, history.size());
-    assertEquals(2, ((VersionInfo) history.get(0)).getVersion());
+    assertEquals(2, history.get(0).getVersion());
     assertEquals("one", versions.loadVersion(snip, 1).getContent());
     assertNull(versions.loadVersion(snip, 3));
   }

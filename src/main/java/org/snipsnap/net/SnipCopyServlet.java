@@ -32,8 +32,6 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipLink;
-import org.snipsnap.api.snip.SnipSpace;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -76,7 +74,7 @@ public class SnipCopyServlet extends HttpServlet {
       return;
     }
 
-    org.snipsnap.api.snip.SnipSpace space = (SnipSpace) org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+    org.snipsnap.api.snip.SnipSpace space = org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
 
     if (null != name && space.exists(name)) {
       org.snipsnap.api.snip.Snip snip = space.load(name);
@@ -84,7 +82,7 @@ public class SnipCopyServlet extends HttpServlet {
         if (!RequestGuard.isPost(request, response)) {
           return;
         }
-        AccessController controller = (AccessController) Components.getComponent(AccessController.class);
+        AccessController controller = Components.getComponent(AccessController.class);
         if (!controller.checkPermission(Application.get().getUser(), AccessController.COPY_SNIP, snip)) {
           response.sendError(HttpServletResponse.SC_FORBIDDEN);
           return;

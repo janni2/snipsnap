@@ -33,17 +33,13 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
-import org.snipsnap.api.container.Components;
 import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.codec.BinaryDecoder;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -55,8 +51,8 @@ public class ThemeImageServlet extends HttpServlet {
     String name = request.getParameter("name");
 
     Configuration config = Application.get().getConfiguration();
-    Map installedThemes = ThemeHelper.getInstalledThemes();
-    AttachmentStorage storage = (AttachmentStorage) org.snipsnap.api.container.Components.getComponent(AttachmentStorage.class);
+    Map<String, Object> installedThemes = ThemeHelper.getInstalledThemes();
+    AttachmentStorage storage = org.snipsnap.api.container.Components.getComponent(AttachmentStorage.class);
     if(installedThemes.containsKey(name)) {
       Snip themeSnip = (org.snipsnap.api.snip.Snip)installedThemes.get(name);
       Attachment att = themeSnip.getAttachments().getAttachment("screenshot.png");
@@ -66,7 +62,7 @@ public class ThemeImageServlet extends HttpServlet {
         return;
       }
     } else {
-      Map themeDocs = ThemeHelper.getThemeDocuments(config, ThemeHelper.DOCUMENTS);
+      Map<String, Object> themeDocs = ThemeHelper.getThemeDocuments(config, ThemeHelper.DOCUMENTS);
       Document themeDoc = (Document)themeDocs.get(name);
       if(null != themeDoc) {
         Element attEl = getThemeElement(themeDoc, name);
@@ -90,14 +86,14 @@ public class ThemeImageServlet extends HttpServlet {
   }
 
   private Element getThemeElement(Document doc, String name) {
-    Iterator it = doc.getRootElement().elementIterator("snip");
+    Iterator<Element> it = doc.getRootElement().elementIterator("snip");
     while (it.hasNext()) {
-      Element element = (Element) it.next();
+      Element element = it.next();
       String snipName = element.elementText("name");
       if(null != snipName && snipName.endsWith(name)) {
-        Iterator attIt = element.element("attachments").elementIterator("attachment");
+        Iterator<Element> attIt = element.element("attachments").elementIterator("attachment");
         while (attIt.hasNext()) {
-          Element attEl = (Element) attIt.next();
+          Element attEl = attIt.next();
           if(attEl.elementText("name").equals("screenshot.png")) {
             return attEl;
           }

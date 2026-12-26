@@ -61,7 +61,6 @@ import java.io.InputStreamReader;
 import java.net.URL;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 
 /**
@@ -154,20 +153,18 @@ public class InitFilter implements Filter {
   }
 
   private void loadApplicationContexts() {
-    ApplicationManager appManager = (ApplicationManager) org.snipsnap.api.container.Components.getComponent(ApplicationManager.class);
-    Collection prefixes = appManager.getPrefixes();
-    Iterator prefixIt = prefixes.iterator();
+    ApplicationManager appManager = org.snipsnap.api.container.Components.getComponent(ApplicationManager.class);
+    Collection<String> prefixes = appManager.getPrefixes();
     org.snipsnap.api.app.Application app = org.snipsnap.api.app.Application.get();
     int okCount = 0;
     boolean weblogsPing = false;
-    while (prefixIt.hasNext()) {
-      String prefix = (String) prefixIt.next();
+    for (String prefix : prefixes) {
       String appOid = appManager.getApplication(prefix);
       app.storeObject(org.snipsnap.api.app.Application.OID, appOid);
 
       System.out.print(">> Loading: " + prefix + " ");
       Configuration appConfig = ConfigurationProxy.newInstance();
-      org.snipsnap.api.snip.SnipSpace space = (SnipSpace) org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
+      org.snipsnap.api.snip.SnipSpace space = org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
       if (space.exists(Configuration.SNIPSNAP_CONFIG)) {
         Snip configSnip = space.load(Configuration.SNIPSNAP_CONFIG);
         String configContent = configSnip.getContent();
@@ -223,7 +220,7 @@ public class InitFilter implements Filter {
     resourceManager.setLocale(request.getLocale(), request.getLocales());
 
     if (globals.isInstalled()) {
-      appManager = (ApplicationManager) org.snipsnap.api.container.Components.getComponent(ApplicationManager.class);
+      appManager = org.snipsnap.api.container.Components.getComponent(ApplicationManager.class);
     }
 
     String prefix = "/";
@@ -317,7 +314,7 @@ public class InitFilter implements Filter {
       session.setAttribute("space", org.snipsnap.api.snip.SnipSpaceFactory.getInstance());
 
       // check for a logged in user
-      SessionService service = (SessionService) Components.getComponent(SessionService.class);
+      SessionService service = Components.getComponent(SessionService.class);
       User user = service.getUser(request, (HttpServletResponse) response);
       if(null == user) {
         // someone else did something and is responsible for status codes       
@@ -326,10 +323,8 @@ public class InitFilter implements Filter {
 
       app.setUser(user, session);
 
-      Iterator paramIt = request.getParameterMap().keySet().iterator();
-      Map paramMap = new HashMap();
-      while (paramIt.hasNext()) {
-        String key = (String) paramIt.next();
+      Map<String, Object> paramMap = new HashMap<>();
+      for (String key : request.getParameterMap().keySet()) {
         paramMap.put(key, request.getParameter(key));
       }
       String uri = (String) request.getAttribute("URI");

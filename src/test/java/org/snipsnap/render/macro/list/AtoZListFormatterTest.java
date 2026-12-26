@@ -41,7 +41,7 @@ public class AtoZListFormatterTest extends ListFormatterSupport {
   }
 
   public void testSingeItem() {
-    Collection c = Arrays.asList(new String[]{"test"});
+    Collection<?> c = Arrays.asList(new String[]{"test"});
     try {
       formatter.format(writer, emptyLinkable, "", c, "", false);
     } catch (IOException e) {

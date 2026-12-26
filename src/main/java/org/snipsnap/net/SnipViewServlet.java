@@ -24,6 +24,7 @@
  */
 package org.snipsnap.net;
 
+import org.snipsnap.api.label.Label;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
@@ -33,7 +34,6 @@ import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.snip.label.TypeLabel;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.user.Roles;
-import org.snipsnap.api.user.User;
 import org.snipsnap.util.URLEncoderDecoder;
 
 import jakarta.servlet.RequestDispatcher;
@@ -43,7 +43,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Collection;
-import java.util.Iterator;
 import java.util.Map;
 
 /**
@@ -65,7 +64,7 @@ public class SnipViewServlet extends HttpServlet {
 
     Configuration config = Application.get().getConfiguration();
     org.snipsnap.api.user.User user = org.snipsnap.api.app.Application.get().getUser();
-    AuthenticationService service = (AuthenticationService) org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
+    AuthenticationService service = org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
 
     if (service.isAuthenticated(user)) {
       user.lastAccess();
@@ -85,7 +84,7 @@ public class SnipViewServlet extends HttpServlet {
 //    System.out.println("name='"+name+"'");
 
     // load snip and set attributes for request
-    SnipSpace space = (org.snipsnap.api.snip.SnipSpace) Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+    SnipSpace space = Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
     org.snipsnap.api.snip.Snip snip = space.load(name);
 
     String subname = null;
@@ -141,11 +140,10 @@ public class SnipViewServlet extends HttpServlet {
 
     String viewHandler = null;
     String type = null;
-    Collection mimeTypes = snip.getLabels().getLabels("TypeLabel");
+    Collection<Label> mimeTypes = snip.getLabels().getLabels("TypeLabel");
     if (!mimeTypes.isEmpty()) {
-      Iterator handlerIt = mimeTypes.iterator();
-      while (handlerIt.hasNext()) {
-        TypeLabel typeLabel = (TypeLabel) handlerIt.next();
+      for (Label label : mimeTypes) {
+        TypeLabel typeLabel = (TypeLabel) label;
         viewHandler = typeLabel.getViewHandler();
         // search for default handler if non found
         if (null == viewHandler) {
@@ -162,7 +160,7 @@ public class SnipViewServlet extends HttpServlet {
     }
 
     Application app = Application.get();
-    Map params = app.getParameters();
+    Map<String, Object> params = app.getParameters();
     params.put("viewed", snip);
     params.put("RSS", params.get("RSS") + "?snip=" + snip.getNameEncoded());
 

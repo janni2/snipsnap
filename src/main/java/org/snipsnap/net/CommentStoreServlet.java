@@ -26,16 +26,10 @@ package org.snipsnap.net;
 
 import org.snipsnap.net.filter.RequestGuard;
 import org.radeox.util.logging.Logger;
-import org.snipsnap.api.app.Application;
-import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.net.filter.MultipartWrapper;
-import org.snipsnap.api.snip.Snip;
 import org.snipsnap.snip.SnipFormatter;
-import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.user.AuthenticationService;
-import org.snipsnap.api.user.User;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -82,7 +76,7 @@ public class CommentStoreServlet extends HttpServlet {
       HttpSession session = request.getSession();
       if (session != null) {
         org.snipsnap.api.user.User user = org.snipsnap.api.app.Application.get().getUser();
-        AuthenticationService service = (AuthenticationService) org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
+        AuthenticationService service = org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
 
         if (snip != null && service.isAuthenticated(user)) {
           snip.getComments().postComment(content);

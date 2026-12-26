@@ -94,7 +94,7 @@ public class JDBCUserStorage implements UserStorage {
     return users.isEmpty() ? null : users.get(0);
   }
 
-  public List storageAll() {
+  public List<User> storageAll() {
     return template.query(SELECT + "WHERE applicationOid=? ORDER BY login",
                           JDBCUserStorage::createUser, application());
   }

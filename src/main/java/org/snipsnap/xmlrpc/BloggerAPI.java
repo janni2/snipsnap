@@ -80,7 +80,7 @@ public interface BloggerAPI extends XmlRpcHandler {
      *
      * @return bloglist List of Blogs, currently SnipSnap has only one weblog
      **/
-    public Vector getUsersBlogs(String appkey,
+    public Vector<Object> getUsersBlogs(String appkey,
                                 String username,
                                 String password) throws Exception;
 
@@ -101,7 +101,7 @@ public interface BloggerAPI extends XmlRpcHandler {
      *
      * @return recentPosts List of recents weblog posts
      **/
-    public Vector getRecentPosts(String appkey,
+    public Vector<Object> getRecentPosts(String appkey,
                                  String blogid,
                                  String username,
                                  String password,
@@ -121,7 +121,7 @@ public interface BloggerAPI extends XmlRpcHandler {
      *
      * struct containing values content ( message body ), userId, postId and dateCreated.
      **/
-    public Hashtable getPost(String appkey,
+    public Hashtable<String, Object> getPost(String appkey,
                              String postId,
                              String username,
                              String password) throws Exception;

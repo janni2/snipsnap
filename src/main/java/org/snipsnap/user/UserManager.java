@@ -40,7 +40,7 @@ public interface UserManager {
    *
    * @return
    */
-  public List getAll();
+  public List<User> getAll();
 
   /**
    * Get the number of users in the system

@@ -26,13 +26,10 @@
 package org.snipsnap.net;
 
 import org.snipsnap.net.filter.RequestGuard;
-import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.api.label.Label;
 import org.snipsnap.snip.label.LabelManager;
-import org.snipsnap.api.label.Labels;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.net.filter.MultipartWrapper;
@@ -44,7 +41,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.Iterator;
 
 /**
  * Showing the labels of a snip
@@ -86,7 +82,7 @@ public class LabelsServlet extends HttpServlet {
     org.snipsnap.api.snip.Snip snip = SnipSpaceFactory.getInstance().load(snipName);
     request.setAttribute("snip", snip);
 
-    LabelManager manager = (LabelManager) Components.getComponent(LabelManager.class);
+    LabelManager manager = Components.getComponent(LabelManager.class);
     request.setAttribute("labelmanager", manager);
 
     if(null != request.getParameter("add")) {

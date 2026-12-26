@@ -26,8 +26,6 @@ package org.snipsnap.net;
 
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.api.user.User;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.user.AuthenticationService;
@@ -43,7 +41,6 @@ import jakarta.servlet.http.HttpSession;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.util.Iterator;
 
 /**
  * Store an iCalendar.
@@ -72,7 +69,7 @@ public class iCalServlet extends HttpServlet {
       password = auth.substring(auth.indexOf(':') + 1);
     }
 
-    User user = ((AuthenticationService) Components.getComponent(AuthenticationService.class)).authenticate(login, password);
+    User user = (Components.getComponent(AuthenticationService.class)).authenticate(login, password);
     if (user == null) {
       response.setHeader("WWW-Authenticate", "Basic realm=\"SnipSnap\"");
       response.setStatus(WD_UNAUTHORIZED);
@@ -119,9 +116,7 @@ public class iCalServlet extends HttpServlet {
     org.snipsnap.api.snip.SnipSpace space = org.snipsnap.api.snip.SnipSpaceFactory.getInstance();
     if (space.exists(name)) {
       org.snipsnap.api.snip.Snip userSnip = space.load(name);
-      Iterator it = userSnip.getChildren().iterator();
-      while (it.hasNext()) {
-        org.snipsnap.api.snip.Snip snip = (org.snipsnap.api.snip.Snip) it.next();
+      for (org.snipsnap.api.snip.Snip snip : userSnip.getChildren()) {
         if (snip.getName().equals("calendar-" + name + "-" + file)) {
           space.remove(snip);
         }
@@ -155,9 +150,7 @@ public class iCalServlet extends HttpServlet {
     if (space.exists(name)) {
       PrintWriter w = response.getWriter();
       org.snipsnap.api.snip.Snip userSnip = space.load(name);
-      Iterator it = userSnip.getChildren().iterator();
-      while (it.hasNext()) {
-        org.snipsnap.api.snip.Snip snip = (org.snipsnap.api.snip.Snip) it.next();
+      for (org.snipsnap.api.snip.Snip snip : userSnip.getChildren()) {
         if (snip.getName().equals("calendar-" + name + "-" + file)) {
           String content = snip.getContent();
           response.setContentLength(content.length());

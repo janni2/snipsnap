@@ -54,8 +54,8 @@ public class MultipartWrapper extends HttpServletRequestWrapper {
 
   private String encoding = "UTF-8";
   private MimeMultipart multipart = null;
-  private Hashtable params = null;
-  private Map files = new HashMap();
+  private Hashtable<String, String[]> params = null;
+  private Map<String, BodyPart> files = new HashMap<>();
 
   public MultipartWrapper(HttpServletRequest request, String enc) throws IOException, IllegalArgumentException {
     super(request);
@@ -69,7 +69,7 @@ public class MultipartWrapper extends HttpServletRequestWrapper {
     InputStreamDataSource ds = new InputStreamDataSource(new BufferedInputStream(request.getInputStream()), request.getContentType());
     try {
       multipart = new MimeMultipart(ds);
-      params = new Hashtable(request.getParameterMap());
+      params = new Hashtable<>(request.getParameterMap());
 
       int count = multipart.getCount();
       for (int i = 0; i < count; i++) {
@@ -78,7 +78,7 @@ public class MultipartWrapper extends HttpServletRequestWrapper {
         String name = disp.getParameter("name");
         if (body.getContentType().startsWith("text/plain")) {
           String value = new String(((String) body.getContent()).getBytes("iso-8859-1"), encoding);
-          String[] values = (String[]) params.get(name);
+          String[] values = params.get(name);
           if (null == values) {
             params.put(name, new String[]{value});
           } else {
@@ -97,12 +97,12 @@ public class MultipartWrapper extends HttpServletRequestWrapper {
     Logger.debug("MultipartWrapper: finished parsing input data ...");
   }
 
-  public Enumeration getParameterNames() {
+  public Enumeration<String> getParameterNames() {
     return params.keys();
   }
 
   public String getParameter(String name) {
-    String[] values = (String[]) params.get(name);
+    String[] values = params.get(name);
     if (values != null && values.length > 0) {
       return values[0];
     }
@@ -110,13 +110,13 @@ public class MultipartWrapper extends HttpServletRequestWrapper {
   }
 
   public String[] getParameterValues(String name) {
-    return (String[]) params.get(name);
+    return params.get(name);
   }
 
   /**
    * Returns a map of all parameters except special body parts
    */
-  public Map getParameterMap() {
+  public Map<String, String[]> getParameterMap() {
     return params;
   }
 
@@ -127,7 +127,7 @@ public class MultipartWrapper extends HttpServletRequestWrapper {
    * @return a body part object from JavaMail
    */
   public BodyPart getBodyPart(String name) {
-    return (BodyPart) files.get(name);
+    return files.get(name);
   }
 
   /**

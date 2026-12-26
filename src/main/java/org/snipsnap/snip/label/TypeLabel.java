@@ -24,9 +24,8 @@
  */
 package org.snipsnap.snip.label;
 
-import org.radeox.util.Service;
+import org.snipsnap.util.Services;
 import org.radeox.util.i18n.ResourceManager;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.net.ServletPluginLoader;
 
 import java.util.HashMap;
@@ -35,7 +34,7 @@ import java.util.Map;
 import java.util.Set;
 
 public class TypeLabel extends BaseLabel {
-  private static Map types = null;
+  private static Map<String, String[]> types = null;
 
   /**
    * Get known types and their handlers (potentially no handlers)
@@ -43,13 +42,13 @@ public class TypeLabel extends BaseLabel {
    *
    * @return a map of the structure type:{viewhandler,edithandler}
    */
-  private static Map getTypeMap() {
+  private static Map<String, String[]> getTypeMap() {
     if (types == null) {
-      types = new HashMap();
-      Iterator iter = Service.providerNames(TypeLabel.class);
+      types = new HashMap<>();
+      Iterator<String> iter = Services.providerNames(TypeLabel.class);
 
       while (iter.hasNext()) {
-        String typeInfo = ((String) iter.next()).trim();
+        String typeInfo = iter.next().trim();
         if (!"".equals(typeInfo) && !typeInfo.startsWith("#")) {
           String[] entry = typeInfo.split("\\p{Space}+|:");
           String[] handlers = new String[2];
@@ -73,7 +72,7 @@ public class TypeLabel extends BaseLabel {
    *
    * @return a set of type names
    */
-  public static Set getTypes() {
+  public static Set<String> getTypes() {
     return getTypeMap().keySet();
   }
 
@@ -84,7 +83,7 @@ public class TypeLabel extends BaseLabel {
    * @return a view handler or null
    */
   public static String getViewHandler(String type) {
-    String[] handlers = (String[]) getTypeMap().get(type);
+    String[] handlers = getTypeMap().get(type);
     if (null != handlers) {
       return handlers[0];
     }
@@ -98,7 +97,7 @@ public class TypeLabel extends BaseLabel {
    * @return an edit handler or null
    */
   public static String getEditHandler(String type) {
-    String[] handlers = (String[]) getTypeMap().get(type);
+    String[] handlers = getTypeMap().get(type);
     if (null != handlers) {
       return handlers[1];
     }
@@ -169,10 +168,10 @@ public class TypeLabel extends BaseLabel {
       buffer.append("</td>");
       buffer.append("<td>");
 
-      Iterator iterator = getTypes().iterator();
+      Iterator<String> iterator = getTypes().iterator();
       buffer.append("<select name=\"label.type\" size=\"1\">");
       while (iterator.hasNext()) {
-        String typeString = (String) iterator.next();
+        String typeString = iterator.next();
         buffer.append("<option");
         if (typeString.equals(type)) {
           buffer.append(" selected=\"selected\"");
@@ -190,15 +189,15 @@ public class TypeLabel extends BaseLabel {
       buffer.append("</td>");
       buffer.append("<td>");
 
-      Map handlers = ServletPluginLoader.getPlugins();
+      Map<String, String> handlers = ServletPluginLoader.getPlugins();
       // add view handlers
       buffer.append("<select name=\"label.viewhandler\" size=\"1\">");
       buffer.append("<option value=\"\">");
       buffer.append(ResourceManager.getString("i18n.messages", "label.type.nohandler"));
       buffer.append("</option>");
-      Iterator it = handlers.keySet().iterator();
+      Iterator<String> it = handlers.keySet().iterator();
       while (it.hasNext()) {
-        String handlername = (String) it.next();
+        String handlername = it.next();
         buffer.append("<option");
         if (handlername.equals(getViewHandler())) {
           buffer.append(" selected=\"selected\"");
@@ -224,7 +223,7 @@ public class TypeLabel extends BaseLabel {
       buffer.append("</option>");
       it = handlers.keySet().iterator();
       while (it.hasNext()) {
-        String handlername = (String) it.next();
+        String handlername = it.next();
         buffer.append("<option");
         if (handlername.equals(getEditHandler())) {
           buffer.append(" selected=\"selected\"");
@@ -252,7 +251,7 @@ public class TypeLabel extends BaseLabel {
     return buffer.toString();
   }
 
-  public void handleInput(Map input) {
+  public void handleInput(Map<String, String> input) {
     // ADMIN ONLY!
     if (org.snipsnap.api.app.Application.get().getUser().isAdmin()) {
       super.handleInput(input);

@@ -37,7 +37,7 @@ import org.snipsnap.api.container.Components;
 
 public class SnipSpaceFactory {
   public static synchronized SnipSpace getInstance() {
-    return (SnipSpace) Components.getComponent(SnipSpace.class);
+    return Components.getComponent(SnipSpace.class);
   }
 
   public static synchronized void removeInstance() {

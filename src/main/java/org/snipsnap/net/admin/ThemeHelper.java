@@ -32,8 +32,6 @@ import org.radeox.util.logging.Logger;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
-import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 
 import java.io.File;
@@ -52,10 +50,10 @@ public class ThemeHelper {
   public final static int DOCUMENTS = 1;
   public final static int CONTENT = 2;
 
-  public static Map getInstalledThemes() {
-    SnipSpace space = (org.snipsnap.api.snip.SnipSpace) org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+  public static Map<String, Object> getInstalledThemes() {
+    SnipSpace space = org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
     org.snipsnap.api.snip.Snip[] themeSnips = space.match(THEME_PREFIX);
-    Map themes = new HashMap();
+    Map<String, Object> themes = new HashMap<>();
     for (int t = 0; t < themeSnips.length; t++) {
       String name = themeSnips[t].getName();
       if(name.indexOf('/', THEME_PREFIX.length()) == -1) {
@@ -65,7 +63,7 @@ public class ThemeHelper {
     return themes;
   }
 
-  public static Map getThemeDocuments(Configuration config, int valueType) {
+  public static Map<String, Object> getThemeDocuments(Configuration config, int valueType) {
     // find theme files in filesystem
     File themeDir = new File(config.getWebInfDir(), "themes");
     File[] files = themeDir.listFiles(new FilenameFilter() {
@@ -74,14 +72,14 @@ public class ThemeHelper {
       }
     });
 
-    Map themeDocs = new HashMap();
+    Map<String, Object> themeDocs = new HashMap<>();
     SAXReader saxReader = SafeXml.createReader();
     for (int f = 0; f < files.length; f++) {
       try {
         Document themeDoc = saxReader.read(new FileReader(files[f]));
-        Iterator it = themeDoc.getRootElement().elementIterator("snip");
+        Iterator<Element> it = themeDoc.getRootElement().elementIterator("snip");
         while (it.hasNext()) {
-          Element snipEl = (Element) it.next();
+          Element snipEl = it.next();
           String tagName = snipEl.element("name").getText();
           if (tagName.startsWith(THEME_PREFIX) &&
             tagName.indexOf('/', THEME_PREFIX.length()) == -1) {

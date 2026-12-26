@@ -30,7 +30,6 @@ import org.aopalliance.intercept.MethodInvocation;
 import org.snipsnap.util.ApplicationAwareMap;
 import org.snipsnap.api.snip.Snip;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -41,12 +40,12 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class MissingInterceptor implements MethodInterceptor {
   // snip name in upper case -> Boolean
-  private final ApplicationAwareMap known = new ApplicationAwareMap(HashMap.class, ConcurrentHashMap.class);
+  private final ApplicationAwareMap<Map<Object, Object>> known = new ApplicationAwareMap<>(ConcurrentHashMap::new);
 
   public Object invoke(MethodInvocation invocation) throws Throwable {
     String method = invocation.getMethod().getName();
     if ("exists".equals(method)) {
-      Map existing = known.getMap();
+      Map<Object, Object> existing = known.get();
       String key = key((String) invocation.getArguments()[0]);
       Object result = existing.get(key);
       if (null == result) {
@@ -58,9 +57,9 @@ public class MissingInterceptor implements MethodInterceptor {
 
     Object result = invocation.proceed();
     if ("create".equals(method)) {
-      known.getMap().remove(key((String) invocation.getArguments()[0]));
+      known.get().remove(key((String) invocation.getArguments()[0]));
     } else if ("remove".equals(method)) {
-      known.getMap().remove(key(((Snip) invocation.getArguments()[0]).getName()));
+      known.get().remove(key(((Snip) invocation.getArguments()[0]).getName()));
     }
     return result;
   }

@@ -25,6 +25,7 @@
  */
 package org.snipsnap.net.admin;
 
+import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.SnipSpace;
@@ -46,7 +47,7 @@ public class SetupTheme implements SetupHandler {
     return "theme";
   }
 
-  List ignoreElements = Arrays.asList(new String[]{
+  List<String> ignoreElements = Arrays.asList(new String[]{
     SnipSerializer.SNIP_APPLICATION,
     SnipSerializer.SNIP_BACKLINKS,
     SnipSerializer.SNIP_CUSER,
@@ -59,13 +60,13 @@ public class SetupTheme implements SetupHandler {
     SnipSerializer.SNIP_VIEWCOUNT
   });
 
-  public Map setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map errors) {
+  public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
     String themeName = request.getParameter(Configuration.APP_THEME);
 
     if (config.isConfigured() ) {
       if (request.getParameter("export") != null && ThemeHelper.getInstalledThemes().containsKey(themeName)) {
-        SnipSpace space = (SnipSpace) Components.getComponent(SnipSpace.class);
-        List snips = Arrays.asList(space.match("SnipSnap/themes/" + themeName));
+        SnipSpace space = Components.getComponent(SnipSpace.class);
+        List<Snip> snips = Arrays.asList(space.match("SnipSnap/themes/" + themeName));
 
         response.setContentType("text/xml");
         try {

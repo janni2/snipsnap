@@ -28,7 +28,6 @@ package org.snipsnap.snip.label;
 import org.radeox.util.Encoder;
 import org.apache.lucene.document.Document;
 import org.snipsnap.lucene.SnipDocument;
-import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.label.*;
 import org.snipsnap.api.label.LabelContext;
 
@@ -98,7 +97,7 @@ public abstract class BaseLabel implements org.snipsnap.api.label.Label {
     return buffer.toString();
   }
 
-  public void handleInput(Map input) {
+  public void handleInput(Map<String, String> input) {
     if (input.containsKey("label.name")) {
       this.name = (String) input.get("label.name");
     }

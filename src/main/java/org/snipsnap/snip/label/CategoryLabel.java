@@ -29,8 +29,6 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 
-import org.snipsnap.api.app.Application;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
@@ -39,7 +37,6 @@ import org.snipsnap.snip.label.BaseLabel;
 import org.snipsnap.api.label.Label;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.user.AuthenticationService;
-import org.snipsnap.util.URLEncoderDecoder;
 
 /**
  * Label which categoriezes snips
@@ -77,26 +74,24 @@ public class CategoryLabel extends BaseLabel {
    */
   public String getInputProxy() {
     StringBuffer buffer = new StringBuffer();
-    org.snipsnap.api.snip.SnipSpace snipspace = (SnipSpace) org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
-    List snipList = snipspace.getAll();
+    org.snipsnap.api.snip.SnipSpace snipspace = org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
+    List<Snip> snipList = snipspace.getAll();
 
     buffer.append("Category: ");
-    Iterator iterator = snipList.iterator();
+    Iterator<Snip> iterator = snipList.iterator();
     buffer.append("<select name=\"label.value\" size=\"1\">");
     while (iterator.hasNext()) {
-      Snip snip = (Snip) iterator.next();
+      Snip snip = iterator.next();
       Labels labels = snip.getLabels();
       boolean noLabelsAll = labels.getAll().isEmpty();
 
       if (!noLabelsAll) {
-        Collection LabelsCat;
+        Collection<Label> LabelsCat;
 // Search for all type labels
         LabelsCat = labels.getLabels("TypeLabel");
         if (!LabelsCat.isEmpty()) { //true = leer
-          Iterator iter = LabelsCat.iterator();
-          while (iter.hasNext()) {
+          for (Label label : LabelsCat) {
 // We only want snips with a label Type:Category
-            Label label = (org.snipsnap.api.label.Label) iter.next();
             if (label.getValue().equals("Category")) {
               String category = snip.getName();
               buffer.append("<option>");
@@ -126,7 +121,7 @@ public class CategoryLabel extends BaseLabel {
    * Create s snipLink, should probably moved around
    */
   private StringBuffer getSnipLink(StringBuffer buffer, String name) {
-    AuthenticationService service = (AuthenticationService) org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
+    AuthenticationService service = org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
 
     if (SnipSpaceFactory.getInstance().exists(name)) {
       String[] strings = name.split("/");

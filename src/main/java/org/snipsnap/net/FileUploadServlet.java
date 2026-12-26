@@ -30,15 +30,12 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.snip.attachment.Attachments;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
 import org.snipsnap.snip.storage.XMLFileSnipStorage;
-import org.snipsnap.user.Permissions;
 import org.snipsnap.user.Roles;
-import org.snipsnap.user.Security;
 import org.snipsnap.api.user.User;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.security.AccessController;
@@ -52,8 +49,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.*;
 import java.util.Date;
 
-import org.snipsnap.security.acl.OwnerAccessContext;
-import org.snipsnap.security.acl.Permission;
 
 /**
  * Servlet to store attachments to snips.
@@ -104,8 +99,8 @@ public class FileUploadServlet extends HttpServlet {
       return;
     }
 
-    AttachmentStorage attachmentStorage = (AttachmentStorage) Components.getComponent(AttachmentStorage.class);
-    AccessController controller = (AccessController) Components.getComponent(AccessController.class);
+    AttachmentStorage attachmentStorage = Components.getComponent(AttachmentStorage.class);
+    AccessController controller = Components.getComponent(AccessController.class);
 
     User user = Application.get().getUser();
     boolean change = request.getParameter("upload") != null || request.getParameter("delete") != null;
@@ -149,7 +144,7 @@ public class FileUploadServlet extends HttpServlet {
   }
 
   public String uploadFile(HttpServletRequest request, org.snipsnap.api.snip.Snip snip) throws IOException {
-    AttachmentStorage attachmentStorage = (AttachmentStorage) Components.getComponent(AttachmentStorage.class);
+    AttachmentStorage attachmentStorage = Components.getComponent(AttachmentStorage.class);
 
     MultipartWrapper wrapper = (MultipartWrapper) request;
     String fileName = wrapper.getParameter("filename");

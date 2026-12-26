@@ -24,6 +24,7 @@
  */
 package org.snipsnap.render.macro.list;
 
+import java.util.Collections;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.Collection;
@@ -58,15 +59,13 @@ public class AtoZListFormatter implements ListFormatter {
   /**
    * Create an A to Z index
    */
-  public void format(Writer writer, Linkable current, String listComment, Collection c, String emptyText, boolean showSize)
+  public void format(Writer writer, Linkable current, String listComment, Collection<?> c, String emptyText, boolean showSize)
     throws IOException {
     if (c.size() > 0) {
-      Iterator it = c.iterator();
-      Map atozMap = new HashMap();
-      Map numberRestList = new TreeMap();
-      Map otherRestList = new TreeMap();
-      while (it.hasNext()) {
-        Object object = it.next();
+      Map<String, Map<String, String>> atozMap = new HashMap<>();
+      Map<String, String> numberRestList = new TreeMap<>();
+      Map<String, String> otherRestList = new TreeMap<>();
+      for (Object object : c) {
         String name, indexChar;
         if (object instanceof Nameable) {
           name = ((Nameable) object).getName();
@@ -81,9 +80,9 @@ public class AtoZListFormatter implements ListFormatter {
 
         if (indexChar.charAt(0) >= 'A' && indexChar.charAt(0) <= 'Z') {
           if (!atozMap.containsKey(indexChar)) {
-            atozMap.put(indexChar, new TreeMap());
+            atozMap.put(indexChar, new TreeMap<>());
           }
-          Map list = (Map) atozMap.get(indexChar);
+          Map<String, String> list = atozMap.get(indexChar);
           list.put(finalName, name);
         } else if (indexChar.charAt(0) >= '0' && indexChar.charAt(0) <= '9') {
           numberRestList.put(finalName, name);
@@ -104,7 +103,7 @@ public class AtoZListFormatter implements ListFormatter {
           writer.write(ch);
           writer.write("</a></b></th>");
           writer.write("<th>...</th><th>");
-          writer.write("" + (atozMap.get(ch) == null ? 0 : ((Map) atozMap.get(ch)).size()));
+          writer.write("" + (atozMap.get(ch) == null ? 0 : atozMap.get(ch).size()));
           writer.write("&nbsp; </th>");
         }
         idxChar += 6;
@@ -143,7 +142,7 @@ public class AtoZListFormatter implements ListFormatter {
         String right = "" + (char) (ch + 1);
 
         insertCharHeader(writer, left, right);
-        addRows(writer, (Map) atozMap.get(left), (Map) atozMap.get(right));
+        addRows(writer, atozMap.get(left), atozMap.get(right));
       }
       insertCharHeader(writer, "0-9", "@");
       addRows(writer, numberRestList, otherRestList);
@@ -153,13 +152,13 @@ public class AtoZListFormatter implements ListFormatter {
     }
   }
 
-  private void addRows(Writer writer, Map listLeft, Map listRight) throws IOException {
-    Iterator leftIt = listLeft != null ? listLeft.values().iterator() : new EmptyIterator();
-    Iterator rightIt = listRight != null ? listRight.values().iterator() : new EmptyIterator();
+  private void addRows(Writer writer, Map<String, String> listLeft, Map<String, String> listRight) throws IOException {
+    Iterator<String> leftIt = listLeft != null ? listLeft.values().iterator() : Collections.emptyIterator();
+    Iterator<String> rightIt = listRight != null ? listRight.values().iterator() : Collections.emptyIterator();
 
     while (leftIt.hasNext() || rightIt.hasNext()) {
-      String leftName = (String) (leftIt != null && leftIt.hasNext() ? leftIt.next() : null);
-      String rightName = (String) (rightIt != null && rightIt.hasNext() ? rightIt.next() : null);
+      String leftName = leftIt.hasNext() ? leftIt.next() : null;
+      String rightName = rightIt.hasNext() ? rightIt.next() : null;
       insertRow(writer, leftName, rightName, false);
     }
   }
@@ -188,18 +187,5 @@ public class AtoZListFormatter implements ListFormatter {
       writer.write(right);
     }
     writer.write("</td></tr>");
-  }
-
-  private class EmptyIterator implements Iterator {
-    public boolean hasNext() {
-      return false;
-    }
-
-    public Object next() {
-      return null;
-    }
-
-    public void remove() {
-    }
   }
 }

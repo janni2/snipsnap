@@ -126,7 +126,7 @@ public class ReadGuard {
     if (credentials.length < 2) {
       return null;
     }
-    AuthenticationService service = (AuthenticationService) Components.getComponent(AuthenticationService.class);
+    AuthenticationService service = Components.getComponent(AuthenticationService.class);
     return service.authenticate(credentials[0], credentials[1]);
   }
 }

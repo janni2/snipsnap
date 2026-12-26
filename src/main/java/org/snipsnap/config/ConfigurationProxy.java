@@ -38,26 +38,26 @@ import java.util.StringTokenizer;
 import java.util.Arrays;
 
 public class ConfigurationProxy implements InvocationHandler {
-  private Map methodCache = new HashMap();
-  private Map propertyMethodCache = new HashMap();
+  private Map<String, Method> methodCache = new HashMap<>();
+  private Map<String, Method> propertyMethodCache = new HashMap<>();
 
   private ConfigurationMap config = null;
   private Method getMethod, setMethod;
   private Method staticGetMethod, staticSetMethod;
-  private Map propertyMethodMap;
+  private Map<String, String> propertyMethodMap;
 
   public ConfigurationProxy(ConfigurationMap config) {
     this.config = config;
     try {
       // static get/set methods for globals
-      staticGetMethod = config.getClass().getMethod("getGlobal", new Class[]{String.class});
-      staticSetMethod = config.getClass().getMethod("setGlobal", new Class[]{String.class, String.class});
+      staticGetMethod = config.getClass().getMethod("getGlobal", new Class<?>[]{String.class});
+      staticSetMethod = config.getClass().getMethod("setGlobal", new Class<?>[]{String.class, String.class});
       methodCache.put(staticGetMethod.toString(), staticGetMethod);
       methodCache.put(staticGetMethod.toString(), staticSetMethod);
 
       // simple get/set methods
-      getMethod = config.getClass().getMethod("get", new Class[]{String.class});
-      setMethod = config.getClass().getMethod("set", new Class[]{String.class, String.class});
+      getMethod = config.getClass().getMethod("get", new Class<?>[]{String.class});
+      setMethod = config.getClass().getMethod("set", new Class<?>[]{String.class, String.class});
       methodCache.put(getMethod.toString(), getMethod);
       methodCache.put(setMethod.toString(), setMethod);
     } catch (Exception e) {
@@ -66,7 +66,7 @@ public class ConfigurationProxy implements InvocationHandler {
       getMethod = null;
     }
 
-    propertyMethodMap = new HashMap();
+    propertyMethodMap = new HashMap<>();
     Field[] fields = Configuration.class.getFields();
     for (int fieldCount = 0; fieldCount < fields.length; fieldCount++) {
       try {
@@ -131,7 +131,7 @@ public class ConfigurationProxy implements InvocationHandler {
     // if we cannot find a method this must be a get/set method
     if (targetMethod == null) {
       String methodName = method.getName();
-      targetMethod = (Method)propertyMethodCache.get(methodName);
+      targetMethod = propertyMethodCache.get(methodName);
       // extend arguments by one and insert property name in front (works for
       // set(property, value) and get(property), TODO may be optimized
       if(args != null) {
@@ -164,7 +164,7 @@ public class ConfigurationProxy implements InvocationHandler {
   private Method getTargetMethod(Method method) {
     String methodKey = method.toString();
     if (methodCache.containsKey(methodKey)) {
-      return (Method) methodCache.get(methodKey);
+      return methodCache.get(methodKey);
     } else {
       try {
         Method targetMethod = config.getClass().getMethod(method.getName(), method.getParameterTypes());
@@ -199,7 +199,7 @@ public class ConfigurationProxy implements InvocationHandler {
 
   private static Configuration newProxyInstance(ConfigurationMap config) {
     proxy = (Configuration) Proxy.newProxyInstance(config.getClass().getClassLoader(),
-                                                   new Class[]{Configuration.class, Globals.class},
+                                                   new Class<?>[]{Configuration.class, Globals.class},
                                                    new ConfigurationProxy(config));
     return proxy;
   }

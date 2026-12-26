@@ -45,7 +45,7 @@ public interface SnipStorage {
 
   public Snip storageLoad(String name);
 
-  public void storageStore(List snips);
+  public void storageStore(List<Snip> snips);
 
   public void storageStore(Snip snip);
 
@@ -56,28 +56,28 @@ public interface SnipStorage {
   // Finder methods
   public int storageCount();
 
-  public List storageAll();
+  public List<Snip> storageAll();
 
-  public List storageAll(String applicationOid);
+  public List<Snip> storageAll(String applicationOid);
 
-  public List storageByHotness(int size);
+  public List<Snip> storageByHotness(int size);
 
   // find all Snips with the cUser matching the login
-  public List storageByUser(String login);
+  public List<Snip> storageByUser(String login);
 
-  public List storageByDateSince(Timestamp date);
+  public List<Snip> storageByDateSince(Timestamp date);
 
-  public List storageByRecent(String applicationOid, int size);
+  public List<Snip> storageByRecent(String applicationOid, int size);
 
-  public List storageByComments(Snip parent);
+  public List<Snip> storageByComments(Snip parent);
 
   // find all Snips matching the parent
-  public List storageByParent(Snip parent);
+  public List<Snip> storageByParent(Snip parent);
 
-  public List storageByParentNameOrder(Snip parent, int count);
+  public List<Snip> storageByParentNameOrder(Snip parent, int count);
 
-  public List storageByParentModifiedOrder(Snip parent, int count);
+  public List<Snip> storageByParentModifiedOrder(Snip parent, int count);
 
-  public List storageByDateInName(String nameSpace, String start, String end);
+  public List<Snip> storageByDateInName(String nameSpace, String start, String end);
 
 }

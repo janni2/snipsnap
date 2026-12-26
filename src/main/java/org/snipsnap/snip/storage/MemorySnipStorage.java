@@ -25,6 +25,7 @@
 
 package org.snipsnap.snip.storage;
 
+import java.util.Map;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.util.PartialSearcher;
 import org.snipsnap.util.ApplicationAwareMap;
@@ -53,26 +54,26 @@ public class MemorySnipStorage implements SnipStorage {
 
   private SnipStorage storage;
 
-  private ApplicationAwareMap cache;
+  private ApplicationAwareMap<PartialSearcher> cache;
 
   // @TODO Keep list sorted with comparator
   // This is used to keep an list of all Snips
   // for faster storageAll() operations
-  private Map allList;
+  private Map<String, List<Snip>> allList;
 
   public MemorySnipStorage(SnipStorage storage, ApplicationManager manager) {
     this.storage = storage;
 
 //    if (!(storage instanceof CacheableStorage)) {
 //      //@TODO optimize with array
-//      Iterator iterator = allList.iterator();
+//      Iterator<Snip> iterator = allList.iterator();
 //      while (iterator.hasNext()) {
-//        Snip snip = (Snip) iterator.next();
+//        Snip snip = iterator.next();
 //        map.put(snip.getName().toUpperCase(), snip);
 //      }
 //    }
 
-    cache = new ApplicationAwareMap(HashMap.class, PartialSearcher.class);
+    cache = new ApplicationAwareMap<>(PartialSearcher::new);
 
     if (storage instanceof CacheableStorage) {
       ((CacheableStorage) storage).setCache(cache);
@@ -80,35 +81,34 @@ public class MemorySnipStorage implements SnipStorage {
 
     // hash of list of snips
     // applicationOid -> [snip, snip, ...]
-    allList = new HashMap();
+    allList = new HashMap<>();
 
     //This should also fill the cache
-    Iterator iterator = manager.getApplications().iterator();
-    while (iterator.hasNext()) {
-      String oid = ((Properties)iterator.next()).getProperty(ApplicationStorage.OID);
-      List instanceList = storage.storageAll(oid); 
+    for (Properties application : manager.getApplications()) {
+      String oid = application.getProperty(ApplicationStorage.OID);
+      List<Snip> instanceList = storage.storageAll(oid); 
       allList.put(oid, instanceList);
     }
   }
 
   // Basic manipulation methods Load,Store,Create,Remove
   public Snip[] match(String pattern) {
-    return ((PartialSearcher) cache.getMap()).match(pattern.toUpperCase());
+    return cache.get().match(pattern.toUpperCase());
   }
 
   public org.snipsnap.api.snip.Snip[] match(String start, String end) {
-    return ((PartialSearcher) cache.getMap()).match(start.toUpperCase(), end.toUpperCase());
+    return cache.get().match(start.toUpperCase(), end.toUpperCase());
   }
 
   public Snip storageLoad(String name) {
-    return (org.snipsnap.api.snip.Snip) cache.getMap().get(name.toUpperCase());
+    return cache.get().get(name.toUpperCase());
   }
 
   public Object loadObject(String name) {
-    return (Snip) cache.getMap().get(name.toUpperCase());
+    return cache.get().get(name.toUpperCase());
   }
 
-  public void storageStore(List snips) {
+  public void storageStore(List<Snip> snips) {
     storage.storageStore(snips);
   }
   
@@ -122,40 +122,40 @@ public class MemorySnipStorage implements SnipStorage {
     // TODO fix this, the allList is not necessarily correctly initialized!
     String applicationOid = snip.getApplication();
 
-    List allSnips = (List) allList.get(applicationOid);
+    List<Snip> allSnips = allList.get(applicationOid);
     if(null == allSnips) {
       allSnips = storage.storageAll(applicationOid);
       allList.put(applicationOid, allSnips);
     }
     allSnips.add(snip);
-    cache.getMap(applicationOid).put(snip.getName().toUpperCase(), snip);
+    cache.get(applicationOid).put(snip.getName().toUpperCase(), snip);
     return snip;
   }
 
   public void storageRemove(org.snipsnap.api.snip.Snip snip) {
     String applicationOid = snip.getApplication();
     storage.storageRemove(snip);
-    List allSnips = (List) allList.get(applicationOid);
+    List<Snip> allSnips = allList.get(applicationOid);
     if (null != allSnips) {
       allSnips.remove(snip);
     } else {
       System.err.println("WARNING: access to unknown oid: "+snip.getApplication());
     }
-    cache.getMap(applicationOid).remove(snip.getName().toUpperCase());
+    cache.get(applicationOid).remove(snip.getName().toUpperCase());
   }
 
   public int storageCount() {
     String application = (String) org.snipsnap.api.app.Application.get().getObject(org.snipsnap.api.app.Application.OID);
-    List allSnips = (List) allList.get(application);
+    List<Snip> allSnips = allList.get(application);
     return allSnips != null ? allSnips.size() : 0;
   }
 
-  public List storageAll(String applicationOid) {
-    List all = (List) allList.get(applicationOid);
+  public List<Snip> storageAll(String applicationOid) {
+    List<Snip> all = allList.get(applicationOid);
     return all;
   }
 
-  public List storageAll() {
+  public List<Snip> storageAll() {
     String applicationOid = (String) Application.get().getObject(org.snipsnap.api.app.Application.OID);
     return storageAll(applicationOid);
   }
@@ -171,39 +171,39 @@ public class MemorySnipStorage implements SnipStorage {
     }
   };
 
-  public List storageByHotness(int size) {
+  public List<Snip> storageByHotness(int size) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public List storageByUser(String login) {
+  public List<Snip> storageByUser(String login) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public List storageByDateSince(Timestamp date) {
+  public List<Snip> storageByDateSince(Timestamp date) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public List storageByRecent(String applicationOid, int size) {
+  public List<Snip> storageByRecent(String applicationOid, int size) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public List storageByComments(org.snipsnap.api.snip.Snip parent) {
+  public List<Snip> storageByComments(org.snipsnap.api.snip.Snip parent) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public List storageByParent(Snip parent) {
+  public List<Snip> storageByParent(Snip parent) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public List storageByParentNameOrder(org.snipsnap.api.snip.Snip parent, int count) {
+  public List<Snip> storageByParentNameOrder(org.snipsnap.api.snip.Snip parent, int count) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public List storageByParentModifiedOrder(Snip parent, int count) {
+  public List<Snip> storageByParentModifiedOrder(Snip parent, int count) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public List storageByDateInName(String nameSpace, String start, String end) {
+  public List<Snip> storageByDateInName(String nameSpace, String start, String end) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 }

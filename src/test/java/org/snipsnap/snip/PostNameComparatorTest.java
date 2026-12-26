@@ -29,8 +29,6 @@ import junit.framework.TestCase;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Collections;
-import java.util.Iterator;
 
 
 public class PostNameComparatorTest extends TestCase {
@@ -39,20 +37,8 @@ public class PostNameComparatorTest extends TestCase {
   }
 
    public void testSortOrder() {
-     List list = new ArrayList();
-     list.add("2003-10-05/1");
-     list.add("2003-10-05/11");
-     list.add("2003-10-06/1");
-     list.add("2003-10-05/2");
-
-     Collections.sort(list, new PostNameComparator());
-
-     Iterator iterator = list.iterator();
-     String resultList = "";
-     while (iterator.hasNext()) {
-       String name = (String) iterator.next();
-       resultList = resultList + name + " ";
-     }
-     assertEquals("Correct order", "2003-10-06/1 2003-10-05/11 2003-10-05/2 2003-10-05/1 ", resultList);
+     List<String> list = new ArrayList<>(List.of("2003-10-05/1", "2003-10-05/11", "2003-10-06/1", "2003-10-05/2"));
+     list.sort(new PostNameComparator());
+     assertEquals("Correct order", List.of("2003-10-06/1", "2003-10-05/11", "2003-10-05/2", "2003-10-05/1"), list);
   }
 }

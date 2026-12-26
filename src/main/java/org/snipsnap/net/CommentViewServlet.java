@@ -25,10 +25,6 @@
 package org.snipsnap.net;
 
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipLink;
-import org.snipsnap.api.snip.SnipSpaceFactory;
-import org.snipsnap.api.app.Application;
-import org.snipsnap.api.config.Configuration;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -66,7 +62,7 @@ public class CommentViewServlet extends HttpServlet {
     }
 
     org.snipsnap.api.app.Application app = org.snipsnap.api.app.Application.get();
-    Map params = app.getParameters();
+    Map<String, Object> params = app.getParameters();
     params.put("viewed", snip);
     params.put("RSS", params.get("RSS") + "?snip=" + snip.getNameEncoded());
 

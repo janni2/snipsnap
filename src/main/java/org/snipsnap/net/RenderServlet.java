@@ -24,7 +24,7 @@
  */
 package org.snipsnap.net;
 
-import org.radeox.util.Service;
+import org.snipsnap.util.Services;
 import org.snipsnap.graph.ContentRenderer;
 import org.snipsnap.graph.HorizontalContentRenderer;
 import org.snipsnap.graph.builder.StringTreeBuilder;
@@ -57,19 +57,19 @@ import java.util.Map;
 public class RenderServlet extends HttpServlet {
   private final static String RENDER_ID = "__render_id";
 
-  private static Map contentMap = Collections.synchronizedMap(new HashMap());
-  private static Map handlers = new HashMap();
+  private static Map<String, Object> contentMap = Collections.synchronizedMap(new HashMap<>());
+  private static Map<String, ContentRenderer> handlers = new HashMap<>();
   private final static ContentRenderer DEFAULT_HANDLER = new HorizontalContentRenderer();
 
-  private final static Map CTOR = new HashMap();
+  private final static Map<String, Object> CTOR = new HashMap<>();
   /**
    * Initialize the render servlet by loading the content handlers.
    */
   static {
-    Iterator contentRenderer =
-            Service.providers(org.snipsnap.graph.ContentRenderer.class);
+    Iterator<ContentRenderer> contentRenderer =
+            Services.providers(org.snipsnap.graph.ContentRenderer.class);
     while (contentRenderer.hasNext()) {
-      ContentRenderer renderer = (ContentRenderer) contentRenderer.next();
+      ContentRenderer renderer = contentRenderer.next();
       handlers.put(renderer.getName(), renderer);
     }
   }

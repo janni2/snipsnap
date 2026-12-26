@@ -54,7 +54,7 @@ public class ExamplesTest extends SnipTestSupport {
 
   protected void setUp() throws Exception {
     super.setUp();
-    Application.get().setParameters(new HashMap());
+    Application.get().setParameters(new HashMap<>());
     snip.setAttachments(new Attachments());
   }
 

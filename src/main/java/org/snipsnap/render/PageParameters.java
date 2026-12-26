@@ -41,9 +41,9 @@ public class PageParameters {
   private final static Pattern MARKUP = Pattern.compile("[{}|\\\\$]");
   private final static Pattern ENTITY = Pattern.compile("&#([0-9]{1,5});");
 
-  public static Map get() {
-    Map<Object, Object> escaped = new HashMap<>();
-    Map<?, ?> parameters = Application.get().getParameters();
+  public static Map<String, Object> get() {
+    Map<String, Object> escaped = new HashMap<>();
+    Map<String, Object> parameters = Application.get().getParameters();
     if (null != parameters) {
       parameters.forEach((name, value) -> escaped.put(name, value instanceof String ? escape((String) value) : value));
     }

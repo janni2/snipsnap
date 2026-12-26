@@ -57,7 +57,7 @@ public class SnipSnapPing {
     changed.add(new Weblog(name, url));
   }
 
-  public List getChanged(int count) {
+  public List<Weblog> getChanged(int count) {
     return changed.get(count);
   }
 }

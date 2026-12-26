@@ -42,7 +42,7 @@ public class ExampleListFormatterTest extends ListFormatterSupport {
   }
 
   public void testSize() {
-    Collection c = Arrays.asList(new String[]{"test"});
+    Collection<?> c = Arrays.asList(new String[]{"test"});
     try {
       formatter.format(writer, emptyLinkable, "", c, "", true);
     } catch (IOException e) {
@@ -54,7 +54,7 @@ public class ExampleListFormatterTest extends ListFormatterSupport {
   }
 
   public void testSingeItem() {
-    Collection c = Arrays.asList(new String[]{"test"});
+    Collection<?> c = Arrays.asList(new String[]{"test"});
     try {
       formatter.format(writer, emptyLinkable, "", c, "", false);
     } catch (IOException e) {

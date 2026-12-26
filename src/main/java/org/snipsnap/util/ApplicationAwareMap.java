@@ -26,11 +26,11 @@
 package org.snipsnap.util;
 
 import org.snipsnap.api.app.Application;
-import org.radeox.util.logging.Logger;
-
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 /**
  * Wrapper for a Map which knows about different applications
@@ -38,79 +38,34 @@ import java.util.Map;
  * @author Stephan J. Schmidt
  * @version $Id$
  */
-
-public class ApplicationAwareMap {
-  protected Map applicationMaps;
-  private Class mapType;
-
-  public ApplicationAwareMap() {
-  }
-
-  public ApplicationAwareMap(Class outerMapType) {
-    try {
-      applicationMaps = (Map) outerMapType.newInstance();
-    } catch (Exception e) {
-      applicationMaps = new HashMap();
-    }
-  }
-
-  // @TODO Replace with generics
-  public ApplicationAwareMap(Class outerMapType, Class mapType) {
-    this(outerMapType);
-    this.mapType = mapType;
-  }
-
-  protected Object newInstance() {
-    Object map = null;
-    try {
-      map = mapType.newInstance();
-    } catch (Exception e) {
-      // This should not happen
-      System.err.println("Cannot instantiate " + mapType.getName() + " " + e);
-    }
-    return map;
-  }
-
-  public synchronized Object getObject(String applicationOid) {
-    Object map = applicationMaps.get(applicationOid);
-    if(null == map) {
-      map = newInstance();
-      applicationMaps.put(applicationOid, map);
-    }
-    return map;
-  }
-
-  public Queue getQueue() {
-    return (Queue) getObject();
-  }
-
-  public Map getMap() {
-    return (Map) getObject();
-  }
-
-  public Map getMap(String applicationOid) {
-    return (Map) getObject(applicationOid);
-  }
-
-  public Object getObject() {
-    String application = (String) org.snipsnap.api.app.Application.get().getObject(Application.OID);
-    return getObject(application);
-  }
+public class ApplicationAwareMap<T> {
+  private final Map<String, T> values = new HashMap<>();
+  private final Supplier<? extends T> initial;
 
   /**
-   * Returns the first map containing the object.
-   * @param object
-   * @return
+   * @param initial creates the object of an application when it is needed for the first time
    */
-  public Map findMap(Object object) {
-    //Logger.debug("searching: ["+object+"] "+applicationMaps);
-    Iterator mapIt = applicationMaps.values().iterator();
-    while (mapIt.hasNext()) {
-      Map map = (Map) mapIt.next();
-      if (map.containsKey(object)) {
-        return map;
-      }
+  public ApplicationAwareMap(Supplier<? extends T> initial) {
+    this.initial = initial;
+  }
+
+  /** The object of the current application. */
+  public T get() {
+    return get((String) Application.get().getObject(Application.OID));
+  }
+
+  public synchronized T get(String applicationOid) {
+    // not computeIfAbsent, creating the object may need this map again
+    T value = values.get(applicationOid);
+    if (null == value) {
+      value = initial.get();
+      values.put(applicationOid, value);
     }
-    return null;
+    return value;
+  }
+
+  /** The objects of all applications. */
+  public synchronized List<T> getAll() {
+    return new ArrayList<>(values.values());
   }
 }

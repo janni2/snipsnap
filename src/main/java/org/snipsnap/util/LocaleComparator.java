@@ -28,7 +28,6 @@ package org.snipsnap.util;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.Iterator;
 import java.util.Properties;
 import java.util.TreeSet;
 
@@ -50,18 +49,14 @@ public class LocaleComparator {
       Properties changes[] = compareBundles(messages, reference);
       if(!changes[0].isEmpty()) {
         System.out.println("There are "+changes[0].size()+" missing messages in '"+messagesFile+"':");
-        Iterator it = new TreeSet(changes[0].keySet()).iterator();
-        while(it.hasNext()) {
-          String key = (String)it.next();
+        for (String key : new TreeSet<>(changes[0].stringPropertyNames())) {
           System.out.println(key+"\t=\t"+changes[0].getProperty(key));
         }
       }
       if(!changes[1].isEmpty()) {
         System.out.println("The following " + changes[1].size() + " messages are not translated in '" + messagesFile + "':");
         System.out.println("Ignore them if they are the same in other languages.");
-        Iterator it = new TreeSet(changes[1].keySet()).iterator();
-        while (it.hasNext()) {
-          String key = (String) it.next();
+        for (String key : new TreeSet<>(changes[1].stringPropertyNames())) {
           System.out.println(key + "\t=\t" + changes[1].getProperty(key));
         }
       }
@@ -75,9 +70,7 @@ public class LocaleComparator {
     Properties missingKeys = new Properties();
     Properties nonTranslatedKeys = new Properties();
 
-    Iterator refIt = refBundle.keySet().iterator();
-    while(refIt.hasNext()) {
-      String key = (String)refIt.next();
+    for (String key : refBundle.stringPropertyNames()) {
       String value = refBundle.getProperty(key).trim();
       if(!bundle.containsKey(key)) {
         missingKeys.setProperty(key, value);

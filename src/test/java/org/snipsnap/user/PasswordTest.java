@@ -12,7 +12,7 @@ public class PasswordTest extends TestCase {
   private int stored = 0;
 
   private final UserStorage storage = (UserStorage) Proxy.newProxyInstance(getClass().getClassLoader(),
-    new Class[]{UserStorage.class}, (proxy, method, args) -> {
+    new Class<?>[]{UserStorage.class}, (proxy, method, args) -> {
       if ("storageStore".equals(method.getName())) {
         stored++;
       }

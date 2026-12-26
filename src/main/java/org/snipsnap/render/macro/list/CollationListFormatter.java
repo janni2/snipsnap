@@ -24,6 +24,7 @@
  */
 package org.snipsnap.render.macro.list;
 
+import java.util.Collections;
 import org.radeox.util.i18n.ResourceManager;
 
 import java.io.IOException;
@@ -61,15 +62,13 @@ public class CollationListFormatter implements ListFormatter {
    * Create a listing of entries sorted using a collator initialized in the
    * locale provided.
    */
-  public void format(Writer writer, Linkable current, String listComment, Collection c, String emptyText, boolean showSize)
+  public void format(Writer writer, Linkable current, String listComment, Collection<?> c, String emptyText, boolean showSize)
           throws IOException {
     Collator collator = Collator.getInstance(ResourceManager.getLocale("radeox_messages"));
 
     if (c.size() > 0) {
-      Iterator it = c.iterator();
-      Map atozMap = new TreeMap();
-      while (it.hasNext()) {
-        Object object = it.next();
+      Map<CollationKey, Map<String, String>> atozMap = new TreeMap<>();
+      for (Object object : c) {
         String name, indexChar;
 
         if (object instanceof Nameable) {
@@ -92,19 +91,19 @@ public class CollationListFormatter implements ListFormatter {
         CollationKey cKey = collator.getCollationKey(indexChar);
 
         if (!atozMap.containsKey(cKey)) {
-          atozMap.put(cKey, new TreeMap());
+          atozMap.put(cKey, new TreeMap<>());
         }
-        Map list = (Map) atozMap.get(cKey);
+        Map<String, String> list = atozMap.get(cKey);
         list.put(finalName, name);
       }
 
       writer.write("<table width=\"100%\" class=\"index-top\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">");
       writer.write("<colgroup width='5.5%' span='18'/>");
-      Iterator collatorIt = atozMap.keySet().iterator();
+      Iterator<CollationKey> collatorIt = atozMap.keySet().iterator();
       while (collatorIt.hasNext()) {
         writer.write("<tr>");
         for (int i = 0; i < 6 && collatorIt.hasNext(); i++) {
-          CollationKey cKey = (CollationKey) collatorIt.next();
+          CollationKey cKey = collatorIt.next();
           String ch = cKey.getSourceString();
           writer.write("<th><b> &nbsp;<a href=\"");
           writer.write(current.getLink());
@@ -112,7 +111,7 @@ public class CollationListFormatter implements ListFormatter {
           writer.write(ch);
           writer.write("</a></b></th>");
           writer.write("<th>...</th><th>");
-          writer.write("" + (atozMap.get(cKey) == null ? 0 : ((Map) atozMap.get(cKey)).size()));
+          writer.write("" + (atozMap.get(cKey) == null ? 0 : atozMap.get(cKey).size()));
           writer.write("&nbsp; </th>");
         }
         writer.write("</tr>");
@@ -130,15 +129,15 @@ public class CollationListFormatter implements ListFormatter {
       writer.write("<table width=\"100%\" class=\"index\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">");
       collatorIt = atozMap.keySet().iterator();
       while (collatorIt.hasNext()) {
-        CollationKey leftKey = (CollationKey) collatorIt.next();
-        CollationKey rightKey = collatorIt.hasNext() ? (CollationKey) collatorIt.next() : null;
+        CollationKey leftKey = collatorIt.next();
+        CollationKey rightKey = collatorIt.hasNext() ? collatorIt.next() : null;
 
         insertCharHeader(writer,
                          leftKey.getSourceString(),
                          rightKey != null ? rightKey.getSourceString() : null);
         addRows(writer,
-                (Map) atozMap.get(leftKey),
-                rightKey != null ? (Map) atozMap.get(rightKey) : null);
+                atozMap.get(leftKey),
+                rightKey != null ? atozMap.get(rightKey) : null);
       }
       writer.write("</table>");
     } else {
@@ -146,13 +145,13 @@ public class CollationListFormatter implements ListFormatter {
     }
   }
 
-  private void addRows(Writer writer, Map listLeft, Map listRight) throws IOException {
-    Iterator leftIt = listLeft != null ? listLeft.values().iterator() : new EmptyIterator();
-    Iterator rightIt = listRight != null ? listRight.values().iterator() : new EmptyIterator();
+  private void addRows(Writer writer, Map<String, String> listLeft, Map<String, String> listRight) throws IOException {
+    Iterator<String> leftIt = listLeft != null ? listLeft.values().iterator() : Collections.emptyIterator();
+    Iterator<String> rightIt = listRight != null ? listRight.values().iterator() : Collections.emptyIterator();
 
     while (leftIt.hasNext() || rightIt.hasNext()) {
-      String leftName = (String) (leftIt != null && leftIt.hasNext() ? leftIt.next() : null);
-      String rightName = (String) (rightIt != null && rightIt.hasNext() ? rightIt.next() : null);
+      String leftName = leftIt.hasNext() ? leftIt.next() : null;
+      String rightName = rightIt.hasNext() ? rightIt.next() : null;
       insertRow(writer, leftName, rightName, false);
     }
   }
@@ -184,18 +183,5 @@ public class CollationListFormatter implements ListFormatter {
       writer.write(right);
     }
     writer.write("</td></tr>");
-  }
-
-  private class EmptyIterator implements Iterator {
-    public boolean hasNext() {
-      return false;
-    }
-
-    public Object next() {
-      return null;
-    }
-
-    public void remove() {
-    }
   }
 }

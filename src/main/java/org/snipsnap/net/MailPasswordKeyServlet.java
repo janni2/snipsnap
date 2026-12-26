@@ -26,8 +26,6 @@ package org.snipsnap.net;
 
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.snip.SnipLink;
-import org.snipsnap.api.user.User;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.user.PasswordService;
 import org.snipsnap.user.UserManagerFactory;
@@ -68,7 +66,7 @@ public class MailPasswordKeyServlet extends HttpServlet {
         return;
       }
 
-      PasswordService passwordService = (PasswordService) Components.getComponent(PasswordService.class);
+      PasswordService passwordService = Components.getComponent(PasswordService.class);
       String key = passwordService.getPassWordKey(user);
       Configuration configuration = Application.get().getConfiguration();
       String receiver = user.getEmail();

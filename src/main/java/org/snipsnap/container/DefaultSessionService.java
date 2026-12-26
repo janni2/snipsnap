@@ -60,8 +60,8 @@ public class DefaultSessionService implements SessionService {
   private final static int HTTP_UNAUTHORIZED = 401;
 
 
-  private Map robots = new HashMap();
-  private Map robotIds = new HashMap();
+  private Map<String, User> robots = new HashMap<>();
+  private Map<String, String> robotIds = new HashMap<>();
 
   private UserStorage storage;
   private AuthenticationService authService;
@@ -169,7 +169,7 @@ public class DefaultSessionService implements SessionService {
             String uid = getPartFromDN(dn, "UID");
             String email = getPartFromDN(dn, "emailAddress");
             // Create users home page if it does not exist
-            UserManager um = (UserManager) Components.getComponent(UserManager.class);
+            UserManager um = Components.getComponent(UserManager.class);
             user = authService.authenticate(uid);
             // create a user and home page for new logins
             if (null == user) {
@@ -185,13 +185,13 @@ public class DefaultSessionService implements SessionService {
 
       if (null == user) {
         String agent = request.getHeader("User-Agent");
-        Iterator it = robotIds.keySet().iterator();
+        Iterator<String> it = robotIds.keySet().iterator();
         while (agent != null && user == null && it.hasNext()) {
-          String key = (String) it.next();
+          String key = it.next();
           if (agent.toLowerCase().indexOf(key.toLowerCase()) != -1) {
-            user = (User) robots.get(key);
+            user = robots.get(key);
             if (null == user) {
-              user = new User(key, key, (String) robotIds.get(key));
+              user = new User(key, key, robotIds.get(key));
               user.setNonUser(true);
               robots.put(key, user);
             }

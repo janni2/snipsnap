@@ -41,7 +41,7 @@ public class SimpleList implements ListFormatter {
   }
 
 
-  public void format(Writer writer, Linkable current, String listComment, Collection c, String emptyText, boolean showSize)
+  public void format(Writer writer, Linkable current, String listComment, Collection<?> c, String emptyText, boolean showSize)
       throws IOException {
     writer.write("<div class=\"list\"><div class=\"list-title\">");
     writer.write(listComment);
@@ -53,7 +53,7 @@ public class SimpleList implements ListFormatter {
     writer.write("</div>");
     if (c.size() > 0) {
       writer.write("<blockquote>");
-      Iterator nameIterator = c.iterator();
+      Iterator<?> nameIterator = c.iterator();
       while (nameIterator.hasNext()) {
         Object object = nameIterator.next();
         if (object instanceof Linkable) {

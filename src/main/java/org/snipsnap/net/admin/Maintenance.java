@@ -30,7 +30,6 @@ import org.snipsnap.snip.Access;
 import org.snipsnap.snip.Links;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 
@@ -51,9 +50,9 @@ public class Maintenance implements SetupHandler {
     return "maintenance";
   }
 
-  private Map workerThreads = new HashMap();
+  private Map<String, Thread> workerThreads = new HashMap<>();
 
-  public Map setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map errors) {
+  public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
     String appOid = (String) Application.get().getObject(org.snipsnap.api.app.Application.OID);
     CheckConsistency workerThread = (CheckConsistency) workerThreads.get(appOid);
     if (workerThread != null && workerThread.isAlive()) {
@@ -96,12 +95,13 @@ public class Maintenance implements SetupHandler {
   }
 
   private void setRunning(CheckConsistency workerThread, HttpSession session) {
-    Map statusMap = (Map) session.getAttribute("running");
+    @SuppressWarnings("unchecked")
+    Map<String, Object> statusMap = (Map<String, Object>) session.getAttribute("running");
     if (null == statusMap) {
-      statusMap = new HashMap();
+      statusMap = new HashMap<>();
     }
-    statusMap.put("max", new Integer(workerThread.getMax()));
-    statusMap.put("current", new Integer(workerThread.getCurrent()));
+    statusMap.put("max", workerThread.getMax());
+    statusMap.put("current", workerThread.getCurrent());
     if (workerThread.isRepairing()) {
       statusMap.put("maintenance", "repairing");
     } else {
@@ -112,11 +112,11 @@ public class Maintenance implements SetupHandler {
 
   class CheckConsistency extends Thread {
     private String appOid = null;
-    private List fixDuplicates = new ArrayList();
-    private List fixComments = new ArrayList();
-    private List fixParents = new ArrayList();
-    private List noFix = new ArrayList();
-    private List fixSpam = new ArrayList();
+    private List<Snip> fixDuplicates = new ArrayList<>();
+    private List<Snip> fixComments = new ArrayList<>();
+    private List<Snip> fixParents = new ArrayList<>();
+    private List<Snip> noFix = new ArrayList<>();
+    private List<Snip> fixSpam = new ArrayList<>();
 
     private boolean repair = false;
 
@@ -135,16 +135,14 @@ public class Maintenance implements SetupHandler {
 
     public void run() {
       org.snipsnap.api.app.Application.get().storeObject(org.snipsnap.api.app.Application.OID, appOid);
-      SnipSpace space = (org.snipsnap.api.snip.SnipSpace) org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+      SnipSpace space = org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
 
       if (!repair) {
-        List allSnips = Collections.unmodifiableList(space.getAll());
-        Set uniqeSnipNames = new HashSet();
-        Iterator snipIt = allSnips.iterator();
+        List<Snip> allSnips = Collections.unmodifiableList(space.getAll());
+        Set<String> uniqeSnipNames = new HashSet<>();
         snipCount = allSnips.size();
         Logger.debug("Need to check " + snipCount + " snips.");
-        while (snipIt.hasNext()) {
-          org.snipsnap.api.snip.Snip snip = (org.snipsnap.api.snip.Snip) snipIt.next();
+        for (org.snipsnap.api.snip.Snip snip : allSnips) {
           check(snip, space);
           if (!uniqeSnipNames.add(snip.getName())) {
             fixDuplicates.add(snip);
@@ -155,32 +153,32 @@ public class Maintenance implements SetupHandler {
         snipCount = fixParents.size() +
                     fixComments.size() + fixDuplicates.size() + fixSpam.size();
         currentCount = 0;
-        Iterator parentIt = fixParents.iterator();
+        Iterator<org.snipsnap.api.snip.Snip> parentIt = fixParents.iterator();
         while (parentIt.hasNext()) {
-          org.snipsnap.api.snip.Snip snip = (org.snipsnap.api.snip.Snip) parentIt.next();
+          org.snipsnap.api.snip.Snip snip = parentIt.next();
           fixParent(snip);
           space.systemStore(snip);
           currentCount++;
           parentIt.remove();
         }
-        Iterator commentIt = fixComments.iterator();
+        Iterator<org.snipsnap.api.snip.Snip> commentIt = fixComments.iterator();
         while (commentIt.hasNext()) {
-          org.snipsnap.api.snip.Snip snip = (org.snipsnap.api.snip.Snip) commentIt.next();
+          org.snipsnap.api.snip.Snip snip = commentIt.next();
           fixComment(snip, space);
           space.systemStore(snip);
           currentCount++;
           commentIt.remove();
         }
-        List blackList = Access.getReferrerBlackList();
-        Iterator spamIt = fixSpam.iterator();
+        List<String> blackList = Access.getReferrerBlackList();
+        Iterator<Snip> spamIt = fixSpam.iterator();
         while (spamIt.hasNext()) {
-          org.snipsnap.api.snip.Snip snip = (Snip) spamIt.next();
+          org.snipsnap.api.snip.Snip snip = spamIt.next();
           Links backLinks = snip.getBackLinks();
 
-          Iterator blackListIt = blackList.iterator();
+          Iterator<String> blackListIt = blackList.iterator();
           boolean storeModifiedSnip = false;
           while (blackListIt.hasNext()) {
-            String entry = ((String) blackListIt.next()).toLowerCase();
+            String entry = blackListIt.next().toLowerCase();
             if (entry.startsWith("pattern:")) {
               if (backLinks.removeLinkByPattern(entry.substring("pattern:".length()).trim()) > 0) {
                 storeModifiedSnip = true;
@@ -202,39 +200,39 @@ public class Maintenance implements SetupHandler {
       }
     }
 
-    public void setCommentsToFix(List snips) {
+    public void setCommentsToFix(List<Snip> snips) {
       fixComments = snips;
     }
 
-    public List getCommentsToFix() {
+    public List<Snip> getCommentsToFix() {
       return fixComments;
     }
 
-    public void setParentsToFix(List snips) {
+    public void setParentsToFix(List<Snip> snips) {
       fixParents = snips;
     }
 
-    public List getParentsToFix() {
+    public List<Snip> getParentsToFix() {
       return fixParents;
     }
 
-    public void setDuplicates(List snips) {
+    public void setDuplicates(List<Snip> snips) {
       fixDuplicates = snips;
     }
 
-    public List getDuplicates() {
+    public List<Snip> getDuplicates() {
       return fixDuplicates;
     }
 
-    public List getNonFixable() {
+    public List<Snip> getNonFixable() {
       return noFix;
     }
 
-    public void setSpamList(List snips) {
+    public void setSpamList(List<Snip> snips) {
       fixSpam = snips;
     }
 
-    public List getSpamList() {
+    public List<Snip> getSpamList() {
       return fixSpam;
     }
 
@@ -260,10 +258,8 @@ public class Maintenance implements SetupHandler {
         }
       }
 
-      Iterator backLinksIt = snip.getBackLinks().iterator();
       boolean foundspam = false;
-      while (backLinksIt.hasNext()) {
-        String url = (String) backLinksIt.next();
+      for (String url : snip.getBackLinks()) {
         if (!Access.isValidReferrer(url)) {
           foundspam = true;
           fixSpam.add(snip);

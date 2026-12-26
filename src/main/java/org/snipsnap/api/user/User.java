@@ -25,8 +25,6 @@
 package org.snipsnap.api.user;
 
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.render.macro.list.Linkable;
 import org.snipsnap.user.Roles;
 import org.snipsnap.user.PasswordHash;
@@ -78,14 +76,14 @@ public class User implements Linkable {
   public Subject getSubject() {
     if (null == subject) {
       subject = new Subject(this.login);
-      Set principals = new HashSet();
+      Set<Principal> principals = new HashSet<>();
       // SECURITY PROBLEM, what if user CALLS himself "EDITOR"?
       // So add "user::"
       // Also probably add a "Developer" role for debugging
       principals.add(new Principal("user::"+this.login));
-      Iterator iterator = getRoles().iterator();
+      Iterator<String> iterator = getRoles().iterator();
       while (iterator.hasNext()) {
-        String role = (String) iterator.next();
+        String role = iterator.next();
         principals.add(new Principal(role));
       }
       if (! isGuest()) {

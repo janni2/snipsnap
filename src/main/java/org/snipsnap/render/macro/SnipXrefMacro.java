@@ -28,13 +28,9 @@ package org.snipsnap.render.macro;
 
 import org.radeox.macro.BaseMacro;
 import org.radeox.macro.parameter.MacroParameter;
-import org.radeox.util.logging.Logger;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.container.Components;
-import org.snipsnap.api.snip.SnipLink;
-import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.components.SearchResult;
 import org.snipsnap.components.SearchService;
@@ -55,7 +51,7 @@ public class SnipXrefMacro extends BaseMacro {
   private SearchService searchService;
 
   public SnipXrefMacro() {
-    searchService = (SearchService) Components.getComponent(SearchService.class);
+    searchService = Components.getComponent(SearchService.class);
   }
 
   public String getName() {
@@ -82,7 +78,7 @@ public class SnipXrefMacro extends BaseMacro {
 
       SearchResult result = searchService.search("reference:\"" + searchString.replace('"', ' ') + "\"", maxHits);
       SearchMacro.write(writer, searchString, result, "macro.snipxref.title", "macro.search.notfound");
-      AuthenticationService service = (AuthenticationService) Components.getComponent(AuthenticationService.class);
+      AuthenticationService service = Components.getComponent(AuthenticationService.class);
 
       if (searchString != null && searchString.length() > 0 &&
         !org.snipsnap.api.snip.SnipSpaceFactory.getInstance().exists(searchString) &&

@@ -24,6 +24,7 @@
  */
 package org.snipsnap.snip;
 
+import org.snipsnap.versioning.VersionInfo;
 import org.snipsnap.util.SafeXml;
 import org.apache.commons.codec.binary.Base64;
 import org.dom4j.DocumentException;
@@ -32,13 +33,11 @@ import org.dom4j.ElementHandler;
 import org.dom4j.ElementPath;
 import org.dom4j.io.SAXReader;
 import org.radeox.util.logging.Logger;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.util.IntHolder;
 import org.snipsnap.snip.storage.SnipSerializer;
 import org.snipsnap.snip.storage.UserSerializer;
-import org.snipsnap.api.user.User;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.versioning.VersionManager;
 
@@ -48,7 +47,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -68,19 +66,10 @@ public class XMLSnipImport {
   public final static int IMPORT_SNIPS = 0x02;
   public final static int OVERWRITE = 0x04;
 
-  private static ThreadLocal instance = new ThreadLocal() {
-    protected synchronized Object initialValue() {
-      return new HashMap();
-    }
-  };
+  private static final ThreadLocal<IntHolder> instance = ThreadLocal.withInitial(() -> new IntHolder(0));
 
   public static IntHolder getStatus() {
-    IntHolder current = (IntHolder) ((Map) instance.get()).get("current");
-    if (null == current) {
-      current = new IntHolder(0);
-      ((Map) instance.get()).put("current", current);
-    }
-    return current;
+    return instance.get();
   }
 
   private static long charErrCount = 0;
@@ -179,14 +168,14 @@ public class XMLSnipImport {
    * @param flags       flags indicating overwriting any existing users or not
    */
   public static void loadUser(Element userElement, int flags) {
-    Map userMap = UserSerializer.getInstance().getElementMap(userElement);
+    Map<String, Object> userMap = UserSerializer.getInstance().getElementMap(userElement);
     userMap.remove(UserSerializer.USER_APPLICATION);
 
     String login = (String) userMap.get(UserSerializer.USER_NAME);
     String passwd = (String) userMap.get(UserSerializer.USER_PASSWORD);
     String email = (String) userMap.get(UserSerializer.USER_EMAIL);
 
-    UserManager userManager = (UserManager) Components.getComponent(UserManager.class);
+    UserManager userManager = Components.getComponent(UserManager.class);
     org.snipsnap.api.user.User user = null;
     if (userManager.exists(login)) {
       if ((flags & OVERWRITE) == 0) {
@@ -205,13 +194,13 @@ public class XMLSnipImport {
   }
 
   public static void loadSnip(Element snipElement, int flags) {
-    Map snipMap = SnipSerializer.getInstance().getElementMap(snipElement);
+    Map<String, Object> snipMap = SnipSerializer.getInstance().getElementMap(snipElement);
     snipMap.remove(SnipSerializer.SNIP_APPLICATION);
 
     String name = (String) snipMap.get(SnipSerializer.SNIP_NAME);
     String content = (String) snipMap.get(SnipSerializer.SNIP_CONTENT);
 
-    SnipSpace space = (org.snipsnap.api.snip.SnipSpace) org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
+    SnipSpace space = org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
     Snip snip = null;
     if (space.exists(name)) {
       Logger.log("loading existing snip '" + name + "'");
@@ -225,7 +214,7 @@ public class XMLSnipImport {
       snip = space.create(name, content);
     }
 
-    UserManager um = (UserManager) org.snipsnap.api.container.Components.getComponent(UserManager.class);
+    UserManager um = org.snipsnap.api.container.Components.getComponent(UserManager.class);
     org.snipsnap.api.user.User importUser = org.snipsnap.api.app.Application.get().getUser();
 
     // check existing users
@@ -258,9 +247,7 @@ public class XMLSnipImport {
     File attRoot = config.getFilePath();
     Element attachmentsEl = snipEl.element("attachments");
     if (null != attachmentsEl) {
-      Iterator attIt = attachmentsEl.elements("attachment").iterator();
-      while (attIt.hasNext()) {
-        Element att = (Element) attIt.next();
+      for (Element att : attachmentsEl.elements("attachment")) {
         if (att.element("data") != null) {
           File attFile = new File(attRoot, att.elementText("location"));
           try {
@@ -282,8 +269,8 @@ public class XMLSnipImport {
   }
 
   private static void restoreVersions(Element snipEl, Snip snip, boolean overwrite) {
-    VersionManager versionManager = (VersionManager) Components.getComponent(VersionManager.class);
-    List currentVersions = versionManager.getHistory(snip);
+    VersionManager versionManager = Components.getComponent(VersionManager.class);
+    List<VersionInfo> currentVersions = versionManager.getHistory(snip);
     if (currentVersions.size() > 0 && overwrite) {
       // TODO missing in version manager
       // versionManager.removeHistory();
@@ -295,9 +282,9 @@ public class XMLSnipImport {
     SnipSerializer serializer = SnipSerializer.getInstance();
     Element versionsEl = snipEl.element("versions");
     if (versionsEl != null) {
-      Iterator versionsElIt = versionsEl.elementIterator("snip");
+      Iterator<Element> versionsElIt = versionsEl.elementIterator("snip");
       while (versionsElIt.hasNext()) {
-        Element versionSnipEl = (Element) versionsElIt.next();
+        Element versionSnipEl = versionsElIt.next();
         Snip versionSnip = serializer.deserialize(versionSnipEl, SnipFactory.createSnip("", ""));
         if (versionNo > 0) {
           versionSnip.setVersion(versionNo++);

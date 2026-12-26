@@ -35,7 +35,6 @@ import org.snipsnap.snip.Blog;
 import org.snipsnap.snip.BlogKit;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.user.User;
 import org.snipsnap.user.UserManagerFactory;
 import org.snipsnap.net.FileUploadServlet;
 
@@ -61,7 +60,6 @@ import java.util.Properties;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.Date;
-import java.util.Calendar;
 
 /**
  * Automatically reads post from a source (e.g. Pop3) and
@@ -84,7 +82,7 @@ public class PostDaemon extends TimerTask {
   }
 
   private Timer pop3Timer;
-  private Map pop3Tasks = new HashMap();
+  private Map<String, Long> pop3Tasks = new HashMap<>();
 
   /**
    * Create new post daemon and start execution.
@@ -99,12 +97,12 @@ public class PostDaemon extends TimerTask {
    */
   public void run() {
     ConfigurationManager configManager = ConfigurationManager.getInstance();
-    Iterator oids = configManager.getOids();
+    Iterator<String> oids = configManager.getOids();
     Logger.debug("PostDaemon: checking for mail-to-blog posts ...");
 
 
     while (oids.hasNext()) {
-      String appOid = (String) oids.next();
+      String appOid = oids.next();
       Configuration config = configManager.getConfiguration(appOid);
 
 
@@ -120,7 +118,7 @@ public class PostDaemon extends TimerTask {
       String mailPass = config.getMailBlogPassword();
 
       Date date = new Date();
-      Long executionTime = (Long) pop3Tasks.get(appOid);
+      Long executionTime = pop3Tasks.get(appOid);
       if (minutes >= 5 && null != pop3Host && null != pop3User && null != mailPass) {
         if (null == executionTime || executionTime.longValue() <= date.getTime()) {
           Logger.debug("PostDaemon: processing "+pop3Host+":"+pop3User);
@@ -189,7 +187,7 @@ public class PostDaemon extends TimerTask {
 
             // BUG
             Application app = Application.get();
-            ApplicationManager appManager = (ApplicationManager) Components.getComponent(ApplicationManager.class);
+            ApplicationManager appManager = Components.getComponent(ApplicationManager.class);
             String appOid = appManager.getApplication("/");
             app.storeObject(Application.OID, appOid);
             String user = app.getConfiguration().getAdminLogin();

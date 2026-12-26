@@ -29,7 +29,6 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.api.user.User;
 import org.snipsnap.user.Roles;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.snip.HomePage;
 import org.snipsnap.api.app.Application;
 
@@ -44,8 +43,8 @@ public class ManageUsers implements SetupHandler {
     return "users";
   }
 
-  public Map setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map errors) {
-    UserManager um = (UserManager) org.snipsnap.api.container.Components.getComponent(UserManager.class);
+  public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
+    UserManager um = org.snipsnap.api.container.Components.getComponent(UserManager.class);
     if (request.getParameter("remove") != null) {
       User user = um.load(request.getParameter("remove"));
       if(user != null) {
@@ -107,7 +106,7 @@ public class ManageUsers implements SetupHandler {
   /**
    * Update a user, check validity and equality of the input.
    */
-  private boolean update(HttpServletRequest request, Map errors, org.snipsnap.api.user.User user) {
+  private boolean update(HttpServletRequest request, Map<String, String> errors, org.snipsnap.api.user.User user) {
 
     String email = request.getParameter("config.users.email");
     String nPass = request.getParameter("config.users.password");
@@ -151,8 +150,8 @@ public class ManageUsers implements SetupHandler {
     return modified;
   }
 
-  private Set parseRoles(String roles[]) {
-    Set list = new HashSet();
+  private Set<String> parseRoles(String roles[]) {
+    Set<String> list = new HashSet<>();
     for (int i = 0; roles != null && i < roles.length; i++) {
       list.add(roles[i]);
     }

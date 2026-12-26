@@ -60,7 +60,7 @@ public class BackLinks {
   }
 
   public static void appendTo(Writer writer, Links backLinks, int count) {
-    Iterator iterator = backLinks.iterator();
+    Iterator<String> iterator = backLinks.iterator();
 
     try {
       if (iterator.hasNext()) {
@@ -69,7 +69,7 @@ public class BackLinks {
         writer.write("</span>\n");
         writer.write("<ul class=\"list\">\n");
         while (iterator.hasNext() && --count >= 0) {
-          String url = (String) iterator.next();
+          String url = iterator.next();
           writer.write("<li>");
           writer.write("<span class=\"count\">");
           writer.write("" + backLinks.getIntCount(url));

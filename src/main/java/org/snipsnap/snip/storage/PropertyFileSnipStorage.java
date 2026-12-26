@@ -25,8 +25,8 @@
 
 package org.snipsnap.snip.storage;
 
+import java.util.HashMap;
 import org.radeox.util.logging.Logger;
-import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.app.Application;
 
 import java.io.*;
@@ -121,10 +121,12 @@ public class PropertyFileSnipStorage extends TwoFileSnipStorage {
    * @return
    * @throws IOException
    */
-  public Map loadMetadata(InputStream in) throws IOException {
+  public Map<String, Object> loadMetadata(InputStream in) throws IOException {
     Properties snipProps = new Properties();
     snipProps.load(in);
-    return snipProps;
+    Map<String, Object> map = new HashMap<>();
+    snipProps.forEach((name, value) -> map.put((String) name, value));
+    return map;
   }
 
   /**

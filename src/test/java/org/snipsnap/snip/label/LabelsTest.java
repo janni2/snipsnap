@@ -58,7 +58,7 @@ public class LabelsTest extends SnipTestSupport {
   }
 
   public void testInitLabels() {
-    Collection c = m_emptyLabels.getAll();
+    Collection<Label> c = m_emptyLabels.getAll();
     assertTrue(c.isEmpty());
 
     c = m_filledLabels.getAll();
@@ -106,7 +106,7 @@ public class LabelsTest extends SnipTestSupport {
     aLabels.addLabel(t1);
     aLabels.addLabel(t2);
 
-    Collection coll = aLabels.getAll();
+    Collection<Label> coll = aLabels.getAll();
     assertEquals(before + 5, coll.size());
 
     assertTrue(coll.contains(c1));
@@ -136,7 +136,7 @@ public class LabelsTest extends SnipTestSupport {
     aLabels.removeLabel(t1.getName(), t1.getValue());
     aLabels.removeLabel(c1.getName(), c1.getValue());
 
-    Collection coll = aLabels.getAll();
+    Collection<Label> coll = aLabels.getAll();
     assertEquals(before, coll.size());
 
     assertTrue(name + ": remove labels", !coll.contains(c1));
@@ -161,7 +161,7 @@ public class LabelsTest extends SnipTestSupport {
 
     aLabels.removeLabel(c1.getName(), c1.getValue());
 
-    Collection coll = aLabels.getAll();
+    Collection<Label> coll = aLabels.getAll();
     assertEquals(name + ": remove a label", before, coll.size());
 
     assertTrue(name + ": remove right label", !coll.contains(c1));

@@ -26,7 +26,6 @@
 package org.snipsnap.util.mail;
 
 import org.radeox.util.logging.Logger;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 
 import jakarta.mail.*;
@@ -89,13 +88,13 @@ public class Mail {
 
 
   public void sendMail(String sender, String recipient, String subject, String content) {
-    Collection recientList = new ArrayList();
+    Collection<String> recientList = new ArrayList<>();
     recientList.add(recipient);
     sendMail(sender, recientList, subject, content);
   }
 
   public void sendMail(String recipient, String subject, String content) {
-    Collection recipientList = new ArrayList();
+    Collection<String> recipientList = new ArrayList<>();
     recipientList.add(recipient);
     //@TODO get admin mail / host
     Configuration configuration = org.snipsnap.api.app.Application.get().getConfiguration();
@@ -119,14 +118,14 @@ public class Mail {
     }
   }
 
-  public void sendMail(String sender, Collection recipientList, String subject, String content) {
+  public void sendMail(String sender, Collection<String> recipientList, String subject, String content) {
     try {
       Message mesg = new MimeMessage(session);
       mesg.setFrom(new InternetAddress(sender));
 //       InternetAddress toAddress = null;
-      Iterator iterator = recipientList.iterator();
+      Iterator<String> iterator = recipientList.iterator();
       while (iterator.hasNext()) {
-        String recpt = (String) iterator.next();
+        String recpt = iterator.next();
         mesg.addRecipient(Message.RecipientType.TO, new InternetAddress(recpt));
       }
 

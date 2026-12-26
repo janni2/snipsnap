@@ -42,7 +42,7 @@ import java.util.Properties;
 
 public class ApplicationManager {
   private ApplicationStorage storage;
-  private Map prefixMap;
+  private Map<String, Properties> prefixMap;
 
   public ApplicationManager(ApplicationStorage applicationStorage) {
     this.storage = applicationStorage;
@@ -61,9 +61,9 @@ public class ApplicationManager {
 
   public String getPrefix(String oid) {
     String result = null;
-    Iterator iterator = prefixMap.keySet().iterator();
+    Iterator<String> iterator = prefixMap.keySet().iterator();
     while (iterator.hasNext()) {
-      String prefix  = (String) iterator.next();
+      String prefix  = iterator.next();
       String aOid = getApplication(prefix);
       if (oid.equals(aOid)) {
         result = prefix;
@@ -72,11 +72,11 @@ public class ApplicationManager {
     return result;
   }
 
-  public Collection getPrefixes() {
+  public Collection<String> getPrefixes() {
     return storage.getApplications().keySet();
   }
 
-  public Collection getApplications() {
+  public Collection<Properties> getApplications() {
     return storage.getApplications().values();
   }
 

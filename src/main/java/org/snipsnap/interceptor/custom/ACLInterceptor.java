@@ -43,7 +43,7 @@ import java.security.GeneralSecurityException;
  */
 public class ACLInterceptor implements MethodInterceptor {
   private final AccessController controller =
-    (AccessController) Components.getComponent(AccessController.class);
+    Components.getComponent(AccessController.class);
 
   public Object invoke(MethodInvocation invocation) throws Throwable {
     // hack should a.) also check other methods b.) declare security for every method

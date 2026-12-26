@@ -52,7 +52,7 @@ public abstract class OneFileSnipStorage extends FileSnipStorage {
    * @return
    * @throws IOException
    */
-  protected abstract Map loadSnip(InputStream in) throws IOException;
+  protected abstract Map<String, Object> loadSnip(InputStream in) throws IOException;
 
   /**
    * Return the file name of the snip file. This should
@@ -117,7 +117,7 @@ public abstract class OneFileSnipStorage extends FileSnipStorage {
    * @param versionDir
    * @return
    */
-  protected Map loadVersion(Snip snip, File versionDir, int version) throws IOException {
+  protected Map<String, Object> loadVersion(Snip snip, File versionDir, int version) throws IOException {
     if (!versionDir.exists()) {
       return null;
     }
@@ -128,7 +128,7 @@ public abstract class OneFileSnipStorage extends FileSnipStorage {
     }
 
     FileInputStream in = new FileInputStream(versionFile);
-    Map map = null;
+    Map<String, Object> map = null;
     try {
       map = loadSnip(in);
     } finally {
@@ -202,14 +202,14 @@ public abstract class OneFileSnipStorage extends FileSnipStorage {
    * @return
    * @throws IOException
    */
-  protected synchronized Map createSnipFromFile(File snipDir) throws IOException {
+  protected synchronized Map<String, Object> createSnipFromFile(File snipDir) throws IOException {
     File metadataFile = new File(snipDir, getFileName());
     if (!metadataFile.exists()) {
       return null;
     }
 
     FileInputStream in = new FileInputStream(metadataFile);
-    Map map = null;
+    Map<String, Object> map = null;
     try {
       map = loadSnip(in);
     } finally {

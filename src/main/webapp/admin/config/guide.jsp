@@ -21,7 +21,7 @@
         <fmt:message key="config.guide.setup"/>
       </c:when>
       <c:otherwise>
-        <c:set var="stepsize"><%= ((List) pageContext.findAttribute("steps")).size() %></c:set>
+        <c:set var="stepsize"><%= ((List<?>) pageContext.findAttribute("steps")).size() %></c:set>
         <fmt:message key="config.guide.title">
           <fmt:param value="${stepsize}"/>
         </fmt:message>

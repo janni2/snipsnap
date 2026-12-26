@@ -40,7 +40,6 @@ import java.io.IOException;
 import java.io.Writer;
 import java.util.Collection;
 import java.util.Iterator;
-import java.util.ResourceBundle;
 
 /*
  * Macro that displays the hottest snips, currently the most viewed.
@@ -83,8 +82,8 @@ public class HotSnipMacro extends BaseMacro {
       }
 
       if (params.getLength() <= 1) {
-        Collection c = space.getHot(length);
-        Iterator iterator = c.iterator();
+        Collection<Snip> c = space.getHot(length);
+        Iterator<Snip> iterator = c.iterator();
         writer.write("<div class=\"list\"><div class=\"list-title\">");
         ResourceManager.getString("i18n.messages", "macro.hotsnip.viewed");
         if (showSize) {
@@ -94,7 +93,7 @@ public class HotSnipMacro extends BaseMacro {
         }
         writer.write("</div><ul>");
         while (iterator.hasNext()) {
-          org.snipsnap.api.snip.Snip hotSnip = (Snip) iterator.next();
+          org.snipsnap.api.snip.Snip hotSnip = iterator.next();
           writer.write("<li><span class=\"count\">");
           writer.write("" + hotSnip.getViewCount());
           writer.write("</span>");

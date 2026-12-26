@@ -45,11 +45,11 @@ import org.snipsnap.api.storage.ApplicationStorage;
 public class PropertyFileApplicationStorage implements ApplicationStorage {
   private final static String PREFIX_FILE = "prefix.properties";
 
-  Map applications;
+  Map<String, Properties> applications;
   File appFile = null;
 
   public PropertyFileApplicationStorage() {
-    applications = new HashMap();
+    applications = new HashMap<>();
     org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
     File fileStore = new File(config.getGlobal(Globals.APP_FILE_STORE));
     File[] instances = fileStore.listFiles(new FileFilter() {
@@ -73,14 +73,14 @@ public class PropertyFileApplicationStorage implements ApplicationStorage {
   }
 
 
-  public Map getApplications() {
+  public Map<String, Properties> getApplications() {
     return applications;
   }
 
   public void removeApplication(String oid) {
-    Iterator it = applications.keySet().iterator();
+    Iterator<String> it = applications.keySet().iterator();
     while(it.hasNext()) {
-      String prefix = (String)it.next();
+      String prefix = it.next();
       Properties prefixProps = (Properties)applications.get(prefix);
       if(oid.equals(prefixProps.getProperty(OID))) {
         File prefixFile = getPrefixFile(prefixProps);

@@ -5,13 +5,13 @@ import java.util.Iterator;
 import java.util.List;
 
 public class AclEntry {
-  private List permissions;
+  private List<Permission> permissions;
   private Principal principal;
   private boolean negative;
 
   public AclEntry(Principal principal) {
     this.principal = principal;
-    this.permissions = new ArrayList();
+    this.permissions = new ArrayList<>();
     this.negative = false;
   }
 
@@ -44,16 +44,16 @@ public class AclEntry {
 
   public boolean checkPermission(Permission checkPermission) {
     boolean hasPermission = false;
-    Iterator iterator = this.permissions.iterator();
+    Iterator<Permission> iterator = this.permissions.iterator();
     while (iterator.hasNext()) {
-      Permission permission = (Permission)iterator.next();
+      Permission permission = iterator.next();
       if (!permission.implies(checkPermission)) continue;
       hasPermission = true;
     }
     return hasPermission;
   }
 
-  public List permissions() {
+  public List<Permission> permissions() {
     return this.permissions;
   }
 

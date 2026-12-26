@@ -25,7 +25,6 @@
  */
 package org.snipsnap.net.admin;
 
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.util.IntHolder;
 import org.snipsnap.net.filter.MultipartWrapper;
@@ -42,13 +41,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class DatabaseImport implements SetupHandler {
-  private HashMap workerThreads = new HashMap();
+  private HashMap<String, Thread> workerThreads = new HashMap<>();
 
   public String getName() {
     return "import";
   }
 
-  public Map setup(HttpServletRequest request, HttpServletResponse response, org.snipsnap.api.config.Configuration config, Map errors) {
+  public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, org.snipsnap.api.config.Configuration config, Map<String, String> errors) {
     String appOid = (String) org.snipsnap.api.app.Application.get().getObject(org.snipsnap.api.app.Application.OID);
     ImportThread workerThread = (ImportThread) workerThreads.get(appOid);
     if (workerThread != null && workerThread.isAlive()) {
@@ -105,11 +104,12 @@ public class DatabaseImport implements SetupHandler {
   }
 
   private void setRunning(ImportThread workerThread, HttpSession session) {
-    Map statusMap = (Map) session.getAttribute("running");
+    @SuppressWarnings("unchecked")
+    Map<String, Object> statusMap = (Map<String, Object>) session.getAttribute("running");
     if (null == statusMap) {
-      statusMap = new HashMap();
+      statusMap = new HashMap<>();
     }
-    statusMap.put("current", new Long(workerThread.getCurrent()));
+    statusMap.put("current", workerThread.getCurrent());
     statusMap.put("import", "true");
     session.setAttribute("running", statusMap);
   }
@@ -122,9 +122,9 @@ public class DatabaseImport implements SetupHandler {
 
     private IntHolder status;
 
-    private Map errors = null;
+    private Map<String, String> errors = null;
 
-    public Map getErrors() {
+    public Map<String, String> getErrors() {
       return errors;
     }
 
@@ -161,7 +161,7 @@ public class DatabaseImport implements SetupHandler {
       } catch (Exception e) {
         System.err.println("ConfigurServlet.importDatabase: unable to import snips: " + e);
         e.printStackTrace();
-        errors = new HashMap();
+        errors = new HashMap<>();
         errors.put("message", "import.failed");
       }
 

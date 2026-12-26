@@ -86,16 +86,16 @@ public class Month {
    * Returns a set of days (String) in yyyy-mm-dd format with
    * posts in this weblog
    */
-  public Set getDays(String namespace, int month, int year) {
+  public Set<String> getDays(String namespace, int month, int year) {
     String start = toKey(year, month, 1);
     String end = toKey(year, month, 31);
-    List snips = SnipSpaceFactory.getInstance().getByDate(namespace, start, end);
-    Iterator iterator = snips.iterator();
+    List<Snip> snips = SnipSpaceFactory.getInstance().getByDate(namespace, start, end);
+    Iterator<Snip> iterator = snips.iterator();
 
-    Set days = new HashSet();
+    Set<String> days = new HashSet<>();
 
     while (iterator.hasNext()) {
-      org.snipsnap.api.snip.Snip snip = (Snip) iterator.next();
+      org.snipsnap.api.snip.Snip snip = iterator.next();
       days.add(snip.getName());
     }
     return days;
@@ -209,7 +209,7 @@ public class Month {
     }
 
     // Fill in numbers for the day of month.
-    Set days = getDays(weblogName, month, year);
+    Set<String> days = getDays(weblogName, month, year);
 
     for (int i = 1; i <= daysInMonth; i++) {
       String day = "" + i;

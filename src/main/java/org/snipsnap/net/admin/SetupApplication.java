@@ -29,9 +29,6 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.config.InitializeDatabase;
 import org.snipsnap.net.FileUploadServlet;
 import org.snipsnap.net.filter.MultipartWrapper;
-import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -48,7 +45,7 @@ public class SetupApplication implements SetupHandler {
     return "application";
   }
 
-  public Map setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map errors) {
+  public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
     config.setName(request.getParameter(Configuration.APP_NAME));
     config.setTagline(request.getParameter(org.snipsnap.api.config.Configuration.APP_TAGLINE));
     if (request instanceof MultipartWrapper) {

@@ -4,38 +4,38 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class Subject {
-  private static ThreadLocal subject = new ThreadLocal(){
+  private static ThreadLocal<Subject> subject = new ThreadLocal<>() {
 
-    protected synchronized Object initialValue() {
+    protected synchronized Subject initialValue() {
       return new Subject("Unknown");
     }
   };
   private String name;
-  private Set principals;
+  private Set<Principal> principals;
 
   public static void set(Subject newSubject) {
     subject.set(newSubject);
   }
 
   public static Subject get() {
-    return (Subject)subject.get();
+    return subject.get();
   }
 
   public Subject(String name) {
     this.name = name;
-    this.principals = new HashSet();
+    this.principals = new HashSet<>();
   }
 
   public String getName() {
     return this.name;
   }
 
-  public Set getPrincipals() {
+  public Set<Principal> getPrincipals() {
     return this.principals;
   }
 
-  public void setPrincipals(Set principals) {
-    this.principals = new HashSet(principals);
+  public void setPrincipals(Set<Principal> principals) {
+    this.principals = new HashSet<>(principals);
   }
 
   public boolean equals(Object o) {

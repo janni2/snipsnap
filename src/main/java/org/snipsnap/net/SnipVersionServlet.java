@@ -37,7 +37,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.List;
 
 /**
  * Show a given version of a snip
@@ -61,10 +60,10 @@ public class SnipVersionServlet extends HttpServlet {
     String versionString = request.getParameter("version");
     int version = Integer.parseInt(versionString);
 
-    SnipSpace space = (SnipSpace)Components.getComponent(SnipSpace.class);
+    SnipSpace space = Components.getComponent(SnipSpace.class);
     Snip snip = space.load(name);
 
-    VersionManager versionManager = (VersionManager) Components.getComponent(VersionManager.class);
+    VersionManager versionManager = Components.getComponent(VersionManager.class);
     Snip versionSnip = versionManager.loadVersion(snip, version);
 
     request.setAttribute("snip", snip);

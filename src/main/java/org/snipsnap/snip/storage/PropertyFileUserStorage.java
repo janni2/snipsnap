@@ -25,6 +25,7 @@
 
 package org.snipsnap.snip.storage;
 
+import java.util.HashMap;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.api.user.User;
 
@@ -78,8 +79,8 @@ public class PropertyFileUserStorage extends FileUserStorage {
    *
    * @return
    */
-  public List storageAll() {
-    List users = new ArrayList();
+  public List<User> storageAll() {
+    List<User> users = new ArrayList<>();
     File userDir = getWorkingDir();
 
     String[] files = userDir.list(new FilenameFilter() {
@@ -110,9 +111,11 @@ public class PropertyFileUserStorage extends FileUserStorage {
    * @param in Input stream from which to load the data
    * @return
    */
-  protected Map loadUser(String login, InputStream in) throws IOException {
+  protected Map<String, Object> loadUser(String login, InputStream in) throws IOException {
     Properties userData = new Properties();
     userData.load(in);
-    return userData;
+    Map<String, Object> map = new HashMap<>();
+    userData.forEach((name, value) -> map.put((String) name, value));
+    return map;
   }
 }

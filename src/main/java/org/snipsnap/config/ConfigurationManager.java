@@ -48,8 +48,8 @@ public class ConfigurationManager implements Consumer {
   private static ConfigurationManager configManager = null;
 
   // local configuration map
-  private Map configMap;
-  private Map prefixMap;
+  private Map<String, Configuration> configMap;
+  private Map<String, String> prefixMap;
 
   public static ConfigurationManager getInstance() {
     if (null == configManager) {
@@ -59,14 +59,14 @@ public class ConfigurationManager implements Consumer {
   }
 
   private ConfigurationManager() {
-    configMap = new HashMap();
-    prefixMap = new HashMap();
+    configMap = new HashMap<>();
+    prefixMap = new HashMap<>();
   }
 
   public Configuration addConfiguration(String oid, Configuration config) {
     if (config.isInstalled()) {
       System.err.println("Registering configuration manager at message service ...");
-      MessageService service = (MessageService) Components.getComponent(MessageService.class);
+      MessageService service = Components.getComponent(MessageService.class);
       System.err.println("MessageService: "+service);
       service.register(this);
     }
@@ -91,7 +91,7 @@ public class ConfigurationManager implements Consumer {
     return (String) prefixMap.get(prefix);
   }
 
-  public Iterator getOids() {
+  public Iterator<String> getOids() {
     return configMap.keySet().iterator();
   }
 

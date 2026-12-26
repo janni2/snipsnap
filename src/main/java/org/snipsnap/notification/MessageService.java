@@ -41,17 +41,17 @@ import java.util.List;
  */
 
 public class MessageService {
-  private List consumers;
+  private List<Consumer> consumers;
 
   public MessageService() {
     System.err.println("Creating new MessageService: "+this);
-    consumers = new ArrayList();
+    consumers = new ArrayList<>();
   }
 
   public synchronized void send(Message message) {
-    Iterator iterator = consumers.iterator();
+    Iterator<Consumer> iterator = consumers.iterator();
     while (iterator.hasNext()) {
-      Consumer consumer = (Consumer) iterator.next();
+      Consumer consumer = iterator.next();
       consumer.consume(message);
     }
   }

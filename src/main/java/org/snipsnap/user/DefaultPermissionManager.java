@@ -24,7 +24,7 @@
  */
 package org.snipsnap.user;
 
-import org.snipsnap.api.snip.Snip;
+import java.util.Collections;
 import org.snipsnap.api.user.*;
 import org.snipsnap.api.user.User;
 
@@ -49,30 +49,30 @@ public class DefaultPermissionManager implements PermissionManager {
   private Permission[] GUEST_PERMISSIONS = {
     Permission.VIEW_SNIP };
 
-  private Map rolesToPermissions;
-  private Map permissionToRoles;
+  private Map<String, Permission[]> rolesToPermissions;
+  private Map<Permission, Set<String>> permissionToRoles;
 
   public DefaultPermissionManager(AuthenticationService authenticationService) {
     this.authenticationService = authenticationService;
 
-    rolesToPermissions = new HashMap();
+    rolesToPermissions = new HashMap<>();
     rolesToPermissions.put("Editor", EDITOR_PERMISSIONS);
     rolesToPermissions.put("User", USER_PERMISSIONS);
     rolesToPermissions.put("Owner", OWNER_PERMISSIONS);
     rolesToPermissions.put("Guest", GUEST_PERMISSIONS);
 
-    permissionToRoles = new HashMap();
-    Iterator iterator = rolesToPermissions.keySet().iterator();
+    permissionToRoles = new HashMap<>();
+    Iterator<String> iterator = rolesToPermissions.keySet().iterator();
     while (iterator.hasNext()) {
-      String role = (String) iterator.next();
+      String role = iterator.next();
       Permission[] rolePermissions = (Permission[]) rolesToPermissions.get(role);
       for (int i = 0; i < rolePermissions.length; i++) {
         Permission permission = rolePermissions[i];
-        Set permissions;
+        Set<String> permissions;
         if (permissionToRoles.containsKey(permission)) {
-          permissions = (Set) permissionToRoles.get(permission);
+          permissions = permissionToRoles.get(permission);
         } else {
-          permissions = new HashSet();
+          permissions = new HashSet<>();
           permissionToRoles.put(permission, permissions);
         }
         permissions.add(role);
@@ -86,16 +86,15 @@ public class DefaultPermissionManager implements PermissionManager {
     // for all roles of the user
     //    check for all permission of the roles
     //       if permission is in
-    Set roles = getRoles(user, snip).getRoleSet();
+    Set<String> roles = getRoles(user, snip).getRoleSet();
     if (! permissionToRoles.containsKey(permission)) {
       return false;
     } else {
       //System.err.println("Permission found.");
-      Set rolesWithPermission = (Set) permissionToRoles.get(permission);
+      Set<String> rolesWithPermission = permissionToRoles.get(permission);
       //System.err.println("Roles="+roles);
       //System.err.println("rolesWithP="+rolesWithPermission);
-      rolesWithPermission.retainAll(roles);
-      return ! rolesWithPermission.isEmpty();
+      return !Collections.disjoint(rolesWithPermission, roles);
     }
   }
 

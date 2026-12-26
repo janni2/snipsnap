@@ -24,9 +24,9 @@ public class AclParser {
       if ("}".equals(t)) {
         state = PRINCIPAL;
         AclEntry entry = new AclEntry(principal);
-        Iterator iterator = permissions.iterator();
+        Iterator<Permission> iterator = permissions.iterator();
         while (iterator.hasNext()) {
-          Permission permission = (Permission)iterator.next();
+          Permission permission = iterator.next();
           entry.addPermission(permission);
         }
         if (negative) {
@@ -34,7 +34,7 @@ public class AclParser {
           negative = false;
         }
         acl.addEntry(owner, entry);
-        permissions = new ArrayList();
+        permissions = new ArrayList<>();
         principal = null;
         continue;
       }

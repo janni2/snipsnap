@@ -36,7 +36,6 @@ import java.net.InetAddress;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.UnknownHostException;
-import java.util.Iterator;
 import java.util.Locale;
 import java.util.Properties;
 
@@ -199,9 +198,7 @@ public class ConfigurationMap {
 
   private boolean convertOldProperties() {
     boolean hasChanged = false;
-    Iterator propIt = transposeMap.keySet().iterator();
-    while (propIt.hasNext()) {
-      String oldProperty = (String) propIt.next();
+    for (String oldProperty : transposeMap.stringPropertyNames()) {
       String newProperty = transposeMap.getProperty(oldProperty);
       String value = properties.getProperty(oldProperty);
       if (value != null) {
@@ -430,10 +427,8 @@ public class ConfigurationMap {
 
   public String toString() {
     StringBuffer result = new StringBuffer();
-    Iterator it = properties.keySet().iterator();
     result.append("{");
-    while (it.hasNext()) {
-      String key = (String) it.next();
+    for (Object key : properties.keySet()) {
       result.append(key).append("=" + properties.get(key)).append(",");
     }
     result.append("}");

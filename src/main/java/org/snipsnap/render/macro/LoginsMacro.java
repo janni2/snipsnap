@@ -24,6 +24,7 @@
  */
 package org.snipsnap.render.macro;
 
+import org.snipsnap.api.user.User;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
@@ -62,7 +63,7 @@ public class LoginsMacro extends ListOutputMacro {
       type = params.get("0");
     }
     if (params.getLength() <= 1) {
-      List users = Application.getCurrentUsers();
+      List<User> users = Application.getCurrentUsers();
       users.addAll(Application.getCurrentNonUsers());
 
       output(writer, params.getSnipRenderContext().getSnip(),

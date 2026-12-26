@@ -28,29 +28,16 @@ import org.apache.xmlrpc.XmlRpcServer;
 import org.apache.xmlrpc.XmlRpc;
 import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.config.Globals;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.util.Base64;
 import org.snipsnap.xmlrpc.XmlRpcHandler;
-import org.xml.sax.SAXException;
-import org.dom4j.io.SAXReader;
-import org.dom4j.Document;
-import org.dom4j.DocumentException;
 
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import javax.xml.parsers.SAXParserFactory;
-import javax.xml.parsers.ParserConfigurationException;
-import javax.xml.parsers.FactoryConfigurationError;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.InputStream;
-import java.io.BufferedInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.OutputStreamWriter;
-import java.io.ByteArrayInputStream;
 import java.util.Iterator;
 import java.util.Collection;
 
@@ -70,11 +57,11 @@ public class XmlRpcServlet extends HttpServlet {
   }
 
   private void initialize() {
-    Collection components = org.snipsnap.api.container.Components.findComponents(XmlRpcHandler.class);
+    Collection<XmlRpcHandler> components = org.snipsnap.api.container.Components.findComponents(XmlRpcHandler.class);
 
-    Iterator iterator = components.iterator();
+    Iterator<XmlRpcHandler> iterator = components.iterator();
     while (iterator.hasNext()) {
-        XmlRpcHandler handler = (XmlRpcHandler) iterator.next();
+        XmlRpcHandler handler = iterator.next();
         xmlrpc.addHandler(handler.getName(), handler);
     }
     initalized = true;

@@ -48,9 +48,9 @@ import java.util.Set;
  */
 public class Comments {
   private Snip snip;
-  private List comments;
+  private List<Snip> comments;
   private org.snipsnap.api.snip.SnipSpace space;
-  private Set users;
+  private Set<String> users;
 
   public Comments(Snip snip) {
     this.snip = snip;
@@ -67,10 +67,10 @@ public class Comments {
     }
 
     if (null == users) {
-      users = new HashSet();
-      Iterator iterator = comments.iterator();
+      users = new HashSet<>();
+      Iterator<Snip> iterator = comments.iterator();
       while (iterator.hasNext()) {
-        Snip snip = (Snip) iterator.next();
+        Snip snip = iterator.next();
         users.add(snip.getCUser());
       }
     }
@@ -81,7 +81,7 @@ public class Comments {
    *
    * @return List of comments (snips)
    */
-  public List getComments() {
+  public List<Snip> getComments() {
     init();
     return comments;
   }
@@ -150,9 +150,9 @@ public class Comments {
   public String getUserString() {
     init();
     StringBuffer buffer = new StringBuffer();
-    Iterator userIterator = users.iterator();
+    Iterator<String> userIterator = users.iterator();
     while (userIterator.hasNext()) {
-      String s = (String) userIterator.next();
+      String s = userIterator.next();
       SnipLink.appendLink(buffer, s);
       if (userIterator.hasNext()) {
         buffer.append(", ");

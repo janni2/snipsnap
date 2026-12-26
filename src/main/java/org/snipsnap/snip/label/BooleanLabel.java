@@ -105,7 +105,7 @@ public class BooleanLabel implements org.snipsnap.api.label.Label {
     }
   }
 
-  public void handleInput(Map input) {
+  public void handleInput(Map<String, String> input) {
     if (input.containsKey("label.boolean")) {
       this.value = checkValue((String) input.get("label.boolean"));
     }

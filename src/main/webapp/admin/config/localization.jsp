@@ -15,8 +15,8 @@
 
 <%
   Locale[] locales;
-  Map countries = new TreeMap();
-  Map languages = new TreeMap();
+  Map<String, Locale> countries = new TreeMap<>();
+  Map<String, Locale> languages = new TreeMap<>();
   locales = Locale.getAvailableLocales();
   for (int count = 0; count < locales.length; count++) {
     if(!"".equals(locales[count].getDisplayCountry())) {
@@ -57,7 +57,7 @@
       <fmt:message key="config.app.timezone"/><br/>
       <select size="1" name="app.timezone">
         <%
-          Map timezones = new TreeMap();
+          Map<String, TimeZone> timezones = new TreeMap<>();
           for(int count = 0; count <= 12; count++) {
             String tzString = "GMT+"+count;
             TimeZone tz = TimeZone.getTimeZone(tzString);

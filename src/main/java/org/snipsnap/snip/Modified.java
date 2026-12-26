@@ -99,7 +99,7 @@ public class Modified {
     MessageFormat mf = new MessageFormat(ResourceManager.getString("i18n.messages", "modified.info"),
                                          ResourceManager.getLocale("i18n.messages"));
 
-    UserManager um = (UserManager) Components.getComponent(UserManager.class);
+    UserManager um = Components.getComponent(UserManager.class);
     return mf.format(new Object[]{
       um.exists(cUser) ? SnipLink.createLink(cUser) : cUser,
       um.exists(mUser) ? org.snipsnap.api.snip.SnipLink.createLink(mUser) : mUser,
@@ -114,7 +114,7 @@ public class Modified {
   public String getShort() {
     MessageFormat mf = new MessageFormat(ResourceManager.getString("i18n.messages", "modified.info.short"),
                                          ResourceManager.getLocale("i18n.messages"));
-    UserManager um = (UserManager) Components.getComponent(UserManager.class);
+    UserManager um = Components.getComponent(UserManager.class);
     return mf.format(new Object[] {
       um.exists(cUser) ? SnipLink.createLink(cUser) : cUser,
       getNiceTime(mTime)

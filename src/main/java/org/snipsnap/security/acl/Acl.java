@@ -7,7 +7,7 @@ import java.util.Set;
 
 public class Acl {
   private String name;
-  private List entries = new ArrayList();
+  private List<AclEntry> entries = new ArrayList<>();
   private Principal owner;
 
   public Acl(Principal owner, String name) {
@@ -40,16 +40,16 @@ public class Acl {
     return this.entries.remove(aclEntry);
   }
 
-  public List entries() {
+  public List<AclEntry> entries() {
     return this.entries;
   }
 
-  public boolean checkPermission(Set principals, Permission permission) {
+  public boolean checkPermission(Set<Principal> principals, Permission permission) {
     // a denial always wins
     boolean hasPermission = false;
-    Iterator iterator = principals.iterator();
+    Iterator<Principal> iterator = principals.iterator();
     while (iterator.hasNext()) {
-      int value = checkPermission((Principal) iterator.next(), permission);
+      int value = checkPermission(iterator.next(), permission);
       if (value == -1) {
         return false;
       }
@@ -61,9 +61,9 @@ public class Acl {
   public int checkPermission(Principal principal, Permission checkPermission) {
     boolean hasPermission = false;
     boolean hasNotPermission = false;
-    Iterator iterator = this.entries.iterator();
+    Iterator<AclEntry> iterator = this.entries.iterator();
     while (iterator.hasNext()) {
-      AclEntry entry = (AclEntry)iterator.next();
+      AclEntry entry = iterator.next();
       if (!entry.getPrincipal().equals(principal) || !entry.checkPermission(checkPermission)) continue;
       if (entry.isNegative()) {
         hasNotPermission = true;

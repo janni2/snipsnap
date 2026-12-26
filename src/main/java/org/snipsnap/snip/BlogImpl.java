@@ -136,18 +136,18 @@ public class BlogImpl implements Blog {
     return max;
   }
 
-  public List getFlatPosts() {
+  public List<Snip> getFlatPosts() {
     return Rssify.rssify(getPosts(10));
   }
 
-  public List getPosts(int count) {
+  public List<Snip> getPosts(int count) {
     Calendar endC = new GregorianCalendar();
     endC.setTime(new java.util.Date());
     endC.add(Calendar.DAY_OF_MONTH, 1);
     Calendar startC = new GregorianCalendar();
     startC.setTimeInMillis(blog.getCTime().getTime());
 
-    List posts = space.getByDate(blog.getName(), Month.toKey(startC), Month.toKey(endC));
+    List<Snip> posts = space.getByDate(blog.getName(), Month.toKey(startC), Month.toKey(endC));
     return posts.subList(0, Math.min(posts.size(), count));
   }
 

@@ -29,15 +29,10 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 
-import org.snipsnap.api.app.Application;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
-import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.snip.label.BaseLabel;
 import org.snipsnap.api.label.Label;
-import org.snipsnap.api.label.Labels;
 import org.snipsnap.user.AuthenticationService;
 
 /**
@@ -74,25 +69,23 @@ public class TaxonomyLabel extends BaseLabel {
    */
   public String getInputProxy() {
     StringBuffer buffer = new StringBuffer();
-    org.snipsnap.api.snip.SnipSpace snipspace = (SnipSpace) org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
-    List snipList = snipspace.getAll();
+    org.snipsnap.api.snip.SnipSpace snipspace = org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+    List<Snip> snipList = snipspace.getAll();
 
     buffer.append("Taxonomy: ");
 
 // Should be refactored to a TaxonomyBase Label (see Category Label)
-    Iterator iterator = snipList.iterator();
+    Iterator<org.snipsnap.api.snip.Snip> iterator = snipList.iterator();
     buffer.append("<select name=\"label.value\" size=\"1\">");
     while (iterator.hasNext()) {
-      Snip snip = (org.snipsnap.api.snip.Snip) iterator.next();
+      Snip snip = iterator.next();
       org.snipsnap.api.label.Labels labels = snip.getLabels();
       boolean noLabelsAll = labels.getAll().isEmpty();
       if (!noLabelsAll) {
-        Collection LabelsCat;
+        Collection<Label> LabelsCat;
         LabelsCat = labels.getLabels("TypeLabel");
         if (!LabelsCat.isEmpty()) {
-          Iterator iter = LabelsCat.iterator();
-          while (iter.hasNext()) {
-            org.snipsnap.api.label.Label label = (org.snipsnap.api.label.Label) iter.next();
+          for (org.snipsnap.api.label.Label label : LabelsCat) {
             if (label.getValue().equals("Category")) {
               String category = snip.getName();
               buffer.append("<option>");
@@ -119,7 +112,7 @@ public class TaxonomyLabel extends BaseLabel {
   }
 
   private StringBuffer getSnipLink(StringBuffer buffer, String name) {
-    AuthenticationService service = (AuthenticationService) org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
+    AuthenticationService service = org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
 
     if (org.snipsnap.api.snip.SnipSpaceFactory.getInstance().exists(name)) {
       org.snipsnap.api.snip.SnipLink.appendLink(buffer, name, name);

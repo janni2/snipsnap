@@ -53,7 +53,7 @@ import java.util.Map;
  */
 public class InitializeDatabase {
 
-  private static ThreadLocal output = new ThreadLocal();
+  private static ThreadLocal<Writer> output = new ThreadLocal<>();
 
   private static void message(String message) {
     if (null != output.get()) {
@@ -69,8 +69,8 @@ public class InitializeDatabase {
     Application app = Application.get();
     app.setConfiguration(config);
 
-    ApplicationManager appManager = (ApplicationManager) Components.getComponent(ApplicationManager.class);
-    Collection prefixes = appManager.getPrefixes();
+    ApplicationManager appManager = Components.getComponent(ApplicationManager.class);
+    Collection<String> prefixes = appManager.getPrefixes();
 
     if (prefixes != null && prefixes.contains(config.getPrefix())) {
       throw new Exception("the prefix " + config.getPrefix() + " already exists");
@@ -87,7 +87,7 @@ public class InitializeDatabase {
       // (new File(config.getIndexPath())).mkdirs();
 
       // get an instance of the snip space
-      SnipSpace space = (org.snipsnap.api.snip.SnipSpace) Components.getComponent(SnipSpace.class);
+      SnipSpace space = Components.getComponent(SnipSpace.class);
 
       createAdministrator(config);
 
@@ -112,7 +112,7 @@ public class InitializeDatabase {
       createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_ROBOTS_TXT, "/defaults/robots.txt", space);
       createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_WIKI, "/defaults/intermap.txt", space);
 
-      Map themeFiles = ThemeHelper.getThemeDocuments(config, ThemeHelper.FILES);
+      Map<String, Object> themeFiles = ThemeHelper.getThemeDocuments(config, ThemeHelper.FILES);
       XMLSnipImport.load(new FileInputStream((File) themeFiles.get(config.getTheme())),
                          XMLSnipImport.OVERWRITE | XMLSnipImport.IMPORT_SNIPS);
 

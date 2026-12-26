@@ -77,8 +77,8 @@ public class RdfWriter {
 
     xml.writeStartElement("s", "snipLinks", SNIP);
     startBag();
-    for (Iterator links = snip.getSnipLinks().iterator(); links.hasNext();) {
-      reference("rdf", "li", RDF, uri(SnipLink.encode((String) links.next())));
+    for (Iterator<String> links = snip.getSnipLinks().iterator(); links.hasNext();) {
+      reference("rdf", "li", RDF, uri(SnipLink.encode(links.next())));
     }
     endBag();
 
@@ -122,7 +122,7 @@ public class RdfWriter {
     xml.writeEndElement();
   }
 
-  private void writeLabels(Collection labels) throws XMLStreamException {
+  private void writeLabels(Collection<Label> labels) throws XMLStreamException {
     xml.writeStartElement("l", "snipLabels", LABEL);
     startBag();
     for (Object o : labels) {

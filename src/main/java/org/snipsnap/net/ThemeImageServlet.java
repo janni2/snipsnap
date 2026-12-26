@@ -24,10 +24,6 @@
  */
 package org.snipsnap.net;
 
-import org.snipsnap.api.app.Application;
-import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
-import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 
 import jakarta.servlet.RequestDispatcher;
@@ -51,7 +47,7 @@ public class ThemeImageServlet extends HttpServlet {
 
     if (fileName != null && fileName.length() > 1) {
       org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
-      org.snipsnap.api.snip.SnipSpace space = (SnipSpace)org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
+      org.snipsnap.api.snip.SnipSpace space = org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
       org.snipsnap.api.snip.Snip themeSnip = space.load("SnipSnap/themes/"+config.getTheme());
 
       if(themeSnip != null) {

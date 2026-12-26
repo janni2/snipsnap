@@ -154,21 +154,21 @@ public class XMLSnipRepair {
   }
 
   private static Document repair(Document document, File webAppRoot) {
-    Map userData = new TreeMap();
-    Map snipData = new TreeMap();
-    Map unknown = new TreeMap();
+    Map<String, Element> userData = new TreeMap<>();
+    Map<String, Element> snipData = new TreeMap<>();
+    Map<Element, Element> unknown = new TreeMap<>();
 
     Element rootEl = document.getRootElement();
-    Iterator elementIt = rootEl.elementIterator();
+    Iterator<Element> elementIt = rootEl.elementIterator();
 
     System.err.println("STEP 2.1: checking for duplicates ...");
     long identDup = 0;
     long oldDup = 0;
     long newDup = 0;
     while (elementIt.hasNext()) {
-      Element element = (Element) elementIt.next();
+      Element element = elementIt.next();
       Element idElement = null;
-      Map data = null;
+      Map<String, Element> data = null;
       if ("user".equals(element.getName())) {
         idElement = element.element("login");
         data = userData;
@@ -238,9 +238,7 @@ public class XMLSnipRepair {
     rootEl = outputDocument.getRootElement();
 
     System.err.println("STEP 2.2: finishing user data (" + userData.size() + ")...");
-    Iterator userIt = userData.values().iterator();
-    while (userIt.hasNext()) {
-      Element userEl = (Element) userIt.next();
+    for (Element userEl : userData.values()) {
       rootEl.add(userEl.detach());
     }
 
@@ -251,9 +249,7 @@ public class XMLSnipRepair {
     } else {
       System.out.println();
     }
-    Iterator snipIt = snipData.values().iterator();
-    while (snipIt.hasNext()) {
-      Element snipEl = (Element) snipIt.next();
+    for (Element snipEl : snipData.values()) {
       if (webAppRoot != null) {
         attCount += storeAttachments(snipEl, new File(webAppRoot, "/WEB-INF/files"));
         attCount += storeOldImages(snipEl, new File(webAppRoot, "/images"));
@@ -279,10 +275,10 @@ public class XMLSnipRepair {
       snipEl.add(attachmentsEl);
     }
 
-    Set attList = new HashSet();
-    Iterator attIt = attachmentsEl.elementIterator("attachment");
+    Set<String> attList = new HashSet<>();
+    Iterator<Element> attIt = attachmentsEl.elementIterator("attachment");
     while (attIt.hasNext()) {
-      Element attEl = (Element) attIt.next();
+      Element attEl = attIt.next();
       if(attEl != null && attEl.element("name") != null) {
         attList.add(attEl.element("name").getText());
       }
@@ -325,9 +321,7 @@ public class XMLSnipRepair {
     }
 
     int attCount = 0;
-    Iterator attIt = attachmentsEl.elements("attachment").iterator();
-    while (attIt.hasNext()) {
-      Element att = (Element) attIt.next();
+    for (Element att : attachmentsEl.elements("attachment")) {
       File file = new File(attRoot, att.elementText("location"));
       String snipName = snipEl.element("name").getText();
       if (att.element("data") == null) {

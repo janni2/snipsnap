@@ -27,11 +27,9 @@ package org.snipsnap.snip.storage;
 
 import org.radeox.util.logging.Logger;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.versioning.VersionInfo;
 
 import java.io.*;
 import java.util.*;
-import java.sql.Timestamp;
 
 /**
  * SnipStorage backend that uses files for persisting data. This storage
@@ -55,7 +53,7 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
    * @return
    * @throws IOException
    */
-  protected abstract Map loadMetadata(InputStream in) throws IOException;
+  protected abstract Map<String, Object> loadMetadata(InputStream in) throws IOException;
 
   /**
    * Load the content of a snip from an InputStream
@@ -176,7 +174,7 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
    * @param versionDir
    * @return
    */
-  protected Map loadVersion(Snip snip, File versionDir, int version) throws IOException {
+  protected Map<String, Object> loadVersion(Snip snip, File versionDir, int version) throws IOException {
     if (!versionDir.exists()) {
        return null;
      }
@@ -193,7 +191,7 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
 
     FileInputStream metaIn = null;
     FileInputStream contentIn = null;
-    Map map = null;
+    Map<String, Object> map = null;
     try {
       metaIn = new FileInputStream(metadataFile);
       contentIn = new FileInputStream(contentFile);
@@ -295,7 +293,7 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
    * @return
    * @throws IOException
    */
-  protected synchronized Map createSnipFromFile(File snipDir) throws IOException {
+  protected synchronized Map<String, Object> createSnipFromFile(File snipDir) throws IOException {
     File metadataFile = new File(snipDir, getMetadataFileName());
     if (!metadataFile.exists()) {
       return null;
@@ -308,7 +306,7 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
 
     FileInputStream metaIn = null;
     FileInputStream contentIn = null;
-    Map map = null;
+    Map<String, Object> map = null;
     try {
       metaIn = new FileInputStream(metadataFile);
       contentIn = new FileInputStream(contentFile);
@@ -328,8 +326,8 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
    * @return
    * @throws IOException
    */
-  private Map createSnipFromFile(InputStream metadataIn, InputStream contentIn) throws IOException {
-    Map metadata = loadMetadata(metadataIn);
+  private Map<String, Object> createSnipFromFile(InputStream metadataIn, InputStream contentIn) throws IOException {
+    Map<String, Object> metadata = loadMetadata(metadataIn);
     metadata.put(SnipSerializer.SNIP_CONTENT, loadContent(contentIn));
     return metadata;
   }

@@ -38,7 +38,7 @@ public class SetupExpert implements SetupHandler {
     return "expert";
   }
 
-  public Map setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map errors) {
+  public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
     config.setAuth(request.getParameter(Configuration.APP_AUTH));
     String startSnip = request.getParameter(Configuration.APP_START_SNIP);
     config.setStartSnip(null == startSnip || "".equals(startSnip) ? "start" : startSnip);

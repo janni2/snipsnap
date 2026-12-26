@@ -29,11 +29,8 @@ import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.storage.SnipStorage;
 import org.snipsnap.snip.SnipPostNameComparator;
 import org.snipsnap.snip.storage.query.QueryKit;
-import org.snipsnap.snip.storage.query.SnipComparator;
-import org.snipsnap.snip.storage.query.SnipQuery;
 
 import java.sql.Timestamp;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Arrays;
@@ -49,53 +46,15 @@ import java.util.ArrayList;
  */
 
 public class QuerySnipStorage implements SnipStorage {
-  // Count comparators, make the comparator by default
-  // with most usages. Make this dynamic
-  private static Comparator nameComparator = new SnipComparator() {
-    public int compare(org.snipsnap.api.snip.Snip s1, Snip s2) {
-      return s1.getName().compareTo(s2.getName());
-    }
-  };
+  static final Comparator<Snip> nameWithoutPathComparator =
+    Comparator.comparing(snip -> snip.getName().substring(snip.getName().lastIndexOf('/') + 1));
 
-  private static Comparator snipPostNameComparator = new SnipPostNameComparator();
-
-  static final Comparator nameWithoutPathComparator = new SnipComparator() {
-    public int compare(Snip s1, org.snipsnap.api.snip.Snip s2) {
-      return getName(s1).compareTo(getName(s2));
-    }
-
-    public String getName(Snip snip) {
-      String name = snip.getName();
-      int index = name.lastIndexOf("/");
-      if (-1 != index) {
-        return name.substring(index + 1);
-      } else {
-        return name;
-      }
-    }
-  };
-
-  private static Comparator nameComparatorDesc = new SnipComparator() {
-    public int compare(Snip s1, org.snipsnap.api.snip.Snip s2) {
-      return s2.getName().compareTo(s1.getName());
-    }
-  };
-  private static Comparator mTimeComparatorDesc = new SnipComparator() {
-    public int compare(Snip s1, org.snipsnap.api.snip.Snip s2) {
-      return s2.getMTime().compareTo(s1.getMTime());
-    }
-  };
-  private static Comparator cTimeComparator = new SnipComparator() {
-    public int compare(Snip s1, Snip s2) {
-      return s1.getCTime().compareTo(s2.getCTime());
-    }
-  };
-  private static Comparator hotnessComparator = new SnipComparator() {
-    public int compare(Snip s1, Snip s2) {
-      return s1.getAccess().getViewCount()
-          < s2.getAccess().getViewCount() ? 1 : -1;
-    }
-  };
+  private static final Comparator<Snip> snipPostNameComparator = new SnipPostNameComparator();
+  private static final Comparator<Snip> nameComparatorDesc = Comparator.comparing(Snip::getName).reversed();
+  private static final Comparator<Snip> mTimeComparatorDesc = Comparator.comparing(Snip::getMTime).reversed();
+  private static final Comparator<Snip> cTimeComparator = Comparator.comparing(Snip::getCTime);
+  private static final Comparator<Snip> hotnessComparator =
+    Comparator.comparingInt((Snip snip) -> snip.getAccess().getViewCount()).reversed();
 
   //@TODO replace with dynamic proxy.
   private SnipStorage storage;
@@ -121,7 +80,7 @@ public class QuerySnipStorage implements SnipStorage {
     storage.storageStore(snip);
   }
 
-  public void storageStore(List snips) {
+  public void storageStore(List<Snip> snips) {
     storage.storageStore(snips);
   }
 
@@ -138,107 +97,72 @@ public class QuerySnipStorage implements SnipStorage {
     return storage.storageAll().size();
   }
 
-  public List storageAll() {
+  public List<Snip> storageAll() {
     return storage.storageAll();
   }
 
-  public List storageAll(String applicationOid) {
+  public List<Snip> storageAll(String applicationOid) {
     return storage.storageAll(applicationOid);
   }
 
 
-  public List storageByHotness(int size) {
+  public List<Snip> storageByHotness(int size) {
     return QueryKit.querySorted(storage.storageAll(), hotnessComparator, size);
   }
 
-  public List storageByUser(final String login) {
-    return QueryKit.querySorted(storage.storageAll(), new SnipQuery() {
-      public boolean fit(Snip snip) {
-        return (login.equals(snip.getCUser()));
-      }
-    }, nameWithoutPathComparator);
+  public List<Snip> storageByUser(final String login) {
+    return QueryKit.querySorted(storage.storageAll(), snip -> login.equals(snip.getCUser()), nameWithoutPathComparator);
   }
 
-  public List storageByDateSince(final Timestamp date) {
-    return QueryKit.query(storage.storageAll(), new SnipQuery() {
-      public boolean fit(Snip snip) {
-        return (date.before(snip.getMTime()));
-      }
-    });
+  public List<Snip> storageByDateSince(final Timestamp date) {
+    return QueryKit.query(storage.storageAll(), snip -> date.before(snip.getMTime()));
   }
 
-  public List storageByRecent(String applicationOid, int size) {
+  public List<Snip> storageByRecent(String applicationOid, int size) {
     return QueryKit.querySorted(storage.storageAll(applicationOid),
         mTimeComparatorDesc, size);
   }
 
-  public List storageByRecent(int size) {
+  public List<Snip> storageByRecent(int size) {
     return QueryKit.querySorted(storage.storageAll(),
         mTimeComparatorDesc, size);
   }
 
-  public List storageByComments(final Snip parent) {
-    return QueryKit.querySorted(storage.storageAll(), new SnipQuery() {
-      public boolean fit(Snip snip) {
-        return (parent == snip.getCommentedSnip());
-      }
-    }, cTimeComparator);
+  public List<Snip> storageByComments(final Snip parent) {
+    return QueryKit.querySorted(storage.storageAll(), snip -> parent == snip.getCommentedSnip(), cTimeComparator);
   }
 
-  public List storageByParent(final Snip parent) {
-    return QueryKit.query(storage.storageAll(), new SnipQuery() {
-      public boolean fit(Snip snip) {
-        return (parent == snip.getParent());
-      }
-    });
+  public List<Snip> storageByParent(final Snip parent) {
+    return QueryKit.query(storage.storageAll(), snip -> parent == snip.getParent());
   }
 
-  public List storageByParentNameOrder(final Snip parent, int count) {
-//    Logger.debug("all = " + storage.storageAll());
-//    Logger.debug("childs for=" + parent);
+  public List<Snip> storageByParentNameOrder(final Snip parent, int count) {
 
-    List list = QueryKit.querySorted(storage.storageAll(), new SnipQuery() {
-      public boolean fit(Snip snip) {
-//        Logger.debug("snip.parent = "+snip.getParent());
-//        Logger.debug("snip.name = "+snip.getName());
-//         if (snip.getParent() != null) {
-//          Logger.debug("snip.parent.name = "+snip.getParent().getName());
-//        }
-//        Logger.debug("snip="+snip.getParent());
-//        Logger.debug("? "+(parent == snip.getParent()));
-        return (parent == snip.getParent());
-      }
-    }, nameComparatorDesc, count);
-//    Logger.debug("result = " + list.toString());
+    List<Snip> list = QueryKit.querySorted(storage.storageAll(), snip -> parent == snip.getParent(), nameComparatorDesc, count);
     return list;
   }
 
-  public List storageByParentModifiedOrder(Snip parent, int count) {
-    List result = storageByParent(parent);
-    Collections.sort(result, mTimeComparatorDesc);
+  public List<Snip> storageByParentModifiedOrder(Snip parent, int count) {
+    List<Snip> result = storageByParent(parent);
+    result.sort(mTimeComparatorDesc);
     return result.subList(0, Math.min(count, result.size()));
   }
 
-  public List storageByDateInName(final String nameSpace, final String start, final String end) {
+  public List<Snip> storageByDateInName(final String nameSpace, final String start, final String end) {
     final String queryStart = nameSpace + "/" + start + "/";
     final String queryEnd = nameSpace + "/" + end + "/";
-    List blogWithParent = QueryKit.querySorted(storage.storageAll(), new SnipQuery() {
-      public boolean fit(Snip snip) {
-        // Return all Snips with the parent matching like
-        // 2001-01-12 ... and parent "start"
-        String name = snip.getName();
-        Snip parent = snip.getParent();
-        boolean blogWithParent = (start.compareTo(name) <= 0 && end.compareTo(name) >= 0 &&
-            null != parent && nameSpace.equals(parent.getName()));
-        return blogWithParent;
-      }
+    List<Snip> blogWithParent = QueryKit.querySorted(storage.storageAll(), snip -> {
+      // Return all Snips with the parent matching like
+      // 2001-01-12 ... and parent "start"
+      String name = snip.getName();
+      Snip parent = snip.getParent();
+      return (start.compareTo(name) <= 0 && end.compareTo(name) >= 0 &&
+          null != parent && nameSpace.equals(parent.getName()));
     }, nameComparatorDesc);
-//    System.err.println("Parent="+blogWithParent);
 
-    List blogWithNameSpace = new ArrayList(Arrays.asList(match(queryStart, queryEnd)));
-    Collections.sort(blogWithNameSpace, snipPostNameComparator);
+    List<Snip> blogWithNameSpace = new ArrayList<>(Arrays.asList(match(queryStart, queryEnd)));
+    blogWithNameSpace.sort(snipPostNameComparator);
 
-//    System.err.println("NameSpace="+blogWithNameSpace);
 
     blogWithNameSpace.addAll(blogWithParent);
     return blogWithNameSpace;

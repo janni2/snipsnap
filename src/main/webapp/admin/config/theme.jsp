@@ -25,24 +25,16 @@
 
 <%
   org.snipsnap.api.config.Configuration conf = (Configuration) session.getAttribute("newconfig");
-  Map themes = new HashMap();
+  Map<String, String> themes = new HashMap<>();
   if (conf.isConfigured()) {
-    Map installedThemes = ThemeHelper.getInstalledThemes();
-    Iterator themeIt = installedThemes.keySet().iterator();
-    while (themeIt.hasNext()) {
-      String themeName = (String) themeIt.next();
+    Map<String, Object> installedThemes = ThemeHelper.getInstalledThemes();
+    for (String themeName : installedThemes.keySet()) {
       themes.put(themeName, ((org.snipsnap.api.snip.Snip)installedThemes.get(themeName)).getContent());
     }
   }
   request.setAttribute("themes", themes);
-  Map newThemes = ThemeHelper.getThemeDocuments(conf, ThemeHelper.CONTENT);
-  Iterator instThemeIt = themes.keySet().iterator();
-  while (instThemeIt.hasNext()) {
-    String themeName = (String) instThemeIt.next();
-    if(newThemes.containsKey(themeName)) {
-      newThemes.remove(themeName);
-    }
-  }
+  Map<String, Object> newThemes = ThemeHelper.getThemeDocuments(conf, ThemeHelper.CONTENT);
+  newThemes.keySet().removeAll(themes.keySet());
   request.setAttribute("newthemes", newThemes);
 %>
 

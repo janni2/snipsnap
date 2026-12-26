@@ -25,7 +25,10 @@
 
 package org.snipsnap.snip.storage.query;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Kit which applies Queries to Lists
@@ -33,70 +36,34 @@ import java.util.*;
  * @author stephan
  * @version $Id$
  */
-
 public class QueryKit {
-  /**
-   * Sort a list with a comparator. The result list size can be
-   * limited.
-   *
-   * @param list List to query
-   * @param c Comparator which defines the sorting order
-   * @param size How many elements should be returned
-   */
-  public static List querySorted(List list, Comparator c, int size) {
-    ArrayList result = new ArrayList(list);
-    Collections.sort(result, c);
-    return result.subList(0, Math.min(size, result.size()));
+  public static <T> List<T> querySorted(List<T> list, Comparator<? super T> c, int size) {
+    List<T> result = new ArrayList<>(list);
+    result.sort(c);
+    return first(result, size);
   }
 
-  /**
-   * Query and sort a list with a comparator and a given query.
-   *
-   * @param list List to query
-   * @param query Query which defines what elements to return
-   * @param c Comparator which defines the sorting order
-   * @param size How many elements should be returned
-   */
-  public static List querySorted(List list, Query query, Comparator c) {
-    List result = query(list, query);
-    Collections.sort(result, c);
+  public static <T> List<T> querySorted(List<T> list, Predicate<? super T> query, Comparator<? super T> c) {
+    List<T> result = query(list, query);
+    result.sort(c);
     return result;
   }
 
-  /**
-   * Query and sort a list with a comparator and a given query.
-   * The result list size can be limited.
-   *
-   * @param list List to query
-   * @param query Query which defines what elements to return
-   * @param c Comparator which defines the sorting order
-   * @param size How many elements should be returned
-   */
-  public static List querySorted(List list, Query query, Comparator c, int size) {
-    List result = query(list, query);
-    Collections.sort(result, c);
-    return result.subList(0, Math.min(size, result.size()));
+  public static <T> List<T> querySorted(List<T> list, Predicate<? super T> query, Comparator<? super T> c, int size) {
+    return first(querySorted(list, query, c), size);
   }
-  /**
-   * Query a list with  a given query.
-   *
-   * @param list List to query
-   * @param query Query which defines what elements to return
-   */
-  public static List query(List list, Query query) {
-    Iterator iterator = list.iterator();
-    List result = new ArrayList();
-    while (iterator.hasNext()) {
-      Object object = iterator.next();
-      if (query.fit(object)) {
+
+  public static <T> List<T> query(List<T> list, Predicate<? super T> query) {
+    List<T> result = new ArrayList<>();
+    for (T object : list) {
+      if (query.test(object)) {
         result.add(object);
       }
     }
     return result;
   }
 
-  public static List query(List list, Query query, int count) {
-    List result = query(list,query);
-    return result.subList(0, Math.min(count, result.size()));
+  private static <T> List<T> first(List<T> list, int size) {
+    return list.subList(0, Math.min(size, list.size()));
   }
 }

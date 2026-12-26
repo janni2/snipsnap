@@ -41,7 +41,7 @@ public class SetupMail implements SetupHandler {
     return "mail";
   }
 
-  public Map setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map errors) {
+  public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
     String mailHost = request.getParameter(Configuration.APP_MAIL_HOST);
     config.setMailHost(mailHost);
     if (null != mailHost && !"".equals(mailHost)) {

@@ -26,8 +26,7 @@
 package org.snipsnap.snip.label;
 
 import org.radeox.util.logging.Logger;
-import org.radeox.util.Service;
-import org.snipsnap.api.container.Components;
+import org.snipsnap.util.Services;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -44,22 +43,17 @@ import org.snipsnap.api.label.Label;
  * @version $Id$
  */
 public class LabelManager {
-  private Map typeMap;
+  private Map<String, Class<?>> typeMap;
   private String defaultName;
   private static LabelManager instance = null;
-  private static String labelClassName = "org.snipsnap.api.label.Label";
 
   public LabelManager() {
-    typeMap = new HashMap();
+    typeMap = new HashMap<>();
     defaultName = "DefaultLabel";
-    try {
-      Iterator labelTypes = Service.providers(Class.forName(labelClassName));
-      while (labelTypes.hasNext()) {
-        Label label = (Label) labelTypes.next();
-        addLabelType(label.getType(), label.getClass());
-      }
-    } catch (ClassNotFoundException e) {
-      System.err.println("LabelManager: base label type " + labelClassName + " not found. Label types have not been registered."+e);
+    Iterator<Label> labelTypes = Services.providers(Label.class);
+    while (labelTypes.hasNext()) {
+      Label label = labelTypes.next();
+      addLabelType(label.getType(), label.getClass());
     }
   }
 
@@ -68,14 +62,14 @@ public class LabelManager {
     // additional parameter 'overwrite' or exception or return value?
     // (decision should to be made by user)
     try {
-      Class labelClass = Class.forName(className);
+      Class<?> labelClass = Class.forName(className);
       addLabelType(name, labelClass);
     } catch (ClassNotFoundException e) {
       Logger.warn("LabelManager: label class " + className + " not found and therefore not registered.", e);
     }
   }
 
-  private void addLabelType(String name, Class labelClass) {
+  private void addLabelType(String name, Class<?> labelClass) {
     // TODO: check if labeltype with same name exists
     // additional parameter 'overwrite' or exception or return value?
     // (decision should to be made by user)
@@ -86,7 +80,7 @@ public class LabelManager {
     if (null == type) {
       return null;
     }
-    Class labelClass = (Class) typeMap.get(type);
+    Class<?> labelClass = (Class) typeMap.get(type);
     if (null == labelClass) {
       return null;
     }
@@ -104,7 +98,7 @@ public class LabelManager {
     return getLabel(defaultName);
   }
 
-  public Set getTypes() {
+  public Set<String> getTypes() {
     return typeMap.keySet();
   }
 }

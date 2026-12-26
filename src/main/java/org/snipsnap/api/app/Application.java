@@ -51,25 +51,24 @@ public class Application {
   public final static String URL = "_url";
   public final static String REMOTE_ADDRESS = "_remoteAddress";
 
-  private static ApplicationAwareMap currentUsers =
-    new ApplicationAwareMap(HashMap.class, HashMap.class);
+  private static ApplicationAwareMap<Map<HttpSession, User>> currentUsers = new ApplicationAwareMap<>(HashMap::new);
 
-  private static ThreadLocal instance = new ThreadLocal() {
-    protected synchronized Object initialValue() {
+  private static ThreadLocal<Application> instance = new ThreadLocal<>() {
+    protected synchronized Application initialValue() {
       return new Application();
     }
   };
 
   // TODO make this an application-aware map to get old functionality
-  private Map objectStore = new HashMap();
+  private Map<String, Object> objectStore = new HashMap<>();
   private org.snipsnap.api.user.User user;
   private Configuration config;
-  private List log = new ArrayList();
+  private List<String> log = new ArrayList<>();
   // TODO use private NotificationService notification;
-  private Map params;
+  private Map<String, Object> params;
 
   public static Application get() {
-    Application app = (Application) instance.get();
+    Application app = instance.get();
     if (null == app) {
       app = new Application();
       instance.set(app);
@@ -87,10 +86,10 @@ public class Application {
   }
 
   public void clearLog() {
-    log = new ArrayList();
+    log = new ArrayList<>();
   }
 
-  public List getLog() {
+  public List<String> getLog() {
     return log;
   }
 
@@ -114,11 +113,11 @@ public class Application {
     this.user = user;
   }
 
-  public Map getParameters() {
+  public Map<String, Object> getParameters() {
     return params;
   }
 
-  public void setParameters(Map parameters) {
+  public void setParameters(Map<String, Object> parameters) {
     this.params = parameters;
   }
 
@@ -140,14 +139,14 @@ public class Application {
 
   public static synchronized void addCurrentUser(org.snipsnap.api.user.User user, HttpSession session) {
 //    Logger.debug("Binding user to session: "+user+": "+session);
-    currentUsers.getMap().put(session, user);
+    currentUsers.get().put(session, user);
   }
 
-  public static List getCurrentUsers() {
-    List users = new ArrayList();
-    Iterator iterator = currentUsers.getMap().values().iterator();
+  public static List<User> getCurrentUsers() {
+    List<User> users = new ArrayList<>();
+    Iterator<org.snipsnap.api.user.User> iterator = currentUsers.get().values().iterator();
     while (iterator.hasNext()) {
-      org.snipsnap.api.user.User user = (org.snipsnap.api.user.User) iterator.next();
+      org.snipsnap.api.user.User user = iterator.next();
       if (!(user.isGuest() || user.isNonUser() || users.contains(user))) {
         users.add(user);
       }
@@ -155,11 +154,11 @@ public class Application {
     return users;
   }
 
-  public static List getCurrentNonUsers() {
-    List users = new ArrayList();
-    Iterator iterator = currentUsers.getMap().values().iterator();
+  public static List<User> getCurrentNonUsers() {
+    List<User> users = new ArrayList<>();
+    Iterator<User> iterator = currentUsers.get().values().iterator();
     while (iterator.hasNext()) {
-      org.snipsnap.api.user.User user = (User) iterator.next();
+      org.snipsnap.api.user.User user = iterator.next();
       if (user.isNonUser() && !users.contains(user) && !"IGNORE".equals(user.getEmail())) {
         users.add(user);
       }
@@ -169,9 +168,9 @@ public class Application {
 
   public static int getGuestCount() {
     int count = 0;
-    Iterator iterator = currentUsers.getMap().values().iterator();
+    Iterator<User> iterator = currentUsers.get().values().iterator();
     while (iterator.hasNext()) {
-      User user = (User) iterator.next();
+      User user = iterator.next();
       if (user.isGuest() && !user.isNonUser()) {
         count++;
       }
@@ -185,16 +184,16 @@ public class Application {
     }
 
     String appOid = (String) Application.get().getObject(Application.OID);
-    Map currentUsersMap = null;
+    Map<HttpSession, User> currentUsersMap = null;
     if (null != appOid) {
-      currentUsersMap = currentUsers.getMap(appOid);
+      currentUsersMap = currentUsers.get(appOid);
     } else {
-      currentUsersMap = currentUsers.findMap(session);
+      currentUsersMap = currentUsers.getAll().stream().filter(users -> users.containsKey(session)).findFirst().orElse(null);
     }
 
     if (null != currentUsersMap && currentUsersMap.containsKey(session)) {
       org.snipsnap.api.user.User user = (org.snipsnap.api.user.User) currentUsersMap.get(session);
-      AuthenticationService service = (AuthenticationService) Components.getComponent(AuthenticationService.class);
+      AuthenticationService service = Components.getComponent(AuthenticationService.class);
 
       if (service.isAuthenticated(user)) {
         Logger.debug("Removing authenticated user from session: " + user);

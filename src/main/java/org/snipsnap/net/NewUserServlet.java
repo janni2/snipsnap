@@ -76,7 +76,7 @@ public class NewUserServlet extends HttpServlet {
 
     HttpSession session = request.getSession();
     session.removeAttribute("errors");
-    Map errors = new HashMap();
+    Map<String, String> errors = new HashMap<>();
 
     if (!config.deny(org.snipsnap.api.config.Configuration.APP_PERM_REGISTER)) {
       String login = request.getParameter("login");
@@ -134,7 +134,7 @@ public class NewUserServlet extends HttpServlet {
         HomePage.create(login);
 
         // the session still belongs to the guest who registered
-        SessionService sessionService = (SessionService) Components.getComponent(SessionService.class);
+        SessionService sessionService = Components.getComponent(SessionService.class);
         sessionService.setUser(request, response, user);
 
         response.sendRedirect(config.getUrl("/space/" + SnipLink.encode(login)));
@@ -149,7 +149,7 @@ public class NewUserServlet extends HttpServlet {
     }
   }
 
-  private void sendError(HttpSession session, Map errors, HttpServletRequest request, HttpServletResponse response)
+  private void sendError(HttpSession session, Map<String, String> errors, HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
     session.setAttribute("errors", errors);
     RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/register.jsp");

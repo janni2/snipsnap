@@ -47,7 +47,7 @@ public class MessageSendMacro extends SnipMacro {
 
   public void execute(Writer writer, SnipMacroParameter params) {
     Snip snip = params.getSnipRenderContext().getSnip();
-    MessageService service = (MessageService) Components.getComponent(MessageService.class);
+    MessageService service = Components.getComponent(MessageService.class);
     service.send(new Message("SNIP_VIEWED", snip));
   }
 }

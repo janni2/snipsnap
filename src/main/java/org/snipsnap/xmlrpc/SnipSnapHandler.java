@@ -43,7 +43,6 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
-import java.io.File;
 import java.util.Arrays;
 import java.util.Hashtable;
 import java.util.Iterator;
@@ -65,12 +64,12 @@ import org.snipsnap.api.container.Components;
  */
 
 public class SnipSnapHandler extends AuthXmlRpcHandler implements XmlRpcHandler {
-  private final static List FREE_METHODS = Arrays.asList(new String[]{
+  private final static List<String> FREE_METHODS = Arrays.asList(new String[]{
     "getVersion",
     "authenticateUser"
   });
 
-  private final static List PREFIX_METHODS = Arrays.asList(new String[]{
+  private final static List<String> PREFIX_METHODS = Arrays.asList(new String[]{
     "getSnip",
     "createSnip",
     "removeSnip",
@@ -112,6 +111,7 @@ public class SnipSnapHandler extends AuthXmlRpcHandler implements XmlRpcHandler 
     return false;
   }
 
+  @SuppressWarnings("rawtypes")
   public Object execute(String method, Vector vector, String user, String password) throws Exception {
     if(method.startsWith(API_PREFIX)) {
         method = method.substring(API_PREFIX.length()+1);
@@ -237,18 +237,16 @@ public class SnipSnapHandler extends AuthXmlRpcHandler implements XmlRpcHandler 
     return true;
   }
 
-  public String install(String prefix, Hashtable appConfig) throws Exception {
+  public String install(String prefix, Hashtable<String, Object> appConfig) throws Exception {
     ConfigurationManager configManager = ConfigurationManager.getInstance();
-    ApplicationManager appManager = (ApplicationManager) Components.getComponent(ApplicationManager.class);
+    ApplicationManager appManager = Components.getComponent(ApplicationManager.class);
     String appOid = appManager.getApplication(prefix);
     Configuration config = configManager.getConfiguration(appOid);
 
     // only set new values if config does not exits
     if (null == config) {
       config = ConfigurationProxy.newInstance();
-      Iterator optionIt = appConfig.keySet().iterator();
-      while (optionIt.hasNext()) {
-        String option = (String) optionIt.next();
+      for (String option : appConfig.keySet()) {
         String value = (String)appConfig.get(option);
         config.set(option, value);
       }
@@ -272,7 +270,7 @@ public class SnipSnapHandler extends AuthXmlRpcHandler implements XmlRpcHandler 
    * @param passwd admin password
    */
   public String install(String prefix, String adminLogin, String passwd) throws Exception {
-    Hashtable appConfig = new Hashtable();
+    Hashtable<String, Object> appConfig = new Hashtable<>();
     appConfig.put(Configuration.APP_ADMIN_LOGIN, adminLogin);
     appConfig.put(Configuration.APP_ADMIN_PASSWORD, passwd);
     return install(prefix, appConfig);
@@ -286,7 +284,7 @@ public class SnipSnapHandler extends AuthXmlRpcHandler implements XmlRpcHandler 
    * @param adminLogin admin login name
    * @param passwd admin password
    */
-  public String install(String prefix, String adminLogin, String passwd, Hashtable appConfig) throws Exception{
+  public String install(String prefix, String adminLogin, String passwd, Hashtable<String, Object> appConfig) throws Exception{
     appConfig.put(Configuration.APP_ADMIN_LOGIN, adminLogin);
     appConfig.put(Configuration.APP_ADMIN_PASSWORD, passwd);
     return install(prefix, appConfig);
@@ -294,10 +292,10 @@ public class SnipSnapHandler extends AuthXmlRpcHandler implements XmlRpcHandler 
 
 //  public int removeBacklink(String regexp) {
 //    Configuration config = Application.get().getConfiguration();
-//    SnipSpace space = (SnipSpace) Components.getComponent(SnipSpace.class);
-//    Iterator allSnipIt = space.getAll().iterator();
+//    SnipSpace space = Components.getComponent(SnipSpace.class);
+//    Iterator<Snip> allSnipIt = space.getAll().iterator();
 //    while(allSnipIt.hasNext()) {
-//      Snip snip = (Snip)allSnipIt.next();
+//      Snip snip = allSnipIt.next();
 //      Links links = snip.getBackLinks();
 //      links.iterator();
 //    }

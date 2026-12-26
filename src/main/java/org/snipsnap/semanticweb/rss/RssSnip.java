@@ -27,7 +27,6 @@ package org.snipsnap.semanticweb.rss;
 
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.RenderContext;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.render.context.SnipRenderContext;
 import org.snipsnap.snip.*;
@@ -35,7 +34,6 @@ import org.snipsnap.api.snip.Snip;
 import org.snipsnap.snip.attachment.Attachments;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.user.Permissions;
-import org.snipsnap.api.user.User;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
@@ -290,7 +288,7 @@ public class RssSnip implements org.snipsnap.api.snip.Snip {
     return;
   }
 
-  public List getChildren() {
+  public List<Snip> getChildren() {
     return snip.getChildren();
   }
 
@@ -310,11 +308,11 @@ public class RssSnip implements org.snipsnap.api.snip.Snip {
     return snip.getComments();
   }
 
-  public List getChildrenDateOrder() {
+  public List<Snip> getChildrenDateOrder() {
     return snip.getChildrenDateOrder();
   }
 
-  public List getChildrenModifiedOrder() {
+  public List<Snip> getChildrenModifiedOrder() {
     return snip.getChildrenModifiedOrder();
   }
 

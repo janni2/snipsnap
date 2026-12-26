@@ -36,7 +36,7 @@ public class SetupAdministrator implements SetupHandler {
     return "administrator";
   }
 
-  public Map setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map errors) {
+  public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
     String login = request.getParameter(Configuration.APP_ADMIN_LOGIN);
     config.setAdminLogin(login);
     if (null == login || "".equals(login)) {

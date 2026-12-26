@@ -33,7 +33,6 @@ import org.dom4j.io.OutputFormat;
 import org.dom4j.io.SAXReader;
 import org.dom4j.io.XMLWriter;
 import org.radeox.util.logging.Logger;
-import org.snipsnap.api.snip.Snip;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -64,7 +63,7 @@ public class XMLFileSnipStorage extends OneFileSnipStorage {
   public XMLFileSnipStorage() {
   }
 
-  protected Map loadSnip(InputStream in) throws IOException {
+  protected Map<String, Object> loadSnip(InputStream in) throws IOException {
     SAXReader saxReader = SafeXml.createReader();
 
     try {

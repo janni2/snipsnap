@@ -37,7 +37,7 @@ import java.util.List;
  * @version $Id$
  */
 public class Queue {
-  private LinkedList queue;
+  private LinkedList<Snip> queue;
   private int size;
 
   public Queue() {
@@ -46,10 +46,10 @@ public class Queue {
 
   public Queue(int size) {
     this.size = size;
-    queue = new LinkedList();
+    queue = new LinkedList<>();
   }
 
-  public void fill(List list) {
+  public void fill(List<Snip> list) {
     queue.clear();
     queue.addAll(list);
   }
@@ -57,9 +57,9 @@ public class Queue {
   public org.snipsnap.api.snip.Snip add(Snip snip) {
     Logger.debug("Adding snip="+snip);
     Logger.debug("Class="+snip.getClass());
-    Iterator iterator = queue.iterator();
+    Iterator<org.snipsnap.api.snip.Snip> iterator = queue.iterator();
     while (iterator.hasNext()) {
-      org.snipsnap.api.snip.Snip snip1 = (org.snipsnap.api.snip.Snip) iterator.next();
+      org.snipsnap.api.snip.Snip snip1 = iterator.next();
     }
     // Queue already contains object, so remove it
     if (queue.contains(snip)) {
@@ -79,13 +79,13 @@ public class Queue {
     queue.remove(snip);
   }
 
-  public List get() {
-    return (List) queue;
+  public List<Snip> get() {
+    return queue;
   }
 
-  public List get(int count) {
+  public List<Snip> get(int count) {
     count = Math.min(count, queue.size());
-    return (List) queue.subList(0, count);
+    return queue.subList(0, count);
   }
 
 }

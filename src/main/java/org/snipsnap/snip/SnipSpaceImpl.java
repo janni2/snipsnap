@@ -25,6 +25,7 @@
 
 package org.snipsnap.snip;
 
+import java.util.Properties;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.app.ApplicationManager;
@@ -47,7 +48,6 @@ import java.io.IOException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Map;
@@ -69,9 +69,9 @@ import org.snipsnap.api.snip.Snip;
  */
 
 public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
-  private ApplicationAwareMap changed;
+  private ApplicationAwareMap<Queue> changed;
     // List of snips that are scheduled for storage
-  private List delayed;
+  private List<Snip> delayed;
 
   private Timer timer;
   private String eTag;
@@ -79,7 +79,7 @@ public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
   private VersionManager versionManager;
   private IndexerService indexer;
 
-  private ApplicationAwareMap blogs;
+  private ApplicationAwareMap<Map<String, Blog>> blogs;
 
   public SnipSpaceImpl(SnipStorage storage,
                        ApplicationManager manager,
@@ -90,8 +90,8 @@ public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
     this.versionManager = versionManager;
     this.indexer = indexer;
 
-    changed = new ApplicationAwareMap(HashMap.class, Queue.class);
-    blogs = new ApplicationAwareMap(HashMap.class, HashMap.class);
+    changed = new ApplicationAwareMap<>(Queue::new);
+    blogs = new ApplicationAwareMap<>(HashMap::new);
 
     // a database can keep the snips that are not used and searches on its own, everything else needs all snips in memory
     if (!("cache".equals(Application.get().getConfiguration().getCache()) && storage instanceof JDBCSnipStorage)) {
@@ -101,31 +101,28 @@ public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
     //This should also fill the cache
     // This should be moved somewhere down, SnipSpace need not know about
     // different applications
-    Iterator iterator = manager.getApplications().iterator();
-//    System.out.println("apps = "+manager.getApplications());
-    while (iterator.hasNext()) {
-      Map app = (Map) iterator.next();
-      String applicationOid = (String) app.get(ApplicationStorage.OID);
-      ((Queue) changed.getObject(applicationOid)).fill(this.storage.storageByRecent(applicationOid, 50));
+    for (Properties app : manager.getApplications()) {
+      String applicationOid = app.getProperty(ApplicationStorage.OID);
+      changed.get(applicationOid).fill(this.storage.storageByRecent(applicationOid, 50));
     }
 
     // We do not store frequent changes right away but
     // collect them in "delayed"
-    delayed = new ArrayList();
+    delayed = new ArrayList<>();
 
     setETag();
     timer = new Timer();
     timer.schedule(new TimerTask() {
 
       public void run() {
-        List toStoreList = delayed;
+        List<Snip> toStoreList = delayed;
         // Just to be sure: To be atomic we first create the list and
         // then assign the list to delayed
         // With help from french_c aka Jens
-        List temp = new ArrayList();
+        List<Snip> temp = new ArrayList<>();
         delayed = temp;
 
-        ListIterator iterator = toStoreList.listIterator();
+        ListIterator<Snip> iterator = toStoreList.listIterator();
         while (iterator.hasNext()) {
           Snip snip = (Snip) iterator.next();
           // make sure the OID is set to the corresponding snips SnipSpace
@@ -157,22 +154,22 @@ public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
   public Blog getBlog(String name) {
     Blog blog;
     // ApplicationOid::name/this/is/snip
-    if (blogs.getMap().containsKey(name)) {
-      blog = (Blog) blogs.getMap().get(name);
+    if (blogs.get().containsKey(name)) {
+      blog = blogs.get().get(name);
     } else {
 //      System.out.println("SnipSpace aspect="+Aspects.getThis());
 //      System.out.flush();
       blog = (Blog) org.snipsnap.interceptor.Aspects.wrap(
           // BUG: Use this from Nanning!!
           new BlogImpl(this, name));
-      blogs.getMap().put(name, blog);
+      blogs.get().put(name, blog);
     }
     return blog;
   }
 
   // A snip is changed by the user (created, stored)
   public void changed(Snip snip) {
-    changed.getQueue().add(snip);
+    changed.get().add(snip);
     setETag();
   }
 
@@ -184,23 +181,23 @@ public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
     return storage.storageCount();
   }
 
-  public List getChanged() {
+  public List<Snip> getChanged() {
     return getChanged(15);
   }
 
-  public List getChanged(int count) {
-    return changed.getQueue().get(count);
+  public List<Snip> getChanged(int count) {
+    return changed.get().get(count);
   }
 
-  public List getAll() {
+  public List<Snip> getAll() {
     return storage.storageAll();
   }
 
-  public List getSince(Timestamp date) {
+  public List<Snip> getSince(Timestamp date) {
     return storage.storageByDateSince(date);
   }
 
-  public List getByDate(String nameSpace, String start, String end) {
+  public List<Snip> getByDate(String nameSpace, String start, String end) {
     return storage.storageByDateInName(nameSpace, start, end);
   }
 
@@ -211,27 +208,27 @@ public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
    * @param count number of snips in the result
    * @return List of snips, ordered by hotness
    */
-  public List getHot(int count) {
+  public List<Snip> getHot(int count) {
     return storage.storageByHotness(count);
   }
 
-  public List getComments(Snip snip) {
+  public List<Snip> getComments(Snip snip) {
     return storage.storageByComments(snip);
   }
 
-  public List getByUser(String login) {
+  public List<Snip> getByUser(String login) {
     return storage.storageByUser(login);
   }
 
-  public List getChildren(Snip snip) {
+  public List<Snip> getChildren(Snip snip) {
     return storage.storageByParent(snip);
   }
 
-  public List getChildrenDateOrder(Snip snip, int count) {
+  public List<Snip> getChildrenDateOrder(Snip snip, int count) {
     return storage.storageByParentNameOrder(snip, count);
   }
 
-  public List getChildrenModifiedOrder(Snip snip, int count) {
+  public List<Snip> getChildrenModifiedOrder(Snip snip, int count) {
     return storage.storageByParentModifiedOrder(snip, count);
   }
 
@@ -279,7 +276,7 @@ public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
     versionManager.storeVersion(snip);
     indexer.index(snip);
     systemStore(snip);
-    MessageService service = (MessageService) Components.getComponent(MessageService.class);
+    MessageService service = Components.getComponent(MessageService.class);
     if (null != service) {
       service.send(new Message(Message.SNIP_MODIFIED, snip));
     }
@@ -300,7 +297,7 @@ public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
     return;
   }
 
-  public void systemStore(List snips) {
+  public void systemStore(List<Snip> snips) {
     storage.storageStore(snips);
   }
 
@@ -329,7 +326,7 @@ public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
     versionManager.storeVersion(snip);
     changed(snip);
     indexer.index(snip);
-    MessageService service = (MessageService) Components.getComponent(MessageService.class);
+    MessageService service = Components.getComponent(MessageService.class);
     if (null != service) {
       service.send(new Message(Message.SNIP_CREATE, snip));
     }
@@ -337,14 +334,14 @@ public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
   }
 
   public void remove(Snip snip) {
-    MessageService service = (MessageService) Components.getComponent(MessageService.class);
+    MessageService service = Components.getComponent(MessageService.class);
      if (null != service) {
        service.send(new Message(Message.SNIP_REMOVE, snip));
      }
      synchronized (delayed) {
       delayed.remove(snip);
     }
-    changed.getQueue().remove(snip);
+    changed.get().remove(snip);
     storage.storageRemove(snip);
     indexer.removeIndex(snip);
     return;

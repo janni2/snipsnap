@@ -27,14 +27,11 @@ package org.snipsnap.net;
 import org.snipsnap.security.AccessController;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
-import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.SnipSpaceFactory;
-import org.snipsnap.api.label.Label;
 import org.snipsnap.snip.label.LabelManager;
 
 import jakarta.servlet.ServletException;
@@ -42,7 +39,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -83,12 +79,12 @@ public class StoreLabelServlet extends HttpServlet {
     }
 
     if (null == request.getParameter("back")) {
-      Snip snip = ((SnipSpace) Components.getComponent(org.snipsnap.api.snip.SnipSpace.class)).load(snipName);
+      Snip snip = (Components.getComponent(org.snipsnap.api.snip.SnipSpace.class)).load(snipName);
       String labelType = request.getParameter("labeltype");
 
       org.snipsnap.api.label.Label label = null;
       if (null != labelType && canEdit(snip)) {
-        LabelManager manager = (LabelManager) Components.getComponent(LabelManager.class);
+        LabelManager manager = Components.getComponent(LabelManager.class);
         label = manager.getLabel(labelType);
         if (null == label) {
           response.sendError(HttpServletResponse.SC_BAD_REQUEST, "unknown label type");
@@ -104,15 +100,13 @@ public class StoreLabelServlet extends HttpServlet {
   }
 
   static boolean canEdit(Snip snip) {
-    AccessController controller = (AccessController) Components.getComponent(AccessController.class);
+    AccessController controller = Components.getComponent(AccessController.class);
     return snip != null && controller.checkPermission(Application.get().getUser(), AccessController.EDIT_SNIP, snip);
   }
 
   private void handleLabel(org.snipsnap.api.label.Label label, HttpServletRequest request) {
-    Map params = new HashMap();
-    Enumeration enumeration = request.getParameterNames();
-    while (enumeration.hasMoreElements()) {
-      String name = (String) enumeration.nextElement();
+    Map<String, String> params = new HashMap<>();
+    for (String name : request.getParameterMap().keySet()) {
       params.put(name, request.getParameter(name));
     }
     label.handleInput(params);

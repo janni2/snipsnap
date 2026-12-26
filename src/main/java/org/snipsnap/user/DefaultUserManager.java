@@ -26,7 +26,6 @@ package org.snipsnap.user;
 
 import org.snipsnap.api.storage.UserStorage;
 import org.snipsnap.util.ApplicationAwareMap;
-import org.snipsnap.util.ApplicationAwareIntegerMap;
 import org.snipsnap.util.IntHolder;
 
 import java.sql.Timestamp;
@@ -44,11 +43,10 @@ import org.snipsnap.api.user.User;
 
 public class DefaultUserManager implements UserManager {
   // Number of users
-  private ApplicationAwareIntegerMap countCache;
-  private ApplicationAwareMap missingCache;
+  private ApplicationAwareMap<IntHolder> countCache;
 
   // List of users that should be stored later
-  private List delayed;
+  private List<User> delayed;
   // Storage from where to load users
   private UserStorage storage;
   public static final int MILLISECS_PER_MINUTE = 60 * 1000;
@@ -56,16 +54,15 @@ public class DefaultUserManager implements UserManager {
   public DefaultUserManager(UserStorage storage) {
     this.storage = storage;
 
-    delayed = new LinkedList();
+    delayed = new LinkedList<>();
 
-    countCache = new ApplicationAwareIntegerMap(HashMap.class);
-    missingCache = new ApplicationAwareMap(HashMap.class, ArrayList.class);
+    countCache = new ApplicationAwareMap<>(() -> new IntHolder(-1));
 
     Timer timer = new Timer();
     timer.schedule(new TimerTask() {
       public void run() {
         synchronized (delayed) {
-          ListIterator iterator = delayed.listIterator();
+          ListIterator<User> iterator = delayed.listIterator();
           while (iterator.hasNext()) {
             User user = (User) iterator.next();
             systemStore(user);
@@ -83,7 +80,7 @@ public class DefaultUserManager implements UserManager {
    *
    * @return
    */
-  public List getAll() {
+  public List<User> getAll() {
     return storage.storageAll();
   }
 
@@ -92,7 +89,7 @@ public class DefaultUserManager implements UserManager {
    * @return
    */
   public int getUserCount() {
-    IntHolder holder = countCache.getIntHolder();
+    IntHolder holder = countCache.get();
     int count = holder.getValue();
     if (-1 == count) {
       count = storage.storageUserCount();
@@ -111,7 +108,7 @@ public class DefaultUserManager implements UserManager {
    */
   public User create(String login, String passwd, String email) {
     User user = storage.storageCreate(login, passwd, email);
-    IntHolder holder = countCache.getIntHolder();
+    IntHolder holder = countCache.get();
     if(holder.getValue() == -1) {
       holder.setValue(storage.storageUserCount());
     }
@@ -166,7 +163,7 @@ public class DefaultUserManager implements UserManager {
   public void remove(User user) {
     // Add to missing list
     storage.storageRemove(user);
-    IntHolder holder = countCache.getIntHolder();
+    IntHolder holder = countCache.get();
     holder.dec();
     return;
   }

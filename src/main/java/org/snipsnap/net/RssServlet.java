@@ -33,7 +33,7 @@ import com.rometools.rome.feed.synd.SyndFeed;
 import com.rometools.rome.feed.synd.SyndFeedImpl;
 import com.rometools.rome.io.FeedException;
 import com.rometools.rome.io.SyndFeedOutput;
-import org.radeox.util.Service;
+import org.snipsnap.util.Services;
 import org.snipsnap.feeder.Feeder;
 import org.snipsnap.feeder.custom.BlogFeeder;
 import org.snipsnap.api.app.Application;
@@ -85,9 +85,9 @@ public class RssServlet extends HttpServlet {
 
   private static Feeder getFeeder(String type) {
     if (null != type && !"blog".equals(type)) {
-      Iterator feeders = Service.providers(Feeder.class);
+      Iterator<Feeder> feeders = Services.providers(Feeder.class);
       while (feeders.hasNext()) {
-        Feeder feeder = (Feeder) feeders.next();
+        Feeder feeder = feeders.next();
         if (type.equals(feeder.getName())) {
           return feeder;
         }

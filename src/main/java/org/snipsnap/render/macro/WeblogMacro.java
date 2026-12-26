@@ -27,14 +27,11 @@ package org.snipsnap.render.macro;
 
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.config.Configuration;
 import org.snipsnap.render.filter.links.BackLinks;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.snip.Blog;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
-import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.snip.SnipUtil;
 import org.snipsnap.util.StringUtil;
 
@@ -94,7 +91,7 @@ public class WeblogMacro extends SnipMacro {
     }
     // order by name
     // with correct ending /1,/2,/3,...,/11,/12
-    List posts = blog.getPosts(count);
+    List<Snip> posts = blog.getPosts(count);
     //System.out.println("Weblog Posts for '"+name+"': "+posts.size());
 
     // Convert
@@ -118,7 +115,7 @@ public class WeblogMacro extends SnipMacro {
     int COUNT_INDEX = 2;
 
     String lastDay = "";
-    Iterator iterator = posts.iterator();
+    Iterator<?> iterator = posts.iterator();
     while (iterator.hasNext()) {
       Object object = iterator.next();
       // System.err.println("Class="+object.getClass());

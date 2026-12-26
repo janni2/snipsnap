@@ -53,6 +53,8 @@ public abstract class AuthXmlRpcHandler implements AuthenticatedXmlRpcHandler {
 
   protected abstract boolean authenticate(String user, String password);
 
+  // the types of the library are raw
+  @SuppressWarnings("rawtypes")
   public Object execute(String method, Vector vector, String user, String password) throws Exception {
     //System.out.println("execute("+method+","+vector+")");
     if (authenticate(user, password)) {
@@ -62,10 +64,10 @@ public abstract class AuthXmlRpcHandler implements AuthenticatedXmlRpcHandler {
     }
   }
 
-  public Object execute(String methodName, Vector args) throws Exception {
-    Class argClasses[] = null;
+  public Object execute(String methodName, Vector<?> args) throws Exception {
+    Class<?>[] argClasses = null;
     if(args.size() > 0) {
-      argClasses = new Class[args.size()];
+      argClasses = new Class<?>[args.size()];
       for (int argNum = 0; argNum < args.size(); argNum++) {
         argClasses[argNum] = args.get(argNum).getClass();
       }
