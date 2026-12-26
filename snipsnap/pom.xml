@@ -109,9 +109,9 @@
     </dependency>
     <!-- not on Maven Central, served from repo/ -->
     <dependency>
-      <groupId>snipsnap.bundled</groupId>
-      <artifactId>graph-snipsnap</artifactId>
-      <version>2006</version>
+      <groupId>org.snipsnap</groupId>
+      <artifactId>graph</artifactId>
+      <version>${project.version}</version>
     </dependency>
     <dependency>
       <groupId>snipsnap.bundled</groupId>
