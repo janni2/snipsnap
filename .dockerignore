@@ -1,7 +1,9 @@
 .git
 .dockerignore
 Dockerfile
-docker-compose.smoke.yml
+docker-compose*.yml
+README.md
+DEVELOPMENT.md
 src/test/smoke
 documentation
 src/theme

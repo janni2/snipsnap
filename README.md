@@ -70,7 +70,23 @@ for that.
 
 -----------------------------------------------------------------------
 
-### Build & Run
+## Quickstart with Docker
+
+For trying it out on your own computer:
+
+1. `docker compose up --build`
+2. Open http://localhost:8668/admin/configure?key=local
+3. Choose "File System Storage", create your administrator and choose "Intranet" as
+   usage. A public site tells weblog services on the internet about new posts
+4. Finish the installation, log in and write your first post
+
+Only your own computer can reach it. The content survives a restart.
+`docker compose down` stops SnipSnap, `docker compose down -v` also **deletes the
+content**.
+
+To change the code, read [Getting started as a developer](DEVELOPMENT.md).
+
+### Build & Run without Docker
 
 With a JDK (21 or later) and Maven:
 
@@ -79,11 +95,6 @@ With a JDK (21 or later) and Maven:
 
 The first start prints an address with an installation key. Open it to choose
 the storage and to create the administrator.
-
-Or with Docker, meant for building and testing only:
-
-- `docker build -t snipsnap .`
-- `docker run -p 8668:8668 snipsnap`
 
 ### Configuration
 
@@ -108,20 +119,6 @@ The separate installer, the administration port 8574, its command line client
 and several web applications in one server no longer exist. Start one process
 for each application instead.
 
-### Tests
-
-- JUnit: `mvn test` or `docker build --target test .`
-- Smoke test (fresh installation, all pages, search, restart; no internet access):
-  `docker compose -f docker-compose.smoke.yml up --build --abort-on-container-exit --exit-code-from smoke`,
-  with `DATABASE=jdbc.mckoi` for the bundled database instead of files
-
-### Layout
-
-- `src/main/java`, `src/main/resources`: the application, it starts in `SnipSnapApplication`;
-  `WebConfiguration` lists all servlets, `org.snipsnap.container` the components
-- `src/main/webapp`: pages (JSP), images and stylesheets
-- `repo`: Maven repository with the libraries of 2006 that are not on Maven Central
-
 ![Screenshot](/screenshot.png?raw=true "Screenshot")
 
 -----------------------------------------------------------------------
@@ -133,6 +130,6 @@ for each application instead.
 - **Lucene**: full-text search
 - **Spring JDBC** and **HikariCP**: storage in a database; drivers for MySQL, PostgreSQL and the embedded Mckoi are included
 - **dom4j**: import and export; **Rome**: RSS and Atom feeds
-- **Angus Mail**: notifications and posting by mail
+- **Angus Mail**: password reset and posting by mail
 - **Apache XML-RPC** (from `repo`): weblog APIs at `/RPC2`
 - **Groovy**: `.gsp` templates of plugins
