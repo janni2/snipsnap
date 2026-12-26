@@ -25,6 +25,7 @@
 
 package org.snipsnap.snip.storage;
 
+import org.snipsnap.util.SafeFile;
 import org.radeox.util.logging.Logger;
 import snipsnap.api.app.Application;
 import org.snipsnap.interceptor.Aspects;
@@ -93,7 +94,7 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
   }
 
   public void storageRemove(Snip snip) {
-    File snipDir = new File(getWorkingDir(), snip.getName());
+    File snipDir = SafeFile.resolve(getWorkingDir(), snip.getName());
     storageRemoveFile(snip, snipDir);
   }
 
@@ -118,10 +119,10 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
    */
   public Snip storageLoad(String name) {
     Snip snip = null;
-    File snipDir = new File(getWorkingDir(), name);
     try {
+      File snipDir = SafeFile.resolve(getWorkingDir(), name);
       snip = parseSnip(createSnipFromFile(snipDir));
-    } catch (IOException e) {
+    } catch (IOException | IllegalArgumentException e) {
       Logger.log("unable to load snip", e);
     }
     return snip;
@@ -148,7 +149,7 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
    * @param snip Snip to store
    */
   public void storeVersion(Snip snip) {
-    File snipDir = new File(getWorkingDir(), snip.getName());
+    File snipDir = SafeFile.resolve(getWorkingDir(), snip.getName());
     File versionDir = new File(snipDir, "version");
     storeVersion(snip, versionDir);
   }
@@ -162,7 +163,7 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
    * @return
    */
   public List getVersionHistory(Snip snip) {
-    File snipDir = new File(getWorkingDir(), snip.getName());
+    File snipDir = SafeFile.resolve(getWorkingDir(), snip.getName());
     File versionDir = new File(snipDir, "version");
     List versions = getVersionHistory(snip, versionDir);
     return versions;
@@ -236,7 +237,7 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
    * @return
    */
   public Snip loadVersion(Snip snip, int version) {
-    File snipDir = new File(getWorkingDir(), snip.getName());
+    File snipDir = SafeFile.resolve(getWorkingDir(), snip.getName());
     File versionDir = new File(snipDir, "version");
     String name = snip.getName();
     try {
@@ -273,7 +274,7 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
    * @param snip Snip to store
    */
   public void storageStore(snipsnap.api.snip.Snip snip) {
-    File snipDir = new File(getWorkingDir(), snip.getName());
+    File snipDir = SafeFile.resolve(getWorkingDir(), snip.getName());
     storeSnip(snip, snipDir);
   }
 

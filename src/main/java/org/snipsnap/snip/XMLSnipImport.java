@@ -24,6 +24,7 @@
  */
 package org.snipsnap.snip;
 
+import org.snipsnap.util.SafeXml;
 import org.apache.commons.codec.binary.Base64;
 import org.dom4j.DocumentException;
 import org.dom4j.Element;
@@ -91,7 +92,7 @@ public class XMLSnipImport {
    * @param flags whether or not to overwrite existing content
    */
   public static void load(InputStream in, final int flags) throws IOException {
-    SAXReader saxReader = new SAXReader();
+    SAXReader saxReader = SafeXml.createReader();
     try {
       saxReader.addHandler("/snipspace/user", new ElementHandler() {
         public void onStart(ElementPath elementPath) {

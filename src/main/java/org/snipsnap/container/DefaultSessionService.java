@@ -25,6 +25,7 @@
 
 package org.snipsnap.container;
 
+import org.snipsnap.user.LoginToken;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.snip.HomePage;
 import org.snipsnap.user.AuthenticationService;
@@ -55,11 +56,10 @@ import java.util.Map;
 public class DefaultSessionService implements SessionService {
   private final static String COOKIE_NAME = "SnipSnapUser";
   private final static String ATT_USER = "user";
-  private final static int SECONDS_PER_YEAR = 60 * 60 * 24 * 365;
+  private final static int SECONDS_VALID = 60 * 60 * 24 * 30;
   private final static int HTTP_UNAUTHORIZED = 401;
 
 
-  private Map authHash = new HashMap();
   private Map robots = new HashMap();
   private Map robotIds = new HashMap();
 
@@ -98,24 +98,6 @@ public class DefaultSessionService implements SessionService {
     }
   }
 
-  // update the auth hash by removing all entries and updating from the database
-  private void updateAuthHash() {
-    authHash.clear();
-    Iterator users = storage.storageAll().iterator();
-    while (users.hasNext()) {
-      User user = (User) users.next();
-      authHash.put(getCookieDigest(user), user);
-    }
-  }
-
-  /**
-   * Get a hexadecimal cookie digest from a user.
-   */
-  public static String getCookieDigest(User user) {
-    String tmp = user.getLogin() + user.getPasswd() + user.getLastLogin().toString();
-    return Digest.getDigest(tmp);
-  }
-
   public void setUser(HttpServletRequest request, HttpServletResponse response, User user) {
     HttpSession session = request.getSession();
     session.setAttribute(ATT_USER, user);
@@ -139,19 +121,16 @@ public class DefaultSessionService implements SessionService {
       if ("Cookie".equals(Application.get().getConfiguration().getAuth())) {
         Cookie cookie = getCookie(request, COOKIE_NAME);
         if (cookie != null) {
-          String auth = cookie.getValue();
-          if (!authHash.containsKey(auth)) {
-            updateAuthHash();
-          }
-
-          user = (User) authHash.get(auth);
-          if (user != null && appOid.equals(user.getApplication())) {
-            user = authService.authenticate(user.getLogin(), user.getPasswd(), AuthenticationService.ENCRYPTED);
+          long now = System.currentTimeMillis();
+          String login = LoginToken.getLogin(cookie.getValue(), now);
+          user = login != null ? storage.storageLoad(login) : null;
+          if (LoginToken.isValid(cookie.getValue(), user, now) && appOid.equals(user.getApplication())) {
+            user = authService.authenticate(login);
             if (null != user) {
               setCookie(request, response, user);
             }
           } else {
-            Logger.warn("SessionService: invalid hash: " + auth);
+            Logger.warn("SessionService: invalid or expired login cookie");
             user = null;
           }
         }
@@ -194,11 +173,8 @@ public class DefaultSessionService implements SessionService {
             user = authService.authenticate(uid);
             // create a user and home page for new logins
             if (null == user) {
-              // set password to "*", if we switch back to Cookie auth service
-              // this is no problem as the users password is expected to be encrypted
-              // switching to Basic auth poses a security risk as it compares unencrypted
-              // passwords.
-              user = um.create(uid, "*", email);
+              // a password nobody knows, in case the authentication is switched to Cookie or Basic
+              user = um.create(uid, Digest.createRandomKey(), email);
               Application.get().setUser(user, session);
               HomePage.create(uid);
               user = authService.authenticate(uid);
@@ -239,19 +215,13 @@ public class DefaultSessionService implements SessionService {
   }
 
   /**
-   * Set cookie with has of encoded user/pass and last login time.
+   * Set the login cookie, see LoginToken.
    */
   public void setCookie(HttpServletRequest request, HttpServletResponse response, User user) {
-    String auth = getCookieDigest(user);
-    // @TODO find better solution by removing by value
-    updateAuthHash();
-
-    authHash.put(auth, user);
-    Cookie cookie = new Cookie(COOKIE_NAME, auth);
-    cookie.setMaxAge(SECONDS_PER_YEAR);
-    cookie.setPath(getCookiePath());
-    cookie.setComment("SnipSnap User");
-    response.addCookie(cookie);
+    String token = LoginToken.create(user, System.currentTimeMillis() + SECONDS_VALID * 1000L);
+    // written by hand because the Cookie class of the servlet API knows neither HttpOnly nor SameSite
+    response.addHeader("Set-Cookie", COOKIE_NAME + "=" + token + "; Max-Age=" + SECONDS_VALID
+      + "; Path=" + getCookiePath() + "; HttpOnly; SameSite=Lax" + (request.isSecure() ? "; Secure" : ""));
   }
 
 

@@ -25,6 +25,7 @@
  */
 package org.snipsnap.snip.storage;
 
+import org.snipsnap.user.PasswordHash;
 import org.dom4j.DocumentHelper;
 import org.dom4j.Element;
 import org.radeox.util.logging.Logger;
@@ -117,7 +118,12 @@ public class UserSerializer extends SerializerSupport {
       if(USER_NAME.equals(element)) {
         user.setLogin(value);
       } else if(USER_PASSWORD.equals(element)) {
-        user.setPasswd(notNull(value));
+        // imported files may contain plain text passwords
+        if (value.length() == 0 || PasswordHash.isHash(value)) {
+          user.setPasswdHash(value);
+        } else {
+          user.setPasswd(value);
+        }
       } else if(USER_EMAIL.equals(element)) {
         user.setEmail(notNull(value));
       } else if(USER_ROLES.equals(element)) {

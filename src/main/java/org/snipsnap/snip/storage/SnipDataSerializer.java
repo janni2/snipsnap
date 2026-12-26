@@ -25,6 +25,7 @@
  */
 package org.snipsnap.snip.storage;
 
+import org.snipsnap.util.SafeXml;
 import org.dom4j.Document;
 import org.dom4j.DocumentHelper;
 import org.dom4j.Element;
@@ -123,7 +124,7 @@ public class SnipDataSerializer extends SerializerSupport implements Serializer 
     if (null != content && !"".equals(content)) {
       try {
         StringReader stringReader = new StringReader(content);
-        SAXReader saxReader = new SAXReader();
+        SAXReader saxReader = SafeXml.createReader();
         Document doc = saxReader.read(stringReader);
         return doc.getRootElement();
       } catch (Exception e) {

@@ -24,7 +24,7 @@
     <s:check permission="EDIT_COMMENT" context="${comment}">
       <div class="comment-buttons">[<a href="exec/edit?name=<c:out value='${comment.nameEncoded}'/>"><fmt:message key="menu.edit"/></a>]
       <s:check permission="REMOVE_COMMENT" context="${comment}">
-         [<a href="exec/remove?name=<c:out value='${comment.nameEncoded}'/>" onClick="return confirm('<fmt:message key="dialog.deleteSnipSure"/>');"><fmt:message key="menu.delete"/></a>]
+         [<form style="display:inline" method="post" action="exec/remove" enctype="multipart/form-data" onsubmit="return confirm('<fmt:message key="dialog.deleteSnipSure"/>');"><input type="hidden" name="name" value="<c:out value='${comment.name}'/>"/><button type="submit" style="background:none;border:0;padding:0;margin:0;width:auto;font:inherit;color:inherit;text-decoration:underline;cursor:pointer"><fmt:message key="menu.delete"/></button></form>]
       </s:check>
       </div>
     </s:check>
@@ -47,7 +47,7 @@
       </td></tr>
      </table>
      <input name="comment" type="hidden" value="<c:out value="${snip.name}"/>"/>
-     <input name="referer" type="hidden" value="<%= request.getHeader("REFERER") %>"/>
+     <input name="referer" type="hidden" value="<c:out value="${header.referer}"/>"/>
     </form>
    </div>
   </s:check>

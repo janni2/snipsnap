@@ -44,6 +44,7 @@ import snipsnap.api.snip.Snip;
 
 public interface AccessController {
   public static Permission EDIT_SNIP = new Permission("EDIT_SNIP");
+  public static Permission COPY_SNIP = new Permission("COPY_SNIP");
   public static Permission ADD_ATTACHMENT = new Permission("ADD_ATTACHMENT");
 
   boolean checkPermission(snipsnap.api.user.User user, Permission permission, AccessContext context);

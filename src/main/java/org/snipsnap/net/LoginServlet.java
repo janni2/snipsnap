@@ -24,6 +24,7 @@
  */
 package org.snipsnap.net;
 
+import org.snipsnap.net.filter.RequestGuard;
 import org.radeox.util.logging.Logger;
 import snipsnap.api.app.Application;
 import snipsnap.api.config.Configuration;
@@ -91,7 +92,8 @@ public class LoginServlet extends HttpServlet {
       service.setUser(request, response, user);
     }
 
-    response.sendRedirect(referer);
+    config = Application.get().getConfiguration();
+    response.sendRedirect(RequestGuard.localTarget(request, referer, config.getSnipUrl(config.getStartSnip())));
   }
 
   private String sanitize(String parameter) {
@@ -123,6 +125,7 @@ public class LoginServlet extends HttpServlet {
       session.invalidate();
     }
 
-    response.sendRedirect(referer);
+    Configuration config = Application.get().getConfiguration();
+    response.sendRedirect(RequestGuard.localTarget(request, referer, config.getSnipUrl(config.getStartSnip())));
   }
 }

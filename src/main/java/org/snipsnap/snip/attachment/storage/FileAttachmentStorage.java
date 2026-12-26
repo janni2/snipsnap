@@ -25,6 +25,7 @@
 
 package org.snipsnap.snip.attachment.storage;
 
+import org.snipsnap.util.SafeFile;
 import org.snipsnap.snip.attachment.Attachment;
 import snipsnap.api.config.Configuration;
 import snipsnap.api.app.Application;
@@ -45,7 +46,7 @@ public class FileAttachmentStorage implements AttachmentStorage {
     Configuration config = Application.get().getConfiguration();
     File filePath = config.getFilePath();
 
-    return new File(filePath, attachment.getLocation());
+    return SafeFile.resolve(filePath, attachment.getLocation());
   }
 
   public boolean exists(Attachment attachment) {

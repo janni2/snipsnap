@@ -24,6 +24,7 @@
  */
 package org.snipsnap.net;
 
+import org.snipsnap.net.filter.RequestGuard;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.container.SessionService;
 import org.snipsnap.net.filter.MultipartWrapper;
@@ -105,6 +106,13 @@ public class NewUserServlet extends HttpServlet {
 
         login = login.trim();
 
+        // the login becomes a file and a page name
+        if (login.matches(".*[/\\\\\\p{Cntrl}].*") || login.startsWith(".")) {
+          errors.put("login", ERR_ILLEGAL);
+          sendError(session, errors, request, response);
+          return;
+        }
+
         // check whether the password is correctly typed
         if (!password.equals(password2)) {
           errors.put("password", ERR_PASSWORD);
@@ -132,7 +140,7 @@ public class NewUserServlet extends HttpServlet {
       }
 
       String referer = sanitize(request.getParameter("referer"));
-      response.sendRedirect(referer != null ? referer : config.getUrl("/space/" + config.getStartSnip()));
+      response.sendRedirect(RequestGuard.localTarget(request, referer, config.getUrl("/space/" + config.getStartSnip())));
     } else {
       errors.put("Fatal", ERR_NOT_ALLOWED);
       sendError(session, errors, request, response);

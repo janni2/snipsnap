@@ -29,7 +29,7 @@ import snipsnap.api.config.Configuration;
 import snipsnap.api.snip.SnipLink;
 import org.snipsnap.render.macro.list.Linkable;
 import org.snipsnap.user.Roles;
-import org.snipsnap.user.Digest;
+import org.snipsnap.user.PasswordHash;
 
 import java.sql.Timestamp;
 import java.util.Iterator;
@@ -185,11 +185,13 @@ public class User implements Linkable {
   // Set passwd of user. Takes unecrypted
   // passwd and then sets an encrypted version
   public void setPasswd(String passwd) {
-    if (passwd != null && passwd.length() > 30) {
-      this.passwd = passwd;
-    } else {
-      this.passwd = Digest.getDigest(passwd);
-    }
+    // no password means that no password matches
+    this.passwd = passwd == null || passwd.length() == 0 ? "" : PasswordHash.create(passwd);
+  }
+
+  /** Set the password as it was stored, see getPasswd() */
+  public void setPasswdHash(String hash) {
+    this.passwd = hash;
   }
 
   public String getPasswd() {

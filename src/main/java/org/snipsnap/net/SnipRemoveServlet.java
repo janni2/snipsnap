@@ -24,6 +24,8 @@
  */
 package org.snipsnap.net;
 
+import snipsnap.api.snip.SnipLink;
+import org.snipsnap.net.filter.MultipartWrapper;
 import snipsnap.api.app.Application;
 import snipsnap.api.config.Configuration;
 import snipsnap.api.container.Components;
@@ -44,17 +46,26 @@ import java.io.IOException;
  * @version $Id$
  */
 public class SnipRemoveServlet extends HttpServlet {
-  public void doGet(HttpServletRequest request, HttpServletResponse response)
+  public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
     Application app = Application.get();
     snipsnap.api.user.User user = app.getUser();
     Configuration config = app.getConfiguration();
+
+    String type = request.getHeader("Content-Type");
+    if (type != null && type.startsWith("multipart/form-data")) {
+      request = new MultipartWrapper(request, config.getEncoding() != null ? config.getEncoding() : "UTF-8");
+    }
 
     String name = request.getParameter("name");
     // TODO include check for current snip (see Access)
     if (user != null && user.isAdmin()) {
       snipsnap.api.snip.SnipSpace space = (SnipSpace) Components.getComponent(SnipSpace.class);
       Snip snip = space.load(name);
+      if (snip == null) {
+        response.sendError(HttpServletResponse.SC_NOT_FOUND);
+        return;
+      }
 
       // check for comment and remove from comment list
       if (snip.getCommentedSnip() != null) {
@@ -65,6 +76,6 @@ public class SnipRemoveServlet extends HttpServlet {
       response.sendRedirect(config.getUrl("/space/" + config.getStartSnip()));
       return;
     }
-    response.sendRedirect(config.getUrl("/space/" + name));
+    response.sendRedirect(config.getUrl("/space/" + SnipLink.encode(name)));
   }
 }

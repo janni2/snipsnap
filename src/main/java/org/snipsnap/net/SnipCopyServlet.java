@@ -24,6 +24,8 @@
  */
 package org.snipsnap.net;
 
+import org.snipsnap.net.filter.RequestGuard;
+import org.snipsnap.security.AccessController;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.net.filter.MultipartWrapper;
 import snipsnap.api.app.Application;
@@ -79,6 +81,14 @@ public class SnipCopyServlet extends HttpServlet {
     if (null != name && space.exists(name)) {
       snipsnap.api.snip.Snip snip = space.load(name);
       if (request.getParameter("copy") != null) {
+        if (!RequestGuard.isPost(request, response)) {
+          return;
+        }
+        AccessController controller = (AccessController) Components.getComponent(AccessController.class);
+        if (!controller.checkPermission(Application.get().getUser(), AccessController.COPY_SNIP, snip)) {
+          response.sendError(HttpServletResponse.SC_FORBIDDEN);
+          return;
+        }
         String newName = request.getParameter("name");
         if (newName != null && newName.endsWith("/")) {
           newName = newName.substring(0, newName.length() - 2);
@@ -114,7 +124,7 @@ public class SnipCopyServlet extends HttpServlet {
     if (referer == null || referer.length() == 0) {
       referer = config.getSnipUrl(config.getStartSnip());
     }
-    response.sendRedirect(referer);
+    response.sendRedirect(RequestGuard.localTarget(request, referer, config.getSnipUrl(config.getStartSnip())));
   }
 
   private String sanitize(String parameter) {

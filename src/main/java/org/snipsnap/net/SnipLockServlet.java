@@ -48,7 +48,7 @@ import java.io.IOException;
 public class SnipLockServlet extends HttpServlet {
   private final static Roles ALLOWED_ROLES = new Roles("Admin:Editor");
 
-  public void doGet(HttpServletRequest request, HttpServletResponse response)
+  public void doPost(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
     String name = request.getParameter("name");
     SnipSpace space = snipsnap.api.snip.SnipSpaceFactory.getInstance();

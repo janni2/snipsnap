@@ -25,6 +25,7 @@
 
 package org.snipsnap.net;
 
+import org.snipsnap.net.filter.RequestGuard;
 import snipsnap.api.snip.Snip;
 import snipsnap.api.snip.SnipLink;
 import snipsnap.api.snip.SnipSpaceFactory;
@@ -111,6 +112,13 @@ public class LabelsServlet extends HttpServlet {
     }
 
     if(null != request.getParameter("delete")) {
+      if (!RequestGuard.isPost(request, response)) {
+        return;
+      }
+      if (!StoreLabelServlet.canEdit(snip)) {
+        response.sendError(HttpServletResponse.SC_FORBIDDEN);
+        return;
+      }
       String[] labels = request.getParameterValues("label");
       for (int i = 0; i < labels.length; i++) {
         String label[] = labels[i].split("\\|");

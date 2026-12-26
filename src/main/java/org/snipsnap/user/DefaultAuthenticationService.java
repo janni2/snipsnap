@@ -36,20 +36,16 @@ public class DefaultAuthenticationService implements AuthenticationService {
   }
 
   public snipsnap.api.user.User authenticate(String login, String passwd) {
-    return authenticate(login, passwd, !ENCRYPTED);
-  }
-
-  public User authenticate(String login, String passwd, boolean encrypted) {
+    if (login == null || login.length() == 0) {
+      return null;
+    }
     User user = storage.storageLoad(login);
 
-//     System.out.println("user: "+user);
-//     System.out.println("check: unencrypted: "+user.getPasswd().equals(passwd));
-//     System.out.println(passwd+"-"+Digest.getDigest(passwd)+"-"+user.getPasswd());
-//     System.out.println("check: encrypted: "+Digest.authenticate(passwd, user.getPasswd()));
-
     //@TODO split authenticate and lastLogin
-    if (null != user &&
-      (encrypted ? user.getPasswd().equals(passwd) : Digest.authenticate(passwd, user.getPasswd()))) {
+    if (null != user && PasswordHash.matches(passwd, user.getPasswd())) {
+      if (PasswordHash.needsUpgrade(user.getPasswd())) {
+        user.setPasswd(passwd);
+      }
       user.lastLogin();
       storage.storageStore(user);
       return user;

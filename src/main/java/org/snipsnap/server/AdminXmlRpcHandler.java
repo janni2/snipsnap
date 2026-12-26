@@ -24,6 +24,7 @@
  */
 package org.snipsnap.server;
 
+import org.snipsnap.user.Digest;
 import org.mortbay.jetty.servlet.WebApplicationContext;
 import org.snipsnap.config.Globals;
 import org.snipsnap.config.ServerConfiguration;
@@ -51,9 +52,7 @@ public class AdminXmlRpcHandler extends AuthXmlRpcHandler {
   protected boolean authenticate(String user, String password) {
     Preferences serverPrefs = Preferences.userNodeForPackage(ServerConfiguration.class);
     String adminPassword = (String) serverPrefs.get(ServerConfiguration.ADMIN_PASS, null);
-    // TODO(leo) FIX THIS!
-    return true;
-//    return null != adminPassword && adminPassword.equals(password);
+    return null != adminPassword && adminPassword.length() > 0 && Digest.equal(adminPassword, password);
   }
 
   public Hashtable getApplications() {

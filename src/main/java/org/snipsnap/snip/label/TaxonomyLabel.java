@@ -96,7 +96,7 @@ public class TaxonomyLabel extends BaseLabel {
             if (label.getValue().equals("Category")) {
               String category = snip.getName();
               buffer.append("<option>");
-              buffer.append(category);
+              buffer.append(html(category));
               buffer.append("</option>");
             }
           }
@@ -124,7 +124,7 @@ public class TaxonomyLabel extends BaseLabel {
     if (snipsnap.api.snip.SnipSpaceFactory.getInstance().exists(name)) {
       snipsnap.api.snip.SnipLink.appendLink(buffer, name, name);
     } else if (!service.isAuthenticated(snipsnap.api.app.Application.get().getUser())) {
-      buffer.append(name);
+      buffer.append(html(name));
     } else {
       SnipLink.appendCreateLink(buffer, name);
     }

@@ -69,6 +69,12 @@ public class FileDownloadServlet extends HttpServlet {
     doPost(request, response);
   }
 
+  /** Uploaded HTML or SVG would run its scripts with the rights of the reader. */
+  static boolean isSafeInline(String contentType) {
+    String type = contentType == null ? "" : contentType.toLowerCase().split("[;\\s]")[0];
+    return type.matches("image/(png|gif|jpe?g|pjpeg|webp|bmp|x-icon)|text/plain|text/css|application/pdf|(audio|video)/.+");
+  }
+
   public final static String FILENAME = "filename";
   public final static String SNIP = "snip";
 
@@ -86,6 +92,9 @@ public class FileDownloadServlet extends HttpServlet {
       // make sure the attachment exists
       if (attachment != null) {
         response.setContentType(attachment.getContentType());
+        if (!isSafeInline(attachment.getContentType())) {
+          response.setHeader("Content-Disposition", "attachment");
+        }
         response.setContentLength((int) attachment.getSize());
         response.setDateHeader("Last-Modified", attachment.getDate().getTime());
         BufferedOutputStream out = new BufferedOutputStream(response.getOutputStream());

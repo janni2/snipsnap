@@ -37,7 +37,7 @@
         </script>
         <form class="form" name="f" method="post" action="exec/labels" enctype="multipart/form-data">
           <input name="snipname" type="hidden" value="<c:out value="${snip.name}"/>"/>
-          <input name="referer" type="hidden" value="<%= Encoder.escape(request.getHeader("REFERER")) %>"/>
+          <input name="referer" type="hidden" value="<c:out value="${header.referer}"/>"/>
           <table class="wiki-table" border="0" cellpaddin="0" cellspacing="0">
             <tr>
              <s:check permission="EDIT_SNIP" context="${snip}"><th><input id="all" type="checkbox" name="allChecked" onClick="return checkAll(this);"/></th></s:check>

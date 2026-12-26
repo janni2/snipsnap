@@ -110,7 +110,7 @@ public class AppServer {
     try {
       URL xmlRpcServerUrl = new URL(serverPrefs.get(ServerConfiguration.ADMIN_URL,
                                                     serverPrefsDefaults.getProperty(ServerConfiguration.ADMIN_URL)));
-      WebServer xmlRpcServer = new WebServer(xmlRpcServerUrl.getPort());
+      WebServer xmlRpcServer = new WebServer(xmlRpcServerUrl.getPort(), InetAddress.getByName(xmlRpcServerUrl.getHost()));
       // xmlRpcServer.setParanoid(true);
       xmlRpcServer.addHandler("$default", new AdminXmlRpcHandler());
       xmlRpcServer.start();
@@ -194,7 +194,7 @@ public class AppServer {
 
       // set application key pass (may be overidden by old config, see below)
       serverPrefs.put(ServerConfiguration.ADMIN_PASS,
-                      Digest.getDigest("" + new Date()).substring(0, 5).toLowerCase());
+                      Digest.createRandomKey());
 
       // put defaults into the properties
       Properties serverInfoProperties = new Properties();
@@ -226,7 +226,8 @@ public class AppServer {
       Iterator oldConfigIt = serverInfoProperties.keySet().iterator();
       while (oldConfigIt.hasNext()) {
         String key = (String) oldConfigIt.next();
-        System.err.println("AppServer: converted old preference: " + key + "=" + serverInfoProperties.get(key));
+        System.err.println("AppServer: converted old preference: " + key
+          + (ServerConfiguration.ADMIN_PASS.equals(key) ? "" : "=" + serverInfoProperties.get(key)));
         serverPrefs.put(key, (String) serverInfoProperties.get(key));
       }
 
@@ -268,8 +269,6 @@ public class AppServer {
         e.printStackTrace();
       }
     }
-
-    System.out.print(serverPrefs);
 
     return serverPrefs;
   }

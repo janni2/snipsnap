@@ -25,6 +25,7 @@
 
 package org.snipsnap.snip.storage;
 
+import org.snipsnap.util.SafeXml;
 import org.dom4j.Document;
 import org.dom4j.DocumentException;
 import org.dom4j.DocumentHelper;
@@ -64,7 +65,7 @@ public class XMLFileSnipStorage extends OneFileSnipStorage {
   }
 
   protected Map loadSnip(InputStream in) throws IOException {
-    SAXReader saxReader = new SAXReader();
+    SAXReader saxReader = SafeXml.createReader();
 
     try {
       Document snipDocument = saxReader.read(in);

@@ -24,6 +24,7 @@
  */
 package org.snipsnap.net;
 
+import org.snipsnap.security.AccessController;
 import org.radeox.util.logging.Logger;
 import snipsnap.api.app.Application;
 import snipsnap.api.config.Configuration;
@@ -66,10 +67,10 @@ public class StoreLabelServlet extends HttpServlet {
       }
     }
 
-    doGet(request, response);
+    storeLabel(request, response);
   }
 
-  public void doGet(HttpServletRequest request, HttpServletResponse response)
+  private void storeLabel(HttpServletRequest request, HttpServletResponse response)
           throws IOException, ServletException {
     snipsnap.api.config.Configuration config = snipsnap.api.app.Application.get().getConfiguration();
 
@@ -86,9 +87,13 @@ public class StoreLabelServlet extends HttpServlet {
       String labelType = request.getParameter("labeltype");
 
       snipsnap.api.label.Label label = null;
-      if (null != labelType) {
+      if (null != labelType && canEdit(snip)) {
         LabelManager manager = (LabelManager) Components.getComponent(LabelManager.class);
         label = manager.getLabel(labelType);
+        if (null == label) {
+          response.sendError(HttpServletResponse.SC_BAD_REQUEST, "unknown label type");
+          return;
+        }
         handleLabel(label, request);
         snip.getLabels().addLabel(label);
         SnipSpaceFactory.getInstance().store(snip);
@@ -96,6 +101,11 @@ public class StoreLabelServlet extends HttpServlet {
     }
 
     response.sendRedirect(config.getUrl("/exec/labels?snipname=" + SnipLink.encode(snipName)));
+  }
+
+  static boolean canEdit(Snip snip) {
+    AccessController controller = (AccessController) Components.getComponent(AccessController.class);
+    return snip != null && controller.checkPermission(Application.get().getUser(), AccessController.EDIT_SNIP, snip);
   }
 
   private void handleLabel(snipsnap.api.label.Label label, HttpServletRequest request) {

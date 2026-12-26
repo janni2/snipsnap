@@ -30,7 +30,7 @@
      <input value="<fmt:message key="dialog.cancel"/>" name="cancel" type="submit"/>
     </td></tr>
    </table>
-   <input name="referer" type="hidden" value="<%= Encoder.escape(request.getHeader("REFERER")) %>"/>
+   <input name="referer" type="hidden" value="<c:out value="${header.referer}"/>"/>
   </form>
  </div>
 </div>

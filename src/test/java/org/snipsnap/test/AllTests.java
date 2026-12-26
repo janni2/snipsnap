@@ -35,6 +35,7 @@ import org.snipsnap.test.user.AllUserTests;
 import org.snipsnap.test.render.AllRenderTests;
 import org.snipsnap.test.label.AllLabelTests;
 import org.snipsnap.test.dynaop.AllDynaopTests;
+import org.snipsnap.test.security.AllSecurityTests;
 
 public class AllTests extends TestCase {
   public AllTests(String name) {
@@ -50,6 +51,7 @@ public class AllTests extends TestCase {
     s.addTest(AllRenderTests.suite());
     s.addTest(AllLabelTests.suite());
     s.addTest(AllDynaopTests.suite());
+    s.addTest(AllSecurityTests.suite());
     return s;
   }
 

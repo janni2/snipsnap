@@ -31,7 +31,6 @@ import snipsnap.api.user.User;
 public interface AuthenticationService {
   public final static boolean ENCRYPTED = true;
 
-  public User authenticate(String login, String passwd, boolean encrypted);
   public User authenticate(String login, String passwd);
   public User authenticate(String login);
   public boolean isAuthenticated(snipsnap.api.user.User user);

@@ -24,38 +24,42 @@
  */
 package org.snipsnap.user;
 
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 
 /**
- * Digest handler for encrypting passwords.
+ * Checksums, random keys and hexadecimal encoding.
  * @author Matthias L. Jugel
  * @version $Id$
  */
 public class Digest {
-  private static MessageDigest digest;
+  private static final SecureRandom RANDOM = new SecureRandom();
 
-  static {
-    try {
-      digest = MessageDigest.getInstance("SHA1");
-    } catch (NoSuchAlgorithmException e) {
-      System.err.println("UserManager: unable to load digest algorithm: " + e);
-      digest = null;
-    }
-  }
-
+  /** SHA-1 checksum. Not suitable for passwords, see PasswordHash. */
   public static String getDigest(String s) {
-    if (digest != null && s != null) {
-      return digestToHexString(digest.digest(s.getBytes()));
+    if (s == null) {
+      return "";
     }
-    return "";
+    try {
+      return digestToHexString(MessageDigest.getInstance("SHA1").digest(s.getBytes()));
+    } catch (NoSuchAlgorithmException e) {
+      throw new IllegalStateException(e);
+    }
   }
 
-  /**
-   * Compare a password with an encryped password.
-   */
-  public static boolean authenticate(String password, String encrypted) {
-    return encrypted.equals(getDigest(password));
+  /** Create a key that cannot be guessed. */
+  public static String createRandomKey() {
+    byte[] key = new byte[16];
+    RANDOM.nextBytes(key);
+    return digestToHexString(key).toLowerCase();
+  }
+
+  /** Compare secrets without revealing through the time taken how much of them matches. */
+  public static boolean equal(String a, String b) {
+    return a != null && b != null
+      && MessageDigest.isEqual(a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8));
   }
 
   /**

@@ -25,6 +25,7 @@
 
 package org.snipsnap.snip.attachment;
 
+import org.snipsnap.util.SafeXml;
 import org.dom4j.Document;
 import org.dom4j.DocumentHelper;
 import org.dom4j.Element;
@@ -151,7 +152,7 @@ public class Attachments {
       if (null != cache && !"".equals(cache)) {
         Document attXml;
         try {
-          SAXReader saxReader = new SAXReader();
+          SAXReader saxReader = SafeXml.createReader();
           attXml = saxReader.read(new StringReader(cache));
           Element root = attXml.getRootElement();
           Iterator it = root.elementIterator(ATTACHMENT);

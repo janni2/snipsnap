@@ -72,7 +72,7 @@ public class ManageUsers implements SetupHandler {
         } else {
           User tmp = new User(login, "", "");
           if(update(request, errors, tmp)) {
-            user = um.create(login, tmp.getPasswd(), tmp.getEmail());
+            user = um.create(login, nPassOrEmpty(request), tmp.getEmail());
             update(request, errors, user);
             if(errors.size() == 0) {
               User currUser = snipsnap.api.app.Application.get().getUser();
@@ -97,6 +97,11 @@ public class ManageUsers implements SetupHandler {
     }
 
     return errors;
+  }
+
+  private String nPassOrEmpty(HttpServletRequest request) {
+    String password = request.getParameter("config.users.password");
+    return password != null ? password : "";
   }
 
   /**

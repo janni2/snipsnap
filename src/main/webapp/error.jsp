@@ -4,7 +4,7 @@
   ** @version $Id$
   -->
 
-<%@ page import="java.io.PrintWriter" %>
+<%@ page import="java.io.PrintWriter, org.radeox.util.Encoder" %>
 <%@ page isErrorPage="true" %>
 <%@ page pageEncoding="iso-8859-1" %>
 <%@ taglib uri="http://java.sun.com/jstl/core" prefix="c" %>
@@ -24,11 +24,11 @@
   </head>
   <body>
     <h1>SnipSnap :: <%= exception.getClass().getName() %></h1>
-    <%= exception.getLocalizedMessage() %>
+    <%= Encoder.escape("" + exception.getLocalizedMessage()) %>
     <p>
       <% if (exception.getCause() != null) { %>
            <h3>Caused by <%= exception.getCause().getClass().getName() %></h3>
-           <pre><%= exception.getCause().getLocalizedMessage() %></pre>
+           <pre><%= Encoder.escape("" + exception.getCause().getLocalizedMessage()) %></pre>
       <% }  %>
     </p>
     <script language="Javascript" type="text/javascript">

@@ -22,29 +22,26 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  * --LICENSE NOTICE--
  */
-package org.snipsnap.net.handler;
+package org.snipsnap.util;
 
-import org.radeox.util.logging.Logger;
-import snipsnap.api.plugin.ServletPlugin;
+import org.dom4j.io.SAXReader;
+import org.xml.sax.SAXException;
+import org.xml.sax.XMLReader;
 
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.parsers.SAXParserFactory;
 
-import snipsnap.api.plugin.ServletPlugin;
-
-public class TestStoreHandler implements ServletPlugin {
-
-  public void service(HttpServletRequest request, HttpServletResponse response)
-    throws IOException, ServletException {
-    String name = request.getParameter("name");
-    Logger.debug("test store handler: "+name);
-
-    throw new ServletException("This handler cannot store snips ("+name+")");
-  }
-
-  public String getPath() {
-    return this.getClass().getName();
+/** Creates XML readers that refuse document types and thereby external entities. */
+public class SafeXml {
+  public static SAXReader createReader() {
+    try {
+      SAXParserFactory factory = SAXParserFactory.newInstance();
+      factory.setNamespaceAware(true);
+      factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+      XMLReader reader = factory.newSAXParser().getXMLReader();
+      return new SAXReader(reader);
+    } catch (ParserConfigurationException | SAXException e) {
+      throw new IllegalStateException("unable to create a safe XML parser", e);
+    }
   }
 }

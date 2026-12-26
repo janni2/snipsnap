@@ -24,6 +24,7 @@
  */
 package org.snipsnap.util;
 
+import org.snipsnap.util.SafeXml;
 import org.dom4j.Document;
 import org.dom4j.DocumentException;
 import org.dom4j.DocumentHelper;
@@ -100,7 +101,7 @@ public class XMLSnipRepair {
    */
   private static Document load(File file) throws Exception {
     final long fileLength = file.length();
-    SAXReader saxReader = new SAXReader();
+    SAXReader saxReader = SafeXml.createReader();
     System.err.print("0%");
     InputStreamReader reader = new InputStreamReader(new FileInputStream(file), "UTF-8") {
       public int read(char[] chars) throws IOException {
@@ -315,7 +316,7 @@ public class XMLSnipRepair {
     attachmentsEl.detach();
     String textContent = attachmentsEl.getText();
     if (textContent != null && textContent.length() > 0 && attachmentsEl.elements("attachment").size() == 0) {
-      SAXReader saxReader = new SAXReader();
+      SAXReader saxReader = SafeXml.createReader();
       try {
         attachmentsEl = saxReader.read(new StringReader("<attachments>" + textContent + "</attachments>")).getRootElement();
       } catch (DocumentException e) {

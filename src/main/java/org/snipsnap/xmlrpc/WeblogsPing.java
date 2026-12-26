@@ -108,7 +108,10 @@ public class WeblogsPing extends Thread implements Consumer {
         int index = line.indexOf(" ");
         String type = line.substring(0, index);
         try {
-          PingHandler handler = (PingHandler) Class.forName(type).newInstance();
+          // the page is editable, so do not even initialize classes that are no ping handlers
+          Class<? extends PingHandler> handlerClass =
+            Class.forName(type, false, getClass().getClassLoader()).asSubclass(PingHandler.class);
+          PingHandler handler = handlerClass.newInstance();
           handler.setPingUrl(line.substring(index + 1));
           handlers.add(handler);
         } catch (Exception e) {

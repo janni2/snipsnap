@@ -160,7 +160,7 @@ public class TypeLabel extends BaseLabel {
     StringBuffer buffer = new StringBuffer();
     if (snipsnap.api.app.Application.get().getUser().isAdmin()) {
       buffer.append("<input type=\"hidden\" name=\"label.name\" value=\"");
-      buffer.append(name);
+      buffer.append(html(name));
       buffer.append("\"/>");
       buffer.append("<table border=\"0\" cellpadding=\"0\" cellspacing=\"2\">");
       buffer.append("<tr>");
@@ -179,7 +179,7 @@ public class TypeLabel extends BaseLabel {
         }
         buffer.append(">");
         // @TODO: Check if type == value
-        buffer.append(typeString);
+        buffer.append(html(typeString));
         buffer.append("</option>");
       }
       buffer.append("</select>");
@@ -204,7 +204,7 @@ public class TypeLabel extends BaseLabel {
           buffer.append(" selected=\"selected\"");
         }
         buffer.append(">");
-        buffer.append(handlername);
+        buffer.append(html(handlername));
         buffer.append("</option>");
       }
 
@@ -230,7 +230,7 @@ public class TypeLabel extends BaseLabel {
           buffer.append(" selected=\"selected\"");
         }
         buffer.append(">");
-        buffer.append(handlername);
+        buffer.append(html(handlername));
         buffer.append("</option>");
       }
       buffer.append("</select>");
@@ -245,9 +245,9 @@ public class TypeLabel extends BaseLabel {
   public String getListProxy() {
     StringBuffer buffer = new StringBuffer();
     buffer.append("<td>");
-    buffer.append(name);
+    buffer.append(html(name));
     buffer.append("</td><td>");
-    buffer.append(type);
+    buffer.append(html(type));
     buffer.append("</td>");
     return buffer.toString();
   }

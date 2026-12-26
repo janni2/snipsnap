@@ -24,6 +24,7 @@
  */
 package org.snipsnap.net;
 
+import org.snipsnap.net.filter.RequestGuard;
 import org.radeox.util.logging.Logger;
 import snipsnap.api.app.Application;
 import snipsnap.api.config.Configuration;
@@ -107,6 +108,10 @@ public class FileUploadServlet extends HttpServlet {
     AccessController controller = (AccessController) Components.getComponent(AccessController.class);
 
     User user = Application.get().getUser();
+    boolean change = request.getParameter("upload") != null || request.getParameter("delete") != null;
+    if (change && !RequestGuard.isPost(request, response)) {
+      return;
+    }
     if (controller.checkPermission(user, AccessController.ADD_ATTACHMENT, snip)) {
       if (request.getParameter("upload") != null) {
         try {

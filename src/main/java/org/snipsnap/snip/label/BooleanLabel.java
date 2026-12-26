@@ -80,7 +80,7 @@ public class BooleanLabel implements snipsnap.api.label.Label {
   public String getInputProxy() {
     StringBuffer buffer = new StringBuffer();
     buffer.append("<input type=\"checkbox\" value=\"");
-    buffer.append(value);
+    buffer.append(BaseLabel.html(value));
     buffer.append("\" name=\"label.boolean\"/>");
     return buffer.toString();
   }
@@ -88,9 +88,9 @@ public class BooleanLabel implements snipsnap.api.label.Label {
   public String getListProxy() {
     StringBuffer buffer = new StringBuffer();
     buffer.append("<td>");
-    buffer.append(name);
+    buffer.append(BaseLabel.html(name));
     buffer.append("</td><td>");
-    buffer.append(value);
+    buffer.append(BaseLabel.html(value));
     buffer.append("</td>");
     return buffer.toString();
   }

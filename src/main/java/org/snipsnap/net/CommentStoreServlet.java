@@ -24,6 +24,7 @@
  */
 package org.snipsnap.net;
 
+import org.snipsnap.net.filter.RequestGuard;
 import org.radeox.util.logging.Logger;
 import snipsnap.api.app.Application;
 import snipsnap.api.config.Configuration;
@@ -92,7 +93,7 @@ public class CommentStoreServlet extends HttpServlet {
       }
     } else if (snip == null) {
       // return to referrer if the snip cannot be found
-      response.sendRedirect(sanitize(request.getParameter("referer")));
+      response.sendRedirect(RequestGuard.localTarget(request, sanitize(request.getParameter("referer")), config.getSnipUrl(config.getStartSnip())));
       return;
     }
 

@@ -2,7 +2,6 @@ package org.snipsnap.user;
 
 import snipsnap.api.storage.UserStorage;
 
-import java.util.Random;
 import java.util.Map;
 import java.util.HashMap;
 
@@ -35,26 +34,42 @@ import snipsnap.api.user.User;
 
 public class PasswordService {
   private UserStorage storage;
-  private Map authKeys;
+  private static final long VALID_MILLIS = 60 * 60 * 1000;
+
+  private final Map<String, Request> authKeys = new HashMap<String, Request>();
+
+  private static class Request {
+    final User user;
+    final long expires = System.currentTimeMillis() + VALID_MILLIS;
+
+    Request(User user) {
+      this.user = user;
+    }
+  }
 
   public PasswordService(UserStorage storage) {
     this.storage = storage;
-    authKeys = new HashMap();
   }
 
-  public String getPassWordKey(User user) {
-    String key = Digest.getDigest(Integer.toString((new Random()).nextInt()));
-    authKeys.put(key, user);
+  public synchronized String getPassWordKey(User user) {
+    long now = System.currentTimeMillis();
+    // forget expired keys and older keys of the same user
+    authKeys.values().removeIf(r -> r.expires < now || r.user.getLogin().equals(user.getLogin()));
+    String key = Digest.createRandomKey();
+    authKeys.put(key, new Request(user));
     return key;
   }
 
-  public User changePassWord(String key, String passwd) {
-    User user = (snipsnap.api.user.User) authKeys.get(key);
-    if (null != user) {
-      user.setPasswd(passwd);
-      storage.storageStore(user);
-      authKeys.remove(key);
+  public synchronized User changePassWord(String key, String passwd) {
+    if (passwd == null || passwd.length() == 0) {
+      return null;
     }
-    return user;
+    Request request = authKeys.remove(key);
+    if (null == request || request.expires < System.currentTimeMillis()) {
+      return null;
+    }
+    request.user.setPasswd(passwd);
+    storage.storageStore(request.user);
+    return request.user;
   }
 }

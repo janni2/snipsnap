@@ -24,6 +24,7 @@
  */
 package org.snipsnap.admin;
 
+import org.snipsnap.user.Digest;
 import org.apache.xmlrpc.XmlRpcException;
 import org.snipsnap.config.ServerConfiguration;
 import org.snipsnap.net.filter.EncRequestWrapper;
@@ -120,7 +121,7 @@ public class AdminInitFilter implements Filter {
           installPass = "/" + request.getParameter("password");
         }
 
-        if ("".equals(installPass) || !serverPass.equals(installPass.substring(1))) {
+        if ("".equals(serverPass) || !Digest.equal(serverPass, installPass.substring(1))) {
           step = "login";
         } else {
           session.setAttribute(ATT_AUTHENTICATED, "true");

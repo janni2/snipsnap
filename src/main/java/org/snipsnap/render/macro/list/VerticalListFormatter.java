@@ -95,10 +95,14 @@ public class VerticalListFormatter implements ListFormatter {
     Snip snip = (snipsnap.api.snip.Snip) object;
     String name = snip.getName();
     String realName = snip.getTitle();
+    Snip commentedSnip = null;
     if (name.startsWith("comment-")) {
       int lastIndex = name.lastIndexOf("-");
       SnipSpace space = (SnipSpace) snipsnap.api.container.Components.getComponent(snipsnap.api.snip.SnipSpace.class);
-      snipsnap.api.snip.Snip commentedSnip = space.load(name.substring(name.indexOf("-") + 1, lastIndex));
+      // null if the page was removed but its comments were not
+      commentedSnip = space.load(name.substring(name.indexOf("-") + 1, lastIndex));
+    }
+    if (commentedSnip != null) {
       realName = commentedSnip.getTitle();
       snipsnap.api.snip.SnipLink.appendImage(writer, "Icon-Comment", "");
       writer.write(" ");

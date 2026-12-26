@@ -48,7 +48,7 @@
        <input name="mime_type" type="hidden" value="<c:out value="${mime_type}"/>"/>
        <input name="edit_handler" type="hidden" value="<c:out value="${edit_handler}"/>"/>
        <input name="name" type="hidden" value="<c:out value="${snip_name}"/>"/>
-       <input name="referer" type="hidden" value="<%= Encoder.escape(request.getHeader("REFERER")) %>"/>
+       <input name="referer" type="hidden" value="<c:out value="${header.referer}"/>"/>
       </div>
     </div>
     <script language="Javascript" type="text/javascript">

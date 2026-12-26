@@ -18,7 +18,7 @@
   </c:if>
    <form class="form" method="post" action="exec/storepost" enctype="multipart/form-data">
     <table>
-     <tr><td><fmt:message key="weblog.post.entry.title"/><br/><input name="title" value="<c:out value="${title}" escapeXml="false"/>"/></td></tr>
+     <tr><td><fmt:message key="weblog.post.entry.title"/><br/><input name="title" value="<c:out value="${title}"/>"/></td></tr>
      <tr><td><textarea name="content" type="text" cols="80" rows="20"><c:out value="${content}" escapeXml="true"/></textarea></td></tr>
      <tr><td class="form-buttons">
       <input value="<fmt:message key="dialog.preview"/>" name="preview" type="submit"/>
@@ -28,7 +28,7 @@
     </table>
     <input name="name" type="hidden" value="<c:out value='${param.name}'/>"/>
     <input name="post" type="hidden" value="weblog"/>
-    <input name="referer" type="hidden" value="<%= Encoder.escape(request.getHeader("REFERER")) %>"/>
+    <input name="referer" type="hidden" value="<c:out value="${header.referer}"/>"/>
    </form>
   </s:check>
   <s:check permission="POST_BLOG" invert="true">

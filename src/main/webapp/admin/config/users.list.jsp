@@ -80,7 +80,7 @@
       </td>
       <td>
         <c:if test="${configuser.login != user.login}">
-          [<a style="color:red" href="configure?step=users&amp;remove=<c:out value='${user.login}'/>"><fmt:message key="config.users.remove"/></a>]
+          [<button type="submit" name="remove" value="<c:out value='${user.login}'/>" style="background:none;border:0;padding:0;margin:0;width:auto;font:inherit;color:red;text-decoration:underline;cursor:pointer"><fmt:message key="config.users.remove"/></button>]
         </c:if>
       </td>
     </tr>

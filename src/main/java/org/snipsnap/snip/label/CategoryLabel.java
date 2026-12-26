@@ -100,7 +100,7 @@ public class CategoryLabel extends BaseLabel {
             if (label.getValue().equals("Category")) {
               String category = snip.getName();
               buffer.append("<option>");
-              buffer.append(category);
+              buffer.append(html(category));
               buffer.append("</option>");
             }
           }
@@ -133,7 +133,7 @@ public class CategoryLabel extends BaseLabel {
       String string = strings[strings.length - 1];
       SnipLink.appendLink(buffer, name, string);
     } else if (!service.isAuthenticated(snipsnap.api.app.Application.get().getUser())) {
-      buffer.append(name);
+      buffer.append(html(name));
     } else {
       SnipLink.appendCreateLink(buffer, name);
     }

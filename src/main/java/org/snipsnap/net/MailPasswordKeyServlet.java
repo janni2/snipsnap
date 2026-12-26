@@ -49,7 +49,8 @@ import java.io.IOException;
  * @version $Id$
  */
 public class MailPasswordKeyServlet extends HttpServlet {
-  private final static String ERR_PASSWORD = "User name and password do not match!";
+  private final static String CHECK_INBOX = "Check your inbox. You should receive an email with"
+                                             + " instructions soon if you registered with an Email.";
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
@@ -61,7 +62,8 @@ public class MailPasswordKeyServlet extends HttpServlet {
       snipsnap.api.user.User user = um.load(login);
 
       if (user == null) {
-        request.setAttribute("error", "User name '" + login + "' does not exist!");
+        // same answer as for existing users, to not reveal who is registered
+        request.setAttribute("error", CHECK_INBOX);
         RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/forgot.jsp");
         dispatcher.forward(request, response);
         return;
@@ -79,7 +81,7 @@ public class MailPasswordKeyServlet extends HttpServlet {
 
         Mail.getInstance().sendMail(receiver, subject, content);
       } else {
-        request.setAttribute("error", "No email, please contact the SnipSnap administrator!");
+        request.setAttribute("error", CHECK_INBOX);
         RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/forgot.jsp");
         dispatcher.forward(request, response);
         return;
@@ -91,8 +93,7 @@ public class MailPasswordKeyServlet extends HttpServlet {
     }
 
 
-    request.setAttribute("error", "Check your inbox. You should receive an email with"
-                                  + " instructions soon if you registered with an Email.");
+    request.setAttribute("error", CHECK_INBOX);
     RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/forgot.jsp");
     dispatcher.forward(request, response);
   }

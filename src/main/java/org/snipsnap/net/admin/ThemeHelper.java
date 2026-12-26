@@ -24,6 +24,7 @@
  */
 package org.snipsnap.net.admin;
 
+import org.snipsnap.util.SafeXml;
 import org.dom4j.Document;
 import org.dom4j.Element;
 import org.dom4j.io.SAXReader;
@@ -69,7 +70,7 @@ public class ThemeHelper {
     });
 
     Map themeDocs = new HashMap();
-    SAXReader saxReader = new SAXReader();
+    SAXReader saxReader = SafeXml.createReader();
     for (int f = 0; f < files.length; f++) {
       try {
         Document themeDoc = saxReader.read(new FileReader(files[f]));

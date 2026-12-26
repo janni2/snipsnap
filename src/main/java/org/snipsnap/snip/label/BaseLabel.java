@@ -25,6 +25,7 @@
 
 package org.snipsnap.snip.label;
 
+import org.radeox.util.Encoder;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.document.Field;
 import snipsnap.api.snip.Snip;
@@ -79,10 +80,10 @@ public abstract class BaseLabel implements snipsnap.api.label.Label {
   public String getInputProxy() {
     StringBuffer buffer = new StringBuffer();
     buffer.append("<input type=\"text\" value=\"");
-    buffer.append(name);
+    buffer.append(html(name));
     buffer.append("\" name=\"label.name\"/>");
     buffer.append("<input type=\"text\" value=\"");
-    buffer.append(value);
+    buffer.append(html(value));
     buffer.append("\" name=\"label.value\"/>");
     return buffer.toString();
   }
@@ -90,9 +91,9 @@ public abstract class BaseLabel implements snipsnap.api.label.Label {
   public String getListProxy() {
     StringBuffer buffer = new StringBuffer();
     buffer.append("<td>");
-    buffer.append(name);
+    buffer.append(html(name));
     buffer.append("</td><td>");
-    buffer.append(value);
+    buffer.append(html(value));
     buffer.append("</td>");
     return buffer.toString();
   }
@@ -104,6 +105,11 @@ public abstract class BaseLabel implements snipsnap.api.label.Label {
     if (input.containsKey("label.value")) {
       this.value = (String) input.get("label.value");
     }
+  }
+
+  /** Label names and values come from users and must not be written to a page as they are. */
+  protected static String html(String text) {
+    return text == null ? "" : Encoder.escape(text);
   }
 
   public abstract String getType();

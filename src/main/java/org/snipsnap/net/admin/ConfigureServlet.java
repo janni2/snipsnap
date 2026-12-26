@@ -24,6 +24,8 @@
  */
 package org.snipsnap.net.admin;
 
+import org.snipsnap.net.filter.RequestGuard;
+import org.snipsnap.user.Digest;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.app.ApplicationManager;
 import org.snipsnap.config.ConfigurationManager;
@@ -132,6 +134,11 @@ public class ConfigureServlet extends HttpServlet {
           "org.snipsnap.net.admin.SetupTheme"
   });
 
+  // everything else changes something and requires a POST
+  private final static List READ_ONLY_PARAMETERS = Arrays.asList(new String[]{
+          "step", "select", "prefix", "key", "edit", "login", "start", "show", "expert"
+  });
+
   Map handlers = new HashMap();
 
   public void init() throws ServletException {
@@ -166,6 +173,11 @@ public class ConfigureServlet extends HttpServlet {
       } catch (IllegalArgumentException e) {
         Logger.warn("ConfigureServlet: multipart/form-data wrapper:" + e.getMessage());
       }
+    }
+
+    if (!"POST".equals(request.getMethod()) && !READ_ONLY_PARAMETERS.containsAll(request.getParameterMap().keySet())) {
+      RequestGuard.isPost(request, response);
+      return;
     }
 
     HttpSession session = request.getSession();
@@ -264,7 +276,7 @@ public class ConfigureServlet extends HttpServlet {
           String installKey = (String) session.getAttribute(snipsnap.api.config.Configuration.APP_INSTALL_KEY);
           if (null == installKey) {
             installKey = request.getParameter("key");
-            if (null == installKey || !config.getInstallKey().equals(installKey)) {
+            if (null == installKey || !Digest.equal(config.getInstallKey(), installKey)) {
               request.setAttribute("steps", LOGIN_STEPS);
               request.setAttribute("step", "login");
               RequestDispatcher dispatcher = request.getRequestDispatcher("/admin/configure.jsp");

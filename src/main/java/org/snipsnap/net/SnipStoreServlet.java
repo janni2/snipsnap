@@ -24,6 +24,7 @@
  */
 package org.snipsnap.net;
 
+import org.snipsnap.net.filter.RequestGuard;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.security.AccessController;
@@ -73,7 +74,7 @@ public class SnipStoreServlet extends HttpServlet {
     // cancel pressed, return to snip or referer
     if (request.getParameter("cancel") != null) {
       if (null == name || "".equals(name)) {
-        response.sendRedirect(sanitize(request.getParameter("referer")));
+        response.sendRedirect(RequestGuard.localTarget(request, sanitize(request.getParameter("referer")), config.getSnipUrl(config.getStartSnip())));
       } else {
         response.sendRedirect(config.getUrl("/space/" + SnipLink.encode(name)));
       }
@@ -146,7 +147,7 @@ public class SnipStoreServlet extends HttpServlet {
     }
 
     if (null == snip && !space.exists(name)) {
-      response.sendRedirect(sanitize(request.getParameter("referer")));
+      response.sendRedirect(RequestGuard.localTarget(request, sanitize(request.getParameter("referer")), config.getSnipUrl(config.getStartSnip())));
       return;
     }
 

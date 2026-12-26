@@ -61,7 +61,6 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URL;
 import java.util.Collection;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -120,7 +119,7 @@ public class InitFilter implements Filter {
 
     String installKey = globals.getInstallKey();
     if (null == installKey || "".equals(installKey)) {
-      globals.setInstallKey(Digest.getDigest("" + new Date()).substring(0, 5).toLowerCase());
+      globals.setInstallKey(Digest.createRandomKey());
       System.out.println(">> Your installation key is '" + globals.getInstallKey() + "'");
       System.out.println(">> Remember it, you will need this key to install new instances.");
       try {

@@ -82,9 +82,73 @@ PAGE=$(anon "$BASE/space/SmokeTest")
 has "page can be edited" "$PAGE" "giraffeword"
 hasnt "old content is replaced" "$PAGE" "zebraword"
 
+admin -o /dev/null -F name=ScriptTest -F "referer=$BASE/" -F "content=<script>alert(1)</script>" "$BASE/exec/store"
+hasnt "script tags are escaped" "$(anon "$BASE/space/ScriptTest")" "<script>alert(1)"
+
+# --- comments, attachments, labels ------------------------------------------
+admin -o /dev/null -F comment=SmokeTest -F content=commentword -F save=1 "$BASE/exec/storecomment"
+has "comment can be posted" "$(anon "$BASE/comments/SmokeTest")" "commentword"
+
+echo "attachmentword" > /tmp/note.txt
+echo "<script>alert(1)</script>" > /tmp/note.html
+admin -o /dev/null -F name=SmokeTest -F upload=1 -F "file=@/tmp/note.txt;type=text/plain" "$BASE/exec/upload"
+admin -o /dev/null -F name=SmokeTest -F upload=1 -F "file=@/tmp/note.html;type=text/html" "$BASE/exec/upload"
+has "attachment can be downloaded" "$(anon "$BASE/space/SmokeTest/note.txt")" "attachmentword"
+has "HTML attachment is not shown inline" "$(anon -D - "$BASE/space/SmokeTest/note.html")" "Content-Disposition: attachment"
+anon -o /dev/null -F name=SmokeTest -F upload=1 -F "file=@/tmp/note.txt;type=text/plain;filename=anon.txt" "$BASE/exec/upload"
+hasnt "anonymous user cannot upload" "$(anon "$BASE/space/SmokeTest")" "anon.txt"
+
+admin -o /dev/null -F snipname=SmokeTest -F labeltype=SnipLabel -F label.name=kind -F label.value=smokelabel "$BASE/exec/storelabel"
+has "label can be added" "$(admin "$BASE/exec/labels?snipname=SmokeTest")" "smokelabel"
+admin -o /dev/null -F snipname=SmokeTest -F labeltype=SnipLabel -F label.name=x -F "label.value=<script>alert(1)</script>" "$BASE/exec/storelabel"
+hasnt "labels are escaped" "$(admin "$BASE/exec/labels?snipname=SmokeTest")" "<script>alert(1)"
+has "anonymous user cannot remove labels" \
+  "$(status anon -F snipname=SmokeTest -F delete=1 -F "label=kind|smokelabel" "$BASE/exec/labels")" 403
+
+# --- XML-RPC ----------------------------------------------------------------
+rpc() { curl -s -m 30 -H 'Content-Type: text/xml' "$@" "$BASE/RPC2"; }
+SNIP='<methodCall><methodName>snipSnap.getSnip</methodName><params><param><value>SmokeTest</value></param></params></methodCall>'
+has "XML-RPC answers" "$(rpc -d '<methodCall><methodName>snipSnap.getVersion</methodName><params/></methodCall>')" "<methodResponse>"
+has "XML-RPC refuses wrong passwords" "$(rpc -u admin:wrong -d "$SNIP")" "<fault>"
+has "XML-RPC reads pages" "$(rpc -u admin:smoke123 -d "$SNIP")" "giraffeword"
+hasnt "administration port is not reachable from outside" "$(curl -s -m 5 -o /dev/null -w '%{http_code}' "http://$HOST:8574/RPC2")" 200
+
+# --- forged requests --------------------------------------------------------
+has "POST from another site is refused" "$(status admin -H 'Origin: http://evil.example' \
+  -F name=SmokeTest -F content=evilword "$BASE/exec/store")" 403
+has "GET does not delete pages" "$(status admin "$BASE/exec/remove?name=SmokeTest")" 405
+has "GET does not remove users" "$(status admin "$BASE/admin/configure?step=users&remove=admin")" 405
+has "page is still there" "$(anon "$BASE/space/SmokeTest")" "giraffeword"
+hasnt "login does not redirect to other sites" "$(location anon -F cancel=1 \
+  -F 'referer=http://evil.example/' "$BASE/exec/authenticate")" "evil.example"
+anon -o /dev/null -F login=../evil -F email= -F password=evil123 -F password2=evil123 "$BASE/exec/newuser"
+hasnt "file names cannot be registered as user" "$(anon -F login=../evil -F password=evil123 \
+  -L "$BASE/exec/authenticate")" "logoff=true"
+
+# --- restart ----------------------------------------------------------------
+has "login cookie is not readable by scripts" "$(grep SnipSnapUser $JAR)" "#HttpOnly_"
+if [ -d /ctl ]; then
+  touch /ctl/restart
+  while [ -e /ctl/restart ]; do sleep 1; done
+  i=0
+  until [ "$(curl -s -m 2 -o /dev/null -w '%{http_code}' "$BASE/space/start")" = 200 ]; do
+    i=$((i + 1))
+    if [ $i -ge 60 ]; then echo "FAIL  server did not come back"; exit 1; fi
+    sleep 1
+  done
+  PAGE=$(admin "$BASE/space/SmokeTest")
+  has "page survives a restart" "$PAGE" "giraffeword"
+  has "login survives a restart" "$PAGE" "logoff=true"
+  has "attachment survives a restart" "$(anon "$BASE/space/SmokeTest/note.txt")" "attachmentword"
+fi
+
 # --- search -----------------------------------------------------------------
 has "search finds the page" "$(anon "$BASE/space/snipsnap-search?query=giraffeword")" '<a href="space/SmokeTest">'
 has "search reports no hits" "$(anon "$BASE/space/snipsnap-search?query=nosuchword")" "Nothing found"
+
+# --- removal ----------------------------------------------------------------
+admin -o /dev/null -F name=SmokeTest "$BASE/exec/remove"
+hasnt "page can be removed" "$(anon -L "$BASE/space/SmokeTest")" "giraffeword"
 
 # --- logoff -----------------------------------------------------------------
 admin -o /dev/null "$BASE/exec/authenticate?logoff=true"

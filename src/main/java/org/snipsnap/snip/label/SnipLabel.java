@@ -55,12 +55,12 @@ public class SnipLabel extends BaseLabel {
         buffer.append("<tr>");
         buffer.append("<td>Name: </td>");
         buffer.append("<td><input type=\"text\" value=\"");
-        buffer.append(name);
+        buffer.append(html(name));
         buffer.append("\" name=\"label.name\"/></td>");
         buffer.append("</tr><tr>");
         buffer.append("<td>Link target (Snip): </td>");
         buffer.append("<td><input type=\"text\" value=\"");
-        buffer.append(value);
+        buffer.append(html(value));
         buffer.append("\" name=\"label.value\"/></td>");
         buffer.append("</tr></table>");
         return buffer.toString();
@@ -79,7 +79,7 @@ public class SnipLabel extends BaseLabel {
   public String getListProxy() {
     StringBuffer buffer = new StringBuffer();
     buffer.append("<td>");
-    buffer.append(name);
+    buffer.append(html(name));
     buffer.append("</td><td>");
     getSnipLink(buffer, value);
     buffer.append("</td>");
@@ -93,7 +93,7 @@ public class SnipLabel extends BaseLabel {
     if (SnipSpaceFactory.getInstance().exists(name)) {
       snipsnap.api.snip.SnipLink.appendLink(buffer, name, name);
     } else if (!service.isAuthenticated(Application.get().getUser())) {
-      buffer.append(name);
+      buffer.append(html(name));
     } else {
       snipsnap.api.snip.SnipLink.appendCreateLink(buffer, name);
     }

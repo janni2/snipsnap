@@ -25,6 +25,7 @@
 
 package org.snipsnap.snip.storage;
 
+import org.snipsnap.util.SafeFile;
 import org.radeox.util.logging.Logger;
 import snipsnap.api.app.Application;
 import snipsnap.api.user.User;
@@ -109,7 +110,7 @@ public abstract class FileUserStorage implements UserStorage {
       userDir.mkdirs();
     }
 
-    File userFile = new File(userDir, getFileName(user.getLogin()));
+    File userFile = SafeFile.resolve(userDir, getFileName(user.getLogin()));
     if (userFile.exists()) {
       Logger.log("FileUserStorage: backing up " + userFile.getPath());
       File backup = new File(userFile.getPath() + ".bck");
@@ -137,7 +138,7 @@ public abstract class FileUserStorage implements UserStorage {
     if (!userDir.exists()) {
       userDir.mkdirs();
     }
-    File userFile = new File(userDir, getFileName(login));
+    File userFile = SafeFile.resolve(userDir, getFileName(login));
 
     User user = new snipsnap.api.user.User(login, passwd, email);
     String applicationOid = (String) Application.get().getObject(Application.OID);
@@ -172,7 +173,7 @@ public abstract class FileUserStorage implements UserStorage {
    * @param userDir Directory which contains the user data
    */
   protected void removeUser(snipsnap.api.user.User user, File userDir) {
-    File userFile = new File(userDir, getFileName(user.getLogin()));
+    File userFile = SafeFile.resolve(userDir, getFileName(user.getLogin()));
     if (userFile.exists()) {
       File backup = new File(userFile.getPath() + ".removed");
       userFile.renameTo(backup);
@@ -197,10 +198,9 @@ public abstract class FileUserStorage implements UserStorage {
    * @return
    */
  public User storageLoad(String login) {
-    File userFile = new File(getWorkingDir(), getFileName(login));
-
     Map map = null;
     try {
+      File userFile = SafeFile.resolve(getWorkingDir(), getFileName(login));
       map = loadUser(login, new FileInputStream(userFile));
       // create user from map
     } catch (Exception e) {
