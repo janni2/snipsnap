@@ -82,7 +82,9 @@ public class SetupDatabase implements SetupHandler {
       }
 
       try {
-        Class.forName(config.getJdbcDriver());
+        // an empty setting is read as null
+        String driver = config.getJdbcDriver();
+        Class.forName(null == driver ? "" : driver);
       } catch (ClassNotFoundException e) {
         errors.put(Globals.APP_JDBC_DRIVER, Globals.APP_JDBC_DRIVER);
         return errors;
