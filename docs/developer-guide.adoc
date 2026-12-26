@@ -12,7 +12,7 @@ Stephan J. Schmidt; Matthias L. Jugel
 :examples: ../src/test/java/org/snipsnap/examples
 
 This guide explains how SnipSnap works inside and how to extend it with macros, filters
-and storages. To set up your computer and to run SnipSnap, read link:development.md[Getting started as a developer] first.
+and storages. To set up your computer and to run SnipSnap, read xref:development.adoc[Getting started as a developer] first.
 
 The original guide was written at Fraunhofer FIRST in 2004. This edition describes the current code.
 The examples are part of the unit tests, so they compile and work.

@@ -224,7 +224,7 @@
   </build>
 
   <profiles>
-    <!-- ./mvnw -Pdocs generate-resources writes the developer guide to target/docs -->
+    <!-- ./mvnw -Pdocs generate-resources writes the documents as HTML and PDF to target/docs -->
     <profile>
       <id>docs</id>
       <build>
@@ -242,7 +242,6 @@
             </dependencies>
             <configuration>
               <sourceDirectory>docs</sourceDirectory>
-              <sourceDocumentName>developer-guide.adoc</sourceDocumentName>
               <outputDirectory>${project.build.directory}/docs</outputDirectory>
               <attributes>
                 <data-uri/>

@@ -4,7 +4,7 @@ The entries up to 2006 are those of the original authors.
 
 ## Unreleased, modernization since 2026
 
-What users and administrators notice. How it was done is told in [docs/migration.md](docs/migration.md).
+What users and administrators notice. How it was done is told in [docs/migration.adoc](docs/migration.adoc).
 
 ### Added
 

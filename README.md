@@ -7,10 +7,10 @@ FIRST, now running on Java 21 and Spring Boot.
 | | |
 |---|---|
 | [Quickstart](#quickstart-with-docker) | Try it out with Docker |
-| [docs/development.md](docs/development.md) | Start here to change the code |
+| [docs/development.adoc](docs/development.adoc) | Start here to change the code |
 | [docs/developer-guide.adoc](docs/developer-guide.adoc) | How it works inside: macros, filters, storages |
-| [docs/migration.md](docs/migration.md) | How it got from 2006 to Spring Boot |
-| [docs/roadmap.md](docs/roadmap.md) | What is being done and ideas for later |
+| [docs/migration.adoc](docs/migration.adoc) | How it got from 2006 to Spring Boot |
+| [docs/roadmap.adoc](docs/roadmap.adoc) | What is being done and ideas for later |
 | [CHANGELOG.md](CHANGELOG.md) | What changed, since 2002 |
 
 ## The idea
@@ -45,7 +45,7 @@ This is our reading of the paper, the talk and the code:
 This project tries out the original idea on a current technical basis. It is an
 experiment, not a product. For now it is only about modernization and fixing bugs,
 new functions come later. Every step has to leave a version that works. The
-[roadmap](docs/roadmap.md) has the details.
+[roadmap](docs/roadmap.adoc) has the details.
 
 One question is open: how does the idea change with AI? Condensing notes into
 linked pages is the work teams never found time for, and a machine could now
@@ -67,7 +67,7 @@ Only your own computer can reach it. The content survives a restart.
 `docker compose down` stops SnipSnap, `docker compose down -v` also **deletes the
 content**.
 
-To change the code, read [Getting started as a developer](docs/development.md).
+To change the code, read [Getting started as a developer](docs/development.adoc).
 
 ## Build and run without Docker
 
@@ -131,7 +131,7 @@ Architecture and Software Technology. Responsible authors: Stephan J. Schmidt an
 Matthias L. Jugel.
 
 In 2026 SnipSnap got a major update by janni2 together with
-[Claude](https://claude.com/claude-code), see [how it was modernized](docs/migration.md).
+[Claude](https://claude.com/claude-code), see [how it was modernized](docs/migration.adoc).
 
 SnipSnap is available under the terms and conditions of the GNU General Public
 License, see [LICENSE](LICENSE).
