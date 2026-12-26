@@ -29,9 +29,9 @@ import snipsnap.api.config.Configuration;
 import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.snip.Blog;
 import snipsnap.api.snip.Snip;
+import snipsnap.api.snip.SnipLink;
 import snipsnap.api.snip.SnipSpaceFactory;
-import org.snipsnap.serialization.SerializerFactory;
-import org.snipsnap.serialization.Serializer;
+import org.snipsnap.serialization.RdfWriter;
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletConfig;
 import javax.servlet.ServletException;
@@ -40,7 +40,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.Writer;
-import java.util.Properties;
+import javax.xml.stream.XMLStreamException;
 
 /**
  * Output a snip as RDF
@@ -63,7 +63,7 @@ public class RdfServlet extends HttpServlet {
         } else {
             name = name.substring(1);
         }
-        name = name.replace('+', ' ');
+        name = SnipLink.decode(name);
 
         // load snip
         Snip snip = snipsnap.api.snip.SnipSpaceFactory.getInstance().load(name);
@@ -77,19 +77,10 @@ public class RdfServlet extends HttpServlet {
         response.setContentType("text/xml; charset=UTF-8");
         Writer writer = response.getWriter();
 
-        // serialize snip
         try {
-            Serializer ser = SerializerFactory.createSerializer(SerializerFactory.RDF_10);
-            Properties props = new Properties();
-            props.setProperty("uri.prefix", config.getUrl("/rdf"));
-            props.setProperty("rdf.format", "RDF/XML-ABBREV");
-            ser.configure(props);
-
-            ser.serialize(snip, writer);
-        } catch (Exception e) {
-			// some exception handling here ...
+            new RdfWriter(writer, config.getUrl()).write(snip);
+        } catch (XMLStreamException e) {
+            throw new ServletException("unable to describe " + name, e);
         }
-
-        writer.close();
     }
 }

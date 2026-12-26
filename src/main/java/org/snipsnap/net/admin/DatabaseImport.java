@@ -27,7 +27,7 @@ package org.snipsnap.net.admin;
 
 import snipsnap.api.app.Application;
 import snipsnap.api.config.Configuration;
-import org.snipsnap.jdbc.IntHolder;
+import org.snipsnap.util.IntHolder;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.snip.XMLSnipImport;
 import snipsnap.api.user.User;

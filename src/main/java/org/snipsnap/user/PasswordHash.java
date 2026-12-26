@@ -29,6 +29,7 @@ import javax.crypto.spec.PBEKeySpec;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.util.Base64;
 
 /**
  * Salted password hashes (PBKDF2). Hashes look like <code>pbkdf2$iterations$salt$hash</code>.
@@ -46,8 +47,8 @@ public class PasswordHash {
   public static String create(String password) {
     byte[] salt = new byte[SALT_BYTES];
     RANDOM.nextBytes(salt);
-    return PREFIX + "$" + ITERATIONS + "$" + Digest.digestToHexString(salt) + "$"
-      + Digest.digestToHexString(derive(password, salt, ITERATIONS));
+    return PREFIX + "$" + ITERATIONS + "$" + encode(salt) + "$"
+      + encode(derive(password, salt, ITERATIONS));
   }
 
   public static boolean matches(String password, String stored) {
@@ -58,14 +59,14 @@ public class PasswordHash {
       return Digest.equal(stored, Digest.getDigest(password));
     }
     String[] parts = stored.split("\\$");
-    byte[] actual = derive(password, fromHex(parts[2]), Integer.parseInt(parts[1]));
-    return MessageDigest.isEqual(fromHex(parts[3]), actual);
+    byte[] actual = derive(password, Base64.getDecoder().decode(parts[2]), Integer.parseInt(parts[1]));
+    return MessageDigest.isEqual(Base64.getDecoder().decode(parts[3]), actual);
   }
 
   /** Is this a stored hash, in either format, and not a plain text password? */
   public static boolean isHash(String value) {
     return value != null
-      && (value.matches(PREFIX + "\\$[0-9]{1,8}\\$([0-9A-F]{2})+\\$([0-9A-F]{2})+") || needsUpgrade(value));
+      && (value.matches(PREFIX + "\\$[0-9]{1,8}\\$[A-Za-z0-9+/=]+\\$[A-Za-z0-9+/=]+") || needsUpgrade(value));
   }
 
   public static boolean needsUpgrade(String stored) {
@@ -83,11 +84,7 @@ public class PasswordHash {
     }
   }
 
-  private static byte[] fromHex(String hex) {
-    byte[] bytes = new byte[hex.length() / 2];
-    for (int i = 0; i < bytes.length; i++) {
-      bytes[i] = (byte) Integer.parseInt(hex.substring(2 * i, 2 * i + 2), 16);
-    }
-    return bytes;
+  private static String encode(byte[] bytes) {
+    return Base64.getEncoder().encodeToString(bytes);
   }
 }

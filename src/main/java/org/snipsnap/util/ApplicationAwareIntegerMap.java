@@ -25,7 +25,7 @@
 
 package org.snipsnap.util;
 
-import org.snipsnap.jdbc.IntHolder;
+import org.snipsnap.util.IntHolder;
 
 /**
  * Wrapper for an Integer which knows about different applications

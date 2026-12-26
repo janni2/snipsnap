@@ -29,8 +29,6 @@ import org.snipsnap.app.ApplicationManager;
 import org.snipsnap.components.IndexerService;
 import org.snipsnap.components.LuceneIndexerService;
 import org.snipsnap.components.SearchService;
-import org.snipsnap.feeder.BasicFeederRepository;
-import org.snipsnap.feeder.FeederRepository;
 import org.snipsnap.interceptor.Aspects;
 import org.snipsnap.interceptor.custom.MissingInterceptor;
 import org.snipsnap.interceptor.custom.SnipSpaceACLInterceptor;
@@ -77,7 +75,7 @@ import snipsnap.api.storage.SnipStorage;
   FileAttachmentStorage.class, PlainTextRenderEngine.class, LuceneIndexerService.class,
   SearchService.class, BloggerHandler.class, MetaWeblogHandler.class, WeblogsPingHandler.class,
   GeneratorHandler.class, WeblogHandler.class, SnipSnapHandler.class, MessageService.class,
-  ApplicationManager.class, LabelManager.class, BasicFeederRepository.class,
+  ApplicationManager.class, LabelManager.class,
   DefaultVersionManager.class, CookbookDifferenceService.class
 })
 class ComponentConfiguration {

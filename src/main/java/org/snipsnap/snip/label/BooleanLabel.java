@@ -26,7 +26,7 @@
 package org.snipsnap.snip.label;
 
 import org.apache.lucene.document.Document;
-import org.apache.lucene.document.Field;
+import org.snipsnap.lucene.SnipDocument;
 import snipsnap.api.snip.Snip;
 import snipsnap.api.label.*;
 import snipsnap.api.label.LabelContext;
@@ -137,6 +137,6 @@ public class BooleanLabel implements snipsnap.api.label.Label {
 
   public void index(Document document) {
     //System.out.println("Label index: " + name + ", " + value);
-    document.add(Field.Text(name, "" + value));
+    SnipDocument.add(document, name, "" + value);
   }
 }

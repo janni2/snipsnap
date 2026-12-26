@@ -26,7 +26,6 @@
 
 package org.snipsnap.render.macro;
 
-import org.apache.lucene.search.Hits;
 import org.radeox.macro.BaseMacro;
 import org.radeox.macro.parameter.MacroParameter;
 import org.radeox.util.logging.Logger;
@@ -37,6 +36,7 @@ import snipsnap.api.snip.SnipLink;
 import snipsnap.api.snip.SnipSpace;
 import snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.user.AuthenticationService;
+import org.snipsnap.components.SearchResult;
 import org.snipsnap.components.SearchService;
 
 import java.io.IOException;
@@ -80,37 +80,8 @@ public class SnipXrefMacro extends BaseMacro {
       }
       String searchString = params.get("0");
 
-      Hits hits = null;
-      try {
-        hits = searchService.search("reference:\"" + searchString + "\"");
-      } catch (Exception e) {
-        Logger.warn("SnipXrefMacro: exception while searching: " + e);
-      }
-
-
-      if (hits != null && hits.length() > 0) {
-        writer.write("<div class=\"list\"><div class=\"list-title\">");
-        MessageFormat mf = new MessageFormat(ResourceManager.getString("i18n.messages", "macro.snipxref.title"));
-        writer.write(mf.format(new Object[] { searchString, new Integer(hits.length()) }));
-        writer.write("</div>");
-
-        int start = 0;
-        int end = Math.min(maxHits, hits.length());
-        writer.write("<blockquote>");
-        try {
-          for (int i = start; i < end; i++) {
-            SnipLink.appendLink(writer, hits.doc(i).get("title"));
-            if (i < end - 1) {
-              writer.write(", ");
-            }
-          }
-          writer.write("</blockquote></div>");
-        } catch (IOException e) {
-          Logger.warn("I/O error while iterating over search results.");
-        }
-      } else {
-        writer.write("Nothing found.");
-      }
+      SearchResult result = searchService.search("reference:\"" + searchString.replace('"', ' ') + "\"", maxHits);
+      SearchMacro.write(writer, searchString, result, "macro.snipxref.title", "macro.search.notfound");
       AuthenticationService service = (AuthenticationService) Components.getComponent(AuthenticationService.class);
 
       if (searchString != null && searchString.length() > 0 &&

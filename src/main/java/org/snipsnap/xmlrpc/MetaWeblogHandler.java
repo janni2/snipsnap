@@ -49,7 +49,6 @@ import java.util.*;
 import org.snipsnap.snip.BlogKit;
 import org.snipsnap.snip.attachment.Attachments;
 import org.snipsnap.feeder.Feeder;
-import org.snipsnap.feeder.BasicFeederContext;
 import org.snipsnap.security.AccessController;
 
 /**
@@ -216,7 +215,7 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
         User user = authenticate(username, password);
 
         Feeder feeder = new BlogFeeder(blogid);
-        List children = feeder.getFeed(new BasicFeederContext());
+        List children = feeder.getFeed(Integer.MAX_VALUE);
 
         Vector posts = new Vector(children.size());
         for (Iterator i = children.iterator(); i.hasNext() && numberOfPosts-- > 0;) {

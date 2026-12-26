@@ -146,6 +146,17 @@ fi
 has "search finds the page" "$(anon "$BASE/space/snipsnap-search?query=giraffeword")" '<a href="space/SmokeTest">'
 has "search reports no hits" "$(anon "$BASE/space/snipsnap-search?query=nosuchword")" "Nothing found"
 
+has "search text is escaped" "$(anon "$BASE/space/snipsnap-search?query=%3Cscript%3Ealert(1)%3C/script%3E")" "Nothing found"
+hasnt "search text is not shown as HTML" "$(anon "$BASE/space/snipsnap-search?query=%3Cscript%3Ealert(1)%3C/script%3E+giraffeword")" "<script>alert(1)"
+
+# --- feeds ------------------------------------------------------------------
+FEED=$(anon "$BASE/exec/rss?type=recentlychanged")
+has "RSS feed is a feed" "$FEED" "<rss "
+has "RSS feed contains changed pages" "$FEED" "SmokeTest</link>"
+has "blog feed works" "$(anon "$BASE/exec/rss?version=atom_1.0")" "http://www.w3.org/2005/Atom"
+has "RDF describes the page" "$(anon "$BASE/rdf/SmokeTest")" "<s:name>SmokeTest</s:name>"
+has "RDF contains comments" "$(anon "$BASE/rdf/SmokeTest")" "commentword"
+
 # --- removal ----------------------------------------------------------------
 admin -o /dev/null -F name=SmokeTest "$BASE/exec/remove"
 hasnt "page can be removed" "$(anon -L "$BASE/space/SmokeTest")" "giraffeword"

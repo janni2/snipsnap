@@ -26,7 +26,7 @@
 package org.snipsnap.container;
 
 import org.snipsnap.app.JDBCApplicationStorage;
-import org.snipsnap.jdbc.LazyDataSource;
+import org.snipsnap.jdbc.ConnectionManager;
 import org.snipsnap.snip.storage.JDBCSnipStorage;
 import org.snipsnap.snip.storage.JDBCUserStorage;
 import org.snipsnap.versioning.JDBCVersionStorage;
@@ -42,8 +42,8 @@ import javax.sql.DataSource;
 @Configuration(proxyBeanMethods = false)
 @Import({JDBCUserStorage.class, JDBCSnipStorage.class, JDBCVersionStorage.class, JDBCApplicationStorage.class})
 class DatabaseStorageConfiguration {
-  @Bean
+  @Bean(destroyMethod = "") // closed by the ConnectionManager
   DataSource dataSource() {
-    return new LazyDataSource();
+    return ConnectionManager.getDataSource();
   }
 }

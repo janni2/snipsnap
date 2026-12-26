@@ -25,7 +25,6 @@
 
 package org.snipsnap.snip;
 
-import org.apache.lucene.search.Hits;
 import org.radeox.util.logging.Logger;
 import snipsnap.api.app.Application;
 import org.snipsnap.app.ApplicationManager;
@@ -255,21 +254,11 @@ public class SnipSpaceImpl implements snipsnap.api.snip.SnipSpace {
 
   public void reIndex() {
     try {
-      indexer.deleteIndex();
-      List snips = getAll();
-      Iterator iterator = snips.iterator();
-      while (iterator.hasNext()) {
-        Snip snip = (Snip) iterator.next();
-        indexer.reIndex(snip);
-      }
+      indexer.rebuild(getAll());
     } catch (IOException e) {
       Logger.fatal("unable to re-index SnipSpace: ", e);
       e.printStackTrace();
     }
-  }
-
-  public Hits search(String queryString) {
-    return indexer.search(queryString);
   }
 
   public String getContent(String title, String content) {
@@ -305,7 +294,7 @@ public class SnipSpaceImpl implements snipsnap.api.snip.SnipSpace {
       snip.setVersion(snip.getVersion() + 1);
     }
     versionManager.storeVersion(snip);
-    indexer.reIndex(snip);
+    indexer.index(snip);
     systemStore(snip);
     MessageService service = (MessageService) Components.getComponent(MessageService.class);
     if (null != service) {

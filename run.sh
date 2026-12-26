@@ -6,4 +6,4 @@ if [ "$1" = "-admin" ]; then
   shift
   exec "$JAVA" -cp "lib/*" org.snipsnap.server.AdminClient "$@"
 fi
-exec "$JAVA" -Djava.awt.headless=true -Xmx512m $JAVA_OPTS -cp "lib/*" org.snipsnap.server.AppServer "$@"
+exec "$JAVA" --enable-native-access=ALL-UNNAMED -Djava.awt.headless=true -Xmx512m $JAVA_OPTS -cp "lib/*" org.snipsnap.server.AppServer "$@"

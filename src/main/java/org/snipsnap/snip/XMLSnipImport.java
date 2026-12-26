@@ -35,7 +35,7 @@ import org.radeox.util.logging.Logger;
 import snipsnap.api.app.Application;
 import snipsnap.api.config.Configuration;
 import snipsnap.api.container.Components;
-import org.snipsnap.jdbc.IntHolder;
+import org.snipsnap.util.IntHolder;
 import org.snipsnap.snip.storage.SnipSerializer;
 import org.snipsnap.snip.storage.UserSerializer;
 import snipsnap.api.user.User;

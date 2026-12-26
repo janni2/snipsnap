@@ -22,7 +22,7 @@ Enjoy your SnipSnap!
 
 ### Build & Run
 
-With a JDK (8 or later) and Maven:
+With a JDK (21 or later) and Maven:
 
 - `mvn package` builds the server and runs the unit tests
 - `target/dist/run.sh` starts it from `target/dist` (libraries in `lib`, configuration in `conf`)

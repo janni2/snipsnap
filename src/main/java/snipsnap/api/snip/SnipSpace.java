@@ -24,7 +24,6 @@
  */
 package snipsnap.api.snip;
 
-import org.apache.lucene.search.Hits;
 import org.snipsnap.snip.Blog;
 
 import java.sql.Timestamp;
@@ -81,7 +80,6 @@ public interface SnipSpace  {
 
   public void reIndex();
 
-  public Hits search(String queryString);
 
   public Blog getBlog();
 

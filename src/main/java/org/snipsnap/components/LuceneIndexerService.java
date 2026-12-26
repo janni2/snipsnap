@@ -1,0 +1,152 @@
+/*
+ * This file is part of "SnipSnap Wiki/Weblog".
+ *
+ * Copyright (c) 2002 Stephan J. Schmidt, Matthias L. Jugel
+ * All Rights Reserved.
+ *
+ * Please visit http://snipsnap.org/ for updates and contact.
+ *
+ * --LICENSE NOTICE--
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+ * --LICENSE NOTICE--
+ */
+
+package org.snipsnap.components;
+
+import org.apache.lucene.analysis.standard.StandardAnalyzer;
+import org.apache.lucene.index.DirectoryReader;
+import org.apache.lucene.index.IndexFormatTooOldException;
+import org.apache.lucene.index.IndexNotFoundException;
+import org.apache.lucene.index.IndexWriter;
+import org.apache.lucene.index.IndexWriterConfig;
+import org.apache.lucene.index.Term;
+import org.apache.lucene.queryparser.classic.MultiFieldQueryParser;
+import org.apache.lucene.queryparser.classic.ParseException;
+import org.apache.lucene.search.IndexSearcher;
+import org.apache.lucene.search.Query;
+import org.apache.lucene.search.ScoreDoc;
+import org.apache.lucene.search.TopDocs;
+import org.apache.lucene.store.Directory;
+import org.apache.lucene.store.FSDirectory;
+import org.radeox.util.logging.Logger;
+import org.snipsnap.lucene.SnipDocument;
+import snipsnap.api.app.Application;
+import snipsnap.api.snip.Snip;
+import snipsnap.api.snip.SnipSpaceFactory;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * Keeps the index in the file store of the application.
+ *
+ * @author Stephan J. Schmidt
+ */
+public class LuceneIndexerService implements IndexerService {
+  private final static String[] SEARCH_FIELDS = {"content", "title"};
+
+  private interface Change {
+    void apply(IndexWriter writer) throws IOException;
+  }
+
+  public synchronized void rebuild(Collection snips) throws IOException {
+    write(IndexWriterConfig.OpenMode.CREATE, writer -> {
+      for (Object snip : snips) {
+        writer.addDocument(SnipDocument.create((Snip) snip));
+      }
+    });
+  }
+
+  public void index(Snip snip) {
+    update(snip, writer -> writer.updateDocument(id(snip), SnipDocument.create(snip)));
+  }
+
+  public void removeIndex(Snip snip) {
+    update(snip, writer -> writer.deleteDocuments(id(snip)));
+  }
+
+  private synchronized void update(Snip snip, Change change) {
+    try {
+      if (isUsable()) {
+        write(IndexWriterConfig.OpenMode.APPEND, change);
+      } else {
+        // missing or written by an older version, this includes the changed snip
+        rebuild(SnipSpaceFactory.getInstance().getAll());
+      }
+    } catch (IOException e) {
+      Logger.warn("Unable to update the index for " + snip.getName(), e);
+    }
+  }
+
+  private static boolean isUsable() throws IOException {
+    try (Directory directory = directory(); DirectoryReader reader = DirectoryReader.open(directory)) {
+      return true;
+    } catch (IndexNotFoundException | IndexFormatTooOldException e) {
+      return false;
+    }
+  }
+
+  private void write(IndexWriterConfig.OpenMode mode, Change change) throws IOException {
+    try (StandardAnalyzer analyzer = new StandardAnalyzer();
+         Directory directory = directory();
+         IndexWriter writer = new IndexWriter(directory, new IndexWriterConfig(analyzer).setOpenMode(mode))) {
+      change.apply(writer);
+    }
+  }
+
+  public SearchResult search(String queryString, int maxHits) {
+    try (StandardAnalyzer analyzer = new StandardAnalyzer()) {
+      Query query = new MultiFieldQueryParser(SEARCH_FIELDS, analyzer).parse(queryString);
+      try {
+        return search(query, maxHits);
+      } catch (IndexNotFoundException | IndexFormatTooOldException e) {
+        Logger.log("building a new index: " + e.getMessage());
+        rebuild(SnipSpaceFactory.getInstance().getAll());
+        return search(query, maxHits);
+      }
+    } catch (ParseException e) {
+      Logger.warn("Unable to parse: '" + queryString + "'");
+    } catch (IOException e) {
+      Logger.warn("Unable to search the index", e);
+    }
+    return SearchResult.EMPTY;
+  }
+
+  private SearchResult search(Query query, int maxHits) throws IOException {
+    try (Directory directory = directory(); DirectoryReader reader = DirectoryReader.open(directory)) {
+      IndexSearcher searcher = new IndexSearcher(reader);
+      int count = searcher.count(query);
+      if (count == 0 || maxHits < 1) {
+        return new SearchResult(new ArrayList<>(), count);
+      }
+      TopDocs hits = searcher.search(query, maxHits);
+      List<String> names = new ArrayList<>();
+      for (ScoreDoc hit : hits.scoreDocs) {
+        names.add(searcher.storedFields().document(hit.doc).get("title"));
+      }
+      return new SearchResult(names, count);
+    }
+  }
+
+  private static Term id(Snip snip) {
+    return new Term(SnipDocument.ID, snip.getName());
+  }
+
+  private static Directory directory() throws IOException {
+    return FSDirectory.open(Application.get().getConfiguration().getIndexPath().toPath());
+  }
+}

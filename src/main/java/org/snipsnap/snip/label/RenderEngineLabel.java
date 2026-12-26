@@ -26,7 +26,7 @@
 package org.snipsnap.snip.label;
 
 import org.apache.lucene.document.Document;
-import org.apache.lucene.document.Field;
+import org.snipsnap.lucene.SnipDocument;
 import snipsnap.api.container.Components;
 import snipsnap.api.snip.Snip;
 import snipsnap.api.label.*;
@@ -129,6 +129,6 @@ public class RenderEngineLabel implements snipsnap.api.label.Label {
 
   public void index(Document document) {
     //System.out.println("Label index: " + name + ", " + engine);
-    document.add(Field.Text(name, "" + engine));
+    SnipDocument.add(document, name, "" + engine);
   }
 }

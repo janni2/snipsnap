@@ -31,7 +31,7 @@ import snipsnap.api.snip.SnipSpace;
 import org.snipsnap.snip.XMLSnipExport;
 import org.snipsnap.user.UserManager;
 import snipsnap.api.app.Application;
-import org.snipsnap.jdbc.IntHolder;
+import org.snipsnap.util.IntHolder;
 import org.radeox.util.logging.Logger;
 
 import javax.servlet.http.HttpServletRequest;

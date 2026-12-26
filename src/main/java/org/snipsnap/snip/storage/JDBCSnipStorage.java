@@ -1,0 +1,245 @@
+/*
+ * This file is part of "SnipSnap Wiki/Weblog".
+ *
+ * Copyright (c) 2002 Stephan J. Schmidt, Matthias L. Jugel
+ * All Rights Reserved.
+ *
+ * Please visit http://snipsnap.org/ for updates and contact.
+ *
+ * --LICENSE NOTICE--
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+ * --LICENSE NOTICE--
+ */
+
+package org.snipsnap.snip.storage;
+
+import org.snipsnap.interceptor.Aspects;
+import org.snipsnap.snip.Links;
+import org.snipsnap.snip.SnipFactory;
+import org.snipsnap.snip.attachment.Attachments;
+import org.snipsnap.user.Permissions;
+import org.snipsnap.util.ApplicationAwareMap;
+import org.springframework.jdbc.core.JdbcTemplate;
+import snipsnap.api.app.Application;
+import snipsnap.api.label.Labels;
+import snipsnap.api.snip.Snip;
+import snipsnap.api.storage.CacheableStorage;
+import snipsnap.api.storage.SnipStorage;
+
+import javax.sql.DataSource;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Keeps snips in a database.
+ *
+ * @author Stephan J. Schmidt
+ */
+public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
+  private final static String SELECT =
+    "SELECT applicationOid, name, content, cTime, mTime, cUser, mUser, parentSnip, commentSnip, permissions, " +
+    "oUser, backLinks, snipLinks, labels, attachments, viewCount, version FROM Snip WHERE applicationOid=? ";
+  private final static String INSERT =
+    "INSERT INTO Snip (content, cTime, mTime, cUser, mUser, parentSnip, commentSnip, permissions, " +
+    "oUser, backLinks, snipLinks, labels, attachments, viewCount, version, name, applicationOid) " +
+    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+  private final static String UPDATE =
+    "UPDATE Snip SET content=?, cTime=?, mTime=?, cUser=?, mUser=?, parentSnip=?, commentSnip=?, permissions=?, " +
+    "oUser=?, backLinks=?, snipLinks=?, labels=?, attachments=?, viewCount=?, version=? " +
+    "WHERE name=? AND applicationOid=?";
+
+  private final JdbcTemplate template;
+  // a snip has to be the same object wherever it is used, changes would get lost otherwise
+  private ApplicationAwareMap cache = new ApplicationAwareMap(HashMap.class, HashMap.class);
+
+  public JDBCSnipStorage(DataSource dataSource) {
+    template = new JdbcTemplate(dataSource);
+  }
+
+  public void setCache(ApplicationAwareMap cache) {
+    this.cache = cache;
+  }
+
+  public int storageCount() {
+    return template.queryForObject("SELECT count(*) FROM Snip WHERE applicationOid=?", Integer.class, application());
+  }
+
+  public List storageAll() {
+    return storageAll(application());
+  }
+
+  public List storageAll(String applicationOid) {
+    return find(Integer.MAX_VALUE, applicationOid, "ORDER BY name");
+  }
+
+  public List storageByHotness(int size) {
+    return find(size, application(), "ORDER BY viewCount DESC");
+  }
+
+  public List storageByUser(String login) {
+    return find("AND cUser=?", login);
+  }
+
+  public List storageByDateSince(Timestamp date) {
+    return find("AND mTime>=?", date);
+  }
+
+  public List storageByRecent(String applicationOid, int size) {
+    return find(size, applicationOid, "ORDER BY mTime DESC");
+  }
+
+  public List storageByComments(Snip parent) {
+    return find("AND commentSnip=? ORDER BY cTime", parent.getName());
+  }
+
+  public List storageByParent(Snip parent) {
+    return find("AND parentSnip=?", parent.getName());
+  }
+
+  public List storageByParentNameOrder(Snip parent, int count) {
+    return find(count, application(), "AND parentSnip=? ORDER BY name DESC", parent.getName());
+  }
+
+  public List storageByParentModifiedOrder(Snip parent, int count) {
+    return find(count, application(), "AND parentSnip=? ORDER BY mTime DESC", parent.getName());
+  }
+
+  public List storageByDateInName(String nameSpace, String start, String end) {
+    return find("AND name>=? AND name<=? AND parentSnip=? ORDER BY name DESC", start, end, nameSpace);
+  }
+
+  public Snip[] match(String pattern) {
+    String escaped = pattern.toUpperCase().replaceAll("[!%_]", "!$0");
+    return array(find("AND UPPER(name) LIKE ? ESCAPE '!' ORDER BY name", escaped + "%"));
+  }
+
+  public Snip[] match(String start, String end) {
+    return array(find("AND UPPER(name)>=? AND UPPER(name)<=? ORDER BY name", start.toUpperCase(), end.toUpperCase()));
+  }
+
+  public Snip storageLoad(String name) {
+    Snip snip = (Snip) cache.getMap().get(name.toUpperCase());
+    if (null == snip) {
+      List<Snip> snips = find("AND UPPER(name)=?", name.toUpperCase());
+      snip = snips.isEmpty() ? null : snips.get(0);
+    }
+    return snip;
+  }
+
+  public void storageStore(List snips) {
+    ((List<Snip>) snips).forEach(this::storageStore);
+  }
+
+  public void storageStore(Snip snip) {
+    template.update(UPDATE, values(snip));
+  }
+
+  public Snip storageCreate(String name, String content) {
+    String login = Application.get().getUser().getLogin();
+    Timestamp now = new Timestamp(System.currentTimeMillis());
+
+    Snip snip = SnipFactory.createSnip(name, content);
+    snip.setCTime(now);
+    snip.setMTime(now);
+    snip.setCUser(login);
+    snip.setMUser(login);
+    snip.setOUser(login);
+    snip.setPermissions(new Permissions());
+    snip.setBackLinks(new Links());
+    snip.setSnipLinks(new Links());
+    snip.setLabels(new Labels());
+    snip.setAttachments(new Attachments());
+    snip.setApplication(application());
+    template.update(INSERT, values(snip));
+    return cached(snip);
+  }
+
+  public void storageRemove(Snip snip) {
+    template.update("DELETE FROM Snip WHERE name=? AND applicationOid=?", snip.getName(), snip.getApplication());
+    cache.getMap(snip.getApplication()).remove(snip.getName().toUpperCase());
+  }
+
+  /** The values for INSERT and UPDATE. */
+  private static Object[] values(Snip snip) {
+    Snip parent = snip.getParent();
+    Snip commented = snip.getCommentedSnip();
+    return new Object[]{
+      snip.getContent(), snip.getCTime(), snip.getMTime(), snip.getCUser(), snip.getMUser(),
+      null == parent ? null : parent.getName(), null == commented ? null : commented.getName(),
+      snip.getPermissions().toString(), snip.getOUser(),
+      snip.getBackLinks().toString(), snip.getSnipLinks().toString(),
+      snip.getLabels().toString(), snip.getAttachments().toString(),
+      snip.getViewCount(), snip.getVersion(), snip.getName(), snip.getApplication()
+    };
+  }
+
+  private List<Snip> find(String condition, Object... arguments) {
+    return find(Integer.MAX_VALUE, application(), condition, arguments);
+  }
+
+  private List<Snip> find(int count, String applicationOid, String condition, Object... arguments) {
+    Object[] all = new Object[arguments.length + 1];
+    all[0] = applicationOid;
+    System.arraycopy(arguments, 0, all, 1, arguments.length);
+    List<Snip> snips = template.query(SELECT + condition, this::createSnip, all);
+    return snips.size() > count ? snips.subList(0, count) : snips;
+  }
+
+  private Snip createSnip(ResultSet rs, int row) throws SQLException {
+    String applicationOid = rs.getString("applicationOid");
+    String name = rs.getString("name");
+    Snip known = (Snip) cache.getMap(applicationOid).get(name.toUpperCase());
+    if (null != known) {
+      return known;
+    }
+
+    Snip snip = SnipFactory.createSnip(name, rs.getString("content"));
+    snip.setApplication(applicationOid);
+    snip.setCTime(rs.getTimestamp("cTime"));
+    snip.setMTime(rs.getTimestamp("mTime"));
+    snip.setCUser(rs.getString("cUser"));
+    snip.setMUser(rs.getString("mUser"));
+    snip.setOUser(rs.getString("oUser"));
+    snip.setCommentedName(rs.getString("commentSnip"));
+    snip.setParentName(rs.getString("parentSnip"));
+    snip.setPermissions(new Permissions(rs.getString("permissions")));
+    snip.setBackLinks(new Links(rs.getString("backLinks")));
+    snip.setSnipLinks(new Links(rs.getString("snipLinks")));
+    snip.setLabels(new Labels(snip, rs.getString("labels")));
+    snip.setAttachments(new Attachments(rs.getString("attachments")));
+    snip.setViewCount(rs.getInt("viewCount"));
+    snip.setVersion(rs.getInt("version"));
+    return cached(snip);
+  }
+
+  private Snip cached(Snip snip) {
+    Map snips = cache.getMap(snip.getApplication());
+    Snip wrapped = (Snip) Aspects.wrap(snip);
+    snips.put(snip.getName().toUpperCase(), wrapped);
+    return wrapped;
+  }
+
+  private static String application() {
+    return (String) Application.get().getObject(Application.OID);
+  }
+
+  private static Snip[] array(List<Snip> snips) {
+    return snips.toArray(new Snip[0]);
+  }
+}

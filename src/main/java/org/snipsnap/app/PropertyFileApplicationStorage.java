@@ -26,7 +26,6 @@
 package org.snipsnap.app;
 
 import org.snipsnap.config.Globals;
-import org.snipsnap.jdbc.UIDGenerator;
 import org.radeox.util.logging.Logger;
 
 import java.io.File;
@@ -36,6 +35,7 @@ import java.io.IOException;
 import java.io.FileFilter;
 import java.util.Map;
 import java.util.Properties;
+import java.util.UUID;
 import java.util.HashMap;
 import java.util.Iterator;
 
@@ -91,7 +91,7 @@ public class PropertyFileApplicationStorage implements ApplicationStorage {
   }
 
   public Properties createApplication(String name, String prefix) {
-    String oid = UIDGenerator.generate(ApplicationStorage.class);
+    String oid = UUID.randomUUID().toString();
     Properties prefixProps = new Properties();
     prefixProps.setProperty(OID, oid);
     prefixProps.setProperty(PREFIX, prefix);

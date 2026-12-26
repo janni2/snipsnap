@@ -50,7 +50,7 @@ public class SnipFormatter
     //@FIXME: This duplicates SnipImpl.toXML()
     RenderEngine engine = (RenderEngine) snipsnap.api.container.Components.getComponent(snipsnap.api.container.Components.DEFAULT_ENGINE);
     RenderContext context = new snipsnap.api.render.context.SnipRenderContext(snip, (snipsnap.api.snip.SnipSpace) Components.getComponent(SnipSpace.class));
-    context.setParameters(Application.get().getParameters());
+    context.setParameters(org.snipsnap.render.PageParameters.get());
     return engine.render(content, context);
   }
 }

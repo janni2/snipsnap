@@ -27,11 +27,8 @@ package org.snipsnap.net.admin;
 
 import snipsnap.api.config.Configuration;
 import org.snipsnap.config.Globals;
-import org.snipsnap.app.JDBCApplicationStorage;
-import org.snipsnap.snip.storage.JDBCSnipStorage;
-import org.snipsnap.snip.storage.JDBCUserStorage;
-import org.snipsnap.versioning.JDBCVersionStorage;
 import org.snipsnap.jdbc.ConnectionManager;
+import org.snipsnap.jdbc.Tables;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -93,11 +90,7 @@ public class SetupDatabase implements SetupHandler {
         }
 
         // initialize storages
-        // TODO: make generic or check for type of storage
-        JDBCApplicationStorage.createStorage();
-        JDBCSnipStorage.createStorage();
-        JDBCVersionStorage.createStorage();
-        JDBCUserStorage.createStorage();
+        Tables.create(ConnectionManager.getDataSource());
 
       } catch (Exception e) {
         ConnectionManager.removeInstance();

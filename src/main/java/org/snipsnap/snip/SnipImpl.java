@@ -465,7 +465,7 @@ public class SnipImpl implements Snip {
 
     RenderContext context = new SnipRenderContext(proxy,
                                                   (SnipSpace) Components.getComponent(SnipSpace.class));
-    context.setParameters(Application.get().getParameters());
+    context.setParameters(org.snipsnap.render.PageParameters.get());
 
     return engine.render(getContent(), context);
   }

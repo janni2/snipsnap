@@ -27,7 +27,7 @@ package org.snipsnap.user;
 import snipsnap.api.storage.UserStorage;
 import org.snipsnap.util.ApplicationAwareMap;
 import org.snipsnap.util.ApplicationAwareIntegerMap;
-import org.snipsnap.jdbc.IntHolder;
+import org.snipsnap.util.IntHolder;
 
 import java.sql.Timestamp;
 import java.util.*;

@@ -38,4 +38,14 @@ public class SafeInputTest extends TestCase {
       // fine
     }
   }
+
+  public void testPageParametersContainNoMarkup() {
+    String text = "<b>{link:a|b} $c \\ [d] \"ä & #";
+    java.util.Map old = snipsnap.api.app.Application.get().getParameters();
+    snipsnap.api.app.Application.get().setParameters(java.util.Map.of("text", text));
+    String escaped = (String) org.snipsnap.render.PageParameters.get().get("text");
+    snipsnap.api.app.Application.get().setParameters(old);
+    assertFalse(escaped, java.util.regex.Pattern.compile("[<>{}|\\\\$\\[\\]\"]").matcher(escaped).find());
+    assertEquals(text, org.snipsnap.render.PageParameters.unescape(escaped));
+  }
 }

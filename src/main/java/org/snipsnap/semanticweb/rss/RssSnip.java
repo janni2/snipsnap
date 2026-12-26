@@ -145,7 +145,7 @@ public class RssSnip implements snipsnap.api.snip.Snip {
   public String getXMLContent() {
     RenderEngine engine = (RenderEngine) Components.getComponent(snipsnap.api.container.Components.DEFAULT_ENGINE);
     RenderContext context = new SnipRenderContext(snip, SnipSpaceFactory.getInstance());
-    context.setParameters(snipsnap.api.app.Application.get().getParameters());
+    context.setParameters(org.snipsnap.render.PageParameters.get());
     return engine.render(content, context);
   }
 

@@ -37,6 +37,7 @@ public class AllSnipTests extends TestCase {
 
   public static Test suite() {
     TestSuite s = new TestSuite();
+    s.addTestSuite(JDBCStorageTest.class);
     s.addTestSuite(PermalinkTest.class);
     s.addTestSuite(ImageTest.class);
     s.addTestSuite(EncoderTest.class);
