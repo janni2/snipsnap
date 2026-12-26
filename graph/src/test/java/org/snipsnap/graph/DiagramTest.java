@@ -75,6 +75,16 @@ public class DiagramTest extends TestCase {
     assertDrawn("uml", out);
   }
 
+  public void testManyClasses() throws IOException {
+    StringBuilder text = new StringBuilder("(");
+    for (int i = 1; i <= 12; i++) {
+      text.append("(C" + i + "[next:C" + (i % 12 + 1) + "][other:C" + (i * 5 % 12 + 1) + "])");
+    }
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    new UMLGraphRenderer().render(new StringUMLBuilder(text + ")").build(), out, new UMLRendererContext());
+    assertDrawn("many classes", out);
+  }
+
   private static void assertDrawn(String name, ByteArrayOutputStream out) throws IOException {
     BufferedImage image = ImageIO.read(new ByteArrayInputStream(out.toByteArray()));
     assertNotNull(name, image);

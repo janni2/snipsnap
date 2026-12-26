@@ -40,6 +40,9 @@ import org.snipsnap.graph.graph.uml.*;
 
 public class TryAllOrders implements SortingAlgorithm{
 
+  /** With 9 nodes it takes seconds, with 10 and more it does not work at all. */
+  private static final int MAX_NODES = 8;
+
   private UMLGraph graph;
   private LinkedHashMap<String, UMLNode> nodeList = new LinkedHashMap<>();
   private Point leftTopCorner ;
@@ -59,6 +62,9 @@ public class TryAllOrders implements SortingAlgorithm{
  * submatrices are build and no order has zeros crossings, the one with 
  * the lowest number of crossing is taken.*/
   public  void sortNodes() {
+    if (graph.getNodeList().size() > MAX_NODES) {
+      return;
+    }
     LinkedHashMap<String, String> numberList = createVertexList();
     ArrayList<Edge> edgeList = createEdgeList(numberList);
     int n=numberList.size();
