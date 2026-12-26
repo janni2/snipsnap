@@ -44,6 +44,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -66,6 +67,9 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
     "oUser=?, backLinks=?, snipLinks=?, labels=?, attachments=?, viewCount=?, version=? " +
     "WHERE name=? AND applicationOid=?";
 
+  // every database has its own order for characters like / and -, so names are always sorted and compared here
+  private final static Comparator<Snip> BY_NAME = Comparator.comparing(Snip::getName);
+
   private final JdbcTemplate template;
   // a snip has to be the same object wherever it is used, changes would get lost otherwise
   private ApplicationAwareMap<? extends Map<String, Snip>> cache = new ApplicationAwareMap<>(ConcurrentHashMap<String, Snip>::new);
@@ -87,7 +91,9 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
   }
 
   public List<Snip> storageAll(String applicationOid) {
-    return find(Integer.MAX_VALUE, applicationOid, "ORDER BY name");
+    List<Snip> snips = find(Integer.MAX_VALUE, applicationOid, "");
+    snips.sort(BY_NAME);
+    return snips;
   }
 
   public List<Snip> storageByHotness(int size) {
@@ -117,7 +123,9 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
   }
 
   public List<Snip> storageByParentNameOrder(Snip parent, int count) {
-    return find(count, application(), "AND parentSnip=? ORDER BY name DESC", parent.getName());
+    List<Snip> snips = find("AND parentSnip=?", parent.getName());
+    snips.sort(BY_NAME.reversed());
+    return first(count, snips);
   }
 
   public List<Snip> storageByParentModifiedOrder(Snip parent, int count) {
@@ -129,26 +137,41 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
     List<Snip> posts = new ArrayList<>(List.of(match(nameSpace + "/" + start + "/", nameSpace + "/" + end + "/")));
     posts.sort(new SnipPostNameComparator());
     // old posts are only called 2004-08-01
-    posts.addAll(find("AND name>=? AND name<=? AND parentSnip=? ORDER BY name DESC", start, end, nameSpace));
+    List<Snip> old = find("AND parentSnip=?", nameSpace);
+    old.removeIf(snip -> snip.getName().compareTo(start) < 0 || snip.getName().compareTo(end) > 0);
+    old.sort(BY_NAME.reversed());
+    posts.addAll(old);
     return posts;
   }
 
   public Snip[] match(String pattern) {
     // wildcards in the pattern find too much, not every database can escape them
     String prefix = pattern.toUpperCase();
-    List<Snip> snips = new ArrayList<>(find("AND UPPER(name) LIKE ? ORDER BY name", prefix.replace('\\', '_') + "%"));
+    List<Snip> snips = find("AND UPPER(name) LIKE UPPER(?)", pattern.replace('\\', '_') + "%");
     snips.removeIf(snip -> !snip.getName().toUpperCase().startsWith(prefix));
+    snips.sort(BY_NAME);
     return array(snips);
   }
 
   public Snip[] match(String start, String end) {
-    return array(find("AND UPPER(name)>=? AND UPPER(name)<=? ORDER BY name", start.toUpperCase(), end.toUpperCase()));
+    String first = start.toUpperCase();
+    String last = end.toUpperCase();
+    int same = 0;
+    while (same < start.length() && same < end.length() && start.charAt(same) == end.charAt(same)) {
+      same++;
+    }
+    List<Snip> snips = new ArrayList<>(List.of(match(start.substring(0, same))));
+    snips.removeIf(snip -> {
+      String name = snip.getName().toUpperCase();
+      return name.compareTo(first) < 0 || name.compareTo(last) > 0;
+    });
+    return array(snips);
   }
 
   public Snip storageLoad(String name) {
     Snip snip = cache.get().get(name.toUpperCase());
     if (null == snip) {
-      List<Snip> snips = find("AND UPPER(name)=?", name.toUpperCase());
+      List<Snip> snips = find("AND UPPER(name)=UPPER(?)", name);
       snip = snips.isEmpty() ? null : snips.get(0);
     }
     return snip;
@@ -210,6 +233,10 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
     all[0] = applicationOid;
     System.arraycopy(arguments, 0, all, 1, arguments.length);
     List<Snip> snips = template.query(SELECT + condition, this::createSnip, all);
+    return first(count, snips);
+  }
+
+  private static List<Snip> first(int count, List<Snip> snips) {
     return snips.size() > count ? snips.subList(0, count) : snips;
   }
 

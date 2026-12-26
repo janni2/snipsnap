@@ -165,6 +165,11 @@ output on purpose, change `examples.html` as well. `RenderingDocTest` does the s
 * `snipsnap/src/test/smoke/smoke.sh` installs SnipSnap and uses it like a browser. Set
 `DATABASE=jdbc.mckoi` to run it with the bundled database instead of files, and also `CACHE=cache` to not
 keep all snips in memory
+* The same with a database server: `COMPOSE_PROFILES=mysql DATABASE=jdbc.mysql` or
+`COMPOSE_PROFILES=postgresql DATABASE=jdbc.postgresql`
+* `JDBCStorageTest` runs with an embedded database and with Mckoi. `MySqlStorageTest` and `PostgresStorageTest` are
+skipped unless `MYSQL_URL` or `POSTGRES_URL` is set, for example to `jdbc:mysql://localhost/snipsnapdb`. They log in as
+`snipsnap` with the password `smoketest` and *delete the tables of SnipSnap* in that database
 
 == Good to know
 

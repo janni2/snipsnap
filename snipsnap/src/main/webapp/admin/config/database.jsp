@@ -16,7 +16,7 @@
   if(null == session.getAttribute("jdbcDriver")) {
     Map<String, String> knownJdbcDriver = new HashMap<>();
     knownJdbcDriver.put("jdbc.mckoi", "com.mckoi.JDBCDriver");
-    knownJdbcDriver.put("jdbc.mysql", "com.mysql.jdbc.Driver");
+    knownJdbcDriver.put("jdbc.mysql", "com.mysql.cj.jdbc.Driver");
     knownJdbcDriver.put("jdbc.postgresql", "org.postgresql.Driver");
     //knownJdbcDriver.put("jdbc.oracle", "com.oracle.jdbc.Driver");
     Iterator<String> driverIt = knownJdbcDriver.values().iterator();

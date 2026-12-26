@@ -1,6 +1,8 @@
 # Installs a fresh SnipSnap and checks it over HTTP:
 #   docker compose -f docker-compose.smoke.yml up --build --abort-on-container-exit --exit-code-from smoke
 # DATABASE=jdbc.mckoi tests the bundled database instead of files,
+# COMPOSE_PROFILES=mysql DATABASE=jdbc.mysql and COMPOSE_PROFILES=postgresql
+# DATABASE=jdbc.postgresql start a database server and use that,
 # CACHE=cache does not keep all snips in memory.
 # The network is internal: SnipSnap must not reach the internet, it would ping
 # weblog services by default.
@@ -34,6 +36,23 @@ services:
       - ./snipsnap/src/test/smoke/smoke.sh:/smoke.sh:ro
       - ctl:/ctl
     command: ["sh", "/smoke.sh", "app", "smoketest", "${DATABASE:-file}", "${CACHE:-full}"]
+    networks: [smoke]
+  mysql:
+    profiles: [mysql]
+    image: mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: snipsnapdb
+      MYSQL_USER: snipsnap
+      MYSQL_PASSWORD: smoketest
+    networks: [smoke]
+  postgresql:
+    profiles: [postgresql]
+    image: postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
+    environment:
+      POSTGRES_DB: snipsnapdb
+      POSTGRES_USER: snipsnap
+      POSTGRES_PASSWORD: smoketest
     networks: [smoke]
 
 volumes:

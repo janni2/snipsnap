@@ -28,6 +28,7 @@ package org.snipsnap.jdbc;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import javax.sql.DataSource;
@@ -61,13 +62,25 @@ public class Tables {
   /** Creates empty tables, existing ones are dropped. */
   public static void create(DataSource dataSource) {
     JdbcTemplate template = new JdbcTemplate(dataSource);
+    String product = template.execute((ConnectionCallback<String>) connection -> connection.getMetaData().getDatabaseProductName());
+    boolean mysql = "MySQL".equals(product) || "MariaDB".equals(product);
     for (String[] table : TABLES) {
       try {
         template.execute("DROP TABLE " + table[0]);
       } catch (DataAccessException e) {
         LOG.debug("table {} is not dropped, this seems to be a new installation", table[0]);
       }
-      template.execute("CREATE TABLE " + table[0] + " (" + table[1] + ")");
+      String create = "CREATE TABLE " + table[0] + " (" + table[1] + ")";
+      template.execute(mysql ? forMySql(create) : create);
     }
+  }
+
+  /**
+   * TEXT ends after 64 KB in MySQL, TIMESTAMP knows no milliseconds and ends in 2038. Without a binary collation
+   * "Zwolf" and "Zw\u00f6lf" would be the same name.
+   */
+  private static String forMySql(String create) {
+    return create.replace(" TEXT", " MEDIUMTEXT").replace(" TIMESTAMP", " DATETIME(3)") +
+      " CHARACTER SET utf8mb4 COLLATE utf8mb4_bin";
   }
 }
