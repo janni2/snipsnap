@@ -189,4 +189,72 @@ public class JDBCStorageTest {
     assertEquals("one", versions.loadVersion(snip, 1).getContent());
     assertNull(versions.loadVersion(snip, 3));
   }
+
+  @Test
+  public void testSimilarNames() {
+    JDBCSnipStorage storage = new JDBCSnipStorage(dataSource);
+    storage.storageCreate("Zwolf", "without dots");
+    Snip dots = storage.storageCreate("Zw\u00f6lf", "with dots");
+    dots.setContent("changed");
+    storage.storageStore(dots);
+
+    storage = new JDBCSnipStorage(dataSource);
+    assertEquals("without dots", storage.storageLoad("zwolf").getContent());
+    assertEquals("changed", storage.storageLoad("ZW\u00d6LF").getContent());
+    storage.storageRemove(storage.storageLoad("Zwolf"));
+    assertEquals(1, storage.storageCount());
+  }
+
+  @Test
+  public void testSharpS() {
+    new JDBCSnipStorage(dataSource).storageCreate("Stra\u00dfe", "content");
+    JDBCSnipStorage storage = new JDBCSnipStorage(dataSource);
+    assertEquals(1, storage.match("Stra\u00dfe").length);
+    assertEquals("content", storage.storageLoad("Stra\u00dfe").getContent());
+  }
+
+  @Test
+  public void testSimilarLogins() {
+    JDBCUserStorage storage = new JDBCUserStorage(dataSource);
+    storage.storageCreate("muller", "one", "");
+    storage.storageCreate("m\u00fcller", "two", "");
+    assertTrue(PasswordHash.matches("one", storage.storageLoad("muller").getPasswd()));
+    assertTrue(PasswordHash.matches("two", storage.storageLoad("m\u00fcller").getPasswd()));
+    assertNull(storage.storageLoad("MULLER"));
+  }
+
+  @Test
+  public void testLongContent() {
+    String text = "0123456789".repeat(20000) + " \u00e4 \u20ac \ud83d\ude00";
+    Snip snip = new JDBCSnipStorage(dataSource).storageCreate("Long", text);
+    assertEquals(text, new JDBCSnipStorage(dataSource).storageLoad("Long").getContent());
+    JDBCVersionStorage versions = new JDBCVersionStorage(dataSource);
+    versions.storeVersion(snip);
+    assertEquals(text, versions.loadVersion(snip, snip.getVersion()).getContent());
+  }
+
+  @Test
+  public void testTimes() {
+    Snip snip = new JDBCSnipStorage(dataSource).storageCreate("Page", "content");
+    Timestamp time = Timestamp.valueOf("2004-08-01 12:30:15.678");
+    snip.setMTime(time);
+    JDBCSnipStorage storage = new JDBCSnipStorage(dataSource);
+    storage.storageStore(snip);
+    assertEquals(time, storage.storageLoad("Page").getMTime());
+  }
+
+  @Test
+  public void testOrder() {
+    JDBCSnipStorage storage = new JDBCSnipStorage(dataSource);
+    Snip parent = storage.storageCreate("blog", "");
+    for (String name : List.of("blog-b", "blog/2004-08-01/1", "blog/a", "blogs", "Blog/B", "blog a")) {
+      storage.storageCreate(name, "");
+    }
+    new JdbcTemplate(dataSource).update("UPDATE Snip SET parentSnip='blog' WHERE name<>'blog'");
+    storage = new JDBCSnipStorage(dataSource);
+    assertEquals(List.of("blogs", "blog/a", "blog/2004-08-01/1", "blog-b", "blog a", "Blog/B"),
+      names(storage.storageByParentNameOrder(parent, 10)));
+    assertEquals(List.of("Blog/B", "blog/2004-08-01/1", "blog/a"), names(List.of(storage.match("blog/"))));
+    assertEquals(List.of("blog/2004-08-01/1"), names(List.of(storage.match("blog/2004-", "blog/2005-"))));
+  }
 }
