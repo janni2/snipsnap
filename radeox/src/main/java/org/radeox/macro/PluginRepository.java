@@ -25,37 +25,26 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Repository for plugins
+ * Repository that keeps the objects in a map.
  *
  * @author Stephan J. Schmidt
- * @version $Id: PluginRepository.java,v 1.5 2003/12/17 13:41:54 stephan Exp $
  */
-
-public class PluginRepository implements Repository {
-  protected Map plugins;
-  protected List list;
-
-  protected static Repository instance;
-
-  public PluginRepository() {
-    plugins = new HashMap();
-    list = new ArrayList();
-  }
+public class PluginRepository<T> implements Repository<T> {
+  protected Map<String, T> plugins = new HashMap<>();
 
   public boolean containsKey(String key) {
     return plugins.containsKey(key);
   }
 
-  public Object get(String key) {
+  public T get(String key) {
     return plugins.get(key);
   }
 
-  public List getPlugins() {
-    return new ArrayList(plugins.values());
+  public List<T> getPlugins() {
+    return new ArrayList<>(plugins.values());
   }
 
-  public void put(String key, Object value) {
+  public void put(String key, T value) {
     plugins.put(key, value);
-    list.add(value);
   }
 }

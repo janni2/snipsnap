@@ -40,6 +40,4 @@ public interface Filter {
   public String[] before();
 
   public void setInitialContext(InitialRenderContext context);
-
-  public String getDescription();
 }

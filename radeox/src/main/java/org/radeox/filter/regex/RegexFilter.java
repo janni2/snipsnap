@@ -19,74 +19,53 @@
 
 package org.radeox.filter.regex;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.radeox.api.engine.context.RenderContext;
 import org.radeox.filter.FilterSupport;
-import org.radeox.filter.context.FilterContext;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.ResourceBundle;
+import java.util.regex.Pattern;
 
-/*
- * Class that stores regular expressions, can be subclassed
- * for special Filters
+/**
+ * Base of all filters that look for regular expressions. They are applied one after the other.
  *
  * @author stephan
- * @team sonicteam
- * @version $Id: RegexFilter.java,v 1.11 2004/04/15 13:56:14 stephan Exp $
  */
-
 public abstract class RegexFilter extends FilterSupport {
-  private static final Logger LOG = LoggerFactory.getLogger(RegexFilter.class);
+  /** ^ and $ only match at the beginning and the end of the text. */
+  public static final boolean SINGLELINE = false;
+  /** ^ and $ match at every line. */
+  public static final boolean MULTILINE = true;
 
-  protected List pattern = new ArrayList();
-  protected List substitute = new ArrayList();
-
-  public final static boolean SINGLELINE = false;
-  public final static boolean MULTILINE = true;
-
-  // TODO future use
-  //private RegexService regexService;
-
-  public RegexFilter() {
-    super();
+  protected record Rule(Pattern pattern, String substitute) {
   }
 
-  /**
-   * create a new regular expression that takes input as multiple lines
-   */
-  public RegexFilter(String regex, String substitute) {
-    this();
-    addRegex(regex, substitute);
+  protected final List<Rule> rules = new ArrayList<>();
+
+  /** Holds what the wiki text looks like. */
+  protected ResourceBundle getInputBundle() {
+    return ResourceBundle.getBundle((String) initialContext.get(RenderContext.INPUT_BUNDLE_NAME),
+      (Locale) initialContext.get(RenderContext.INPUT_LOCALE));
   }
 
-  /**
-   * create a new regular expression and set
-   */
-  public RegexFilter(String regex, String substitute, boolean multiline) {
-    addRegex(regex, substitute, multiline);
+  /** Holds what the HTML looks like. */
+  protected ResourceBundle getOutputBundle() {
+    return ResourceBundle.getBundle((String) initialContext.get(RenderContext.OUTPUT_BUNDLE_NAME),
+      (Locale) initialContext.get(RenderContext.OUTPUT_LOCALE));
   }
 
   public void clearRegex() {
-    pattern.clear();
-    substitute.clear();
+    rules.clear();
   }
+
   public void addRegex(String regex, String substitute) {
     addRegex(regex, substitute, MULTILINE);
   }
 
+  /** The dot matches the end of a line as well. */
   public void addRegex(String regex, String substitute, boolean multiline) {
-    // compiler.compile(regex, (multiline ? Perl5Compiler.MULTILINE_MASK : Perl5Compiler.SINGLELINE_MASK) | Perl5Compiler.READ_ONLY_MASK));
-    try {
-      org.radeox.regex.Compiler compiler = org.radeox.regex.Compiler.create();
-      compiler.setMultiline(multiline);
-      this.pattern.add(compiler.compile(regex));
-      // Pattern.DOTALL
-      this.substitute.add(substitute);
-    } catch (Exception e) {
-      LOG.warn("bad pattern: {} -> {}", regex, substitute, e);
-    }
+    rules.add(new Rule(Pattern.compile(regex, Pattern.DOTALL | (multiline ? Pattern.MULTILINE : 0)), substitute));
   }
-
-  public abstract String filter(String input, FilterContext context);
 }

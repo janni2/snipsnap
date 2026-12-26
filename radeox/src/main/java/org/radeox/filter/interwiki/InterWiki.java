@@ -25,7 +25,6 @@ import org.radeox.util.Encoder;
 
 import java.io.*;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 
 /**
@@ -40,7 +39,7 @@ public class InterWiki {
   private static final Logger LOG = LoggerFactory.getLogger(InterWiki.class);
 
   private static InterWiki instance;
-  private Map interWiki;
+  private final Map<String, String> interWiki = new HashMap<>();
 
   public static synchronized InterWiki getInstance() {
     if (null == instance) {
@@ -50,7 +49,6 @@ public class InterWiki {
   }
 
   public InterWiki() {
-    interWiki = new HashMap();
     interWiki.put("LCOM", "http://www.langreiter.com/space/");
     interWiki.put("ESA", "http://earl.strain.at/space/");
     interWiki.put("C2", "http://www.c2.com/cgi/wiki?");
@@ -74,14 +72,12 @@ public class InterWiki {
   }
 
   public Writer appendTo(Writer writer) throws IOException {
-    Iterator iterator = interWiki.entrySet().iterator();
     writer.write("{table}\n");
     writer.write("Wiki|Url\n");
-    while (iterator.hasNext()) {
-      Map.Entry entry = (Map.Entry) iterator.next();
-      writer.write((String) entry.getKey());
+    for (Map.Entry<String, String> entry : interWiki.entrySet()) {
+      writer.write(entry.getKey());
       writer.write("|");
-      writer.write((String) entry.getValue());
+      writer.write(entry.getValue());
       writer.write("\n");
     }
     writer.write("{table}");
@@ -93,12 +89,12 @@ public class InterWiki {
   }
 
   public String getWikiUrl(String wiki, String name) {
-    return ((String) interWiki.get(wiki)) + name;
+    return (interWiki.get(wiki)) + name;
   }
 
   public Writer expand(Writer writer, String wiki, String name, String view, String anchor) throws IOException  {
     writer.write("<a href=\"");
-    writer.write((String) interWiki.get(wiki));
+    writer.write(interWiki.get(wiki));
     writer.write(Encoder.escapeAttribute(name));
     if (!"".equals(anchor)) {
        writer.write("#");

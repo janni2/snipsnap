@@ -21,9 +21,6 @@ package org.radeox.api.engine;
 
 import org.radeox.api.engine.context.RenderContext;
 
-import java.io.IOException;
-import java.io.Writer;
-import java.io.Reader;
 
 /**
  * Interface for RenderEngines. A RenderEngine renders
@@ -36,8 +33,7 @@ import java.io.Reader;
 
 public interface RenderEngine {
   /**
-   * Name of the RenderEngine. This is used to get a RenderEngine instance
-   * with EngineManager.getInstance(name);
+   * Name of the RenderEngine.
    *
    * @return name Name of the engine
    */
@@ -53,28 +49,5 @@ public interface RenderEngine {
    * @return result Output with rendered content
    */
   public String render(String content, RenderContext context);
-
-  /**
-   * Render an input with text markup and an write the result
-   * e.g. HTML to a writer
-   *
-   * @param out Writer to write the output to
-   * @param content String with the input to render
-   * @param context Special context for the render engine, e.g. with
-   *                configuration information
-   */
-
-  public void render(Writer out, String content, RenderContext context) throws IOException;
-
-  /**
-   * Render an input with text markup from a Reader and write the result to a writer
-   *
-   * @param in Reader to read the input from
-   * @param context Special context for the render engine, e.g. with
-   *                configuration information
-   */
-  public String render(Reader in, RenderContext context) throws IOException;
-
-  //public void render(Writer out, Reader in, RenderContext context);
 
 }

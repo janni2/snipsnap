@@ -43,10 +43,10 @@ public class SumFunction implements Function {
     for (int x = startX; x <= endX; x++) {
       for (int y = startY; y <= endY; y++) {
         try {
-          sum += Integer.parseInt((String) table.getXY(x, y));
+          sum += Integer.parseInt(table.getXY(x, y));
         } catch (Exception e) {
           try {
-            sum += Float.parseFloat((String) table.getXY(x, y));
+            sum += Float.parseFloat(table.getXY(x, y));
             floating = true;
           } catch (NumberFormatException e1) {
             LOG.debug("unable to parse {}", table.getXY(x, y));
@@ -60,5 +60,4 @@ public class SumFunction implements Function {
       table.setXY(posx, posy, "" + (int) sum);
     }
   }
-
 }

@@ -35,7 +35,7 @@ public class ParamMacroTest extends MacroTestSupport {
   }
 
   public void testParamMacro() {
-    Map params = new HashMap();
+    Map<String, Object> params = new HashMap<>();
     params.put("user","stephan");
     context.setParameters(params);
     String result = engine.render("{hello:$user}", context);

@@ -19,7 +19,6 @@
 
 package org.radeox.macro.code;
 
-import org.radeox.filter.regex.RegexReplaceFilter;
 
 /*
  * SqlCodeFilter colourizes SQL source code
@@ -52,5 +51,4 @@ public class SqlCodeFilter extends DefaultRegexCodeFormatter implements SourceCo
   public String getName() {
     return "sql";
   }
-
 }

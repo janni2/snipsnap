@@ -117,7 +117,8 @@ include::{examples}/UserFilter.java[tag=code]
 ----
 
 To replace only what matches a regular expression, extend `RegexTokenFilter` like `CalendarFilter` does.
-Filters are registered in `META-INF/services/org.radeox.filter.Filter`.
+Filters are registered in `META-INF/services/org.radeox.filter.Filter`. What a match contains is given as
+`java.util.regex.MatchResult`.
 
 == Snips
 

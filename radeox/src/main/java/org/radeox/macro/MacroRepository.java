@@ -19,83 +19,40 @@
 
 package org.radeox.macro;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.radeox.api.engine.context.InitialRenderContext;
+import org.radeox.util.Service;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
- * Repository for plugins
+ * All macros listed in META-INF/services/org.radeox.macro.Macro.
  *
  * @author Stephan J. Schmidt
- * @version $Id: MacroRepository.java,v 1.9 2003/12/17 13:35:36 stephan Exp $
  */
+public class MacroRepository extends PluginRepository<Macro> {
+  private static MacroRepository instance;
 
-public class MacroRepository extends PluginRepository {
-  private static final Logger LOG = LoggerFactory.getLogger(MacroRepository.class);
+  private final List<Macro> macros = Service.providers(Macro.class);
 
-  private InitialRenderContext context;
+  private MacroRepository() {
+  }
 
-  protected static MacroRepository instance;
-  protected List loaders;
-
-  public synchronized static MacroRepository getInstance() {
+  public static synchronized MacroRepository getInstance() {
     if (null == instance) {
       instance = new MacroRepository();
     }
     return instance;
   }
 
-  private void initialize(InitialRenderContext context) {
-    Iterator iterator = list.iterator();
-    while (iterator.hasNext()) {
-      Macro macro = (Macro) iterator.next();
-      macro.setInitialContext(context);
-    }
-    init();
-  }
-
+  /** The macros only know their names after this, they come from the bundle of the context. */
   public void setInitialContext(InitialRenderContext context) {
-    this.context = context;
-    initialize(context);
-  }
-
-  private void init() {
-    Map newPlugins = new HashMap();
-
-    Iterator iterator = list.iterator();
-    while (iterator.hasNext()) {
-      Macro macro = (Macro) iterator.next();
-      newPlugins.put(macro.getName(), macro);
+    Map<String, Macro> byName = new HashMap<>();
+    for (Macro macro : macros) {
+      macro.setInitialContext(context);
+      byName.put(macro.getName(), macro);
     }
-    plugins = newPlugins;
-  }
-
-  /**
-   * Loads macros from all loaders into plugins.
-   */
-  private void load() {
-    Iterator iterator = loaders.iterator();
-    while (iterator.hasNext()) {
-      MacroLoader loader = (MacroLoader) iterator.next();
-      loader.setRepository(this);
-      LOG.debug("Loading from: {}", loader.getClass());
-      loader.loadPlugins(this);
-    }
-  }
-
-  public void addLoader(MacroLoader loader) {
-    loader.setRepository(this);
-    loaders.add(loader);
-    plugins = new HashMap();
-    list = new ArrayList();
-    load();
-  }
-
-  private MacroRepository() {
-    loaders = new ArrayList();
-    loaders.add(new MacroLoader());
-    load();
+    plugins = byName;
   }
 }

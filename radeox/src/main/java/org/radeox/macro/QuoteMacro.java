@@ -39,7 +39,7 @@ import java.io.Writer;
  * @version $Id: QuoteMacro.java,v 1.11 2004/06/08 07:54:36 leo Exp $
  */
 
-public class QuoteMacro extends LocalePreserved {
+public class QuoteMacro extends Preserved {
   private static final Logger LOG = LoggerFactory.getLogger(QuoteMacro.class);
 
   public String getLocaleKey() {

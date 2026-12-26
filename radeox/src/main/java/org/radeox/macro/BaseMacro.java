@@ -87,8 +87,7 @@ public abstract class BaseMacro implements Macro {
     return getName();
   }
 
-  public int compareTo(Object object) {
-    Macro macro = (Macro) object;
+  public int compareTo(Macro macro) {
     return getName().compareTo(macro.getName());
   }
 }

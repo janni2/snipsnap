@@ -27,7 +27,7 @@ package org.snipsnap.net;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.radeox.util.Encoder;
-import org.snipsnap.util.Services;
+import org.radeox.util.Service;
 import org.snipsnap.graph.ContentRenderer;
 import org.snipsnap.graph.HorizontalContentRenderer;
 import org.snipsnap.graph.builder.StringTreeBuilder;
@@ -75,7 +75,7 @@ public class RenderServlet extends HttpServlet {
    */
   static {
     Iterator<ContentRenderer> contentRenderer =
-            Services.providers(ContentRenderer.class);
+            Service.providers(ContentRenderer.class).iterator();
     while (contentRenderer.hasNext()) {
       ContentRenderer renderer = contentRenderer.next();
       handlers.put(renderer.getName(), renderer);

@@ -27,7 +27,7 @@ package org.snipsnap.snip.label;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.snipsnap.util.Services;
+import org.radeox.util.Service;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -52,7 +52,7 @@ public class LabelManager {
   public LabelManager() {
     typeMap = new HashMap<>();
     defaultName = "DefaultLabel";
-    Iterator<Label> labelTypes = Services.providers(Label.class);
+    Iterator<Label> labelTypes = Service.providers(Label.class).iterator();
     while (labelTypes.hasNext()) {
       Label label = labelTypes.next();
       addLabelType(label.getType(), label.getClass());

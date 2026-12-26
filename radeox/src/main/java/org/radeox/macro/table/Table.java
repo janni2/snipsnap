@@ -24,7 +24,6 @@ import org.radeox.macro.Repository;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -40,29 +39,25 @@ public class Table {
   private int indexRow = 0;
   // current number of cols
   private int indexCol = 0;
-  private List rows;
-  private List currentRow;
-  private List functionOccurences;
+  private List<List<String>> rows;
+  private List<String> currentRow;
+  private List<int[]> functionOccurences;
 
-  private Repository functions;
+  private Repository<Function> functions;
 
   public Table() {
-    rows = new ArrayList(10);
-    currentRow = new ArrayList(10);
+    rows = new ArrayList<>(10);
+    currentRow = new ArrayList<>(10);
     functions = FunctionRepository.getInstance();
   }
 
-  private void addFunction(Function function) {
-    functions.put(function.getName().toLowerCase(), function);
-  }
-
-  public Object getXY(int x, int y) {
+  public String getXY(int x, int y) {
     // perhaps move everything to a twodim array first
-    return ((List) rows.get(y)).get(x);
+    return rows.get(y).get(x);
   }
 
-  public void setXY(int x, int y, Object content) {
-    ((List) rows.get(y)).set(x, content);
+  public void setXY(int x, int y, String content) {
+    rows.get(y).set(x, content);
   }
 
   /**
@@ -74,7 +69,7 @@ public class Table {
     content = content.trim();
     if (content.startsWith("=")) {
       if (null == functionOccurences) {
-        functionOccurences = new ArrayList();
+        functionOccurences = new ArrayList<>();
       }
       functionOccurences.add(new int[]{indexCol, indexRow});
       // function
@@ -91,7 +86,7 @@ public class Table {
     indexRow++;
     // create new row with number of cells of
     // the last row, this is a good guess
-    currentRow = new ArrayList(indexCol);
+    currentRow = new ArrayList<>(indexCol);
     indexCol = 0;
   }
 
@@ -100,10 +95,8 @@ public class Table {
    */
   public void calc() {
     if (null != functionOccurences) {
-      Iterator iterator = functionOccurences.iterator();
-      while (iterator.hasNext()) {
-        int[] position = (int[]) iterator.next();
-        String functionString = ((String) getXY(position[0], position[1])).trim();
+      for (int[] position : functionOccurences) {
+        String functionString = getXY(position[0], position[1]).trim();
         // better use RegEx
         String name = functionString.substring(1, functionString.indexOf("(")).trim().toLowerCase();
 
@@ -132,7 +125,7 @@ public class Table {
 
 
         if (functions.containsKey(name)) {
-          Function function = (Function) functions.get(name);
+          Function function = functions.get(name);
           function.execute(this, position[0], position[1], startX,startY,endX,endY);
         }
       }
@@ -151,8 +144,7 @@ public class Table {
    */
   public Writer appendTo(Writer writer) throws IOException {
     writer.write("<table class=\"wiki-table\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">");
-    List[] outputRows = (List[]) rows.toArray(new List[0]);
-    int rowSize = outputRows.length;
+    int rowSize = rows.size();
     boolean odd = true;
     for (int i = 0; i < rowSize; i++) {
       writer.write("<tr");
@@ -165,7 +157,7 @@ public class Table {
         writer.write(" class=\"table-even\">");
         odd = true;
       }
-      String[] outputCols = (String[]) outputRows[i].toArray(new String[0]);
+      String[] outputCols = rows.get(i).toArray(new String[0]);
       int colSize = outputCols.length;
       for (int j = 0; j < colSize; j++) {
         writer.write(i == 0 ? "<th>" : "<td>");

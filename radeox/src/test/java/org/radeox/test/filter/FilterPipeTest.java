@@ -19,16 +19,16 @@
 package org.radeox.test.filter;
 
 import junit.framework.Test;
-import junit.framework.TestCase;
 import junit.framework.TestSuite;
 import org.radeox.api.engine.context.InitialRenderContext;
+import org.radeox.filter.BoldFilter;
 import org.radeox.filter.Filter;
 import org.radeox.filter.FilterPipe;
+import org.radeox.filter.KeyFilter;
+import org.radeox.filter.LineFilter;
 import org.radeox.filter.context.FilterContext;
-import org.radeox.filter.context.BaseFilterContext;
 import org.radeox.test.filter.mock.MockReplacedFilter;
 import org.radeox.test.filter.mock.MockReplacesFilter;
-import org.radeox.engine.context.BaseRenderContext;
 
 public class FilterPipeTest extends FilterTestSupport {
   protected void setUp() throws Exception {
@@ -51,15 +51,11 @@ public class FilterPipeTest extends FilterTestSupport {
       }
 
       public String[] replaces() {
-        return new String[0];  //To change body of implemented methods use Options | File Templates.
+        return new String[0];
       }
 
       public String filter(String input, FilterContext context) {
         return null;
-      }
-
-      public String getDescription() {
-        return "";
       }
     };
     // f2 should be inserted before f1
@@ -69,7 +65,7 @@ public class FilterPipeTest extends FilterTestSupport {
       }
 
       public String[] replaces() {
-        return new String[0];  //To change body of implemented methods use Options | File Templates.
+        return new String[0];
       }
 
       public void setInitialContext(InitialRenderContext context) {
@@ -77,10 +73,6 @@ public class FilterPipeTest extends FilterTestSupport {
 
       public String filter(String input, FilterContext context) {
         return null;
-      }
-
-      public String getDescription() {
-        return "";
       }
     };
     fp.addFilter(f1);
@@ -101,5 +93,24 @@ public class FilterPipeTest extends FilterTestSupport {
 
     assertTrue("MockReplacedFilter is removed from FilterPipe", -1 == fp.index("org.radeox.test.filter.mock.MockReplacedFilter"));
     assertTrue("MockReplacesFilter is not removed from FilterPipe", -1 != fp.index("org.radeox.test.filter.mock.MockReplacesFilter"));
+  }
+
+  public void testBeforeNamedFilter() {
+    FilterPipe fp = new FilterPipe();
+    Filter bold = new BoldFilter();
+    Filter line = new LineFilter();
+    Filter beforeLine = new KeyFilter() {
+      public String[] before() {
+        return new String[]{LineFilter.class.getName(), "not.in.the.Pipe"};
+      }
+    };
+
+    fp.addFilter(bold);
+    fp.addFilter(line);
+    fp.addFilter(beforeLine);
+
+    assertSame(bold, fp.getFilter(0));
+    assertSame(beforeLine, fp.getFilter(1));
+    assertSame(line, fp.getFilter(2));
   }
 }

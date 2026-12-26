@@ -62,7 +62,7 @@ public interface RenderContext {
 
   public void set(String key, Object value);
 
-  public Map getParameters();
+  public Map<String, Object> getParameters();
 
   /**
    * Set the parameters for this execution context. These
@@ -73,7 +73,7 @@ public interface RenderContext {
    *
    * @param parameters Map of parameters with name,value pairs
    */
-  public void setParameters(Map parameters);
+  public void setParameters(Map<String, Object> parameters);
 
   public void setCacheable(boolean cacheable);
 

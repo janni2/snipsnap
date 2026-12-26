@@ -21,7 +21,7 @@ package org.radeox.filter;
 
 import org.radeox.filter.context.FilterContext;
 import org.radeox.filter.regex.LocaleRegexTokenFilter;
-import org.radeox.regex.MatchResult;
+import java.util.regex.MatchResult;
 import org.radeox.api.engine.context.InitialRenderContext;
 
 import java.text.MessageFormat;
@@ -50,7 +50,7 @@ public class HeadingFilter extends LocaleRegexTokenFilter implements CacheFilter
 
   public void setInitialContext(InitialRenderContext context) {
     super.setInitialContext(context);
-    String outputTemplate = outputMessages.getString(getLocaleKey()+".print");
+    String outputTemplate = getOutputBundle().getString(getLocaleKey()+".print");
     formatter = new MessageFormat("");
     formatter.applyPattern(outputTemplate);
  }

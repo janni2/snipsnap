@@ -34,7 +34,7 @@ import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.plugin.ServletPlugin;
 import org.snipsnap.snip.label.TypeLabel;
-import org.snipsnap.util.Services;
+import org.radeox.util.Service;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -96,7 +96,7 @@ public class ServletPluginLoader {
       pluginServlets = new HashMap<>();
 
       // load plugins from services api
-      Iterator<String> pluginServletNames = Services.providerNames(ServletPlugin.class);
+      Iterator<String> pluginServletNames = Service.providerNames(ServletPlugin.class).iterator();
       while (pluginServletNames.hasNext()) {
         String pluginLine = pluginServletNames.next();
         if (!pluginLine.startsWith("#")) {

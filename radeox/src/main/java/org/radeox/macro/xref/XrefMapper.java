@@ -25,7 +25,6 @@ import org.slf4j.LoggerFactory;
 
 import java.io.*;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.StringTokenizer;
 
@@ -44,7 +43,7 @@ public class XrefMapper {
   private final static String FILENAME = "conf/xref.txt";
 
   private static XrefMapper instance;
-  private Map xrefMap;
+  private final Map<String, String> xrefMap = new HashMap<>();
 
   public static synchronized XrefMapper getInstance() {
     if (null == instance) {
@@ -54,7 +53,6 @@ public class XrefMapper {
   }
 
   public XrefMapper() {
-    xrefMap = new HashMap();
 
     boolean fileNotFound = false;
     try {
@@ -100,7 +98,7 @@ public class XrefMapper {
     site = site.toLowerCase();
     if (xrefMap.containsKey(site)) {
       writer.write("<a href=\"");
-      writer.write((String) xrefMap.get(site));
+      writer.write(xrefMap.get(site));
       writer.write("/");
       writer.write(Encoder.escapeAttribute(className.replace('.', '/')));
       writer.write(".html");
@@ -121,16 +119,13 @@ public class XrefMapper {
   public Writer appendTo(Writer writer) throws IOException {
     writer.write("{table}\n");
     writer.write("Binding|Site\n");
-    Iterator iterator = xrefMap.entrySet().iterator();
-    while (iterator.hasNext()) {
-      Map.Entry entry = (Map.Entry) iterator.next();
-      writer.write((String) entry.getKey());
+    for (Map.Entry<String, String> entry : xrefMap.entrySet()) {
+      writer.write(entry.getKey());
       writer.write("|");
-      writer.write((String) entry.getValue());
+      writer.write(entry.getValue());
       writer.write("\n");
     }
     writer.write("{table}");
     return writer;
   }
-
 }

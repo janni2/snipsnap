@@ -45,23 +45,7 @@ public interface MacroParameter {
 
   public String get(int index);
 
-  public Map getParams();
-
-  public void setStart(int start);
-
-  public void setEnd(int end);
-
-  public int getStart();
-
-  public int getEnd();
-
-  public void setContentStart(int start);
-
-  public void setContentEnd(int end);
-
-  public int getContentStart();
-
-  public int getContentEnd();
+  public Map<String, String> getParams();
 
   public RenderContext getContext();
 }

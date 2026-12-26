@@ -38,11 +38,7 @@ import java.util.ResourceBundle;
 public class ResourceManager {
   private static final Logger LOG = LoggerFactory.getLogger(ResourceManager.class);
 
-  private static ThreadLocal instance = new ThreadLocal() {
-    protected synchronized Object initialValue() {
-      return new ResourceManager();
-    }
-  };
+  private static final ThreadLocal<ResourceManager> instance = ThreadLocal.withInitial(ResourceManager::new);
 
   /**
    * Thread re-use makes your life hard. If you suspect leakage of locale
@@ -50,7 +46,7 @@ public class ResourceManager {
    * @return a new instance of the ResourceManager
    */
   public static ResourceManager forceGet() {
-    instance.set(null);
+    instance.remove();
     return get();
   }
 
@@ -61,12 +57,7 @@ public class ResourceManager {
    * @return the thread-local ResourceManager
    */
   public static ResourceManager get() {
-    ResourceManager resourceManager = (ResourceManager) instance.get();
-    if(null == resourceManager) {
-      resourceManager = new ResourceManager();
-      instance.set(resourceManager);
-    }
-    return resourceManager;
+    return instance.get();
   }
 
   /**
@@ -100,15 +91,15 @@ public class ResourceManager {
   }
 
   private Locale locale = null;
-  private Enumeration fallback = null;
-  private Map resourceBundles = new HashMap();
+  private Enumeration<Locale> fallback = null;
+  private Map<String, ResourceBundle> resourceBundles = new HashMap<>();
 
   /**
    * Set the locale and potential fallbacks for this thread.
    * @param locale the requested locale
    * @param fallback a set of fallback locales, i.e. request.getLocales()
    */
-  public void setLocale(Locale locale, Enumeration fallback) {
+  public void setLocale(Locale locale, Enumeration<Locale> fallback) {
     this.locale = locale;
     this.fallback = fallback;
   }
@@ -121,8 +112,7 @@ public class ResourceManager {
    * @return the resource bundle
    */
   public ResourceBundle getResourceBundle(String baseName) {
-//    System.out.println(this + " " + this.locale+" ("+resourceBundles.size()+")");
-    ResourceBundle bundle = (ResourceBundle) resourceBundles.get(baseName);
+    ResourceBundle bundle = resourceBundles.get(baseName);
     if(null == bundle) {
       resourceBundles.put(baseName, bundle = findBundle(baseName));
     }
@@ -140,7 +130,7 @@ public class ResourceManager {
     // loop through the fall back locales until a bundle is found
     if (null == resourceBundle && null != fallback) {
       while (null == resourceBundle && fallback.hasMoreElements()) {
-        Locale testLocale = (Locale) fallback.nextElement();
+        Locale testLocale = fallback.nextElement();
         LOG.debug("looking up locale {}", testLocale);
         resourceBundle = findMatchingBundle(baseName, testLocale);
       }

@@ -44,10 +44,10 @@ public class MaxFunction implements Function {
       for (int y = startY; y <= endY; y++) {
         float value = 0;
         try {
-          value += Integer.parseInt((String) table.getXY(x, y));
+          value += Integer.parseInt(table.getXY(x, y));
         } catch (Exception e) {
           try {
-            value += Float.parseFloat((String) table.getXY(x, y));
+            value += Float.parseFloat(table.getXY(x, y));
             floating = true;
           } catch (NumberFormatException e1) {
             LOG.debug("unable to parse {}", table.getXY(x, y));
@@ -64,5 +64,4 @@ public class MaxFunction implements Function {
       table.setXY(posx, posy, "" + (int) max);
     }
   }
-
 }

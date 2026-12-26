@@ -27,7 +27,7 @@ package org.snipsnap.render.macro;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.snipsnap.util.Services;
+import org.radeox.util.Service;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.render.macro.list.ListFormatter;
 import org.snipsnap.render.macro.list.SimpleList;
@@ -54,7 +54,7 @@ public abstract class ListOutputMacro extends SnipMacro {
 
   static {
     /* load all list formatter found in the services plugin control file */
-    Iterator<ListFormatter> macroIt = Services.providers(ListFormatter.class);
+    Iterator<ListFormatter> macroIt = Service.providers(ListFormatter.class).iterator();
     while (macroIt.hasNext()) {
       try {
         ListFormatter formatter = macroIt.next();

@@ -19,81 +19,55 @@
 
 package org.radeox.filter.regex;
 
+import org.radeox.filter.context.FilterContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.radeox.filter.context.FilterContext;
-import org.radeox.regex.Pattern;
-import org.radeox.regex.Matcher;
-import org.radeox.regex.MatchResult;
-import org.radeox.regex.Substitution;
 
-/*
- * Filter that calls a special handler method handleMatch() for
- * every occurance of a regular expression.
+import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
+
+/**
+ * Calls handleMatch() for every match of a regular expression, which writes what replaces it.
  *
  * @author stephan
- * @team sonicteam
- * @version $Id: RegexTokenFilter.java,v 1.11 2004/04/16 07:47:41 stephan Exp $
  */
-
 public abstract class RegexTokenFilter extends RegexFilter {
-
   private static final Logger LOG = LoggerFactory.getLogger(RegexTokenFilter.class);
 
   public RegexTokenFilter() {
-    super();
   }
 
-  /**
-   * create a new regular expression and set
-   */
   public RegexTokenFilter(String regex, boolean multiline) {
-    super(regex, "", multiline);
-  }
-
-  /**
-   * create a new regular expression and set
-   */
-  public RegexTokenFilter(String regex) {
-    super(regex, "");
+    addRegex(regex, "", multiline);
   }
 
   protected void setUp(FilterContext context) {
   }
 
   /**
-   * Method is called for every occurance of a regular expression.
-   * Subclasses have to implement this mehtod.
-   *
-   * @param buffer Buffer to write replacement string to
-   * @param result Hit with the found regualr expression
-   * @param context FilterContext for filters
+   * @param buffer  write the replacement here
+   * @param result  the text that was found
    */
   public abstract void handleMatch(StringBuffer buffer, MatchResult result, FilterContext context);
 
-  public String filter(String input, final FilterContext context) {
+  public String filter(String input, FilterContext context) {
     setUp(context);
-
-    String result = null;
-    int size = pattern.size();
-    for (int i = 0; i < size; i++) {
-      Pattern p = (Pattern) pattern.get(i);
+    String result = input;
+    for (Rule rule : rules) {
       try {
-        Matcher m = Matcher.create(input, p);
-        result = m.substitute(new Substitution() {
-          public void handleMatch(StringBuffer buffer, MatchResult result) {
-            RegexTokenFilter.this.handleMatch(buffer, result, context);
-          }
-        });
-
-        // result = Util.substitute(matcher, p, new ActionSubstitution(s, this, context), result, limit);
-      } catch (Exception e) {
-        LOG.warn("Exception for: {}", this, e);
-      } catch (Error err) {
-        LOG.warn("Error for: {}", this, err);
+        Matcher matcher = rule.pattern().matcher(result);
+        StringBuffer buffer = new StringBuffer();
+        while (matcher.find()) {
+          matcher.appendReplacement(buffer, "");
+          handleMatch(buffer, matcher, context);
+        }
+        matcher.appendTail(buffer);
+        result = buffer.toString();
+      } catch (RuntimeException | StackOverflowError e) {
+        // large texts can be too much for a regular expression
+        LOG.warn("unable to apply {}", this, e);
       }
-      input = result;
     }
-    return input;
+    return result;
   }
 }

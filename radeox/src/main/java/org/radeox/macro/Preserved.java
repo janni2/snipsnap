@@ -25,56 +25,33 @@ import java.util.Map;
 import java.util.StringTokenizer;
 
 /**
- * A specialized macro that allows to preserve certain special characters
- * by creating character entities. The subclassing macro may decide whether
- * to call replace() before or after executing the actual macro substitution.
+ * Base of macros that show text as it is, like {code}. Characters which later filters would
+ * take for wiki text are replaced by entities.
  *
- * @author Matthias L. Jugel
- * @version $Id: Preserved.java,v 1.7 2004/06/08 08:46:18 leo Exp $
+ * @author stephan
  */
-
-public abstract class Preserved extends BaseMacro {
-  private Map special = new HashMap();
+public abstract class Preserved extends BaseLocaleMacro {
+  private final Map<String, String> special = new HashMap<>();
   private String specialString = "";
 
-  /**
-   * Encode special character c by replacing with it's hex character entity code.
-   */
   protected void addSpecial(char c) {
-    addSpecial("" + c, Encoder.toEntity(c));
-  }
-
-  /**
-   * Add a replacement for the special character c which may be a string
-   *
-   * @param c the character to replace
-   * @param replacement the new string
-   */
-  protected void addSpecial(String c, String replacement) {
     specialString += c;
-    special.put(c, replacement);
+    special.put(String.valueOf(c), Encoder.toEntity(c));
   }
 
-  /**
-   * Actually replace specials in source.
-   * This method can be used by subclassing macros.
-   *
-   * @param source String to encode
-   *
-   * @return encoded Encoded string
-   */
   protected String replace(String source) {
-    StringBuffer tmp = new StringBuffer();
-    StringTokenizer stringTokenizer = new StringTokenizer(source, specialString, true);
+    StringBuilder result = new StringBuilder();
+    StringTokenizer tokenizer = new StringTokenizer(source, specialString, true);
     String previous = "";
-    while (stringTokenizer.hasMoreTokens()) {
-      String current = stringTokenizer.nextToken();
+    while (tokenizer.hasMoreTokens()) {
+      String current = tokenizer.nextToken();
+      // &# is the beginning of an entity
       if (special.containsKey(current) && !previous.endsWith("&")) {
-        current = (String) special.get(current);
+        current = special.get(current);
       }
-      tmp.append(current);
+      result.append(current);
       previous = current;
     }
-    return tmp.toString();
+    return result.toString();
   }
 }

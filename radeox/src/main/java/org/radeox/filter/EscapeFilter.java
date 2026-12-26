@@ -21,7 +21,7 @@ package org.radeox.filter;
 
 import org.radeox.filter.context.FilterContext;
 import org.radeox.filter.regex.LocaleRegexTokenFilter;
-import org.radeox.regex.MatchResult;
+import java.util.regex.MatchResult;
 import org.radeox.util.Encoder;
 
 /*
@@ -57,7 +57,6 @@ public class EscapeFilter extends LocaleRegexTokenFilter implements CacheFilter 
   }
 
   public String[] before() {
-    //return new String[]{ "BoldFilter.class", "BoingFilter.class" };
     return FilterPipe.FIRST_BEFORE;
   }
 }

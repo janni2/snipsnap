@@ -35,14 +35,13 @@ import java.util.Map;
 
 public class BaseRenderContext implements RenderContext {
   private boolean cacheable = true;
-  private boolean tempCacheable = false;;
+  private boolean tempCacheable = false;
 
   private RenderEngine engine;
-  private Map params;
-  private Map values;
+  private Map<String, Object> params;
+  private final Map<String, Object> values = new HashMap<>();
 
   public BaseRenderContext() {
-    values = new HashMap();
   }
 
   public Object get(String key) {
@@ -53,11 +52,11 @@ public class BaseRenderContext implements RenderContext {
     values.put(key, value);
   }
 
-  public Map getParameters() {
+  public Map<String, Object> getParameters() {
     return params;
   }
 
-  public void setParameters(Map parameters) {
+  public void setParameters(Map<String, Object> parameters) {
     this.params = parameters;
   }
 

@@ -27,9 +27,9 @@ import org.radeox.filter.context.BaseFilterContext;
 import org.radeox.filter.context.FilterContext;
 import org.radeox.filter.regex.RegexReplaceFilter;
 import org.radeox.filter.regex.RegexTokenFilter;
-import org.radeox.regex.MatchResult;
-import org.radeox.regex.Pattern;
-import org.radeox.regex.Matcher;
+import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.radeox.filter.HeadingFilter;
 import org.radeox.filter.Filter;
 import org.radeox.macro.code.XmlCodeFilter;
@@ -38,7 +38,6 @@ import java.text.MessageFormat;
 
 public class BasicRegexTest extends TestCase {
   private static String BOLD_TEST_REGEX = "(^|>|[[:space:]]+)__(.*?)__([[:space:]]+|<|$)";
-  private org.radeox.regex.Compiler compiler;
 
   public BasicRegexTest(String name) {
     super(name);
@@ -46,8 +45,6 @@ public class BasicRegexTest extends TestCase {
 
   protected void setUp() throws Exception {
     super.setUp();
-    compiler = org.radeox.regex.Compiler.create();
-    compiler.setMultiline(true);
   }
 
   public static Test suite() {
@@ -58,8 +55,8 @@ public class BasicRegexTest extends TestCase {
   //filter.heading.print=<h3 class=\"heading-{0}\">{1}</h3>
 
   public void testStartEnd() {
-    Pattern p = compiler.compile("^A.*B$");
-    Matcher m = Matcher.create("A1234567B", p);
+    Pattern p = Pattern.compile("^A.*B$", Pattern.MULTILINE);
+    Matcher m = p.matcher("A1234567B");
     assertTrue("^...$ pattern found", m.matches());
   }
 
@@ -87,26 +84,26 @@ public class BasicRegexTest extends TestCase {
   }
 
   public void testWordBorders() {
-    Pattern p = compiler.compile("\\bxsl\\b");
-    Matcher m = Matcher.create("test xsl test", p);
-    assertTrue("Word found", m.contains());
-    m = Matcher.create("testxsltest", p);
-    assertTrue("Word not found", !m.contains());
+    Pattern p = Pattern.compile("\\bxsl\\b", Pattern.MULTILINE);
+    Matcher m = p.matcher("test xsl test");
+    assertTrue("Word found", m.find());
+    m = p.matcher("testxsltest");
+    assertTrue("Word not found", !m.find());
   }
 
   public void testByHandUrl() {
     //([^\"'=]|^)
 //    Pattern p = Pattern.compile("((http|ftp)s?://(%[[:digit:]A-Fa-f][[:digit:]A-Fa-f]|[-_.!~*';/?:@#&=+$,[:alnum:]])+)", Pattern.MULTILINE);
-    Pattern p = compiler.compile("(http|ftp)s?://([-_.!~*';/?:@#&=+$,\\p{Alnum}])+");
-    Matcher m = Matcher.create("http://snipsnap.org", p);
+    Pattern p = Pattern.compile("(http|ftp)s?://([-_.!~*';/?:@#&=+$,\\p{Alnum}])+", Pattern.MULTILINE);
+    Matcher m = p.matcher("http://snipsnap.org");
     assertTrue("A Url found", m.matches());
   }
 
   public void testXmlCodeFilter() {
-    Pattern p = compiler.compile("\"(([^\"\\\\]|\\.)*)\"");
-    Matcher m = Matcher.create("<xml attr=\"attr\"/>", p);
+    Pattern p = Pattern.compile("\"(([^\"\\\\]|\\.)*)\"", Pattern.MULTILINE);
+    Matcher m = p.matcher("<xml attr=\"attr\"/>");
 
-    assertEquals("Quote replaced", "<xml attr=<span class=\"xml-quote\">\"attr\"</span>/>", m.substitute("<span class=\"xml-quote\">\"$1\"</span>"));
+    assertEquals("Quote replaced", "<xml attr=<span class=\"xml-quote\">\"attr\"</span>/>", m.replaceAll("<span class=\"xml-quote\">\"$1\"</span>"));
 
     XmlCodeFilter xmlCodeFilter = new XmlCodeFilter();
     FilterContext context = new BaseFilterContext();
@@ -115,33 +112,32 @@ public class BasicRegexTest extends TestCase {
   }
 
   public void testBackreference() {
-    java.util.regex.Pattern p = java.util.regex.Pattern.compile("\\{([^:}]+)(?::([^\\}]*))?\\}(.*?)\\{\\1\\}", java.util.regex.Pattern.MULTILINE);
-    java.util.regex.Matcher matcher = p.matcher("{code:xml}<xml a=\"attr\"><node>text</node></xml>{code}");
+    Pattern p = Pattern.compile("\\{([^:}]+)(?::([^\\}]*))?\\}(.*?)\\{\\1\\}", Pattern.MULTILINE);
+    Matcher matcher = p.matcher("{code:xml}<xml a=\"attr\"><node>text</node></xml>{code}");
     assertTrue("A Backreference Regex found", matcher.find());
     assertNotNull("Content not null", matcher.group(3));
     assertEquals("Content found", "<xml a=\"attr\"><node>text</node></xml>", matcher.group(3));
   }
 
   public void testRegexBasic() {
-    Pattern p = compiler.compile("A");
-    Matcher m = Matcher.create("AB", p);
+    Pattern p = Pattern.compile("A", Pattern.MULTILINE);
+    Matcher m = p.matcher("AB");
 
-    assertTrue("A Regex found", m.contains());
+    assertTrue("A Regex found", m.find());
  }
 
   public void testMultiline() {
-    compiler.setMultiline(false);
-    Pattern p = compiler.compile("A.*B");
-    Matcher m = Matcher.create("A123\n456B", p);
+    Pattern p = Pattern.compile("A.*B", Pattern.DOTALL);
+    Matcher m = p.matcher("A123\n456B");
 
     assertTrue("Multiline Regex found", m.matches());
   }
 
   public void testByHandBold() {
-    Pattern p = compiler.compile(BOLD_TEST_REGEX);
-    Matcher m = Matcher.create("__test__", p);
+    Pattern p = Pattern.compile(BOLD_TEST_REGEX, Pattern.MULTILINE);
+    Matcher m = p.matcher("__test__");
 
-    assertEquals("Bold replaced by hand", "<b>test</b>", m.substitute("$1<b>$2</b>$3"));
+    assertEquals("Bold replaced by hand", "<b>test</b>", m.replaceAll("$1<b>$2</b>$3"));
   }
 
   public void testRegexFilterBold() {

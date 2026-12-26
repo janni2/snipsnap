@@ -20,7 +20,7 @@ package org.radeox.filter;
 
 import org.radeox.filter.context.FilterContext;
 import org.radeox.filter.regex.LocaleRegexTokenFilter;
-import org.radeox.regex.MatchResult;
+import java.util.regex.MatchResult;
 
 import java.util.Map;
 
@@ -37,7 +37,7 @@ import java.util.Map;
 
 public class ParamFilter extends LocaleRegexTokenFilter {
   public void handleMatch(StringBuffer buffer, MatchResult result, FilterContext context) {
-    Map param = context.getRenderContext().getParameters();
+    Map<String, Object> param = context.getRenderContext().getParameters();
 
     String name = result.group(1);
     if (param.containsKey(name)) {

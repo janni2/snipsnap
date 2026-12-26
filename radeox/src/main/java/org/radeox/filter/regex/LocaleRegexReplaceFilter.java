@@ -20,20 +20,13 @@
 package org.radeox.filter.regex;
 
 import org.radeox.api.engine.context.InitialRenderContext;
-import org.radeox.api.engine.context.RenderContext;
 
-import java.util.Locale;
-import java.util.ResourceBundle;
-
-/*
- * Class that extends RegexReplaceFilter but reads patterns from
- * a locale file instead of hardwired regex
+/**
+ * Replaces text like RegexReplaceFilter, the regular expression and the replacement come from
+ * the bundles, for example radeox_markup.properties: getLocaleKey() + ".match" and ".print".
  *
- * @author stephan
- * @team sonicteam
- * @version $Id: LocaleRegexReplaceFilter.java,v 1.6 2003/10/07 08:20:24 stephan Exp $
+ * @author Stephan J. Schmidt
  */
-
 public abstract class LocaleRegexReplaceFilter extends RegexReplaceFilter {
   protected abstract String getLocaleKey();
 
@@ -41,28 +34,10 @@ public abstract class LocaleRegexReplaceFilter extends RegexReplaceFilter {
     return false;
   }
 
-  protected ResourceBundle getInputBundle() {
-    Locale inputLocale = (Locale) initialContext.get(RenderContext.INPUT_LOCALE);
-    String inputName = (String) initialContext.get(RenderContext.INPUT_BUNDLE_NAME);
-    return ResourceBundle.getBundle(inputName, inputLocale);
-  }
-
-  protected ResourceBundle getOutputBundle() {
-    String outputName = (String) initialContext.get(RenderContext.OUTPUT_BUNDLE_NAME);
-    Locale outputLocale = (Locale) initialContext.get(RenderContext.OUTPUT_LOCALE);
-    return ResourceBundle.getBundle(outputName, outputLocale);
-  }
-
   public void setInitialContext(InitialRenderContext context) {
     super.setInitialContext(context);
     clearRegex();
-
-    ResourceBundle outputMessages =  getOutputBundle();
-    ResourceBundle inputMessages = getInputBundle();
-
-    String match = inputMessages.getString(getLocaleKey()+".match");
-    String print = outputMessages.getString(getLocaleKey()+".print");
-    //System.err.println(getLocaleKey()+": match="+match+" pattern="+print);
-    addRegex(match, print, isSingleLine() ? RegexReplaceFilter.SINGLELINE : RegexReplaceFilter.MULTILINE);
+    addRegex(getInputBundle().getString(getLocaleKey() + ".match"),
+      getOutputBundle().getString(getLocaleKey() + ".print"), isSingleLine() ? SINGLELINE : MULTILINE);
   }
 }

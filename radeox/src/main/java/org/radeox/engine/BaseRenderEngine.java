@@ -19,8 +19,6 @@
 
 package org.radeox.engine;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.engine.context.BaseInitialRenderContext;
 import org.radeox.api.engine.context.InitialRenderContext;
@@ -32,7 +30,6 @@ import org.radeox.filter.context.FilterContext;
 import org.radeox.util.Service;
 
 import java.io.*;
-import java.util.Iterator;
 
 /**
  * Base implementation of RenderEngine
@@ -43,8 +40,6 @@ import java.util.Iterator;
 
 public class BaseRenderEngine implements RenderEngine {
   public static final String NAME = "radeox";
-
-  private static final Logger LOG = LoggerFactory.getLogger(BaseRenderEngine.class);
 
   protected InitialRenderContext initialContext;
   protected FilterPipe fp;
@@ -59,26 +54,17 @@ public class BaseRenderEngine implements RenderEngine {
 
   protected void init() {
     if (null == fp) {
-      fp = new FilterPipe(initialContext);
-
-      Iterator iterator = Service.providers(Filter.class);
-      while (iterator.hasNext()) {
-        try {
-          Filter filter = (Filter) iterator.next();
-          fp.addFilter(filter);
-          LOG.debug("Loaded filter: {}", filter.getClass().getName());
-        } catch (Exception e) {
-          LOG.warn("BaseRenderEngine: unable to load filter", e);
-        }
+      FilterPipe pipe = new FilterPipe(initialContext);
+      for (Filter filter : Service.providers(Filter.class)) {
+        pipe.addFilter(filter);
       }
-
-      fp.init();
+      pipe.init();
+      fp = pipe;
     }
   }
 
   /**
-   * Name of the RenderEngine. This is used to get a RenderEngine instance
-   * with EngineManager.getInstance(name);
+   * Name of the RenderEngine.
    *
    * @return name Name of the engine
    */
@@ -100,26 +86,5 @@ public class BaseRenderEngine implements RenderEngine {
     FilterContext filterContext = new BaseFilterContext();
     filterContext.setRenderContext(context);
     return fp.filter(content, filterContext);
-  }
-
-  /**
-   * Render an input with text markup from a Reader and write the result to a writer
-   *
-   * @param in Reader to read the input from
-   * @param context Special context for the render engine, e.g. with
-   *                configuration information
-   */
-  public String render(Reader in, RenderContext context) throws IOException {
-    StringBuffer buffer = new StringBuffer();
-    BufferedReader inputReader = new BufferedReader(in);
-    String line;
-    while ((line = inputReader.readLine()) != null) {
-        buffer.append(line);
-    }
-    return render(buffer.toString(), context);
- }
-
-  public void render(Writer out, String content, RenderContext context) throws IOException {
-    out.write(render(content, context));
   }
 }

@@ -24,7 +24,7 @@
  */
 package org.snipsnap.snip.label;
 
-import org.snipsnap.util.Services;
+import org.radeox.util.Service;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.net.ServletPluginLoader;
@@ -46,7 +46,7 @@ public class TypeLabel extends BaseLabel {
   private static Map<String, String[]> getTypeMap() {
     if (types == null) {
       types = new HashMap<>();
-      Iterator<String> iter = Services.providerNames(TypeLabel.class);
+      Iterator<String> iter = Service.providerNames(TypeLabel.class).iterator();
 
       while (iter.hasNext()) {
         String typeInfo = iter.next().trim();
@@ -269,5 +269,4 @@ public class TypeLabel extends BaseLabel {
       super.setValue(getValue());
     }
   }
-
 }

@@ -35,13 +35,13 @@ public class BaseMacroParameterTest extends MacroTestSupport {
 
   public void testSplitWithAmpersand() {
     BaseMacroParameter params = new BaseMacroParameter();
-    Map splitted = params.split("a=A|b=B&C", "|");
+    Map<String, String> splitted = params.split("a=A|b=B&C", "|");
     assertEquals("Split does split with ampersand", "B&C", splitted.get("b"));
   }
 
   public void testSplitWithURL() {
     BaseMacroParameter params = new BaseMacroParameter();
-    Map splitted = params.split("test|http://foo.com/foo.cgi?test=aaa&test1=bbb", "|");
+    Map<String, String> splitted = params.split("test|http://foo.com/foo.cgi?test=aaa&test1=bbb", "|");
     assertEquals("Split does split with URL", "http://foo.com/foo.cgi?test=aaa&test1=bbb", splitted.get("1"));
   }
 }
