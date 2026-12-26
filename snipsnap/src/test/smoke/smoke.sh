@@ -179,7 +179,7 @@ has "a post is formatted once" "$(anon "$BASE/space/start")" 'Press <span class=
 has "weblog shows a second post on the same day" "$FEED" "secondpost"
 has "caching strategy is kept" "$(admin "$CONF?select=expert" | tr -d '\r\n' | tr -s ' ')" "value=\"$CACHE\" selected"
 
-admin -o /dev/null -F name=GraphTest --form-string 'content={graph:mindmap}(Root(a)(b[:url:http://example.org])){graph}' "$BASE/exec/store"
+admin -o /dev/null -F name=GraphTest --form-string 'content={graph:mindmap|100%|ismap}(Root(a)(b[:url:http://example.org])){graph}' "$BASE/exec/store"
 PAGE=$(anon "$BASE/space/GraphTest")
 has "links in a diagram work" "$PAGE" 'href="http://example.org" alt="b"'
 IMAGE=$(echo "$PAGE" | grep -o 'exec/render?[^"]*' | head -1 | sed 's/&amp;/\&/g')
