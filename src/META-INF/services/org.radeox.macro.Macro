@@ -1,4 +1,3 @@
-#org.snipsnap.render.macro.ScriptMacro
 org.snipsnap.render.macro.AnchorMacro
 org.snipsnap.render.macro.AnnotationMacro
 org.snipsnap.render.macro.BackLinkMacro

@@ -110,7 +110,6 @@ public class PicoContainer implements Container {
         addComponent(ApplicationManager.class);
         addComponent(LabelManager.class);
 
-        //addComponent(JmDnsService.class);
         // Feeders
         addComponent(FeederRepository.class, BasicFeederRepository.class);
 

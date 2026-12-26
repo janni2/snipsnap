@@ -24,7 +24,6 @@
  */
 package org.snipsnap.user;
 
-import org.snipsnap.snip.Ownable;
 import snipsnap.api.snip.Snip;
 import snipsnap.api.user.*;
 import snipsnap.api.user.User;

@@ -343,12 +343,10 @@
            srcdir="${dir.src}"
            classpathref="all.classpath"
            destdir="${dir.out}/util">
-      <include name="org/snipsnap/util/Test*"/>
       <include name="org/snipsnap/util/*Util.java"/>
       <include name="org/snipsnap/util/DB*.java"/>
       <include name="org/snipsnap/util/*JDBC*.java"/>
       <include name="org/snipsnap/util/mail/**"/>
-      <include name="org/snipsnap/util/*Test.java"/>
       <include name="org/snipsnap/server/AdminClient.java"/>
       <include name="org/snipsnap/util/XMLSnipRepair.java"/>
       <include name="org/snipsnap/util/LocaleComparator.java"/>

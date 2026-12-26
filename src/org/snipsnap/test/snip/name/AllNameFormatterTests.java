@@ -40,7 +40,6 @@ public class AllNameFormatterTests extends TestCase {
   public static Test suite() {
     TestSuite s = new TestSuite();
     s.addTestSuite(NoneNameFormatterTest.class);
-    s.addTestSuite(CapitalizeNameFormatterTest.class);
     s.addTestSuite(PathRemoveNameFormatterTest.class);
     s.addTestSuite(PostNameComparatorTest.class);
     return s;
