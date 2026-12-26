@@ -130,5 +130,8 @@ Copyright (c) 2000-2006 Fraunhofer Gesellschaft, Fraunhofer Institute for Comput
 Architecture and Software Technology. Responsible authors: Stephan J. Schmidt and
 Matthias L. Jugel.
 
+In 2026 SnipSnap got a major update by janni2 together with
+[Claude](https://claude.com/claude-code), see [how it was modernized](docs/migration.md).
+
 SnipSnap is available under the terms and conditions of the GNU General Public
 License, see [LICENSE](LICENSE).
