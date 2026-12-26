@@ -13,6 +13,11 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Changed
 
+- New standard theme "Clear Blue" with larger text, a dark mode and a layout for phones. The search is at the top of
+  every page. An existing installation keeps its theme, the new one can be chosen in the setup
+- Rare actions of a page like diff, copy and delete are in the menu "more"
+- The setup has the same look
+- The side column of a new installation has no links to weblogs and validators of 2004 anymore
 - Needs Java 21 and starts with `java -jar snipsnap.war`; the setup is part of the application
 - The search index of an old installation is built again, passwords are converted at the next login
 - Feeds are at `/exec/rss`, the address every page announces
@@ -28,6 +33,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 - Pages could be shown with incomplete formatting right after the start
 - Nothing worked if the path of `snipsnap.war` contained a space
 - Posts were formatted twice in a weblog, so they could look different from the page of the post
+- The page for attachments asked users to log in who already were
 - UML diagrams with more than 9 classes were not drawn and could keep the server busy forever. With 9 classes and more
   the classes are drawn in the order of the text now
 - `snipSnap.restoreXml` with flags could not be called by XML-RPC

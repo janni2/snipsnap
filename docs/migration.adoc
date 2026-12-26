@@ -69,7 +69,8 @@ code. There is no current version of either that fits, and what is needed fits i
 before Java had any, and its own way to load classes for every kind of plugin. Both are gone. Almost 200 texts were
 rendered with the old and the new code, the HTML is the same
 * *Keep the pages.* Servlets and JSPs were moved to the current APIs, not rewritten.
-A new user interface would have been a different project
+* *A new look without a framework.* The pages always had a frame of named areas and themes with stylesheets, so a new
+theme and HTML 5 for the frame were enough. Names of areas and classes stayed, the four old themes still work
 * *Two Spring contexts.* The storage is chosen during the installation, when the web
 server is already running. The components therefore have a context of their own
 * *Old content stays usable.* `snipsnap.home` accepts the `WEB-INF` directory of an old

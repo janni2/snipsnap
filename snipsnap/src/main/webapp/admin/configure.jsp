@@ -11,10 +11,11 @@
 
 <fmt:setBundle basename="i18n.setup" scope="page" />
 
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<!DOCTYPE html>
 <html>
   <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <c:if test="${not empty running && not empty running[step]}">
       <meta http-equiv="refresh" content="2; URL=configure?step=<c:out value='${step}'/>"/>
     </c:if>
@@ -24,7 +25,7 @@
   <body>
     <div class="header">
       <c:import url="config/info.jsp"/>
-      <img src="images/snipsnap-logo.png"/>
+      <img src="images/snipsnap-logo.png" alt="SnipSnap"/>
     </div>
     <div class="content">
       <form action="configure" method="POST" enctype="multipart/form-data">
