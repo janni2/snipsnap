@@ -25,32 +25,38 @@
 
 package org.snipsnap.render.macro.code;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import de.java2html.converter.JavaSource;
-import de.java2html.converter.JavaSource2HTMLConverter;
-import de.java2html.converter.JavaSourceType;
-import de.java2html.util.HTMLTools;
-import org.radeox.macro.code.SourceCodeFormatter;
 import org.radeox.filter.context.FilterContext;
+import org.radeox.macro.code.SourceCodeFormatter;
 
-import java.io.IOException;
-import java.io.StringWriter;
-import java.io.Writer;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-/*
- * Java2HtmlCodeFilter colourizes Java source code. Uses the Java2HTML library
- * from http://www.java2html.de
- *
- * Original by MelamedZ
- *
- * @author stephan
- * @team sonicteam
- * @version $Id$
+/**
+ * Colours Java source code for {code:njava}, in the colours of the Java2HTML library that was used before.
  */
+public class Java2HtmlCodeFilter implements SourceCodeFormatter {
+  private static final String CODE = "#000000";
+  private static final String KEYWORD = "#0000c0";
+  private static final String TYPE = "#c00000";
+  private static final String LITERAL = "#990000";
+  private static final String COMMENT = "#008000";
+  private static final String JAVADOC_TAG = "#005500";
 
-public class Java2HtmlCodeFilter extends JavaSource2HTMLConverter implements SourceCodeFormatter {
-  private static final Logger LOG = LoggerFactory.getLogger(Java2HtmlCodeFilter.class);
+  private static final Set<String> TYPES = Set.of(
+      "boolean", "byte", "char", "double", "float", "int", "long", "short", "void");
+  private static final Set<String> KEYWORDS = Set.of(
+      "abstract", "assert", "break", "case", "catch", "class", "const", "continue", "default", "do", "else", "enum",
+      "extends", "false", "final", "finally", "for", "goto", "if", "implements", "import", "instanceof", "interface",
+      "native", "new", "null", "package", "private", "protected", "public", "return", "static", "strictfp", "super",
+      "switch", "synchronized", "this", "throw", "throws", "transient", "true", "try", "volatile", "while");
+
+  private static final Pattern TOKEN = Pattern.compile(
+      "(?<comment>/\\*(?s:.*?)(?:\\*/|\\z)|//.*)"
+          + "|(?<literal>\"(?:\\\\.|[^\"\\\\\n])*+\"?|'(?:\\\\.|[^'\\\\\n])*+'?"
+          + "|(?<![\\w.$])\\d(?:[eE][+-]|[\\w.])*+)"
+          + "|(?<word>[\\w$]++)");
+  private static final Pattern TAG = Pattern.compile("(?<![^\\s*])@\\w+");
 
   public int getPriority() {
     return 1;
@@ -61,67 +67,61 @@ public class Java2HtmlCodeFilter extends JavaSource2HTMLConverter implements Sou
   }
 
   public String filter(String content, FilterContext context) {
-    StringWriter writer = new StringWriter();
-    try {
-      JavaSource source = new JavaSource(content);
-      source.doParse();
-      convert(writer, source);
-    } catch (IOException e) {
-      LOG.warn("unable to convert to html");
-    }
-    return writer.getBuffer().toString();
-  }
-
-  public void convert(Writer writer, JavaSource source) throws IOException {
-    setSource(source);
-    toHTML(writer);
-  }
-
-  public String getDocumentHeader() {
-    return "";
-  }
-
-  public String getDocumentFooter() {
-    return "";
-  }
-
-  protected void toHTML(Writer writer) throws IOException {
-    sourceCode = source.getCode();
-    sourceTypes = source.getClassification();
-
-    int start = 0;
+    Html html = new Html();
+    String code = content.replace("\t", "  ");
+    Matcher token = TOKEN.matcher(code);
     int end = 0;
-
-    while (start < sourceTypes.length) {
-
-      while (end < sourceTypes.length - 1
-          && (sourceTypes[end + 1] == sourceTypes[start] || sourceTypes[end + 1] == JavaSourceType.EMPTY)) {
-        ++end;
+    while (token.find()) {
+      html.add(CODE, code.substring(end, token.start()));
+      if (token.group("comment") != null) {
+        addComment(html, token.group());
+      } else if (token.group("literal") != null) {
+        html.add(LITERAL, token.group());
+      } else {
+        html.add(KEYWORDS.contains(token.group()) ? KEYWORD : TYPES.contains(token.group()) ? TYPE : CODE, token.group());
       }
-      toHTML(start, end, writer);
-      start = end + 1;
-      end = start;
+      end = token.end();
     }
-    //writer.write("{link:java2html|http://www.java2html.de/|img=\"none\"}");
+    html.add(CODE, code.substring(end));
+    return html.finish();
   }
 
+  private static void addComment(Html html, String comment) {
+    int end = 0;
+    if (comment.startsWith("/**")) {
+      Matcher tag = TAG.matcher(comment);
+      while (tag.find()) {
+        html.add(COMMENT, comment.substring(end, tag.start()));
+        html.add(JAVADOC_TAG, tag.group());
+        end = tag.end();
+      }
+    }
+    html.add(COMMENT, comment.substring(end));
+  }
 
-  protected void toHTML(int start, int end, Writer writer) throws IOException {
-    writer.write("<font color=\"" + sourceTypes[start].getHtmlColor() + "\">");
+  /** Text of the same colour goes into one element. */
+  private static class Html {
+    private final StringBuilder out = new StringBuilder();
+    private String current;
 
-    String t = HTMLTools.encode(sourceCode, start, end + 1);
-    writer.write(t);
-//    //Replace white space by non-breaking space and line breaks by <br>
-//    for (int i = 0; i < t.length(); ++i) {
-//      char ch = t.charAt(i);
-//      if (ch == ' ')
-//        writer.write("&nbsp;");
-//      else if (ch == '\n')
-//        writer.write("<br>\n");
-//      else
-//        writer.write(ch);
-//    }
+    void add(String color, String text) {
+      if (text.isEmpty()) {
+        return;
+      }
+      if (!color.equals(current) && !text.isBlank()) {
+        finish();
+        out.append("<font color=\"").append(color).append("\">");
+        current = color;
+      }
+      out.append(text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;"));
+    }
 
-    writer.write("</font>");
+    String finish() {
+      if (current != null) {
+        out.append("</font>");
+        current = null;
+      }
+      return out.toString();
+    }
   }
 }

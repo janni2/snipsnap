@@ -114,11 +114,6 @@
       <version>${project.version}</version>
     </dependency>
     <dependency>
-      <groupId>snipsnap.bundled</groupId>
-      <artifactId>j2h</artifactId>
-      <version>2006</version>
-    </dependency>
-    <dependency>
       <groupId>org.snipsnap</groupId>
       <artifactId>radeox</artifactId>
       <version>${project.version}</version>
