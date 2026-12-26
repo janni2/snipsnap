@@ -1,0 +1,70 @@
+= SnipSnap in five minutes
+:icons: font
+
+A team learns something every day: why the search was slow, what was decided in the meeting, how a release works.
+Most of it ends up in chats and heads, and half a year later nobody finds it.
+
+SnipSnap is a place for it. It is a weblog and a wiki in one: write down quickly what happened, and turn into a page
+what stays important.
+
+Here is how that looks. Anna and Ben work on a program called Kite. The three are invented, the pictures show the real
+SnipSnap.
+
+== 1. Write down what happened
+
+The search of Kite is suddenly slow. Anna finds the reason and writes a short post, with a click on _post blog_. She
+does not have to think about where it belongs.
+
+image::images/intro-write.png[The form for a new post with a title and a text]
+
+The square brackets around `[Lucene]` make a link to the page with this name. If there is no such page yet, the link
+offers to create it.
+
+== 2. The team reads along
+
+The start page shows the newest posts. On the right is what changed recently, in the weblog and in the wiki.
+
+image::images/intro-weblog.png[The start page with two posts, the list of recent changes and a calendar]
+
+Ben had the same problem and leaves a comment. He asks Anna to add it to the page about the search.
+
+image::images/intro-comment.png[The post of Anna with the comment of Ben]
+
+== 3. Keep what stays important
+
+A post gets old, a page is kept up to date. So Anna adds the solution to the page _Search_. Everybody in the team can
+improve it, and older versions are kept.
+
+image::images/intro-page.png[The page Search with the steps to repair it and the reason for a decision]
+
+The page also says _why_ there is no search server, with a link to the meeting where that was decided. The yellow box
+holds the labels. This page has the type _Technology_, others are a _Meeting_, a _Process_ or a _Person_.
+
+== 4. Find it again
+
+Months later the search is slow again, and Anna is on holiday. Ben searches for "slow" and gets the page with the
+solution. The post is there as well: it is called _2_, because it was the second one on that day.
+
+image::images/intro-search.png[The search for slow finds the post and the page]
+
+Links work in both directions. The page about Lucene lists everything that mentions it, with the macro
+`{snip-xref:Lucene}`. Nobody has to maintain this list.
+
+image::images/intro-backlinks.png[The page Lucene with a list of the pages that link to it]
+
+== That is the whole idea
+
+[cols="1,3"]
+|===
+|*Write down* |A post, quick and without a fixed place
+|*Condense* |What stays important becomes a page with links and labels
+|*Find again* |Search, labels and links in both directions
+|*Notice* |Recent changes on every page, and feeds for a feed reader
+|===
+
+Nobody has to fill in forms or plan a structure first. It grows out of what the team writes anyway.
+
+== Try it out
+
+The link:../README.md#quickstart-with-docker[quickstart] starts SnipSnap on your own computer. Where the idea comes
+from is described in link:../README.md#the-idea[the README].

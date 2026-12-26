@@ -6,12 +6,15 @@ FIRST, now running on Java 21 and Spring Boot.
 
 | | |
 |---|---|
+| [docs/introduction.adoc](docs/introduction.adoc) | What it is good for, in five minutes with pictures |
 | [Quickstart](#quickstart-with-docker) | Try it out with Docker |
 | [docs/development.adoc](docs/development.adoc) | Start here to change the code |
 | [docs/developer-guide.adoc](docs/developer-guide.adoc) | How it works inside: macros, filters, storages |
 | [docs/migration.adoc](docs/migration.adoc) | How it got from 2006 to Spring Boot |
 | [docs/roadmap.adoc](docs/roadmap.adoc) | What is being done and ideas for later |
 | [CHANGELOG.md](CHANGELOG.md) | What changed, since 2002 |
+
+[![The start page: posts of the team, recent changes and a calendar](docs/images/intro-weblog.png)](docs/introduction.adoc)
 
 ## The idea
 
