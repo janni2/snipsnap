@@ -73,7 +73,6 @@ public class Table {
   public void addCell(String content) {
     content = content.trim();
     if (content.startsWith("=")) {
-      //Logger.debug("Table.addCell: function found.");
       if (null == functionOccurences) {
         functionOccurences = new ArrayList();
       }
@@ -131,8 +130,6 @@ public class Table {
           endY = tmp;
         }
 
-        //Logger.debug("Calc: " + position[0] + " " + position[1] + " " + function + " " + start + " " + end);
-        //Logger.debug("Calc: " + startX+","+startY+" - "+endX+","+endY);
 
         if (functions.containsKey(name)) {
           Function function = (Function) functions.get(name);

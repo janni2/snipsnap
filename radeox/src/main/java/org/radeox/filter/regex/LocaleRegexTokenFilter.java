@@ -19,8 +19,6 @@
 
 package org.radeox.filter.regex;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.radeox.api.engine.context.InitialRenderContext;
 import org.radeox.api.engine.context.RenderContext;
 
@@ -36,9 +34,7 @@ import java.util.ResourceBundle;
  * @version $Id: LocaleRegexTokenFilter.java,v 1.5 2003/10/07 08:20:24 stephan Exp $
  */
 
-public abstract class LocaleRegexTokenFilter extends RegexTokenFilter  {
-  private static Log log = LogFactory.getLog(LocaleRegexTokenFilter.class);
-  protected ResourceBundle inputMessages;
+public abstract class LocaleRegexTokenFilter extends RegexTokenFilter  {  protected ResourceBundle inputMessages;
   protected ResourceBundle outputMessages;
 
   protected boolean isSingleLine() {

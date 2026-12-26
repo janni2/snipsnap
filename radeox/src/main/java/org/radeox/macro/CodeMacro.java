@@ -19,8 +19,8 @@
 
 package org.radeox.macro;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.filter.context.BaseFilterContext;
 import org.radeox.filter.context.FilterContext;
 import org.radeox.macro.code.SourceCodeFormatter;
@@ -44,7 +44,7 @@ import java.util.*;
  */
 
 public class CodeMacro extends LocalePreserved {
-  private static Log log = LogFactory.getLog(CodeMacro.class);
+  private static final Logger LOG = LoggerFactory.getLogger(CodeMacro.class);
 
   private Map formatters;
   private FilterContext nullContext = new BaseFilterContext();
@@ -78,14 +78,14 @@ public class CodeMacro extends LocalePreserved {
           SourceCodeFormatter existing = (SourceCodeFormatter) formatters.get(name);
           if (existing.getPriority() < formatter.getPriority()) {
             formatters.put(name, formatter);
-            log.debug("Replacing formatter: " + formatter.getClass() + " (" + name + ")");
+            LOG.debug("Replacing formatter: {} ({})", formatter.getClass(), name);
           }
         } else {
           formatters.put(name, formatter);
-          log.debug("Loaded formatter: " + formatter.getClass() + " (" + name +")");
+          LOG.debug("Loaded formatter: {} ({})", formatter.getClass(), name);
         }
       } catch (Exception e) {
-        log.warn("CodeMacro: unable to load code formatter", e);
+        LOG.warn("CodeMacro: unable to load code formatter", e);
       }
     }
 
@@ -107,7 +107,7 @@ public class CodeMacro extends LocalePreserved {
     if (params.getLength() == 0 || !formatters.containsKey(params.get("0"))) {
       formatter = (SourceCodeFormatter) formatters.get(initialContext.get(RenderContext.DEFAULT_FORMATTER));
       if (null == formatter) {
-        log.warn("Formatter not found.");
+        LOG.warn("Formatter not found.");
         formatter = (SourceCodeFormatter) formatters.get("java");
       }
     } else {

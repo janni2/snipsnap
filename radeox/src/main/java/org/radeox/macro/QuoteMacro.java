@@ -20,8 +20,8 @@
 package org.radeox.macro;
 
 import org.radeox.util.Encoder;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.macro.parameter.MacroParameter;
 import org.radeox.util.i18n.ResourceManager;
 import org.radeox.api.engine.context.RenderContext;
@@ -40,7 +40,7 @@ import java.io.Writer;
  */
 
 public class QuoteMacro extends LocalePreserved {
-  private static Log log = LogFactory.getLog(QuoteMacro.class);
+  private static final Logger LOG = LoggerFactory.getLogger(QuoteMacro.class);
 
   public String getLocaleKey() {
     return "macro.quote";
@@ -57,7 +57,7 @@ public class QuoteMacro extends LocalePreserved {
       source = ResourceManager.getString((String) initialContext.get(RenderContext.LANGUAGE_BUNDLE_NAME),
                                          getLocaleKey() + ".source");
     } catch (Exception e) {
-      log.warn("missing value for " + getLocaleKey() + ".source");
+      LOG.warn("missing value for {}.source", getLocaleKey());
       source = "Source";
     }
 

@@ -19,8 +19,8 @@
 
 package org.radeox.macro.table;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A function that calculates the average  table cells
@@ -30,7 +30,7 @@ import org.apache.commons.logging.LogFactory;
  */
 
 public class AvgFunction implements Function {
-  private static Log log = LogFactory.getLog(AvgFunction.class);
+  private static final Logger LOG = LoggerFactory.getLogger(AvgFunction.class);
 
 
   public String getName() {
@@ -42,7 +42,6 @@ public class AvgFunction implements Function {
     int count = 0;
     for (int x = startX; x <= endX; x++) {
       for (int y = startY; y <= endY; y++) {
-        //Logger.debug("x="+x+" y="+y+" >"+getXY(x,y));
         try {
           sum += Integer.parseInt((String) table.getXY(x, y));
           count++;
@@ -51,12 +50,11 @@ public class AvgFunction implements Function {
             sum += Float.parseFloat((String) table.getXY(x, y));
             count++;
           } catch (NumberFormatException e1) {
-            log.debug("SumFunction: unable to parse " + table.getXY(x, y));
+            LOG.debug("unable to parse {}", table.getXY(x, y));
           }
         }
       }
     }
-    //Logger.debug("Sum="+sum);
     table.setXY(posx, posy, "" + sum / count);
   }
 

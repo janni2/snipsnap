@@ -20,8 +20,8 @@
 package org.radeox.macro.xref;
 
 import org.radeox.util.Encoder;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.*;
 import java.util.HashMap;
@@ -39,7 +39,7 @@ import java.util.StringTokenizer;
  */
 
 public class XrefMapper {
-  private static Log log = LogFactory.getLog(XrefMapper.class);
+  private static final Logger LOG = LoggerFactory.getLogger(XrefMapper.class);
 
   private final static String FILENAME = "conf/xref.txt";
 
@@ -63,7 +63,7 @@ public class XrefMapper {
               new FileInputStream(FILENAME)));
       addXref(br);
     } catch (IOException e) {
-      log.warn("Unable to read " + FILENAME);
+      LOG.warn("Unable to read {}", FILENAME);
       fileNotFound = true;
     }
 
@@ -77,7 +77,7 @@ public class XrefMapper {
         );
         addXref(br);
       } catch (Exception e) {
-        log.warn("Unable to read " + FILENAME);
+        LOG.warn("Unable to read {}", FILENAME);
       }
     }
   }
@@ -112,8 +112,8 @@ public class XrefMapper {
       writer.write(className);
       writer.write("</a>");
     } else {
-      log.debug("Xrefs : " + xrefMap);
-      log.warn(site + " not found");
+      LOG.debug("Xrefs : {}", xrefMap);
+      LOG.warn("{} not found", site);
     }
     return writer;
   }

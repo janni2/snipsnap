@@ -24,7 +24,6 @@
  */
 package org.snipsnap.net.filter;
 
-import org.snipsnap.util.log.RadeoxLogHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.radeox.util.i18n.ResourceManager;
@@ -98,7 +97,6 @@ public class InitFilter implements Filter {
     home.mkdirs();
     globals.setWebInfDir(home);
     File configFile = new File(home, "application.conf");
-    org.radeox.util.logging.Logger.setHandler(new RadeoxLogHandler());
     LOG.info("SnipSnap {}", globals.getVersion());
     try (BufferedReader br = new BufferedReader(new InputStreamReader(getClass().getResourceAsStream("/defaults/copyright.txt")))) {
       br.lines().forEach(LOG::info);

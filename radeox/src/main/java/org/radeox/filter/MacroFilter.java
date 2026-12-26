@@ -19,8 +19,8 @@
 
 package org.radeox.filter;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.api.engine.IncludeRenderEngine;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.InitialRenderContext;
@@ -52,7 +52,7 @@ import java.util.Map;
  */
 
 public class MacroFilter extends RegexTokenFilter {
-  private static Log log = LogFactory.getLog(MacroFilter.class);
+  private static final Logger LOG = LoggerFactory.getLogger(MacroFilter.class);
 
 //  private static MacroFilter instance;
 
@@ -130,7 +130,7 @@ public class MacroFilter extends RegexTokenFilter {
         } catch (IllegalArgumentException e) {
           buffer.append("<div class=\"error\">" + command + ": " + e.getMessage() + "</div>");
         } catch (Throwable e) {
-          log.warn("MacroFilter: unable to format macro: " + result.group(1), e);
+          LOG.warn("MacroFilter: unable to format macro: {}", result.group(1), e);
           buffer.append("<div class=\"error\">" + command + ": " + e.getMessage() + "</div>");
           return;
         }

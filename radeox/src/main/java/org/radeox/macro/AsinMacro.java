@@ -19,8 +19,8 @@
 
 package org.radeox.macro;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.macro.book.AsinServices;
 import org.radeox.macro.parameter.MacroParameter;
 
@@ -39,7 +39,7 @@ import java.io.Writer;
  */
 
 public class AsinMacro extends BaseLocaleMacro {
-  private static Log log = LogFactory.getLog(AsinMacro.class);
+  private static final Logger LOG = LoggerFactory.getLogger(AsinMacro.class);
 
   public String getLocaleKey() {
     return "macro.asin";
@@ -52,7 +52,7 @@ public class AsinMacro extends BaseLocaleMacro {
       AsinServices.getInstance().appendUrl(writer, params.get("0"));
       return;
     } else {
-      log.warn("needs an ASIN number as argument");
+      LOG.warn("needs an ASIN number as argument");
       throw new IllegalArgumentException("needs an ASIN number as argument");
     }
   }

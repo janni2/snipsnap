@@ -19,8 +19,8 @@
 
 package org.radeox.engine;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.engine.context.BaseInitialRenderContext;
 import org.radeox.api.engine.context.InitialRenderContext;
@@ -44,7 +44,7 @@ import java.util.Iterator;
 public class BaseRenderEngine implements RenderEngine {
   public static final String NAME = "radeox";
 
-  private static Log log = LogFactory.getLog(BaseRenderEngine.class);
+  private static final Logger LOG = LoggerFactory.getLogger(BaseRenderEngine.class);
 
   protected InitialRenderContext initialContext;
   protected FilterPipe fp;
@@ -66,14 +66,13 @@ public class BaseRenderEngine implements RenderEngine {
         try {
           Filter filter = (Filter) iterator.next();
           fp.addFilter(filter);
-          log.debug("Loaded filter: " + filter.getClass().getName());
+          LOG.debug("Loaded filter: {}", filter.getClass().getName());
         } catch (Exception e) {
-          log.warn("BaseRenderEngine: unable to load filter", e);
+          LOG.warn("BaseRenderEngine: unable to load filter", e);
         }
       }
 
       fp.init();
-      //Logger.debug("FilterPipe = "+fp.toString());
     }
   }
 

@@ -18,8 +18,8 @@
 
 package org.radeox.filter;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.filter.context.FilterContext;
 import org.radeox.filter.regex.LocaleRegexTokenFilter;
 import org.radeox.regex.MatchResult;
@@ -41,7 +41,7 @@ import java.util.Map;
  */
 
 public class ListFilter extends LocaleRegexTokenFilter implements CacheFilter {
-  private static Log log = LogFactory.getLog(ListFilter.class);
+  private static final Logger LOG = LoggerFactory.getLogger(ListFilter.class);
 
   private final static Map openList = new HashMap();
   private final static Map closeList = new HashMap();
@@ -96,7 +96,7 @@ public class ListFilter extends LocaleRegexTokenFilter implements CacheFilter {
       //System.err.println("match="+result.group(0));
       addList(buffer, reader);
     } catch (Exception e) {
-      log.warn("ListFilter: unable get list content", e);
+      LOG.warn("ListFilter: unable get list content", e);
     }
   }
 
@@ -124,7 +124,6 @@ public class ListFilter extends LocaleRegexTokenFilter implements CacheFilter {
         bulletEnd--;
       }
       char[] bullet = line.substring(0, bulletEnd).toCharArray();
-      // Logger.log("found bullet: ('" + new String(lastBullet) + "') '" + new String(bullet) + "'");
       // check whether we find a new list
       int sharedPrefixEnd;
       for (sharedPrefixEnd = 0; ; sharedPrefixEnd++) {
@@ -135,12 +134,10 @@ public class ListFilter extends LocaleRegexTokenFilter implements CacheFilter {
       }
 
       for (int i = sharedPrefixEnd; i < lastBullet.length; i++) {
-        //Logger.log("closing " + lastBullet[i]);
         buffer.append(closeList.get(new Character(lastBullet[i]))).append("\n");
       }
 
       for (int i = sharedPrefixEnd; i < bullet.length; i++) {
-        //Logger.log("opening " + bullet[i]);
         buffer.append(openList.get(new Character(bullet[i]))).append("\n");
       }
       buffer.append("<li>");
@@ -150,7 +147,6 @@ public class ListFilter extends LocaleRegexTokenFilter implements CacheFilter {
     }
 
     for (int i = lastBullet.length - 1; i >= 0; i--) {
-      //Logger.log("closing " + lastBullet[i]);
       buffer.append(closeList.get(new Character(lastBullet[i])));
     }
   }

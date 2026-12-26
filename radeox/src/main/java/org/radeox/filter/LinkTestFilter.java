@@ -19,8 +19,8 @@
 
 package org.radeox.filter;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.WikiRenderEngine;
 import org.radeox.filter.context.FilterContext;
@@ -44,7 +44,7 @@ import java.io.Writer;
  */
 
 public class LinkTestFilter extends LocaleRegexTokenFilter {
-  private static Log log = LogFactory.getLog(LinkTestFilter.class);
+  private static final Logger LOG = LoggerFactory.getLogger(LinkTestFilter.class);
 
 
   /**
@@ -129,7 +129,7 @@ public class LinkTestFilter extends LocaleRegexTokenFilter {
                 interWiki.expand(writer, extSpace, name, view);
               }
             } catch (IOException e) {
-              log.debug("InterWiki " + extSpace + " not found.");
+              LOG.debug("InterWiki {} not found.", extSpace);
             }
           } else {
             buffer.append("&#91;<span class=\"error\">");

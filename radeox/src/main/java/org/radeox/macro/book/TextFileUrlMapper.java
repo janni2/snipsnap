@@ -19,8 +19,8 @@
 
 package org.radeox.macro.book;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.util.Encoder;
 
 import java.io.*;
@@ -36,7 +36,7 @@ import java.util.Map;
  */
 
 public abstract class TextFileUrlMapper implements UrlMapper {
-  private static Log log = LogFactory.getLog(TextFileUrlMapper.class);
+  private static final Logger LOG = LoggerFactory.getLogger(TextFileUrlMapper.class);
 
   private Map services;
 
@@ -54,7 +54,7 @@ public abstract class TextFileUrlMapper implements UrlMapper {
               new FileInputStream(getFileName())));
       addMapping(br);
     } catch (IOException e) {
-      log.warn("Unable to read " + getFileName());
+      LOG.warn("Unable to read {}", getFileName());
       fileNotFound = true;
     }
 
@@ -66,7 +66,7 @@ public abstract class TextFileUrlMapper implements UrlMapper {
                 klass.getResourceAsStream("/"+getFileName())));
         addMapping(br);
       } catch (Exception e) {
-        log.warn("Unable to read /" + getFileName() + " from jar");
+        LOG.warn("Unable to read /{} from jar", getFileName());
       }
     }
   }

@@ -19,8 +19,8 @@
 
 package org.radeox.macro;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.util.Service;
 
 import java.util.Iterator;
@@ -33,7 +33,7 @@ import java.util.Iterator;
  */
 
 public abstract class PluginLoader {
-  private static Log log = LogFactory.getLog(PluginLoader.class);
+  private static final Logger LOG = LoggerFactory.getLogger(PluginLoader.class);
 
   protected Repository repository;
 
@@ -57,9 +57,9 @@ public abstract class PluginLoader {
         try {
           Object plugin = iterator.next();
           add(repository, plugin);
-          log.debug("PluginLoader: Loaded plugin: " + plugin.getClass());
+          LOG.debug("PluginLoader: Loaded plugin: {}", plugin.getClass());
         } catch (Exception e) {
-          log.warn("PluginLoader: unable to load plugin", e);
+          LOG.warn("PluginLoader: unable to load plugin", e);
         }
       }
     }

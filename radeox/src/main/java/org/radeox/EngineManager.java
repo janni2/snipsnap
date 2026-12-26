@@ -19,8 +19,8 @@
 
 package org.radeox;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.engine.BaseRenderEngine;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.util.Service;
@@ -43,7 +43,7 @@ import java.util.Map;
  */
 
 public class EngineManager  {
-  private static Log log = LogFactory.getLog(EngineManager.class);
+  private static final Logger LOG = LoggerFactory.getLogger(EngineManager.class);
 
   public static final String DEFAULT = "radeox";
   private static Map availableEngines = new HashMap();
@@ -55,9 +55,9 @@ public class EngineManager  {
       try {
         RenderEngine engine = (RenderEngine) iterator.next();
         registerEngine(engine);
-        log.debug("Loaded RenderEngine: " + engine.getClass().getName());
+        LOG.debug("Loaded RenderEngine: {}", engine.getClass().getName());
       } catch (Exception e) {
-        log.warn("EngineManager: unable to load RenderEngine", e);
+        LOG.warn("EngineManager: unable to load RenderEngine", e);
       }
     }
   }
@@ -86,7 +86,6 @@ public class EngineManager  {
       availableEngines = new HashMap();
     }
 
-    //Logger.debug("Engines: " + availableEngines);
     return (RenderEngine) availableEngines.get(name);
   }
 

@@ -19,8 +19,8 @@
 
 package org.radeox.macro;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.api.engine.context.InitialRenderContext;
 
 import java.util.*;
@@ -33,7 +33,7 @@ import java.util.*;
  */
 
 public class MacroRepository extends PluginRepository {
-  private static Log log = LogFactory.getLog(MacroRepository.class);
+  private static final Logger LOG = LoggerFactory.getLogger(MacroRepository.class);
 
   private InitialRenderContext context;
 
@@ -80,7 +80,7 @@ public class MacroRepository extends PluginRepository {
     while (iterator.hasNext()) {
       MacroLoader loader = (MacroLoader) iterator.next();
       loader.setRepository(this);
-      log.debug("Loading from: " + loader.getClass());
+      LOG.debug("Loading from: {}", loader.getClass());
       loader.loadPlugins(this);
     }
   }

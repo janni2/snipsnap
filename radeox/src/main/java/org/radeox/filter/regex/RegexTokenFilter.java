@@ -19,8 +19,8 @@
 
 package org.radeox.filter.regex;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.filter.context.FilterContext;
 import org.radeox.regex.Pattern;
 import org.radeox.regex.Matcher;
@@ -38,7 +38,7 @@ import org.radeox.regex.Substitution;
 
 public abstract class RegexTokenFilter extends RegexFilter {
 
-  private static Log log = LogFactory.getLog(RegexTokenFilter.class);
+  private static final Logger LOG = LoggerFactory.getLogger(RegexTokenFilter.class);
 
   public RegexTokenFilter() {
     super();
@@ -88,10 +88,9 @@ public abstract class RegexTokenFilter extends RegexFilter {
 
         // result = Util.substitute(matcher, p, new ActionSubstitution(s, this, context), result, limit);
       } catch (Exception e) {
-        log.warn("<span class=\"error\">Exception</span>: " + this, e);
+        LOG.warn("Exception for: {}", this, e);
       } catch (Error err) {
-        log.warn("<span class=\"error\">Error</span>: " + this + ": " + err);
-        err.printStackTrace();
+        LOG.warn("Error for: {}", this, err);
       }
       input = result;
     }

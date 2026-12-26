@@ -20,8 +20,6 @@ package org.radeox.macro;
 
 
 import org.radeox.util.Encoder;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.radeox.macro.parameter.MacroParameter;
 
 import java.io.IOException;
@@ -36,8 +34,6 @@ import java.io.Writer;
  */
 
 public class MailToMacro extends LocalePreserved {
-  private static Log log = LogFactory.getLog(MailToMacro.class);
-
   public String getLocaleKey() {
     return "macro.mailto";
   }

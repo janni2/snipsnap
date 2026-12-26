@@ -18,8 +18,8 @@
 
 package org.radeox.util.i18n;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -36,7 +36,7 @@ import java.util.ResourceBundle;
  * @version $Id: ResourceManager.java,v 1.5 2004/06/08 07:54:37 leo Exp $
  */
 public class ResourceManager {
-  private static Log log = LogFactory.getLog(ResourceManager.class);
+  private static final Logger LOG = LoggerFactory.getLogger(ResourceManager.class);
 
   private static ThreadLocal instance = new ThreadLocal() {
     protected synchronized Object initialValue() {
@@ -94,7 +94,7 @@ public class ResourceManager {
       ResourceBundle bundle = getBundle(baseName);
       return bundle.getString(key);
     } catch (Exception e) {
-      log.warn("missing resource for bundle '"+baseName+"', key '"+key+"'", e);
+      LOG.warn("missing resource for bundle '{}', key '{}'", baseName, key, e);
       return "???"+key+"???";
     }
   }
@@ -141,7 +141,7 @@ public class ResourceManager {
     if (null == resourceBundle && null != fallback) {
       while (null == resourceBundle && fallback.hasMoreElements()) {
         Locale testLocale = (Locale) fallback.nextElement();
-        log.debug("looking up locale " + testLocale);
+        LOG.debug("looking up locale {}", testLocale);
         resourceBundle = findMatchingBundle(baseName, testLocale);
       }
     }
@@ -149,7 +149,7 @@ public class ResourceManager {
     // make sure the resource bundle is loaded (should not happen)
     if (null == resourceBundle) {
       resourceBundle = ResourceBundle.getBundle(baseName);
-      log.debug("system locale bundle taken: " + baseName + "_" + resourceBundle.getLocale());
+      LOG.debug("system locale bundle taken: {}_{}", baseName, resourceBundle.getLocale());
     }
     return resourceBundle;
   }
@@ -170,7 +170,7 @@ public class ResourceManager {
         return bundle;
       }
     } catch (Exception e) {
-      log.fatal("unable to load a default bundle: " + baseName + "_" + locale);
+      LOG.error("unable to load a default bundle: {}_{}", baseName, locale);
     }
     return null;
   }

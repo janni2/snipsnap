@@ -19,8 +19,8 @@
 
 package org.radeox.macro.table;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A function that finds the max of table cells
@@ -30,7 +30,7 @@ import org.apache.commons.logging.LogFactory;
  */
 
 public class MinFunction implements Function {
-  private static Log log = LogFactory.getLog(MinFunction.class);
+  private static final Logger LOG = LoggerFactory.getLogger(MinFunction.class);
 
 
   public String getName() {
@@ -42,7 +42,6 @@ public class MinFunction implements Function {
     boolean floating = false;
     for (int x = startX; x <= endX; x++) {
       for (int y = startY; y <= endY; y++) {
-        //Logger.debug("x="+x+" y="+y+" >"+getXY(x,y));
         float value = 0;
         try {
           value += Integer.parseInt((String) table.getXY(x, y));
@@ -51,7 +50,7 @@ public class MinFunction implements Function {
             value += Float.parseFloat((String) table.getXY(x, y));
             floating = true;
           } catch (NumberFormatException e1) {
-            log.debug("SumFunction: unable to parse " + table.getXY(x, y));
+            LOG.debug("unable to parse {}", table.getXY(x, y));
           }
         }
         if (min > value) {
@@ -59,7 +58,6 @@ public class MinFunction implements Function {
         }
       }
     }
-    //Logger.debug("Sum="+sum);
     if (floating) {
       table.setXY(posx, posy, "" + min);
     } else {

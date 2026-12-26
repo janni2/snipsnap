@@ -19,8 +19,8 @@
 
 package org.radeox.filter;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.api.engine.context.InitialRenderContext;
 import org.radeox.api.engine.context.RenderContext;
 import org.radeox.engine.context.BaseInitialRenderContext;
@@ -38,7 +38,7 @@ import java.util.*;
  */
 
 public class FilterPipe {
-  private static Log log = LogFactory.getLog(FilterPipe.class);
+  private static final Logger LOG = LoggerFactory.getLogger(FilterPipe.class);
 
   public final static String FIRST_IN_PIPE = "all";
   public final static String LAST_IN_PIPE = "none";
@@ -143,7 +143,6 @@ public class FilterPipe {
    * @return result Filtered output
    */
   public String filter(String input, FilterContext context) {
-    //Logger.debug("FilterPipe.filter: context = "+context);
     String output = input;
     Iterator filterIterator = activeFilters.iterator();
     RenderContext renderContext = context.getRenderContext();
@@ -164,13 +163,13 @@ public class FilterPipe {
           renderContext.setCacheable(true);
         }
         if (null == tmp) {
-          log.warn("FilterPipe.filter: error while filtering: " + f);
+          LOG.warn("FilterPipe.filter: error while filtering: {}", f);
         } else {
           output = tmp;
         }
         renderContext.commitCache();
       } catch (Exception e) {
-        log.warn("Filtering exception: " + f, e);
+        LOG.warn("Filtering exception: {}", f, e);
       }
     }
     return output;

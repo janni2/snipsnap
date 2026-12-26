@@ -19,8 +19,8 @@
 
 package org.radeox.macro.table;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.macro.PluginLoader;
 import org.radeox.macro.Repository;
 
@@ -32,7 +32,7 @@ import org.radeox.macro.Repository;
  */
 
 public class FunctionLoader extends PluginLoader {
-  private static Log log = LogFactory.getLog(FunctionLoader.class);
+  private static final Logger LOG = LoggerFactory.getLogger(FunctionLoader.class);
 
   protected static FunctionLoader instance;
 
@@ -56,7 +56,7 @@ public class FunctionLoader extends PluginLoader {
     if (plugin instanceof Function) {
       repository.put(((Function) plugin).getName().toLowerCase(), plugin);
     } else {
-      log.debug("FunctionLoader: " + plugin.getClass() + " not of Type " + getLoadClass());
+      LOG.debug("FunctionLoader: {} not of Type {}", plugin.getClass(), getLoadClass());
     }
   }
 

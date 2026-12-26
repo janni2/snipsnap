@@ -20,8 +20,8 @@
 package org.radeox.macro.api;
 
 import org.radeox.util.Encoder;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.*;
 import java.util.HashMap;
@@ -38,7 +38,7 @@ import java.util.StringTokenizer;
 
 public class ApiDoc {
 
-  private static Log log = LogFactory.getLog(ApiDoc.class);
+  private static final Logger LOG = LoggerFactory.getLogger(ApiDoc.class);
 
   private static ApiDoc instance;
   private Map apiDocs;
@@ -60,7 +60,7 @@ public class ApiDoc {
               new FileInputStream("conf/apidocs.txt")));
       addApiDoc(br);
     } catch (IOException e) {
-      log.warn("Unable to read conf/apidocs.txt");
+      LOG.warn("Unable to read conf/apidocs.txt");
       fileNotFound = true;
     }
 
@@ -74,7 +74,7 @@ public class ApiDoc {
         );
         addApiDoc(br);
       } catch (Exception e) {
-        log.warn("Unable to read conf/apidocs.txt from jar");
+        LOG.warn("Unable to read conf/apidocs.txt from jar");
       }
     }
   }
@@ -90,7 +90,7 @@ public class ApiDoc {
       try {
         converter = (ApiConverter) Class.forName("org.radeox.macro.api." + converterName + "ApiConverter").newInstance();
       } catch (Exception e) {
-        log.warn("Unable to load converter: " + converterName + "ApiConverter", e);
+        LOG.warn("Unable to load converter: {}ApiConverter", converterName, e);
       }
       converter.setBaseUrl(baseUrl);
       apiDocs.put(mode.toLowerCase(), converter);
@@ -110,7 +110,7 @@ public class ApiDoc {
       writer.write(className);
       writer.write("</a>");
     } else {
-      log.warn(mode + " not found");
+      LOG.warn("{} not found", mode);
     }
     return writer;
   }

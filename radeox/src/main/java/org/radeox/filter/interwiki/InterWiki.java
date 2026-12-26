@@ -19,8 +19,8 @@
 
 package org.radeox.filter.interwiki;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.util.Encoder;
 
 import java.io.*;
@@ -37,7 +37,7 @@ import java.util.Map;
  */
 
 public class InterWiki {
-  private static Log log = LogFactory.getLog(InterWiki.class);
+  private static final Logger LOG = LoggerFactory.getLogger(InterWiki.class);
 
   private static InterWiki instance;
   private Map interWiki;
@@ -61,7 +61,7 @@ public class InterWiki {
     try {
       addInterMap(new BufferedReader(new InputStreamReader(new FileInputStream("conf/intermap.txt"))));
     } catch (IOException e) {
-      log.warn("Unable to read conf/intermap.txt");
+      LOG.warn("Unable to read conf/intermap.txt");
     }
   }
 

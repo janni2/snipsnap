@@ -3,8 +3,8 @@ package org.radeox.macro;
 import org.radeox.api.engine.context.InitialRenderContext;
 import org.radeox.api.engine.context.RenderContext;
 import org.radeox.util.i18n.ResourceManager;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Locale;
 import java.util.ResourceBundle;
@@ -29,7 +29,7 @@ import java.util.ResourceBundle;
 
 
 public abstract class LocalePreserved extends Preserved implements LocaleMacro {
-  private static Log log = LogFactory.getLog(LocalePreserved.class);
+  private static final Logger LOG = LoggerFactory.getLogger(LocalePreserved.class);
 
   private String name;
 
@@ -42,7 +42,7 @@ public abstract class LocalePreserved extends Preserved implements LocaleMacro {
       return ResourceManager.getBundle((String) initialContext.get(RenderContext.LANGUAGE_BUNDLE_NAME))
         .getString(getLocaleKey() + ".description");
     } catch (Exception e) {
-      log.warn("missing macro description for " + getLocaleKey());
+      LOG.warn("missing macro description for {}", getLocaleKey());
       return super.getDescription();
     }
   }
@@ -71,7 +71,7 @@ public abstract class LocalePreserved extends Preserved implements LocaleMacro {
     try {
       description = messages.getString(getLocaleKey() + ".description");
     } catch (Exception e) {
-      log.warn("Cannot read description from properties " + inputName + " for " + getLocaleKey());
+      LOG.warn("Cannot read description from properties {} for {}", inputName, getLocaleKey());
     }
   }
 }

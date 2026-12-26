@@ -19,8 +19,8 @@
 
 package org.radeox.filter.regex;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.filter.FilterSupport;
 import org.radeox.filter.context.FilterContext;
 
@@ -37,7 +37,7 @@ import java.util.List;
  */
 
 public abstract class RegexFilter extends FilterSupport {
-  private static Log log = LogFactory.getLog(RegexFilter.class);
+  private static final Logger LOG = LoggerFactory.getLogger(RegexFilter.class);
 
   protected List pattern = new ArrayList();
   protected List substitute = new ArrayList();
@@ -84,7 +84,7 @@ public abstract class RegexFilter extends FilterSupport {
       // Pattern.DOTALL
       this.substitute.add(substitute);
     } catch (Exception e) {
-      log.warn("bad pattern: " + regex + " -> " + substitute+" "+e);
+      LOG.warn("bad pattern: {} -> {}", regex, substitute, e);
     }
   }
 

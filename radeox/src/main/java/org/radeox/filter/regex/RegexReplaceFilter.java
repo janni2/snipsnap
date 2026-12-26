@@ -19,8 +19,8 @@
 
 package org.radeox.filter.regex;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.filter.context.FilterContext;
 import org.radeox.regex.Pattern;
 import org.radeox.regex.Matcher;
@@ -37,7 +37,7 @@ import org.radeox.regex.Matcher;
  */
 
 public class RegexReplaceFilter extends RegexFilter {
-  private static Log log = LogFactory.getLog(RegexReplaceFilter.class);
+  private static final Logger LOG = LoggerFactory.getLogger(RegexReplaceFilter.class);
 
   public RegexReplaceFilter() {
     super();
@@ -65,12 +65,9 @@ public class RegexReplaceFilter extends RegexFilter {
 
         // Util.substitute(matcher, p, new Perl5Substitution(s, interps), result, limit);
       } catch (Exception e) {
-        //log.warn("<span class=\"error\">Exception</span>: " + this + ": " + e);
-        log.warn("Exception for: " + this+" "+e);
+        LOG.warn("Exception for: {}", this, e);
      } catch (Error err) {
-        //log.warn("<span class=\"error\">Error</span>: " + this + ": " + err);
-        log.warn("Error for: " + this);
-        err.printStackTrace();
+        LOG.warn("Error for: {}", this, err);
       }
     }
     return result;

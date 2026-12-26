@@ -1,5 +1,8 @@
 package org.radeox.util;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -22,6 +25,7 @@ import java.util.List;
  * @version $id$
  */
 public class Service {
+  private static final Logger LOG = LoggerFactory.getLogger(Service.class);
 
   public static final int RESOURCE = 0;
   public static final int CLASS = 1;
@@ -123,12 +127,9 @@ public class Service {
         Object obj = klass.newInstance();
         // stick it into our vector...
         providers.add(obj);
-      } catch (InstantiationException e) {
-        e.printStackTrace();
-      } catch (IllegalAccessException e) {
-        e.printStackTrace();
+      } catch (InstantiationException | IllegalAccessException e) {
+        LOG.warn("unable to create {}", klass.getName(), e);
       }
-      //Logger.debug("Service: loaded "+ obj.getClass().getName());
     }
   }
 

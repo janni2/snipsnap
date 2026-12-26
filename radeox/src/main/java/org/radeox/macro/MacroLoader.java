@@ -19,8 +19,8 @@
 
 package org.radeox.macro;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Plugin loader for macros
@@ -30,7 +30,7 @@ import org.apache.commons.logging.LogFactory;
  */
 
 public class MacroLoader extends PluginLoader {
-  private static Log log = LogFactory.getLog(MacroLoader.class);
+  private static final Logger LOG = LoggerFactory.getLogger(MacroLoader.class);
 
   public Class getLoadClass() {
     return Macro.class;
@@ -46,7 +46,7 @@ public class MacroLoader extends PluginLoader {
     if (plugin instanceof Macro) {
       repository.put(((Macro) plugin).getName(), plugin);
     } else {
-      log.debug("MacroLoader: " + plugin.getClass() + " not of Type " + getLoadClass());
+      LOG.debug("MacroLoader: {} not of Type {}", plugin.getClass(), getLoadClass());
     }
   }
 
