@@ -125,13 +125,17 @@ PAGE=$(anon "$BASE/space/SmokeTest")
 has "page can be edited" "$PAGE" "giraffeword"
 hasnt "old content is replaced" "$PAGE" "zebraword"
 
-admin -o /dev/null -F name=ScriptTest -F "referer=$BASE/" -F "content=<script>alert(1)</script>" "$BASE/exec/store"
+admin -o /dev/null -F name=ScriptTest -F "referer=$BASE/" --form-string "content=<script>alert(1)</script>" "$BASE/exec/store"
 hasnt "script tags are escaped" "$(anon "$BASE/space/ScriptTest")" "<script>alert(1)"
 
 admin -o /dev/null -F name=LinkTest -F "referer=$BASE/" --form-string 'content={link:good|https://example.org/?a=b&c=d} {link:bad|javascript:alert(1)} {image:x|"onload="alert(2)}
 [start#"onclick="alert(3)] {field:"onfocus="alert(4)}' "$BASE/exec/store"
 PAGE=$(anon "$BASE/space/LinkTest")
 has "links work" "$PAGE" '<a href="https://example.org/?a=b&c=d">good</a>'
+admin -o /dev/null -F name=IncludeTest --form-string 'content=x {!ScriptTest}' "$BASE/exec/store"
+PAGE2=$(anon "$BASE/space/IncludeTest")
+has "a page can be included" "$PAGE2" "alert(1)"
+hasnt "script tags of an included page are escaped" "$PAGE2" "<script>alert(1)"
 hasnt "links do not run scripts" "$PAGE" 'href="javascript:'
 hasnt "text cannot add attributes" "$PAGE" '"onclick="alert'
 hasnt "text cannot add attributes to images" "$PAGE" '"onload="alert'

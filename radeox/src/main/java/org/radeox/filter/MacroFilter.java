@@ -57,6 +57,7 @@ public class MacroFilter extends RegexTokenFilter {
 
   // Map of known macros with name and macro object
   private MacroRepository macros;
+  private final Filter escape = new EscapeFilter();
 
   public MacroFilter() {
     // optimized by Jeffrey E.F. Friedl
@@ -67,6 +68,7 @@ public class MacroFilter extends RegexTokenFilter {
   public void setInitialContext(InitialRenderContext context) {
     macros = MacroRepository.getInstance();
     macros.setInitialContext(context);
+    escape.setInitialContext(context);
   }
 
   protected Repository<Macro> getMacroRepository() {
@@ -102,7 +104,8 @@ public class MacroFilter extends RegexTokenFilter {
             if (engine instanceof IncludeRenderEngine) {
               String include = ((IncludeRenderEngine) engine).include(command.substring(1));
               if (null != include) {
-                buffer.append(include);
+                // comes too late for the EscapeFilter in the pipe
+                buffer.append(escape.filter(include, context));
               } else {
                 buffer.append(command.substring(1) + " not found.");
               }
