@@ -1,5 +1,5 @@
 = SnipSnap in five minutes
-:icons: font
+:webfonts!:
 
 A team learns something every day: why the search was slow, what was decided in the meeting, how a release works.
 Most of it ends up in chats and heads, and half a year later nobody finds it.
@@ -51,6 +51,12 @@ Links work in both directions. The page about Lucene lists everything that menti
 `{snip-xref:Lucene}`. Nobody has to maintain this list.
 
 image::images/intro-backlinks.png[The page Lucene with a list of the pages that link to it]
+
+== On the go as well
+
+All of this works on a phone, and at night in dark colours if the phone or the computer is set to them.
+
+image::images/intro-phone.png[The page Search on a phone, once in light and once in dark colours]
 
 == That is the whole idea
 

@@ -1,0 +1,19 @@
+# the PDF documents in the colours of the theme Clear Blue
+extends: default
+base:
+  font-color: 1b2430
+  border-color: dbe1e8
+link:
+  font-color: 0a55a8
+heading:
+  font-color: 003366
+title-page:
+  title:
+    font-color: 003366
+codespan:
+  font-color: 1b2430
+  background-color: f3f6f9
+  border-offset: 2
+code:
+  background-color: f3f6f9
+  border-color: dbe1e8

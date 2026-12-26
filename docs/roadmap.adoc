@@ -1,6 +1,6 @@
 = Roadmap
 :toc:
-:icons: font
+:webfonts!:
 :source-highlighter: rouge
 
 == Now: modernization and bug fixes

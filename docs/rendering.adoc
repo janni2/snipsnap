@@ -1,6 +1,6 @@
 = From wiki text to HTML
 :toc:
-:icons: font
+:webfonts!:
 :source-highlighter: rouge
 
 This is the heart of SnipSnap: how `+__milk__+` turns into *milk*. It explains every step in the order in which it
