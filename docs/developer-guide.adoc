@@ -194,10 +194,9 @@ During the installation somebody chooses files or a database. Depending on that,
 .Storages for snips
 image::storage.svg[SnipSpace uses a storage in memory in front of files or a database,width=90%]
 
-By default (`app.cache=full`) all snips are kept in memory, with files and with a database. The setting `cache` is meant for
-large databases and keeps only the snips that are used.
-
-WARNING: `app.cache=cache` does not work with a database at the moment, see the link:roadmap.md[roadmap].
+By default (`app.cache=full`) all snips are kept in memory, with files and with a database. With
+`app.cache=cache` a database does the searching and a snip is only loaded when it is needed, then it stays in memory.
+Files are always kept in memory completely. A changed setting is used after a restart.
 
 === Files
 

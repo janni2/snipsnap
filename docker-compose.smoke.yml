@@ -1,6 +1,7 @@
 # Installs a fresh SnipSnap and checks it over HTTP:
 #   docker compose -f docker-compose.smoke.yml up --build --abort-on-container-exit --exit-code-from smoke
-# DATABASE=jdbc.mckoi tests the bundled database instead of files.
+# DATABASE=jdbc.mckoi tests the bundled database instead of files,
+# CACHE=cache does not keep all snips in memory.
 # The network is internal: SnipSnap must not reach the internet, it would ping
 # weblog services by default.
 name: snipsnap-smoke
@@ -32,7 +33,7 @@ services:
     volumes:
       - ./src/test/smoke/smoke.sh:/smoke.sh:ro
       - ctl:/ctl
-    command: ["sh", "/smoke.sh", "app", "smoketest", "${DATABASE:-file}"]
+    command: ["sh", "/smoke.sh", "app", "smoketest", "${DATABASE:-file}", "${CACHE:-full}"]
     networks: [smoke]
 
 volumes:

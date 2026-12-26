@@ -25,6 +25,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 - New users are logged in right after they registered
 - Pages could be shown with incomplete formatting right after the start
 - Nothing worked if the path of `snipsnap.war` contained a space
+- SnipSnap did not start with a database and the caching strategy "Least Used Caching". It can be chosen in the setup now
 
 ### Security
 

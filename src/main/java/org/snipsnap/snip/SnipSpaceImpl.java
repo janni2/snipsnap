@@ -32,9 +32,7 @@ import org.snipsnap.api.storage.ApplicationStorage;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.notification.Message;
 import org.snipsnap.notification.MessageService;
-import org.snipsnap.snip.storage.CacheSnipStorage;
-import org.snipsnap.snip.storage.CacheStorage;
-import org.snipsnap.api.storage.CacheableStorage;
+import org.snipsnap.snip.storage.JDBCSnipStorage;
 import org.snipsnap.snip.storage.MemorySnipStorage;
 import org.snipsnap.snip.storage.QuerySnipStorage;
 import org.snipsnap.api.storage.SnipStorage;
@@ -95,24 +93,9 @@ public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
     changed = new ApplicationAwareMap(HashMap.class, Queue.class);
     blogs = new ApplicationAwareMap(HashMap.class, HashMap.class);
 
-    // @TODO resolve this with components from PicoContainer
-    // Fully fill the cache with all Snips
-    if ("full".equals(Application.get().getConfiguration().getCache())) {
-      Logger.debug("Cache strategy is: keep full, using MemorySnipStorage and QuerySnipStorage");
-      // If we keep all snips in memory we can use queries directly on the snip list
-      // Wrap the real storage with the memory storage wrapper and an in-memory
-      // query class
+    // a database can keep the snips that are not used and searches on its own, everything else needs all snips in memory
+    if (!("cache".equals(Application.get().getConfiguration().getCache()) && storage instanceof JDBCSnipStorage)) {
       this.storage = new QuerySnipStorage(new MemorySnipStorage(storage, manager));
-    } else if ("cache".equals(Application.get().getConfiguration().getCache())
-        && storage instanceof CacheableStorage) {
-      Logger.debug("Cache strategy is: cache, using CacheSnipStorage");
-      // Otherwise at least wrap the persistence store
-      // with a cache that does not need to load and create objects
-      CacheableStorage old = (CacheableStorage) storage;
-      this.storage = new CacheSnipStorage(storage);
-      // We have to tell CacheStorage (JDBCSnipStorage) where to get
-      // it's cache from for checking
-      old.setCache(((CacheStorage) storage).getCache());
     }
 
     //This should also fill the cache

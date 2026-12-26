@@ -9,8 +9,6 @@ Still to do:
 
 - Test what nobody has tried yet: MySQL and PostgreSQL, receiving mail,
   import and export, writing posts with a weblog client
-- The caching strategy "Least Used Caching" (`app.cache=cache`) cannot work with a database: `SnipSpaceImpl`
-  asks the wrong object for the cache and fails at the start
 - One Spring context instead of two, constructor injection instead of `Components.getComponent`
 - Replace the libraries of 2006 that are left: Radeox, XML-RPC, J2H, graph-snipsnap, Mckoi
 - Unit tests with JUnit 5

@@ -28,6 +28,7 @@ package org.snipsnap.snip.storage;
 import org.snipsnap.interceptor.Aspects;
 import org.snipsnap.snip.Links;
 import org.snipsnap.snip.SnipFactory;
+import org.snipsnap.snip.SnipPostNameComparator;
 import org.snipsnap.snip.attachment.Attachments;
 import org.snipsnap.user.Permissions;
 import org.snipsnap.util.ApplicationAwareMap;
@@ -46,6 +47,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Keeps snips in a database.
@@ -67,7 +69,7 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
 
   private final JdbcTemplate template;
   // a snip has to be the same object wherever it is used, changes would get lost otherwise
-  private ApplicationAwareMap cache = new ApplicationAwareMap(HashMap.class, HashMap.class);
+  private ApplicationAwareMap cache = new ApplicationAwareMap(HashMap.class, ConcurrentHashMap.class);
 
   public JDBCSnipStorage(DataSource dataSource) {
     template = new JdbcTemplate(dataSource);
@@ -94,7 +96,9 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
   }
 
   public List storageByUser(String login) {
-    return find("AND cUser=?", login);
+    List<Snip> snips = find("AND cUser=?", login);
+    snips.sort(QuerySnipStorage.nameWithoutPathComparator);
+    return snips;
   }
 
   public List storageByDateSince(Timestamp date) {
@@ -122,7 +126,12 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
   }
 
   public List storageByDateInName(String nameSpace, String start, String end) {
-    return find("AND name>=? AND name<=? AND parentSnip=? ORDER BY name DESC", start, end, nameSpace);
+    // start/2004-08-01/1
+    List<Snip> posts = new ArrayList<>(List.of(match(nameSpace + "/" + start + "/", nameSpace + "/" + end + "/")));
+    posts.sort(new SnipPostNameComparator());
+    // old posts are only called 2004-08-01
+    posts.addAll(find("AND name>=? AND name<=? AND parentSnip=? ORDER BY name DESC", start, end, nameSpace));
+    return posts;
   }
 
   public Snip[] match(String pattern) {
@@ -235,8 +244,9 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
   private Snip cached(Snip snip) {
     Map snips = cache.getMap(snip.getApplication());
     Snip wrapped = (Snip) Aspects.wrap(snip);
-    snips.put(snip.getName().toUpperCase(), wrapped);
-    return wrapped;
+    // another request may have loaded it at the same time
+    Snip known = (Snip) snips.putIfAbsent(snip.getName().toUpperCase(), wrapped);
+    return null == known ? wrapped : known;
   }
 
   private static String application() {

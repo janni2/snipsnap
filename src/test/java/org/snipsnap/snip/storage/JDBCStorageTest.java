@@ -13,7 +13,12 @@ import org.snipsnap.api.user.User;
 
 import javax.sql.DataSource;
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CountDownLatch;
 import java.util.Properties;
 
 public class JDBCStorageTest extends TestCase {
@@ -106,6 +111,49 @@ public class JDBCStorageTest extends TestCase {
 
     storage.storageRemove(snip);
     assertNull(storage.storageLoad("some_Page"));
+  }
+
+  public void testWeblogPosts() {
+    JDBCSnipStorage storage = new JDBCSnipStorage(dataSource);
+    for (String name : List.of("blog", "blog/2004-08-01/1", "blog/2004-08-02/1", "blog/2004-08-02/2", "blog/2004-09-01/1",
+      "other/2004-08-01/1", "2003-01-01")) {
+      storage.storageCreate(name, "content");
+    }
+    new org.springframework.jdbc.core.JdbcTemplate(dataSource).update("UPDATE Snip SET parentSnip='blog' WHERE name='2003-01-01'");
+
+    assertEquals("newest first, then those with the old names",
+      List.of("blog/2004-08-02/2", "blog/2004-08-02/1", "blog/2004-08-01/1", "2003-01-01"),
+      names(storage.storageByDateInName("blog", "2003-01-01", "2004-08-03")));
+  }
+
+  public void testSameSnipForAllRequests() throws Exception {
+    new JDBCSnipStorage(dataSource).storageCreate("Shared", "content");
+    JDBCSnipStorage storage = new JDBCSnipStorage(dataSource);
+    Set<Snip> loaded = Collections.newSetFromMap(Collections.synchronizedMap(new IdentityHashMap<>()));
+    CountDownLatch start = new CountDownLatch(1);
+    List<Thread> requests = new ArrayList<>();
+    for (int i = 0; i < 8; i++) {
+      Thread request = new Thread(() -> {
+        Application.get().storeObject(Application.OID, "test");
+        try {
+          start.await();
+        } catch (InterruptedException e) {
+          return;
+        }
+        loaded.add(storage.storageLoad("Shared"));
+      });
+      requests.add(request);
+      request.start();
+    }
+    start.countDown();
+    for (Thread request : requests) {
+      request.join();
+    }
+    assertEquals(1, loaded.size());
+  }
+
+  private static List<String> names(List<Snip> snips) {
+    return snips.stream().map(Snip::getName).toList();
   }
 
   public void testVersions() {

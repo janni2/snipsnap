@@ -122,7 +122,8 @@ comes from users.
 - The test of a class is in the same package below `src/test/java` and its name ends in `Test`
 - `JspTest` compiles all pages, so it finds mistakes in a JSP without a browser
 - `src/test/smoke/smoke.sh` installs SnipSnap and uses it like a browser. Set
-  `DATABASE=jdbc.mckoi` to run it with the bundled database instead of files
+  `DATABASE=jdbc.mckoi` to run it with the bundled database instead of files, and also `CACHE=cache` to not
+  keep all snips in memory
 
 ## Good to know
 

@@ -71,7 +71,7 @@ public class ApplicationAwareMap {
     return map;
   }
 
-  public Object getObject(String applicationOid) {
+  public synchronized Object getObject(String applicationOid) {
     Object map = applicationMaps.get(applicationOid);
     if(null == map) {
       map = newInstance();

@@ -3,12 +3,13 @@
 # login, page creation, rendering and search. It only relies on URLs and form
 # fields, so it stays valid while the implementation underneath is replaced.
 #
-# usage: smoke.sh <host> <installation key> [file|jdbc.mckoi]
+# usage: smoke.sh <host> <installation key> [file|jdbc.mckoi] [full|cache]
 # needs an unconfigured server; run it through docker-compose.smoke.yml
 
 HOST=$1
 KEY=$2
 DATABASE=${3:-file}
+CACHE=${4:-full}
 BASE="http://$HOST:8668"
 JAR=/tmp/admin.cookies
 ANON=/tmp/anon.cookies
@@ -47,6 +48,8 @@ has "administrator step accepted" "$(admin -F step=administrator -F prefix=/ -F 
 # "closed" also turns off pinging external weblog services
 has "application step accepted" "$(admin -F step=application -F prefix=/ -F next=1 \
   -F app.name=SmokeWiki -F app.tagline=test -F usage=closed "$CONF")" 'name="finish"'
+has "expert step accepted" "$(admin -F step=expert -F prefix=/ -F next=1 -F app.auth=Cookie \
+  -F app.cache=$CACHE "$CONF")" 'name="app.database"'
 has "installation redirects to the application" "$(location admin -F step=finish -F prefix=/ -F finish=1 "$CONF")" "$BASE/"
 
 # --- reading only with login ------------------------------------------------
@@ -154,6 +157,13 @@ admin -o /dev/null -F snipname=SmokeTest -F labeltype=SnipLabel -F label.name=x 
 hasnt "labels are escaped" "$(admin "$BASE/exec/labels?snipname=SmokeTest")" "<script>alert(1)"
 has "anonymous user cannot remove labels" \
   "$(status anon -F snipname=SmokeTest -F delete=1 -F "label=kind|smokelabel" "$BASE/exec/labels")" 403
+
+admin -o /dev/null -F name=start -F post=weblog -F title=Post -F content=firstpost -F save=1 "$BASE/exec/storepost"
+admin -o /dev/null -F name=start -F post=weblog -F title=Post -F content=secondpost -F save=1 "$BASE/exec/storepost"
+FEED=$(anon "$BASE/exec/rss")
+has "weblog shows a post" "$FEED" "firstpost"
+has "weblog shows a second post on the same day" "$FEED" "secondpost"
+has "caching strategy is kept" "$(admin "$CONF?select=expert" | tr -d '\r\n' | tr -s ' ')" "value=\"$CACHE\" selected"
 
 # --- XML-RPC ----------------------------------------------------------------
 rpc() { curl -s -m 30 -H 'Content-Type: text/xml' "$@" "$BASE/RPC2"; }

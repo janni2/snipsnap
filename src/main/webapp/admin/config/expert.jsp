@@ -74,12 +74,12 @@
     <td><fmt:message key="config.app.cache.text"/></td>
     <td>
       <fmt:message key="config.app.cache"/><br/>
-      <select disabled="disabled" name="app.cache">
+      <select name="app.cache">
         <option value="full"
-                <c:if test="${newconfig.cache == 'full'}">checked="checked"</c:if>>
+                <c:if test="${newconfig.cache != 'cache'}">selected="selected"</c:if>>
           <fmt:message key="config.caching.full"/></option>
         <option value="cache"
-                <c:if test="${newconfig.cache == 'cache'}">checked="checked"</c:if>>
+                <c:if test="${newconfig.cache == 'cache'}">selected="selected"</c:if>>
           <fmt:message key="config.caching.cache"/></option>
       </select>
     </td>

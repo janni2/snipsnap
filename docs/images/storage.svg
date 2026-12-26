@@ -5,9 +5,6 @@
 <rect x="70" y="95" width="200" height="46" rx="4" fill="#ffffff" stroke="#333333"/>
 <text x="170.0" y="114.0" font-size="13" text-anchor="middle" >QuerySnipStorage</text>
 <text x="170.0" y="131.0" font-size="11" text-anchor="middle" >searches in lists of snips</text>
-<rect x="450" y="95" width="200" height="46" rx="4" fill="#ffffff" stroke="#333333"/>
-<text x="550.0" y="114.0" font-size="13" text-anchor="middle" >CacheSnipStorage</text>
-<text x="550.0" y="131.0" font-size="11" text-anchor="middle" >keeps used snips in memory</text>
 <rect x="70" y="180" width="200" height="46" rx="4" fill="#ffffff" stroke="#333333"/>
 <text x="170.0" y="199.0" font-size="13" text-anchor="middle" >MemorySnipStorage</text>
 <text x="170.0" y="216.0" font-size="11" text-anchor="middle" >keeps all snips in memory</text>
@@ -22,8 +19,11 @@
 <text x="600.0" y="306.0" font-size="11" text-anchor="middle" >database</text>
 <line x1="330" y1="50" x2="170" y2="95" stroke="#333333"/>
 <polygon points="170,95 178.9,96.1 177.0,89.4" fill="#333333"/>
-<line x1="390" y1="50" x2="550" y2="95" stroke="#333333"/>
-<polygon points="550,95 543.0,89.4 541.1,96.1" fill="#333333"/>
+<line x1="410" y1="50" x2="610" y2="270" stroke="#333333"/>
+<polygon points="610,270 607.0,261.5 601.8,266.2" fill="#333333"/>
+<text x="535" y="150" font-size="11" text-anchor="start">app.cache=cache: the database</text>
+<text x="535" y="166" font-size="11" text-anchor="start">searches, only used snips</text>
+<text x="535" y="182" font-size="11" text-anchor="start">are kept in memory</text>
 <line x1="170" y1="141" x2="170" y2="180" stroke="#333333"/>
 <polygon points="170,180 173.5,171.7 166.5,171.7" fill="#333333"/>
 <line x1="140" y1="226" x2="120" y2="270" stroke="#333333"/>
@@ -32,6 +32,4 @@
 <polygon points="360,270 353.0,264.3 351.1,271.0" fill="#333333"/>
 <line x1="250" y1="226" x2="560" y2="270" stroke="#333333"/>
 <polygon points="560,270 552.3,265.4 551.3,272.3" fill="#333333"/>
-<line x1="560" y1="141" x2="600" y2="270" stroke="#333333"/>
-<polygon points="600,270 600.9,261.0 594.2,263.1" fill="#333333"/>
 </svg>

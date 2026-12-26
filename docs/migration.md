@@ -19,8 +19,8 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 | Feeds, RDF | Rome 0.5, Jena | Rome 2, written directly |
 | Database | DBCP, own JDBC code in a closed JAR | HikariCP, Spring JDBC |
 | Passwords | SHA-1 | PBKDF2 with salt |
-| Unit tests | never started, `junit.jar` was missing | 85 |
-| Tests over HTTP | none | 151 checks, with files and with a database |
+| Unit tests | never started, `junit.jar` was missing | 89 |
+| Tests over HTTP | none | 155 checks, with files and with a database |
 
 ## The rule: every step works
 

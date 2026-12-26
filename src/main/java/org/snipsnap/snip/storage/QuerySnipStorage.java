@@ -59,7 +59,7 @@ public class QuerySnipStorage implements SnipStorage {
 
   private static Comparator snipPostNameComparator = new SnipPostNameComparator();
 
-  private static Comparator nameWithoutPathComparator = new SnipComparator() {
+  static final Comparator nameWithoutPathComparator = new SnipComparator() {
     public int compare(Snip s1, org.snipsnap.api.snip.Snip s2) {
       return getName(s1).compareTo(getName(s2));
     }
