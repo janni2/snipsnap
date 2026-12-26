@@ -1,5 +1,9 @@
 package org.radeox.test.macro;
 
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 /*
  *      Copyright 2001-2004 Fraunhofer Gesellschaft, Munich, Germany, for its 
  *      Fraunhofer Institute Computer Architecture and Software Technology
@@ -18,19 +22,8 @@ package org.radeox.test.macro;
  *  limitations under the License.
  */
 
-
-import junit.framework.Test;
-import junit.framework.TestSuite;
-
 public class MailToMacroTest extends MacroTestSupport {
-  public MailToMacroTest(String name) {
-    super(name);
-  }
-
-  public static Test suite() {
-    return new TestSuite(MailToMacroTest.class);
-  }
-
+  @Test
   public void testMailto() {
     String result = engine.render("{mailto:stephan@mud.de}", context);
     assertEquals("<a href=\"mailto:stephan@mud.de\">stephan@mud.de</a>", result);

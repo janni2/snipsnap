@@ -25,20 +25,17 @@
 
 package org.snipsnap.snip;
 
-import junit.framework.TestCase;
-
+import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class PostNameComparatorTest extends TestCase {
-  public PostNameComparatorTest(String name) {
-    super(name);
-  }
-
+public class PostNameComparatorTest {
+   @Test
    public void testSortOrder() {
      List<String> list = new ArrayList<>(List.of("2003-10-05/1", "2003-10-05/11", "2003-10-06/1", "2003-10-05/2"));
      list.sort(new PostNameComparator());
-     assertEquals("Correct order", List.of("2003-10-06/1", "2003-10-05/11", "2003-10-05/2", "2003-10-05/1"), list);
+     assertEquals(List.of("2003-10-06/1", "2003-10-05/11", "2003-10-05/2", "2003-10-05/1"), list, "Correct order");
   }
 }

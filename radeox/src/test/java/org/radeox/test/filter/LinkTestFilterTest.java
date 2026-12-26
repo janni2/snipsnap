@@ -18,68 +18,77 @@
 
 package org.radeox.test.filter;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.radeox.api.engine.context.RenderContext;
 import org.radeox.filter.LinkTestFilter;
 import org.radeox.test.filter.mock.MockWikiRenderEngine;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 public class LinkTestFilterTest extends FilterTestSupport {
 
+  @BeforeEach
   protected void setUp() throws Exception {
     filter = new LinkTestFilter();
     context.getRenderContext().setRenderEngine(new MockWikiRenderEngine());
     super.setUp();
   }
 
-  public static Test suite() {
-    return new TestSuite(LinkTestFilterTest.class);
-  }
-
+  @Test
   public void testUrlInLink() {
-    assertEquals("Url is reported", "<div class=\"error\">Do not surround URLs with [...].</div>", filter.filter("[http://radeox.org]",context));
+    assertEquals("<div class=\"error\">Do not surround URLs with [...].</div>", filter.filter("[http://radeox.org]",context), "Url is reported");
   }
+  @Test
   public void testCreate() {
     assertEquals("'Roller' - 'Roller'", filter.filter("[Roller]", context));
   }
 
+  @Test
   public void testLink() {
     assertEquals("link:SnipSnap|SnipSnap", filter.filter("[SnipSnap]", context));
   }
 
+  @Test
   public void testLinkLower() {
     assertEquals("link:stephan|stephan", filter.filter("[stephan]", context));
   }
 
+  @Test
   public void testLinkAlias() {
     assertEquals("link:stephan|alias", filter.filter("[alias|stephan]", context));
   }
 
+  @Test
   public void testLinkAliasAnchor() {
     assertEquals("link:stephan|alias#hash", filter.filter("[alias|stephan#hash]", context));
   }
 
+  @Test
   public void testLinkAliasAnchorType() {
     assertEquals("link:stephan|alias#hash", filter.filter("[alias|type:stephan#hash]", context));
   }
 
-
+  @Test
   public void testLinkCacheable() {
     RenderContext renderContext = context.getRenderContext();
     renderContext.setCacheable(false);
     filter.filter("[SnipSnap]", context);
     renderContext.commitCache();
-    assertTrue("Normal link is cacheable", renderContext.isCacheable());
+    assertTrue(renderContext.isCacheable(), "Normal link is cacheable");
   }
 
+  @Test
   public void testCreateLinkNotCacheable() {
     RenderContext renderContext = context.getRenderContext();
     renderContext.setCacheable(false);
     filter.filter("[Roller]", context);
     renderContext.commitCache();
-    assertTrue("Non existing link is not cacheable", ! renderContext.isCacheable());
+    assertTrue(! renderContext.isCacheable(), "Non existing link is not cacheable");
   }
 
+  @Test
   public void testLinksWithEscapedChars() {
     assertEquals("'<link>' - '&#60;link&#62;'", filter.filter("[<link>]", context));
   }

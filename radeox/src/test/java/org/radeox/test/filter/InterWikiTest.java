@@ -18,8 +18,8 @@
 
 package org.radeox.test.filter;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.RenderContext;
 import org.radeox.filter.LinkTestFilter;
@@ -29,8 +29,12 @@ import org.radeox.test.filter.mock.MockInterWikiRenderEngine;
 import java.io.StringWriter;
 import java.io.IOException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 public class InterWikiTest extends FilterTestSupport {
 
+  @BeforeEach
   protected void setUp() throws Exception {
     filter = new LinkTestFilter();
     context.getRenderContext().setRenderEngine((RenderEngine)
@@ -39,26 +43,27 @@ public class InterWikiTest extends FilterTestSupport {
     super.setUp();
   }
 
-  public static Test suite() {
-    return new TestSuite(InterWikiTest.class);
-  }
-
+  @Test
   public void testAnchorInterWiki() {
      assertEquals("<a href=\"http://www.c2.com/cgi/wiki?foo#anchor\">foo@C2</a>", filter.filter("[foo@C2#anchor]", context));
   }
 
+  @Test
   public void testInterWiki() {
     assertEquals("<a href=\"http://snipsnap.org/space/stephan\">stephan@SnipSnap</a>", filter.filter("[stephan@SnipSnap]", context));
   }
 
+  @Test
   public void testGoogle() {
     assertEquals("<a href=\"http://www.google.com/search?q=stephan\">stephan@Google</a>", filter.filter("[stephan@Google]", context));
   }
 
+  @Test
   public void testInterWikiAlias() {
     assertEquals("<a href=\"http://snipsnap.org/space/AliasStephan\">Alias</a>", filter.filter("[Alias|AliasStephan@SnipSnap]", context));
   }
 
+  @Test
   public void testInterWikiExpander() {
     InterWiki interWiki = InterWiki.getInstance();
     StringWriter writer = new StringWriter();
@@ -70,10 +75,11 @@ public class InterWikiTest extends FilterTestSupport {
     assertEquals("<a href=\"http://www.google.com/search?q=stephan\">StephanAlias</a>", writer.toString());
   }
 
+  @Test
   public void testCacheable() {
     RenderContext renderContext = context.getRenderContext();
     renderContext.setCacheable(false);
     filter.filter("[stephan@SnipSnap]", context);
-    assertTrue("InterWiki is cacheable", renderContext.isCacheable());
+    assertTrue(renderContext.isCacheable(), "InterWiki is cacheable");
   }
 }

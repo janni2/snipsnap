@@ -18,21 +18,21 @@
 
 package org.radeox.test.filter;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.radeox.filter.HtmlRemoveFilter;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class HtmlRemoveFilterTest extends FilterTestSupport {
 
+  @BeforeEach
   protected void setUp() throws Exception {
     filter = new HtmlRemoveFilter();
     super.setUp();
   }
 
-  public static Test suite() {
-    return new TestSuite(HtmlRemoveFilterTest.class);
-  }
-
+  @Test
   public void testHtmlRemove() {
     assertEquals("Test", filter.filter("<tag attr=\"Text\">Test</tag>", context));
   }

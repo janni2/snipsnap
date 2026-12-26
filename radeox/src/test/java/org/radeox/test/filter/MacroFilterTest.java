@@ -1,6 +1,6 @@
 package org.radeox.test.filter;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 import org.radeox.api.engine.IncludeRenderEngine;
 import org.radeox.api.engine.context.RenderContext;
 import org.radeox.engine.BaseRenderEngine;
@@ -13,13 +13,17 @@ import org.radeox.macro.parameter.MacroParameter;
 import java.io.IOException;
 import java.io.Writer;
 
-public class MacroFilterTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class MacroFilterTest {
   private final Engine engine = new Engine();
 
+  @Test
   public void testIncludedPageIsEscaped() {
     assertEquals("a &#60;b onclick=x&#62; <b class=\"bold\">c</b> &#95;_d__", render("a {!page}"));
   }
 
+  @Test
   public void testNothingTouchesTheResultOfALateMacro() {
     engine.render("", new BaseRenderContext());
     MacroRepository.getInstance().put("late", new Late());

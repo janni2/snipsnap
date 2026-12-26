@@ -18,44 +18,43 @@
 
 package org.radeox.test.macro;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TableMacroTest extends MacroTestSupport {
-  public TableMacroTest(String name) {
-    super(name);
-  }
-
-  public static Test suite() {
-    return new TestSuite(TableMacroTest.class);
-  }
-
+  @Test
   public void testTable() {
     String result = engine.render("{table}1|2\n3|4{table}", context);
     assertEquals("<table class=\"wiki-table\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><th>1</th><th>2</th></tr><tr class=\"table-odd\"><td>3</td><td>4</td></tr></table>", result);
   }
 
+  @Test
   public void testEmptyHeader() {
     String result = engine.render("{table}|\n3|4{table}", context);
     assertEquals("<table class=\"wiki-table\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><th>&#160;</th><th>&#160;</th></tr><tr class=\"table-odd\"><td>3</td><td>4</td></tr></table>", result);
   }
 
+  @Test
   public void testMultiTable() {
     String result = engine.render("{table}1|2\n3|4{table}\n{table}5|6\n7|8{table}", context);
     assertEquals("<table class=\"wiki-table\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><th>1</th><th>2</th></tr><tr class=\"table-odd\"><td>3</td><td>4</td></tr></table>\n"+
                  "<table class=\"wiki-table\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><th>5</th><th>6</th></tr><tr class=\"table-odd\"><td>7</td><td>8</td></tr></table>", result);
   }
 
+  @Test
   public void testCalcIntSum() {
     String result = engine.render("{table}1|2\n3|=SUM(A1:A2){table}", context);
     assertEquals("<table class=\"wiki-table\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><th>1</th><th>2</th></tr><tr class=\"table-odd\"><td>3</td><td>4</td></tr></table>", result);
   }
 
+  @Test
   public void testCalcFloatSum() {
     String result = engine.render("{table}1|2\n3.0|=SUM(A1:A2){table}", context);
     assertEquals("<table class=\"wiki-table\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><th>1</th><th>2</th></tr><tr class=\"table-odd\"><td>3.0</td><td>4.0</td></tr></table>", result);
   }
 
+  @Test
   public void testFloatAvg() {
     String result = engine.render("{table}1|2\n4|=AVG(A1:A2){table}", context);
     assertEquals("<table class=\"wiki-table\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><th>1</th><th>2</th></tr><tr class=\"table-odd\"><td>4</td><td>2.5</td></tr></table>", result);

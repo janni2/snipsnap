@@ -25,6 +25,8 @@
 
 package org.snipsnap.examples;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.render.context.SnipRenderContext;
 import org.snipsnap.api.snip.Snip;
@@ -44,14 +46,14 @@ import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
 /** The examples of docs/developer-guide.adoc have to work. */
 public class ExamplesTest extends SnipTestSupport {
   private final Snip snip = new SnipImpl("Q&A", "content");
 
-  public ExamplesTest(String name) {
-    super(name);
-  }
-
+  @BeforeEach
   protected void setUp() throws Exception {
     super.setUp();
     Application.get().setParameters(new HashMap<>());
@@ -64,10 +66,12 @@ public class ExamplesTest extends SnipTestSupport {
     return writer.toString();
   }
 
+  @Test
   public void testHelloSnipMacro() throws Exception {
     assertEquals("Hello, my name is Q&#38;A", execute(new HelloSnipMacro()));
   }
 
+  @Test
   public void testGreetUserMacro() throws Exception {
     User user = new User("alice", "secret", "");
     Application.get().setUser(user);
@@ -76,16 +80,19 @@ public class ExamplesTest extends SnipTestSupport {
     assertEquals("Hello, unknown friend", execute(new GreetUserMacro()));
   }
 
+  @Test
   public void testShowAttachmentsMacro() throws Exception {
     snip.getAttachments().addAttachment("notes.txt", "text/plain", 5, "Q&A/notes.txt");
     assertEquals("<ul><li>notes.txt, 5 bytes</li></ul>", execute(new ShowAttachmentsMacro()));
   }
 
+  @Test
   public void testUserFilter() {
     snip.setMUser("alice");
     assertEquals("alice wrote:\n\ncontent", new UserFilter().filter("content", new SnipFilterContext(snip)));
   }
 
+  @Test
   public void testAttachmentStorage() throws Exception {
     AttachmentStorage storage = new MapAttachmentStorage();
     byte[] data = "hello".getBytes(StandardCharsets.UTF_8);

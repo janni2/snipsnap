@@ -18,22 +18,15 @@
 
 package org.radeox.test.macro;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
-
+import org.junit.jupiter.api.Test;
 import java.util.HashMap;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class ParamMacroTest extends MacroTestSupport {
 
-  public ParamMacroTest(String name) {
-    super(name);
-  }
-
-  public static Test suite() {
-    return new TestSuite(ParamMacroTest.class);
-  }
-
+  @Test
   public void testParamMacro() {
     Map<String, Object> params = new HashMap<>();
     params.put("user","stephan");

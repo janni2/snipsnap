@@ -18,9 +18,8 @@
 
 package org.radeox.test.filter;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.radeox.engine.context.BaseRenderContext;
 import org.radeox.engine.context.BaseInitialRenderContext;
 import org.radeox.filter.context.BaseFilterContext;
@@ -36,38 +35,37 @@ import org.radeox.macro.code.XmlCodeFilter;
 
 import java.text.MessageFormat;
 
-public class BasicRegexTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class BasicRegexTest {
   private static String BOLD_TEST_REGEX = "(^|>|[[:space:]]+)__(.*?)__([[:space:]]+|<|$)";
 
-  public BasicRegexTest(String name) {
-    super(name);
-  }
-
+  @BeforeEach
   protected void setUp() throws Exception {
-    super.setUp();
-  }
-
-  public static Test suite() {
-    return new TestSuite(BasicRegexTest.class);
   }
 
   // filter.heading.match=^[[:space:]]*(1(\\.1)*)[[:space:]]+(.*?)$
   //filter.heading.print=<h3 class=\"heading-{0}\">{1}</h3>
 
+  @Test
   public void testStartEnd() {
     Pattern p = Pattern.compile("^A.*B$", Pattern.MULTILINE);
     Matcher m = p.matcher("A1234567B");
-    assertTrue("^...$ pattern found", m.matches());
+    assertTrue(m.matches(), "^...$ pattern found");
   }
 
+  @Test
   public void testHeading() {
     FilterContext context = new BaseFilterContext();
     context.setRenderContext(new BaseRenderContext());
     Filter filter = new HeadingFilter();
     filter.setInitialContext(new BaseInitialRenderContext());
-    assertEquals("Heading replaced", "<h3 class=\"heading-1\">test</h3>", filter.filter("1 test", context));
+    assertEquals("<h3 class=\"heading-1\">test</h3>", filter.filter("1 test", context), "Heading replaced");
   }
 
+  @Test
   public void testByHandHeading() {
     RegexTokenFilter filter = new RegexTokenFilter() {
       public void handleMatch(StringBuffer buffer, MatchResult result, FilterContext context) {
@@ -80,72 +78,80 @@ public class BasicRegexTest extends TestCase {
     filter.addRegex("^[\\p{Space}]*(1(\\.1)*)[\\p{Space}]+(.*?)$", "");
     FilterContext context = new BaseFilterContext();
     context.setRenderContext(new BaseRenderContext());
-    assertEquals("Heading replaced", "<h3 class=\"heading-1\">testHand</h3>", filter.filter("1 testHand", context));
+    assertEquals("<h3 class=\"heading-1\">testHand</h3>", filter.filter("1 testHand", context), "Heading replaced");
   }
 
+  @Test
   public void testWordBorders() {
     Pattern p = Pattern.compile("\\bxsl\\b", Pattern.MULTILINE);
     Matcher m = p.matcher("test xsl test");
-    assertTrue("Word found", m.find());
+    assertTrue(m.find(), "Word found");
     m = p.matcher("testxsltest");
-    assertTrue("Word not found", !m.find());
+    assertTrue(!m.find(), "Word not found");
   }
 
+  @Test
   public void testByHandUrl() {
     //([^\"'=]|^)
 //    Pattern p = Pattern.compile("((http|ftp)s?://(%[[:digit:]A-Fa-f][[:digit:]A-Fa-f]|[-_.!~*';/?:@#&=+$,[:alnum:]])+)", Pattern.MULTILINE);
     Pattern p = Pattern.compile("(http|ftp)s?://([-_.!~*';/?:@#&=+$,\\p{Alnum}])+", Pattern.MULTILINE);
     Matcher m = p.matcher("http://snipsnap.org");
-    assertTrue("A Url found", m.matches());
+    assertTrue(m.matches(), "A Url found");
   }
 
+  @Test
   public void testXmlCodeFilter() {
     Pattern p = Pattern.compile("\"(([^\"\\\\]|\\.)*)\"", Pattern.MULTILINE);
     Matcher m = p.matcher("<xml attr=\"attr\"/>");
 
-    assertEquals("Quote replaced", "<xml attr=<span class=\"xml-quote\">\"attr\"</span>/>", m.replaceAll("<span class=\"xml-quote\">\"$1\"</span>"));
+    assertEquals("<xml attr=<span class=\"xml-quote\">\"attr\"</span>/>", m.replaceAll("<span class=\"xml-quote\">\"$1\"</span>"), "Quote replaced");
 
     XmlCodeFilter xmlCodeFilter = new XmlCodeFilter();
     FilterContext context = new BaseFilterContext();
     context.setRenderContext(new BaseRenderContext());
-    assertEquals("XmlCodeFilter works", "<xml a=<span class=\"xml-quote\">\"attr\"</span>><node>text</node></xml>", xmlCodeFilter.filter("<xml a=\"attr\"><node>text</node></xml>", context));
+    assertEquals("<xml a=<span class=\"xml-quote\">\"attr\"</span>><node>text</node></xml>", xmlCodeFilter.filter("<xml a=\"attr\"><node>text</node></xml>", context), "XmlCodeFilter works");
   }
 
+  @Test
   public void testBackreference() {
     Pattern p = Pattern.compile("\\{([^:}]+)(?::([^\\}]*))?\\}(.*?)\\{\\1\\}", Pattern.MULTILINE);
     Matcher matcher = p.matcher("{code:xml}<xml a=\"attr\"><node>text</node></xml>{code}");
-    assertTrue("A Backreference Regex found", matcher.find());
-    assertNotNull("Content not null", matcher.group(3));
-    assertEquals("Content found", "<xml a=\"attr\"><node>text</node></xml>", matcher.group(3));
+    assertTrue(matcher.find(), "A Backreference Regex found");
+    assertNotNull(matcher.group(3), "Content not null");
+    assertEquals("<xml a=\"attr\"><node>text</node></xml>", matcher.group(3), "Content found");
   }
 
+  @Test
   public void testRegexBasic() {
     Pattern p = Pattern.compile("A", Pattern.MULTILINE);
     Matcher m = p.matcher("AB");
 
-    assertTrue("A Regex found", m.find());
+    assertTrue(m.find(), "A Regex found");
  }
 
+  @Test
   public void testMultiline() {
     Pattern p = Pattern.compile("A.*B", Pattern.DOTALL);
     Matcher m = p.matcher("A123\n456B");
 
-    assertTrue("Multiline Regex found", m.matches());
+    assertTrue(m.matches(), "Multiline Regex found");
   }
 
+  @Test
   public void testByHandBold() {
     Pattern p = Pattern.compile(BOLD_TEST_REGEX, Pattern.MULTILINE);
     Matcher m = p.matcher("__test__");
 
-    assertEquals("Bold replaced by hand", "<b>test</b>", m.replaceAll("$1<b>$2</b>$3"));
+    assertEquals("<b>test</b>", m.replaceAll("$1<b>$2</b>$3"), "Bold replaced by hand");
   }
 
+  @Test
   public void testRegexFilterBold() {
     RegexReplaceFilter filter = new RegexReplaceFilter();
     filter.addRegex(BOLD_TEST_REGEX, "$1<b>$2</b>$3");
     FilterContext context = new BaseFilterContext();
     context.setRenderContext(new BaseRenderContext());
-    assertEquals("Bold replaced with RegexFilter", "<b>test</b>", filter.filter("__test__", context));
+    assertEquals("<b>test</b>", filter.filter("__test__", context), "Bold replaced with RegexFilter");
 
   }
 }

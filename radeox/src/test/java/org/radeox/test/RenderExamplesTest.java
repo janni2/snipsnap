@@ -1,6 +1,6 @@
 package org.radeox.test;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 import org.radeox.api.engine.ImageRenderEngine;
 import org.radeox.api.engine.IncludeRenderEngine;
 import org.radeox.api.engine.WikiRenderEngine;
@@ -12,14 +12,17 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 /**
  * Renders examples.txt and compares the result with examples.html. The HTML was written
  * by the jar of 2004 that SnipSnap used before the sources were added, so this test shows
  * every change of the output. Examples are separated by a line with ====.
  */
-public class RenderExamplesTest extends TestCase {
+public class RenderExamplesTest {
   private static final String SEPARATOR = "\n====\n";
 
+  @Test
   public void testExamples() throws IOException {
     String[] examples = read("examples.txt").split(SEPARATOR);
     String[] expected = read("examples.html").split(SEPARATOR, -1);
@@ -29,7 +32,7 @@ public class RenderExamplesTest extends TestCase {
     for (int i = 0; i < examples.length; i++) {
       RenderContext context = new BaseRenderContext();
       context.setRenderEngine(engine);
-      assertEquals(examples[i], expected[i], engine.render(examples[i], context));
+      assertEquals(expected[i], engine.render(examples[i], context), examples[i]);
     }
   }
 

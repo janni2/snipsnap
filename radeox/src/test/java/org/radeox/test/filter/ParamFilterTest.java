@@ -18,24 +18,24 @@
 
 package org.radeox.test.filter;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.radeox.filter.ParamFilter;
 
 import java.util.HashMap;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class ParamFilterTest extends FilterTestSupport {
 
+  @BeforeEach
   protected void setUp() throws Exception {
     filter = new ParamFilter();
     super.setUp();
   }
 
-  public static Test suite() {
-    return new TestSuite(ParamFilterTest.class);
-  }
-
+  @Test
   public void testParam() {
     Map<String, Object> params = new HashMap<>();
     params.put("var1","test");

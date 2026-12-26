@@ -25,18 +25,18 @@
 
 package org.snipsnap.user;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.snipsnap.api.user.User;
 
-public class DefaultPermissionManagerTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class DefaultPermissionManagerTest {
 
   private AuthenticationService service;
 
-  public DefaultPermissionManagerTest(String name) {
-    super(name);
-  }
-
-
+  @BeforeEach
   protected void setUp() throws Exception {
     service = new AuthenticationService() {
       public User authenticate(String login, String passwd) {
@@ -56,11 +56,13 @@ public class DefaultPermissionManagerTest extends TestCase {
     };
   }
 
+  @Test
   public void testInit() {
     PermissionManager manager = new DefaultPermissionManager(service);
-    assertNotNull("PermissionManager not null", manager);
+    assertNotNull(manager, "PermissionManager not null");
   }
 
+  @Test
   public void testEditorHasRemoveSnipPermission() {
     PermissionManager manager = new DefaultPermissionManager(service);
 
@@ -68,7 +70,7 @@ public class DefaultPermissionManagerTest extends TestCase {
     Roles roles = new Roles();
     roles.add("Editor");
     user.setRoles(roles);
-    assertTrue("Editor has REMOVE_SNIP permission", manager.check(Permission.REMOVE_SNIP, user, null));
+    assertTrue(manager.check(Permission.REMOVE_SNIP, user, null), "Editor has REMOVE_SNIP permission");
 
   }
 }

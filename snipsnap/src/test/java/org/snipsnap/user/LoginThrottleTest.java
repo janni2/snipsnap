@@ -25,9 +25,12 @@
 
 package org.snipsnap.user;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 
-public class LoginThrottleTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class LoginThrottleTest {
   private static final String HOME = "192.0.2.1";
   private long now = 1000000;
   private final LoginThrottle throttle = new LoginThrottle(() -> now);
@@ -39,15 +42,17 @@ public class LoginThrottleTest extends TestCase {
     }
   }
 
+  @Test
   public void testBlocksAfterWrongPasswords() {
     guess("alice", HOME, LoginThrottle.LIMIT - 1);
     assertTrue(throttle.start("alice", HOME));
     guess("alice", HOME, 1);
     assertFalse(throttle.start("alice", HOME));
-    assertTrue("other user", throttle.start("bob", HOME));
-    assertTrue("other address", throttle.start("alice", "192.0.2.2"));
+    assertTrue(throttle.start("bob", HOME), "other user");
+    assertTrue(throttle.start("alice", "192.0.2.2"), "other address");
   }
 
+  @Test
   public void testDelayGrows() {
     guess("alice", HOME, LoginThrottle.LIMIT);
     now += LoginThrottle.FIRST_DELAY;
@@ -62,6 +67,7 @@ public class LoginThrottleTest extends TestCase {
     assertTrue(throttle.start("alice", HOME));
   }
 
+  @Test
   public void testOnlyOneAttemptAfterTheDelay() {
     guess("alice", HOME, LoginThrottle.LIMIT);
     now += LoginThrottle.FIRST_DELAY;
@@ -69,6 +75,7 @@ public class LoginThrottleTest extends TestCase {
     assertFalse(throttle.start("alice", HOME));
   }
 
+  @Test
   public void testSuccessForgetsFailures() {
     guess("alice", HOME, LoginThrottle.LIMIT - 1);
     throttle.succeeded("alice", HOME);
@@ -76,6 +83,7 @@ public class LoginThrottleTest extends TestCase {
     assertTrue(throttle.start("alice", HOME));
   }
 
+  @Test
   public void testSamePasswordIsNoGuess() {
     for (int i = 0; i < 50; i++) {
       throttle.failed("alice", HOME, "old password");
@@ -83,6 +91,7 @@ public class LoginThrottleTest extends TestCase {
     assertTrue(throttle.start("alice", HOME));
   }
 
+  @Test
   public void testManyAddresses() {
     for (int i = 0; i < LoginThrottle.LIMIT_ALL_ADDRESSES; i++) {
       guess("alice", "192.0.2." + i, 1);
@@ -93,6 +102,7 @@ public class LoginThrottleTest extends TestCase {
     assertTrue(throttle.start("alice", "198.51.100.1"));
   }
 
+  @Test
   public void testNetworkOfIPv6CountsAsOneAddress() {
     for (int i = 0; i < LoginThrottle.LIMIT; i++) {
       guess("alice", "2001:db8:0:1::" + i, 1);
@@ -101,6 +111,7 @@ public class LoginThrottleTest extends TestCase {
     assertTrue(throttle.start("alice", "2001:db8:0:2::1"));
   }
 
+  @Test
   public void testManyNamesDoNotFillTheMemoryOrUnblock() {
     guess("alice", HOME, LoginThrottle.LIMIT);
     for (int i = 0; i < 25000; i++) {

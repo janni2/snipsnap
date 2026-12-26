@@ -16,23 +16,22 @@
  *  limitations under the License.
  */
 
-
 package org.radeox.test.filter;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.radeox.filter.ItalicFilter;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class ItalicFilterTest extends FilterTestSupport {
+  @BeforeEach
   protected void setUp() throws Exception {
     filter = new ItalicFilter();
     super.setUp();
   }
 
-  public static Test suite() {
-    return new TestSuite(ItalicFilterTest.class);
-  }
-
+  @Test
   public void testItalic() {
     assertEquals("<i class=\"italic\">Text</i>", filter.filter("~~Text~~", context));
   }

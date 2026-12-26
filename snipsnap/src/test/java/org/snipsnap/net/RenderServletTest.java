@@ -1,11 +1,15 @@
 package org.snipsnap.net;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 import org.snipsnap.graph.builder.StringTreeBuilder;
 import org.snipsnap.graph.graph.Node;
 import org.snipsnap.graph.graph.Tree;
 
-public class RenderServletTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+public class RenderServletTest {
+  @Test
   public void testLinksOfDiagrams() {
     Node root = ((Tree) new StringTreeBuilder("(Lucene[:url=https://lucene.apache.org/?a=b])").build()).getRoot();
     RenderServlet.escapeLinks(root);

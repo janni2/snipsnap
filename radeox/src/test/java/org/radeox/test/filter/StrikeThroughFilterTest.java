@@ -18,49 +18,56 @@
 
 package org.radeox.test.filter;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.radeox.filter.StrikeThroughFilter;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class StrikeThroughFilterTest extends FilterTestSupport {
 
+  @BeforeEach
   protected void setUp() throws Exception {
     filter = new StrikeThroughFilter();
     super.setUp();
   }
 
-  public static Test suite() {
-    return new TestSuite(StrikeThroughFilterTest.class);
-  }
-
+  @Test
   public void testStrikeThroughDash() {
     assertEquals("Test<strike class=\"strike\">Test-Text</strike>", filter.filter("Test--Test-Text--", context));
   }
 
+  @Test
   public void testStrikeThroughDoubleDash() {
     assertEquals("Test<strike class=\"strike\">Test</strike>Text--", filter.filter("Test--Test--Text--", context));
   }
 
+  @Test
   public void testStartStrikeThrough() {
     assertEquals("Test<strike class=\"strike\">Text</strike>", filter.filter("Test--Text--", context));
   }
 
+  @Test
   public void testEndStrikeThrough() {
     assertEquals("<strike class=\"strike\">Text</strike>Test", filter.filter("--Text--Test", context));
   }
 
+  @Test
   public void testStrikeThrough() {
     assertEquals("Test<strike class=\"strike\">Text</strike>Test", filter.filter("Test--Text--Test", context));
   }
 
+  @Test
   public void testFourDashes() {
     assertEquals("----", filter.filter("----",context));
   }
 
+  @Test
   public void testFiveDashes() {
     assertEquals("-----", filter.filter("-----", context));
   }
 
+  @Test
   public void testHtmlComment() {
     assertEquals("<!-- comment -->", filter.filter("<!-- comment -->", context));
   }

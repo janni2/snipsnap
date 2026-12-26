@@ -1,6 +1,7 @@
 package org.radeox.test;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.WikiRenderEngine;
 import org.radeox.api.engine.context.RenderContext;
@@ -20,18 +21,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 /**
  * Keeps docs/rendering.adoc true: "=== BoldFilter" is followed by blocks with a text and what this
  * filter makes of it, "=== All filters" by blocks with a text and the finished HTML. The filters
  * have to be described in the order in which they run.
  */
-public class RenderingDocTest extends TestCase {
+public class RenderingDocTest {
   private static final Path DOCUMENT = Path.of("../docs/rendering.adoc");
   private static final Pattern BLOCK = Pattern.compile("^----\n(.*?)\n----$", Pattern.MULTILINE | Pattern.DOTALL);
 
   private final FilterPipe pipe = new FilterPipe();
   private final List<Filter> filters = new ArrayList<>();
 
+  @BeforeEach
   protected void setUp() {
     Service.providers(Filter.class).forEach(pipe::addFilter);
     pipe.init();
@@ -40,6 +44,7 @@ public class RenderingDocTest extends TestCase {
     }
   }
 
+  @Test
   public void testExamples() throws IOException {
     List<String> described = new ArrayList<>();
     for (String section : Files.readString(DOCUMENT).replace("\r\n", "\n").split("(?m)^=+ ")) {
@@ -49,11 +54,11 @@ public class RenderingDocTest extends TestCase {
         described.add(title);
         Filter filter = filters.stream().filter(f -> f.getClass().getSimpleName().equals(title)).findFirst().orElseThrow();
         for (int i = 0; i < blocks.size(); i += 2) {
-          assertEquals(title, blocks.get(i + 1), filter.filter(blocks.get(i), context()));
+          assertEquals(blocks.get(i + 1), filter.filter(blocks.get(i), context()), title);
         }
       } else if (title.equals("All filters")) {
         for (int i = 0; i < blocks.size(); i += 2) {
-          assertEquals(title, blocks.get(i + 1), pipe.filter(blocks.get(i), context()));
+          assertEquals(blocks.get(i + 1), pipe.filter(blocks.get(i), context()), title);
         }
       }
     }

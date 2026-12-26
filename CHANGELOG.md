@@ -18,6 +18,9 @@ What users and administrators notice. How it was done is told in [docs/migration
 - Rare actions of a page like diff, copy and delete are in the menu "more"
 - The setup has the same look
 - The side column of a new installation has no links to weblogs and validators of 2004 anymore
+- The setup does not offer settings without effect anymore: notification by Jabber and one snip per day. New
+  installations do not get the pages `interwiki`, `apidocs`, `asinservices` and `bookservices` in `SnipSnap/config`,
+  which nobody read
 - Needs Java 21 and starts with `java -jar snipsnap.war`; the setup is part of the application
 - The search index of an old installation is built again, passwords are converted at the next login
 - Feeds are at `/exec/rss`, the address every page announces

@@ -54,7 +54,7 @@ has "installation redirects to the application" "$(location admin -F step=finish
 
 # --- reading only with login ------------------------------------------------
 # a closed community shows nothing but the login to strangers
-permissions() { admin -o /dev/null -F step=permissions -F prefix=/ -F save=1 -F app.perm.multiplePosts=allow "$@" "$CONF"; }
+permissions() { admin -o /dev/null -F step=permissions -F prefix=/ -F save=1 "$@" "$CONF"; }
 rm -f $JAR
 admin -o /dev/null -F login=admin -F password=smoke123 "$BASE/exec/authenticate"
 admin -o /dev/null -F name=SecretPage -F content=secretword "$BASE/exec/store"

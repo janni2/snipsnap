@@ -18,30 +18,24 @@
 
 package org.radeox.test.macro;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ApiDocMacroTest extends MacroTestSupport {
-  public ApiDocMacroTest(String name) {
-    super(name);
-  }
-
-  public static Test suite() {
-    return new TestSuite(ApiDocMacroTest.class);
-  }
-
+  @Test
   public void testApi() {
     String result = engine.render("{api-docs}", context);
     // the order of the rows depends on the version of Java
-    assertTrue(result, result.contains("<tr><th>Binding</th><th>BaseUrl</th><th>Converter Name</th></tr>"));
-    assertTrue(result, result.contains("<td>java131</td><td><span class=\"nobr\">" +
+    assertTrue(result.contains("<tr><th>Binding</th><th>BaseUrl</th><th>Converter Name</th></tr>"), result);
+    assertTrue(result.contains("<td>java131</td><td><span class=\"nobr\">" +
         "<a href=\"http://java.sun.com/j2se/1.3.1/docs/api/\">&#104;ttp://java.sun.com/j2se/1.3.1/docs/api/</a>" +
-        "</span></td><td>Java</td></tr>"));
-    assertTrue(result, result.contains("<td>ruby</td><td><span class=\"nobr\">" +
+        "</span></td><td>Java</td></tr>"), result);
+    assertTrue(result.contains("<td>ruby</td><td><span class=\"nobr\">" +
         "<a href=\"http://www.rubycentral.com/book/ref_c_\">&#104;ttp://www.rubycentral.com/book/ref_c_</a>" +
-        "</span></td><td>Ruby</td></tr>"));
+        "</span></td><td>Ruby</td></tr>"), result);
     assertEquals(9, result.split("<tr").length);
   }
-
 
 }

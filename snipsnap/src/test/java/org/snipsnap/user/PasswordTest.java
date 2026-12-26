@@ -1,12 +1,18 @@
 package org.snipsnap.user;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 import org.snipsnap.api.storage.UserStorage;
 import org.snipsnap.api.user.User;
 
 import java.lang.reflect.Proxy;
 
-public class PasswordTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class PasswordTest {
   private static final String LEGACY = Digest.getDigest("secret");
   private User user = new User("Alice", "secret", "");
   private int stored = 0;
@@ -19,6 +25,7 @@ public class PasswordTest extends TestCase {
       return "storageLoad".equals(method.getName()) && "Alice".equals(args[0]) ? user : null;
     });
 
+  @Test
   public void testHashesAreSalted() {
     String hash = PasswordHash.create("secret");
     assertFalse(hash.equals(PasswordHash.create("secret")));
@@ -27,6 +34,7 @@ public class PasswordTest extends TestCase {
     assertFalse(PasswordHash.matches(null, hash));
   }
 
+  @Test
   public void testLegacyHashIsReplacedOnLogin() {
     user.setPasswdHash(LEGACY);
     DefaultAuthenticationService service = new DefaultAuthenticationService(storage, new LoginThrottle());
@@ -37,11 +45,13 @@ public class PasswordTest extends TestCase {
     assertNotNull(service.authenticate("Alice", "secret"));
   }
 
+  @Test
   public void testHashIsNoPassword() {
     user.setPasswdHash(LEGACY);
     assertNull(new DefaultAuthenticationService(storage, new LoginThrottle()).authenticate("Alice", LEGACY));
   }
 
+  @Test
   public void testLongPasswordIsHashed() {
     String password = "a password with more than thirty characters";
     user.setPasswd(password);
@@ -49,6 +59,7 @@ public class PasswordTest extends TestCase {
     assertNotNull(new DefaultAuthenticationService(storage, new LoginThrottle()).authenticate("Alice", password));
   }
 
+  @Test
   public void testEmptyPasswordNeverMatches() {
     user.setPasswd("");
     assertNull(new DefaultAuthenticationService(storage, new LoginThrottle()).authenticate("Alice", ""));
@@ -56,6 +67,7 @@ public class PasswordTest extends TestCase {
     assertNull(new DefaultAuthenticationService(storage, new LoginThrottle()).authenticate(null, null));
   }
 
+  @Test
   public void testResetKeyWorksOnce() {
     PasswordService service = new PasswordService(storage);
     String old = service.getPassWordKey(user);
@@ -68,6 +80,7 @@ public class PasswordTest extends TestCase {
     assertEquals(1, stored);
   }
 
+  @Test
   public void testGuessingIsRefused() {
     DefaultAuthenticationService service = new DefaultAuthenticationService(storage, new LoginThrottle());
     for (int i = 0; i < LoginThrottle.LIMIT; i++) {
@@ -75,6 +88,6 @@ public class PasswordTest extends TestCase {
       assertNull(service.authenticate("Alice", "guess" + i));
     }
     assertTrue(service.isBlocked("Alice"));
-    assertNull("right password", service.authenticate("Alice", "secret"));
+    assertNull(service.authenticate("Alice", "secret"), "right password");
   }
 }

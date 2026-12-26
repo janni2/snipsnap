@@ -25,12 +25,15 @@
 
 package org.snipsnap.util.mail;
 
-import junit.framework.TestCase;
+import org.junit.jupiter.api.Test;
 import org.snipsnap.api.config.Configuration;
 
 import java.lang.reflect.Proxy;
 
-public class MailTest extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+public class MailTest {
   private static String getSenderDomain(String mailDomain, String host) {
     // fails if the address of the request is used
     return Mail.getSenderDomain((Configuration) Proxy.newProxyInstance(Configuration.class.getClassLoader(),
@@ -41,6 +44,7 @@ public class MailTest extends TestCase {
       }));
   }
 
+  @Test
   public void testSenderIsNeverTakenFromTheRequest() {
     assertEquals("mail.example", getSenderDomain("mail.example", "wiki.example"));
     assertEquals("wiki.example", getSenderDomain("", "wiki.example"));

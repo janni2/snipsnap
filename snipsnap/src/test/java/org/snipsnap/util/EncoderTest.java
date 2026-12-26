@@ -25,15 +25,16 @@
 
 package org.snipsnap.util;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.snip.SnipTestSupport;
 
 import java.io.UnsupportedEncodingException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class EncoderTest extends SnipTestSupport {
-  public EncoderTest(String name) {
-    super(name);
-  }
 
   private final static String UTF8_CHARS = "\u65E5\u672C"; // ?? (nihon)
   private final static String UTF8_ENCODED = "%E6%97%A5%E6%9C%AC";
@@ -41,6 +42,7 @@ public class EncoderTest extends SnipTestSupport {
   String unencodedString = null;
   String encodedString = null;
 
+  @BeforeEach
   protected void setUp() throws Exception {
     super.setUp();
     System.setProperty("file.encoding", "UTF-8");
@@ -58,28 +60,33 @@ public class EncoderTest extends SnipTestSupport {
     encodedString = longEncodedString.toString();
   }
 
+  @Test
   public void testUTF8Characters() {
     assertEquals(UTF8_CHARS, unencodedString.substring(0, UTF8_CHARS.length()));
   }
 
+  @Test
   public void testUTF8Encoding() throws UnsupportedEncodingException {
-    assertEquals("String UTF-8 is not correctly encoded",
-                 encodedString, URLEncoderDecoder.encode(unencodedString, "UTF-8"));
+    assertEquals(encodedString,
+                 URLEncoderDecoder.encode(unencodedString, "UTF-8"), "String UTF-8 is not correctly encoded");
   }
 
+  @Test
   public void testUTF8Decoding() throws UnsupportedEncodingException {
-    assertEquals("String UTF-8 is not correctly decoded",
-                 unencodedString, URLEncoderDecoder.decode(encodedString, "UTF-8"));
+    assertEquals(unencodedString,
+                 URLEncoderDecoder.decode(encodedString, "UTF-8"), "String UTF-8 is not correctly decoded");
   }
 
+  @Test
   public void testCutLength() throws UnsupportedEncodingException {
     assertEquals(unencodedString.substring(0, 7) + "...", SnipLink.cutLength(unencodedString, 10));
   }
 
+  @Test
   public void testCutLengthLink() throws UnsupportedEncodingException {
-    assertEquals("Cutting link text is broken",
-                 "<a href=\"space/" + encodedString + "\">" + unencodedString.substring(0, 22) + "...</a>",
-                 SnipLink.createLink(unencodedString, SnipLink.cutLength(unencodedString, 25)));
+    assertEquals("<a href=\"space/" + encodedString + "\">" + unencodedString.substring(0, 22) + "...</a>",
+                 SnipLink.createLink(unencodedString, SnipLink.cutLength(unencodedString, 25)),
+                 "Cutting link text is broken");
   }
 
 }

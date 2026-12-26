@@ -157,6 +157,7 @@ The look of these documents is in `docs/style`.
 exception as the last argument, and never log passwords. `./mvnw spring-boot:run -Dspring-boot.run.arguments=--logging.level.org.snipsnap=debug`
 shows the details
 * Raw types like `List` instead of `List<Snip>` and unchecked casts do not compile
+* Unit tests use the current JUnit (Jupiter), Spring Boot chooses the version
 * The test of a class is in the same package below `src/test/java` and its name ends in `Test`
 * `RenderExamplesTest` in `radeox` compares HTML with what SnipSnap made of the same text in 2006. If you change the
 output on purpose, change `examples.html` as well. `RenderingDocTest` does the same with the examples in `docs/rendering.adoc`
