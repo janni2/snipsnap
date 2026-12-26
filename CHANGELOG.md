@@ -27,6 +27,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 - New users are logged in right after they registered
 - Pages could be shown with incomplete formatting right after the start
 - Nothing worked if the path of `snipsnap.war` contained a space
+- Posts were formatted twice in a weblog, so they could look different from the page of the post
 - SnipSnap did not start with a database and the caching strategy "Least Used Caching". It can be chosen in the setup now
 
 ### Security
@@ -41,6 +42,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 - Links, images, forms, diagrams and announced weblogs could contain scripts that ran in the browser of the readers.
   Links accept `http`, `https`, `ftp`, `ftps`, `sftp`, `mailto`, `news`, `nntp`, `irc`, `ircs`, `file`, `tel` and
   relative addresses
+- A page that was included with `{!name}` could contain scripts
 - XML with a document type is refused, names cannot leave the storage directory
 
 ### Removed

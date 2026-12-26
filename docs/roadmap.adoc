@@ -13,7 +13,7 @@ Still to do:
 * Test what nobody has tried yet: MySQL and PostgreSQL, receiving mail,
 import and export, writing posts with a weblog client
 * One Spring context instead of two, constructor injection instead of `Components.getComponent`
-* Describe the way from wiki markup to HTML
+* Small mistakes of the filters, see the xref:rendering.adoc[limits of the rendering]
 * Replace the libraries of 2006 that are left: XML-RPC, J2H, graph-snipsnap, Mckoi
 * The pages `SnipSnap/config/interwiki`, `apidocs`, `asinservices` and `bookservices` are created by the setup, but
 nothing reads them. Radeox only looks into a directory `conf`
@@ -28,6 +28,9 @@ Not planned yet, only written down:
 technologies, processes and people. Today a type is only a label
 * *Notifications* by mail or webhook
 * *Posting by mail*: it exists, but has to be tested, then repaired or removed
+* *Markdown* instead of the syntax of 2002, rendered by a library like commonmark-java that builds a tree first. Links
+like `[page]` and the macros need extensions, the pages of a new installation and the help have to be rewritten.
+Most filters of Radeox could go then. This breaks existing pages, so it needs a decision first
 * *AI*: help with condensing notes into linked pages, and answers based on them
 
 From the todo list of the original authors:

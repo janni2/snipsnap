@@ -125,13 +125,17 @@ PAGE=$(anon "$BASE/space/SmokeTest")
 has "page can be edited" "$PAGE" "giraffeword"
 hasnt "old content is replaced" "$PAGE" "zebraword"
 
-admin -o /dev/null -F name=ScriptTest -F "referer=$BASE/" -F "content=<script>alert(1)</script>" "$BASE/exec/store"
+admin -o /dev/null -F name=ScriptTest -F "referer=$BASE/" --form-string "content=<script>alert(1)</script>" "$BASE/exec/store"
 hasnt "script tags are escaped" "$(anon "$BASE/space/ScriptTest")" "<script>alert(1)"
 
 admin -o /dev/null -F name=LinkTest -F "referer=$BASE/" --form-string 'content={link:good|https://example.org/?a=b&c=d} {link:bad|javascript:alert(1)} {image:x|"onload="alert(2)}
 [start#"onclick="alert(3)] {field:"onfocus="alert(4)}' "$BASE/exec/store"
 PAGE=$(anon "$BASE/space/LinkTest")
 has "links work" "$PAGE" '<a href="https://example.org/?a=b&c=d">good</a>'
+admin -o /dev/null -F name=IncludeTest --form-string 'content=x {!ScriptTest}' "$BASE/exec/store"
+PAGE2=$(anon "$BASE/space/IncludeTest")
+has "a page can be included" "$PAGE2" "alert(1)"
+hasnt "script tags of an included page are escaped" "$PAGE2" "<script>alert(1)"
 hasnt "links do not run scripts" "$PAGE" 'href="javascript:'
 hasnt "text cannot add attributes" "$PAGE" '"onclick="alert'
 hasnt "text cannot add attributes to images" "$PAGE" '"onload="alert'
@@ -161,7 +165,7 @@ hasnt "anonymous user cannot upload" "$(anon "$BASE/space/SmokeTest")" "anon.txt
 
 admin -o /dev/null -F snipname=SmokeTest -F labeltype=SnipLabel -F label.name=kind -F label.value=smokelabel "$BASE/exec/storelabel"
 has "label can be added" "$(admin "$BASE/exec/labels?snipname=SmokeTest")" "smokelabel"
-admin -o /dev/null -F snipname=SmokeTest -F labeltype=SnipLabel -F label.name=x -F "label.value=<script>alert(1)</script>" "$BASE/exec/storelabel"
+admin -o /dev/null -F snipname=SmokeTest -F labeltype=SnipLabel -F label.name=x --form-string "label.value=<script>alert(1)</script>" "$BASE/exec/storelabel"
 hasnt "labels are escaped" "$(admin "$BASE/exec/labels?snipname=SmokeTest")" "<script>alert(1)"
 has "anonymous user cannot remove labels" \
   "$(status anon -F snipname=SmokeTest -F delete=1 -F "label=kind|smokelabel" "$BASE/exec/labels")" 403
@@ -170,6 +174,8 @@ admin -o /dev/null -F name=start -F post=weblog -F title=Post -F content=firstpo
 admin -o /dev/null -F name=start -F post=weblog -F title=Post -F content=secondpost -F save=1 "$BASE/exec/storepost"
 FEED=$(anon "$BASE/exec/rss")
 has "weblog shows a post" "$FEED" "firstpost"
+admin -o /dev/null -F name=start -F post=weblog -F title=Keys -F "content=Press Ctrl-C" -F save=1 "$BASE/exec/storepost"
+has "a post is formatted once" "$(anon "$BASE/space/start")" 'Press <span class="key">Ctrl-C</span>'
 has "weblog shows a second post on the same day" "$FEED" "secondpost"
 has "caching strategy is kept" "$(admin "$CONF?select=expert" | tr -d '\r\n' | tr -s ' ')" "value=\"$CACHE\" selected"
 

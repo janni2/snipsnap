@@ -51,6 +51,8 @@ Some of them are part of Radeox, others need to know about snips and are part of
 .From a snip to HTML
 image::rendering.svg[Snip, SnipRenderEngine, filters and macros,width=90%]
 
+xref:rendering.adoc[From wiki text to HTML] explains every filter with an example.
+
 === What happens when a snip is shown
 
 . `InitFilter` finds the configuration and the user and puts them into `Application`.

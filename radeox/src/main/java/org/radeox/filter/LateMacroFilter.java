@@ -23,36 +23,30 @@
  * --LICENSE NOTICE--
  */
 
-package org.snipsnap.render.filter;
+package org.radeox.filter;
 
+import org.radeox.filter.context.FilterContext;
+import org.radeox.macro.LateMacro;
 import org.radeox.macro.Macro;
-import org.radeox.api.engine.context.InitialRenderContext;
-import org.radeox.filter.MacroFilter;
-import org.radeox.macro.PluginRepository;
-import org.radeox.macro.Repository;
-import org.snipsnap.render.macro.WeblogMacro;
 
+import java.util.regex.MatchResult;
 
-/*
- * Macro filter that is called later than MacroFilter.
- * Only used to call {weblog} macro because we do not
- * want to call filters on already filtered content
+/**
+ * Calls the macros that MacroFilter leaves alone, because no filter may touch what they write.
+ * It has to be the last filter.
  *
  * @author stephan
- * @team sonicteam
- * @version $Id$
  */
-
 public class LateMacroFilter extends MacroFilter {
-  private final Repository<Macro> macroRepository = new PluginRepository<>();
-
-  public void setInitialContext(InitialRenderContext context) {
-    super.setInitialContext(context);
-    WeblogMacro weblogMacro = new WeblogMacro();
-    macroRepository.put(weblogMacro.getName(), weblogMacro);
+  protected Macro getMacro(String name) {
+    return macros.get(name) instanceof LateMacro macro ? macro : null;
   }
 
-  protected Repository<Macro> getMacroRepository() {
-    return macroRepository;
+  public void handleMatch(StringBuffer buffer, MatchResult result, FilterContext context) {
+    if (getMacro(result.group(1)) != null) {
+      super.handleMatch(buffer, result, context);
+    } else {
+      buffer.append(result.group(0));
+    }
   }
 }

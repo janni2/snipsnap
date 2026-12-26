@@ -1,0 +1,384 @@
+= From wiki text to HTML
+:toc:
+:icons: font
+:source-highlighter: rouge
+
+This is the heart of SnipSnap: how `+__milk__+` turns into *milk*. It explains every step in the order in which it
+happens. The examples are checked by `RenderingDocTest`, so they show what the code really does.
+
+== The idea
+
+There is no parser and no tree of the document. The text goes through a chain of *filters*. Every filter gets the whole
+text, looks for one kind of markup, mostly with a regular expression, and replaces it with HTML. The next filter gets the
+result:
+
+[source,java]
+----
+String output = input;
+for (Filter filter : activeFilters) {
+  output = filter.filter(output, context);
+}
+----
+
+That is all `FilterPipe` does, apart from remembering whether the result could be cached. It is short, and a new kind of
+markup is only one more filter. The price is that *the filters do not know what is text and what is already HTML*.
+Two things make it work anyway:
+
+The order:: `<` and `>` are escaped first, so that every tag which appears later was written by SnipSnap itself.
+Entities as a cover:: Whoever wants to protect a character from the filters that follow writes it as an entity:
+`+&#91;+` instead of `[`. The browser shows the same, but no filter finds it.
+
+== Who takes part
+
+`SnipRenderEngine`:: starts it. It answers what Radeox cannot know: does a page exist, what does a link look like?
+`FilterPipe`:: holds the filters in the right order and calls them.
+`Filter`:: changes the text. Most of them extend `LocaleRegexReplaceFilter`, which has no code of its own. It reads the
+regular expression and the replacement from `radeox_markup.properties`, for example `filter.bold.match` and
+`filter.bold.print`. If the replacement has to be calculated, they extend `LocaleRegexTokenFilter` and write it in
+`handleMatch()`.
+`Macro`:: writes HTML for a command like `{table}`. The `MacroFilter` calls it.
+`RenderContext`:: goes along: the snip, the parameters of the request, the engine.
+
+== The order
+
+The files `META-INF/services/org.radeox.filter.Filter` name the filters, first the one of SnipSnap, then the one of Radeox.
+They run in the order of the lines. A filter can ask for an earlier place with `before()`, only the `EscapeFilter` does.
+
+The two filters of SnipSnap therefore run right after the `EscapeFilter` and before all others of Radeox.
+
+== The filters of Radeox
+
+=== EscapeFilter
+
+Makes the text harmless: `<` and `>` become entities, so nobody can write HTML into a page. It also handles the backslash:
+the character after it is covered and loses its meaning. Two backslashes stay, they are a line break for the
+`NewlineFilter`. An `&` stays as well, so that `+&auml;+` can be used.
+
+[source]
+----
+a < b, <script>, \[no link]
+----
+
+[source,html]
+----
+a &#60; b, &#60;script&#62;, &#91;no link]
+----
+
+=== ParamFilter
+
+`{$name}` is replaced with the parameter `name` of the request, `/space/Hello?name=Anna` in this example. The values are escaped before,
+in `PageParameters`. Because this happens before the macros, a parameter can be handed over to a macro.
+
+[source]
+----
+Hello {$name}, {search:$name}
+----
+
+[source,html]
+----
+Hello Anna, {search:$name}
+----
+
+=== MacroFilter
+
+Finds `{name:parameters}` and `+{name}...{name}+`, looks for the macro with that name and puts what it writes into the text.
+The parameters are separated by `|` and can have names: `{link:text=Shop|url=http://shop.example}`. Macros in the content of another macro
+run first. If nobody knows the name, the text stays as it is. An error of a macro becomes a message on the page. A `$name` as parameter is
+replaced here as well.
+
+It also includes other pages: `{!Recipes}` stands for the text of that page. This text comes too late for the `EscapeFilter`,
+so the `MacroFilter` has it escaped.
+
+[source]
+----
+{link:Shop|http://shop.example} {nobody}
+----
+
+[source,html]
+----
+<span class="nobr"><a href="http://shop.example">Shop</a></span> {nobody}
+----
+
+Everything after this filter also works on the HTML of the macros. `{code}` therefore covers `+[ ] { } * - # \+`:
+
+[source]
+----
+{code}list[0] = 1 * 2;{code}
+----
+
+[source,html]
+----
+<div class="code"><pre>list&#91;0&#93; = 1 &#42; 2;</pre></div>
+----
+
+And that is why it is in the list twice: some macros write a macro. `{api-docs}` writes a `{table}`, the second run makes a table of it.
+Tables can calculate:
+
+[source]
+----
+{table}
+Item|Price
+Milk|2
+Bread|3
+Sum|=SUM(B2:B3)
+{table}
+----
+
+[source,html]
+----
+<table class="wiki-table" cellpadding="0" cellspacing="0" border="0"><tr><th>Item</th><th>Price</th></tr><tr class="table-odd"><td>Milk</td><td>2</td></tr><tr class="table-even"><td>Bread</td><td>3</td></tr><tr class="table-odd"><td>Sum</td><td>5</td></tr></table>
+----
+
+=== HeadingFilter
+
+A line that begins with `1`, `1.1` and so on. The number of levels is part of the CSS class, the element is always `h3`.
+
+[source]
+----
+1 Groceries
+1.1 For the weekend
+----
+
+[source,html]
+----
+<h3 class="heading-1">Groceries</h3>
+<h3 class="heading-1-1">For the weekend</h3>
+----
+
+=== LineFilter
+
+Four or more hyphens are a line. This has to run before the lists and before the text that is struck through, they use hyphens as well.
+
+[source]
+----
+-----
+----
+
+[source,html]
+----
+<hr class="line"/>
+----
+
+=== ListFilter
+
+Finds all lines of a list at once and goes through them. It compares the characters in front of a line with those of the line before:
+what is new opens a list, what is missing closes one. `-` and `*` are bullets, `#` and `1.` are numbers, `a.`, `A.`, `i.`, `I.`, `g.`, `h.`, `k.` and `j.` count with
+letters, Roman, Greek, Japanese and Hebrew characters.
+
+[source]
+----
+- apples
+-- green ones
+- bread
+----
+
+[source,html]
+----
+<ul class="minus">
+<li>apples</li>
+<ul class="minus">
+<li>green ones</li>
+</ul>
+<li>bread</li>
+</ul>
+----
+
+=== StrikeThroughFilter
+
+[source]
+----
+--old-- new
+----
+
+[source,html]
+----
+<strike class="strike">old</strike> new
+----
+
+=== NewlineFilter
+
+Two backslashes, which the `EscapeFilter` has left alone.
+
+[source]
+----
+one\\two
+----
+
+[source,html]
+----
+one<br/>two
+----
+
+=== ParagraphFilter
+
+An empty line. The result is an empty `p` between the paragraphs, not one around each of them.
+
+[source]
+----
+one
+
+two
+----
+
+[source,html]
+----
+one<p class="paragraph"/>two
+----
+
+=== BoldFilter
+
+Only at the beginning and the end of a word, so that names like `+my__file__name+` stay as they are.
+
+[source]
+----
+Buy __milk__, not my__file__name
+----
+
+[source,html]
+----
+Buy <b class="bold">milk</b>, not my__file__name
+----
+
+=== ItalicFilter
+
+[source]
+----
+Buy ~~milk~~
+----
+
+[source,html]
+----
+Buy <i class="italic">milk</i>
+----
+
+=== UrlFilter
+
+Makes a link out of every address that begins with `http` or `ftp`, but not after `=`, `"` or `'`. This way it leaves the `href` of a finished link alone.
+The first letter of the visible address is covered. Otherwise the text of the link would be found if the filter saw it a second time.
+
+[source]
+----
+See http://shop.example
+----
+
+[source,html]
+----
+See <span class="nobr"><a href="http://shop.example">&#104;ttp://shop.example</a></span>
+----
+
+=== MarkFilter
+
+A trace of the past: the name of a company becomes a link to it.
+
+[source]
+----
+neotis
+----
+
+[source,html]
+----
+<a href="http://neotis.de/">neotis&#174;</a>
+----
+
+=== KeyFilter
+
+[source]
+----
+Press Ctrl-C now
+----
+
+[source,html]
+----
+Press <span class="key">Ctrl-C</span> now
+----
+
+=== TypographyFilter
+
+Three dots become one character.
+
+[source]
+----
+And so on...
+----
+
+[source,html]
+----
+And so on&#8230;
+----
+
+=== LinkTestFilter
+
+The filter that makes a wiki a wiki. It asks the engine whether the page exists. If so, it writes a link, if not, one to create the page.
+Without a login SnipSnap shows only the name of a missing page. `[text|page]` has another text, `[page#place]` leads to a place on the page and
+`[page@Wiki]` to another wiki.
+
+It is the last one that looks for markup. Whatever contains brackets and is not meant as a link has to be covered until then.
+
+[source]
+----
+[Recipes] and [how to cook|Recipes] and [Cakes]
+----
+
+[source,html]
+----
+<a href="/space/Recipes">Recipes</a> and <a href="/space/Recipes">how to cook</a> and &#91;create <a href="/exec/new?name=Cakes">Cakes</a>&#93;
+----
+
+=== LateMacroFilter
+
+Some macros write finished HTML, for example `{weblog}`, which shows other pages. If the filters worked on them, the pages
+would be formatted twice. Such a macro is a `LateMacro`: the `MacroFilter` leaves it alone and this filter calls it at the very end.
+Radeox has none of its own, so nothing happens here:
+
+[source]
+----
+{weblog}
+----
+
+[source,html]
+----
+{weblog}
+----
+
+== All filters
+
+A whole text, and what becomes of it:
+
+[source]
+----
+1 Groceries
+
+Buy __milk__ and \__no__ <b>sugar</b>...
+See [Recipes].
+
+- apples
+- {link:Shop|http://shop.example}
+----
+
+[source,html]
+----
+<h3 class="heading-1">Groceries</h3><p class="paragraph"/>Buy <b class="bold">milk</b> and &#95;_no__ &#60;b&#62;sugar&#60;/b&#62;&#8230;
+See <a href="/space/Recipes">Recipes</a>.
+<ul class="minus">
+<li>apples</li>
+<li><span class="nobr"><a href="http://shop.example">Shop</a></span></li>
+</ul>
+----
+
+== The filters of SnipSnap
+
+`CalendarFilter`:: shows a link to subscribe instead of the data of a calendar.
+`PgpFilter`:: puts a picture of a key next to `--PGP SIGNED--`.
+
+They need a running SnipSnap, so there are no checked examples here.
+
+== Where the idea reaches its limits
+
+These follow from the way it works, and all of them are in the code today:
+
+* *`{code}` does not cover everything.* `+__bold__+`, `+~~italic~~+`, addresses and three dots are still replaced
+* *Two bold words in a row.* The match includes the space after the word. Then it is missing in front of the next one, so only the
+first word in `+__a__ __b__+` becomes bold
+* *Nested lists are not valid HTML.* The inner list is next to the `li`, not in it. Browsers show it correctly nevertheless
+* *Nobody uses the cache.* The filters tell the `RenderContext` whether the result can be cached, but SnipSnap does not
+ask. Every view renders the text again
