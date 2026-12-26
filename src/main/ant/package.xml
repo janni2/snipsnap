@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Called by the maven-antrun-plugin, see pom.xml -->
+<project name="package" basedir="../../..">
+  <property name="out" location="target"/>
+  <property name="classes" location="${out}/classes"/>
+
+  <macrodef name="compile-jsps">
+    <attribute name="app"/>
+    <attribute name="source"/>
+    <sequential>
+      <mkdir dir="${out}/jsp/@{app}/source"/>
+      <mkdir dir="${out}/jsp/@{app}/classes"/>
+      <jspc destdir="${out}/jsp/@{app}/source" srcdir="@{source}" webinc="${out}/jsp/@{app}/web.inc">
+        <classpath>
+          <pathelement location="${classes}"/>
+          <path refid="maven.compile.classpath"/>
+        </classpath>
+        <include name="**/*.jsp"/>
+        <webapp basedir="@{source}"/>
+      </jspc>
+      <javac srcdir="${out}/jsp/@{app}/source" destdir="${out}/jsp/@{app}/classes"
+             source="1.8" target="1.8" encoding="UTF-8" includeantruntime="false" debug="true">
+        <classpath>
+          <pathelement location="${classes}"/>
+          <path refid="maven.compile.classpath"/>
+        </classpath>
+      </javac>
+      <loadfile property="web.inc.@{app}" srcfile="${out}/jsp/@{app}/web.inc"/>
+      <copy file="@{source}/WEB-INF/web.xml" tofile="${out}/jsp/@{app}/web.xml" overwrite="true">
+        <filterset>
+          <filter token="VERSION" value="${VERSION}"/>
+        </filterset>
+      </copy>
+      <replace file="${out}/jsp/@{app}/web.xml" token="&lt;!-- PRECOMPILED-JSP --&gt;" value="${web.inc.@{app}}"/>
+    </sequential>
+  </macrodef>
+
+  <target name="jsp">
+    <compile-jsps app="default" source="src/main/webapp"/>
+    <compile-jsps app="installer" source="src/main/installer"/>
+  </target>
+
+  <target name="dist">
+    <!-- the server jar only holds what the server itself needs: the web applications
+         have to load their own copies to stay isolated from each other -->
+    <jar destfile="${dist}/lib/snipsnap-server.jar">
+      <fileset dir="${classes}">
+        <include name="org/snipsnap/server/**"/>
+        <include name="org/snipsnap/config/Globals.class"/>
+        <include name="org/snipsnap/config/ServerConfiguration.class"/>
+        <include name="org/snipsnap/config/*.conf"/>
+        <include name="org/snipsnap/config/transpose.map"/>
+        <include name="org/snipsnap/user/Digest.class"/>
+        <include name="org/snipsnap/xmlrpc/AuthXmlRpcHandler.class"/>
+      </fileset>
+      <zipfileset dir="conf" prefix="conf"/>
+    </jar>
+    <jar destfile="${dist}/lib/snipsnap-installer.war">
+      <fileset dir="src/main/installer" excludes="**/*.jsp,WEB-INF/web.xml"/>
+      <fileset dir="src/main/installer" includes="index.jsp"/>
+      <zipfileset file="${out}/jsp/installer/web.xml" fullpath="WEB-INF/web.xml"/>
+      <zipfileset file="src/main/webapp/admin/css/config.css" fullpath="default.css"/>
+      <zipfileset dir="${out}/jsp/installer/classes" prefix="WEB-INF/classes"/>
+      <zipfileset dir="${classes}" prefix="WEB-INF/classes">
+        <include name="org/snipsnap/**"/>
+        <include name="snipsnap/**"/>
+      </zipfileset>
+      <zipfileset dir="${dist}/lib" prefix="WEB-INF/lib" includes="jstl-*.jar,standard-*.jar"/>
+    </jar>
+    <copy file="${out}/snipsnap.war" todir="${dist}/lib"/>
+    <copy todir="${dist}">
+      <fileset dir="." includes="conf/**,license.txt,README.md,run.sh"/>
+    </copy>
+    <chmod file="${dist}/run.sh" perm="755"/>
+  </target>
+</project>

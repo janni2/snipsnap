@@ -2,7 +2,8 @@
 .dockerignore
 Dockerfile
 docker-compose.smoke.yml
-src-test/smoke
+src/test/smoke
+documentation
+src/theme
 screenshot.png
-README.md
-cls
+target

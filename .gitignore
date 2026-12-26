@@ -1,8 +1,3 @@
-# Ant Build Artifacts
-cls/
-build/
-dist/
-
 # Maven Build Artifacts
 target/
 
@@ -27,16 +22,8 @@ desktop.ini
 *.log
 snipsnap_*.log
 
-# Generated Source Files
-src/org/snipsnap/config/Globals.java
-
 # Temporary Files
 tmp/
 temp/
 CVS/
 .cvsignore
-
-# Archives created by the Ant build
-lib/snipsnap*.jar
-lib/snipsnap*.war
-src/apps/default/WEB-INF/lib/snipsnap-*.jar

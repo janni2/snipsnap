@@ -1,0 +1,6 @@
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>snipsnap.bundled</groupId>
+  <artifactId>servlet-api</artifactId>
+  <version>2006</version>
+</project>

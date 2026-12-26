@@ -20,21 +20,34 @@ Enjoy your SnipSnap!
 
 -----------------------------------------------------------------------
 
-### Build & Run ('as is')
+### Build & Run
 
-- docker build -t snipsnap .
-- docker run -p 8668:8668 snipsnap
+With a JDK (8 or later) and Maven:
 
-The server ideally started and shows a weired adress like
-http://9e897a7bdf64:8668/install/76f8b
-change to
-http://localhost:8668/install/76f8b
+- `mvn package` builds the server and runs the unit tests
+- `target/dist/run.sh` starts it from `target/dist` (libraries in `lib`, configuration in `conf`)
 
-### Tests (Docker only)
+Or with Docker, meant for building and testing only:
 
-- JUnit: `docker build --target test .`
+- `docker build -t snipsnap .`
+- `docker run -p 8668:8668 snipsnap`
+
+The server prints the address of the installer. In Docker it contains the
+container name; open http://localhost:8668/install/<key> instead.
+
+### Tests
+
+- JUnit: `mvn test` or `docker build --target test .`
 - Smoke test (fresh installation, login, pages, search; no internet access):
   `docker compose -f docker-compose.smoke.yml up --build --abort-on-container-exit --exit-code-from smoke`
+
+### Layout
+
+- `src/main/java`, `src/main/resources`: server and wiki
+- `src/main/webapp`: the wiki web application (`snipsnap.war`)
+- `src/main/installer`: the installer (`snipsnap-installer.war`)
+- `src/main/ant/package.xml`: JSP compilation and packaging steps Maven has no plugin for
+- `repo`: Maven repository with the libraries of 2006 that are not on Maven Central
 
 ![Screenshot](/screenshot.png?raw=true "Screenshot")
 
