@@ -30,4 +30,10 @@ http://9e897a7bdf64:8668/install/76f8b
 change to
 http://localhost:8668/install/76f8b
 
+### Tests (Docker only)
+
+- JUnit: `docker build --target test .`
+- Smoke test (fresh installation, login, pages, search; no internet access):
+  `docker compose -f docker-compose.smoke.yml up --build --abort-on-container-exit --exit-code-from smoke`
+
 ![Screenshot](/screenshot.png?raw=true "Screenshot")

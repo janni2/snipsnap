@@ -1,0 +1,8 @@
+.git
+.dockerignore
+Dockerfile
+docker-compose.smoke.yml
+src-test/smoke
+screenshot.png
+README.md
+cls

@@ -31,6 +31,7 @@
         <pathelement location="${dir.out}/test"/>
         <pathelement location="${dir.out}/webapp/WEB-INF/classes"/>
         <path refid="all.classpath"/>
+        <pathelement location="${dir.libs}/junit.jar"/>
         <path refid="snipsnap.test"/>
       </classpath>
     </junit>
@@ -44,6 +45,7 @@
         <pathelement location="${dir.out}/test"/>
         <pathelement location="${dir.out}"/>
         <path refid="all.classpath"/>
+        <pathelement location="${dir.libs}/junit.jar"/>
       </classpath>
     </junit>
   </target>
