@@ -160,11 +160,13 @@ if [ -d /ctl ]; then
   touch /ctl/restart
   while [ -e /ctl/restart ]; do sleep 1; done
   i=0
-  until [ "$(curl -s -m 2 -o /dev/null -w '%{http_code}' "$BASE/space/start")" = 200 ]; do
+  until [ "$(curl -s -m 2 -o /dev/null -w '%{http_code}' "$BASE/default.css")" = 200 ]; do
     i=$((i + 1))
     if [ $i -ge 60 ]; then echo "FAIL  server did not come back"; exit 1; fi
     sleep 1
   done
+  for n in 1 2 3 4 5 6 7 8; do anon -o /tmp/first.$n "$BASE/space/SmokeTest" & done; wait
+  has "first pages can be requested at the same time" "$(grep -l giraffeword /tmp/first.* | wc -l | tr -d ' ')" 8
   PAGE=$(admin "$BASE/space/SmokeTest")
   has "page survives a restart" "$PAGE" "giraffeword"
   has "login survives a restart" "$PAGE" "logoff=true"

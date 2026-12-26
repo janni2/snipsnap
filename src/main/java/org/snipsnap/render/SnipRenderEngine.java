@@ -115,6 +115,11 @@ public class SnipRenderEngine extends BaseRenderEngine
     return writer.toString();
   }
 
+  /** Loads the filters, the first pages may be requested at the same time. */
+  protected synchronized void init() {
+    super.init();
+  }
+
   public String render(String content, RenderContext context) {
     init();
     FilterContext filterContext = new SnipFilterContext(((SnipRenderContext) context).getSnip());
