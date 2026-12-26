@@ -28,7 +28,7 @@ status() { "$@" -o /dev/null -w '%{http_code}'; }
 location() { "$@" -o /dev/null -w '%{redirect_url}'; }
 
 i=0
-until curl -s -m 2 -o /dev/null "$BASE/default.css"; do
+until curl -s -m 2 -o /dev/null "$BASE/theme/default.css"; do
   i=$((i + 1))
   if [ $i -ge 60 ]; then echo "FAIL  server did not start"; exit 1; fi
   sleep 1
@@ -144,7 +144,7 @@ admin -o /dev/null --data-urlencode name='Zwölf Größen' --data-urlencode "con
 PAGE=$(anon "$BASE/space/Zw%C3%B6lf+Gr%C3%B6%C3%9Fen")
 has "umlauts in names and simple forms survive" "$PAGE" "umlautword ñ"
 has "umlauts in names are shown" "$PAGE" "Zwölf Größen"
-has "stylesheet is served" "$(anon "$BASE/theme/default.css")" "@import"
+has "stylesheet is served" "$(anon "$BASE/theme/default.css")" "#page-content"
 has "root redirects to the start page" "$(location anon "$BASE/")" "/space/start"
 has "history is rendered" "$(admin "$BASE/exec/history?name=SmokeTest")" "SmokeTest"
 has "configuration is available for the administrator" "$(admin "$CONF?step=users")" "admin"
@@ -249,7 +249,7 @@ if [ -d /ctl ]; then
   touch /ctl/restart
   while [ -e /ctl/restart ]; do sleep 1; done
   i=0
-  until [ "$(curl -s -m 2 -o /dev/null -w '%{http_code}' "$BASE/default.css")" = 200 ]; do
+  until [ "$(curl -s -m 2 -o /dev/null -w '%{http_code}' "$BASE/theme/default.css")" = 200 ]; do
     i=$((i + 1))
     if [ $i -ge 60 ]; then echo "FAIL  server did not come back"; exit 1; fi
     sleep 1

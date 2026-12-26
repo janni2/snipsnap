@@ -50,7 +50,7 @@ public class ReadGuard {
     "/exec/register.jsp", "/exec/newuser",
     "/exec/forgot.jsp", "/exec/mailkey", "/exec/changepass.jsp", "/exec/changepass",
     "/admin/configure", "/admin/themeimage",
-    "/default.css", "/print.css", "/favicon.ico", "/robots.txt");
+    "/favicon.ico", "/robots.txt");
   private static final String[] OPEN_DIRECTORIES = {"/theme/", "/admin/css/", "/admin/images/", "/exec/ical/"};
   private static final String FEED = "/exec/rss";
 

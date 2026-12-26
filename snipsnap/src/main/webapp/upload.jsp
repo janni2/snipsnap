@@ -82,7 +82,7 @@
    </form>
   </div>
  </s:check>
- <s:check permission="ADD_ATTACHMENT" context="${snip}">
+ <s:check permission="ADD_ATTACHMENT" context="${snip}" invert="true">
   <fmt:message key="login.please">
    <fmt:param><fmt:message key="snip.attachments.login"/></fmt:param>
  </fmt:message>

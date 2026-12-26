@@ -36,7 +36,7 @@
   <s:check permission="POST_COMMENT" context="${snip}">
    <div class="comment-input">
     <a name="post"></a>
-    <div class="preview"><div class="comment-content"><c:out value="${preview}" escapeXml="false"/></div></div>
+    <c:if test="${not empty preview}"><div class="preview"><div class="comment-content"><c:out value="${preview}" escapeXml="false"/></div></div></c:if>
     <form class="form" name="f" method="post" action="exec/storecomment#post" enctype="multipart/form-data">
      <table>
       <tr><td><textarea name="content" type="text" cols="80" rows="20" tabindex="0"><c:out value="${content}" escapeXml="true"/></textarea></td></tr>

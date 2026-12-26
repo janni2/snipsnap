@@ -37,7 +37,7 @@
   <c:otherwise>
   <%-- TODO this is an ugly hack to let owners edit their buttons (see util/buttons.jsp) --%>
     <s:check permission="EDIT_SNIP" context="${snip}">
-      <div class="snip-buttons">[<a href="exec/edit?name=<c:out value='${snip.nameEncoded}'/>"><fmt:message key="menu.edit"/></a>]</div>
+      <div class="snip-buttons weblog"><span class="sep">[</span><a href="exec/edit?name=<c:out value='${snip.nameEncoded}'/>"><fmt:message key="menu.edit"/></a><span class="sep">]</span></div>
     </s:check>
  </c:otherwise>
 </c:choose>
@@ -47,7 +47,7 @@
    <div class="snip-meta">
      <div class="snip-label">
        <div>
-         <s:check permission="EDIT_SNIP" context="${snip}">[<a href="exec/labels?snipname=<c:out value='${snip.nameEncoded}'/>"><fmt:message key="menu.labels.add"/></a>]</s:check>
+         <s:check permission="EDIT_SNIP" context="${snip}"><span class="sep">[</span><a href="exec/labels?snipname=<c:out value='${snip.nameEncoded}'/>"><fmt:message key="menu.labels.add"/></a><span class="sep">]</span></s:check>
        </div>
        <table>
          <c:forEach items="${snip.labels.all}" var="label">
@@ -57,7 +57,7 @@
      </div>
      <div class="snip-attachments">
        <div>
-         <s:check permission="EDIT_SNIP" context="${snip}">[<a href="exec/upload?name=<c:out value='${snip.nameEncoded}'/>"><fmt:message key="menu.attachments.add"/></a>]</s:check>
+         <s:check permission="EDIT_SNIP" context="${snip}"><span class="sep">[</span><a href="exec/upload?name=<c:out value='${snip.nameEncoded}'/>"><fmt:message key="menu.attachments.add"/></a><span class="sep">]</span></s:check>
        </div>
        <c:out value="${snip.attachmentString}" escapeXml="false" />
      </div>

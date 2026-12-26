@@ -18,18 +18,17 @@
    pageContext.setAttribute("mayRead", Boolean.valueOf(mayRead)); %>
 <% response.setContentType("text/html; charset="+Application.get().getConfiguration().getEncoding()); %>
 <%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 <%@ taglib uri="http://snipsnap.com/snipsnap" prefix="s" %>
 
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
-	   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-
-<html xmlns="http://www.w3.org/1999/xhtml" lang="<c:out value='${app.configuration.locale}'/>" xml:lang="<c:out value='${app.configuration.locale}'/>">
+<!DOCTYPE html>
+<html lang="<c:out value='${app.configuration.locale.language}'/>">
  <head>
   <!-- base of this document to make all links relative -->
   <base href="<c:out value='${app.configuration.url}/'/>"/>
-  <!-- content type and generator -->
-  <meta http-equiv="Content-Type" content="text/html; charset=<c:out value='${app.configuration.encoding}'/>"/>
-  <meta http-equiv="Generator" content="SnipSnap/<c:out value="${app.configuration.version}"/>"/>
+  <meta charset="<c:out value='${app.configuration.encoding}'/>"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="generator" content="SnipSnap/<c:out value="${app.configuration.version}"/>"/>
   <s:geoUrl/>
   <!-- aggregrator related info -->
   <link rel="EditURI" type="application/rsd+xml" title="RSD" href="<c:out value='${app.configuration.url}/exec/rsd'/>"/>
@@ -45,12 +44,12 @@
   <!-- icons and stylesheet -->
   <link rel="shortcut icon" href="<c:out value='${app.configuration.url}/favicon.ico'/>"/>
   <link rel="icon" href="<c:out value='${app.configuration.url}/favicon.ico'/>"/>
-  <link rel="STYLESHEET" type="text/css" href="<c:out value='${app.configuration.url}/theme/default.css'/>" />
-  <link rel="STYLESHEET" type="text/css" href="<c:out value='${app.configuration.url}/theme/print.css'/>" media="print" />
+  <link rel="stylesheet" href="<c:out value='${app.configuration.url}/theme/default.css'/>"/>
   <!-- title of this document -->
   <title><c:out value="${app.configuration.name}" default="SnipSnap"/> :: <c:out value="${snip.name}"/></title>
  </head>
  <body>
+ <header id="page-header">
   <div id="page-logo">
    <c:choose>
     <c:when test="${not mayRead}"><c:out value="${app.configuration.name}" default="SnipSnap"/></c:when>
@@ -62,12 +61,19 @@
   </div>
   <div id="page-title">
    <div id="page-tagline"><c:out value="${app.configuration.tagline}"/></div>
-   <div id="page-buttons"><c:import url="util/mainbuttons.jsp"/></div>
+   <nav id="page-buttons"><c:import url="util/mainbuttons.jsp"/></nav>
+   <c:if test="${mayRead}">
+    <form id="page-search" role="search" method="get" action="space/snipsnap-search">
+     <input type="search" name="query" value="<c:out value='${param.query}'/>" aria-label="<fmt:message key='menu.search'/>" placeholder="<fmt:message key='menu.search'/>"/>
+     <button type="submit"><fmt:message key="menu.search"/></button>
+    </form>
+   </c:if>
   </div>
+ </header>
   <div id="page-wrapper">
-   <div id="page-content">
+   <main id="page-content">
     <c:import url="${page}"/>
-   </div>
+   </main>
    <%
      SnipSpace space = Components.getComponent(SnipSpace.class);
      for(int i = 1; mayRead && (space.exists("snipsnap-portlet-"+i) || space.exists("SnipSnap/portlet/"+i)); i++) {
@@ -101,7 +107,7 @@
            }
 
    %>
-    <div id="page-portlet-<%=i%>-wrapper">
+    <aside id="page-portlet-<%=i%>-wrapper">
      <div id="page-portlet-<%=i%>">
        <%-- if there is a special view handler, use it, else display standard page --%>
        <c:choose>
@@ -115,9 +121,9 @@
          </c:otherwise>
        </c:choose>
      </div>
-    </div>
+    </aside>
    <% } %>
   </div>
-  <div id="page-bottom"><c:if test="${mayRead}"><s:snip name="snipsnap-copyright"/></c:if></div>
+  <footer id="page-bottom"><c:if test="${mayRead}"><s:snip name="snipsnap-copyright"/></c:if></footer>
  </body>
 </html>
