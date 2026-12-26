@@ -3,10 +3,8 @@
 Dockerfile
 docker-compose*.yml
 README.md
-DEVELOPMENT.md
 src/test/smoke
-documentation
-src/theme
-screenshot.png
+docs
+contrib
 target
 data

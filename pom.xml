@@ -182,19 +182,6 @@
         </includes>
         <filtering>true</filtering>
       </resource>
-      <resource>
-        <directory>conf</directory>
-        <includes>
-          <include>gabriel/**</include>
-        </includes>
-      </resource>
-      <resource>
-        <directory>conf</directory>
-        <includes>
-          <include>copyright.txt</include>
-        </includes>
-        <targetPath>defaults</targetPath>
-      </resource>
     </resources>
 
     <plugins>
@@ -213,29 +200,9 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
           <argLine>-Duser.language=en -Duser.country=US</argLine>
-          <includes>
-            <include>**/AllTests.java</include>
-          </includes>
         </configuration>
       </plugin>
 
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-antrun-plugin</artifactId>
-        <executions>
-          <execution>
-            <id>default-messages</id>
-            <phase>process-resources</phase>
-            <goals><goal>run</goal></goals>
-            <configuration>
-              <target>
-                <copy file="src/main/resources/i18n/messages_en.properties"
-                      tofile="${project.build.outputDirectory}/i18n/messages.properties"/>
-              </target>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-war-plugin</artifactId>
