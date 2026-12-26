@@ -128,12 +128,14 @@ public class NewUserServlet extends HttpServlet {
 
         // create user ...
         user = um.create(login, password, email);
+        // a session id somebody else may know becomes worthless
+        request.changeSessionId();
         Application.get().setUser(user, session);
         HomePage.create(login);
 
-        // store user name and app in cookie and session
+        // the session still belongs to the guest who registered
         SessionService sessionService = (SessionService) Components.getComponent(SessionService.class);
-        sessionService.setCookie(request, response, user);
+        sessionService.setUser(request, response, user);
 
         response.sendRedirect(config.getUrl("/space/" + SnipLink.encode(login)));
         return;

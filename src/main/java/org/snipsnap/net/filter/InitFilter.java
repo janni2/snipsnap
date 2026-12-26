@@ -342,6 +342,13 @@ public class InitFilter implements Filter {
       paramMap.put("RSS", appConfig.getUrl("/exec/rss"));
       paramMap.put("request", request);
       app.setParameters(paramMap);
+
+      String requested = path + (request.getPathInfo() != null ? request.getPathInfo() : "");
+      String target = request.getRequestURI().substring(
+              request.getContextPath().length() + ("/".equals(prefix) ? 0 : prefix.length()));
+      if (!ReadGuard.check(request, (HttpServletResponse) response, requested, target)) {
+        return;
+      }
     }
 
     if (!"/".equals(prefix)) {

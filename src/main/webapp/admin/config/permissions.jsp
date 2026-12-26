@@ -13,6 +13,14 @@
 
 <table>
   <tr>
+    <td><fmt:message key="config.app.perm.read.text"/></td>
+    <td>
+      <fmt:message key="config.app.perm.read"/><br/>
+      <input type="checkbox" name="app.perm.read" value="allow"
+        <c:if test="${newconfig.permRead == 'allow'}">checked="checked"</c:if>>
+    </td>
+  </tr>
+  <tr>
     <td><fmt:message key="config.app.perm.register.text"/></td>
     <td>
       <fmt:message key="config.app.perm.register"/><br/>

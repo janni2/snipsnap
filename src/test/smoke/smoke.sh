@@ -49,6 +49,49 @@ has "application step accepted" "$(admin -F step=application -F prefix=/ -F next
   -F app.name=SmokeWiki -F app.tagline=test -F usage=closed "$CONF")" 'name="finish"'
 has "installation redirects to the application" "$(location admin -F step=finish -F prefix=/ -F finish=1 "$CONF")" "$BASE/"
 
+# --- reading only with login ------------------------------------------------
+# a closed community shows nothing but the login to strangers
+permissions() { admin -o /dev/null -F step=permissions -F prefix=/ -F save=1 -F app.perm.multiplePosts=allow "$@" "$CONF"; }
+rm -f $JAR
+admin -o /dev/null -F login=admin -F password=smoke123 "$BASE/exec/authenticate"
+admin -o /dev/null -F name=SecretPage -F content=secretword "$BASE/exec/store"
+admin -o /dev/null -F name=SecretPage -F upload=1 -F "file=@/etc/hostname;filename=secretword.txt;type=text/plain" "$BASE/exec/upload"
+has "closed: page is there for the administrator" "$(admin "$BASE/space/SecretPage")" "secretword"
+has "closed: feed is there with a login" "$(curl -s -u admin:smoke123 "$BASE/exec/rss?type=recentlychanged")" "SecretPage"
+has "closed: feed refuses a wrong password" "$(status curl -s -u admin:wrong "$BASE/exec/rss")" 401
+for url in '' space/start space/SecretPage space/SecretPage/secretword.txt 'space/snipsnap-search?query=secretword' \
+    space/snipsnap-index comments/SecretPage raw/SecretPage rdf/SecretPage exec/rss 'exec/rss?type=recentlychanged' \
+    'exec/history?name=SecretPage' 'exec/version?name=SecretPage&version=1' 'exec/edit?name=SecretPage' \
+    'exec/labels?snipname=SecretPage' 'exec/namespace?name=SecretPage' exec/snip.jsp main.jsp snip.jsp \
+    'theme/default.css;x/../../space/SecretPage' 'exec/ical/../../raw/SecretPage' '%2e/raw/SecretPage' \
+    'theme/default.css?theme=x' no/such/page; do
+  : > /tmp/page; : > /tmp/robot
+  code=$(anon --path-as-is -A Googlebot -o /tmp/robot -w '%{http_code}' "$BASE/$url")
+  code="$code $(curl -s --path-as-is -o /tmp/page -w '%{http_code}' "$BASE/$url")"
+  # the login page remembers the requested address, which is no content
+  if cat /tmp/page /tmp/robot | sed 's/<input name="referer"[^>]*>//' | grep -qiE 'secret(word|page)'; then fail "closed: /$url shows content"
+  else case "$code" in 40[0134]" "40[0134]) ok "closed: /$url" ;; *) fail "closed: /$url (status $code)" ;; esac; fi
+done
+rm -f $ANON
+for url in exec/login.jsp exec/forgot.jsp exec/changepass.jsp theme/default.css favicon.ico robots.txt; do
+  has "closed: /$url is available" "$(status anon "$BASE/$url")" 200
+done
+PAGE=$(anon "$BASE/space/SecretPage?a=b")
+has "closed: a page leads to the login" "$PAGE" 'action="exec/authenticate"'
+has "closed: the login returns to the page" "$PAGE" "$BASE/space/SecretPage?a=b"
+hasnt "closed: the login shows no other content" "$PAGE" "snipsnap-portlet"
+hasnt "closed: the login does not offer the registration" "$PAGE" "register.jsp"
+permissions -F app.perm.register=allow
+has "closed: registration can be offered" "$(anon "$BASE/space/SecretPage")" "register.jsp"
+anon -o /dev/null -F login=reader -F email= -F password=reader123 -F password2=reader123 "$BASE/exec/newuser"
+PAGE=$(anon "$BASE/space/SecretPage")
+has "closed: new users can read" "$PAGE" "secretword"
+has "closed: new users are logged in" "$PAGE" "logoff=true"
+anon -o /dev/null "$BASE/exec/authenticate?logoff=true"
+hasnt "closed: nothing to read after the logoff" "$(anon "$BASE/space/SecretPage")" "secretword"
+permissions -F app.perm.register=allow -F app.perm.read=allow
+has "reading can be allowed for everybody" "$(anon "$BASE/space/SecretPage")" "secretword"
+
 # --- anonymous --------------------------------------------------------------
 PAGE=$(anon "$BASE/space/start")
 has "start page is rendered" "$PAGE" "Welcome to"

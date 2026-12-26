@@ -159,6 +159,9 @@ public interface Configuration extends Globals {
   public final static String APP_PERM_NOTIFICATION = "app.perm.notification";
   public String getPermNotification();
   public String setPermNotification(String value);
+  public final static String APP_PERM_READ = "app.perm.read";
+  public String getPermRead();
+  public String setPermRead(String value);
   public final static String APP_PERM_REGISTER = "app.perm.register";
   public String getPermRegister();
   public String setPermRegister(String value);

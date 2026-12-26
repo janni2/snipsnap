@@ -10,8 +10,12 @@
                  snipsnap.api.snip.Snip,
                  java.util.Collection,
                  java.util.Iterator,
+                 org.snipsnap.net.filter.ReadGuard,
                  org.snipsnap.snip.label.TypeLabel"%>
 <%@ page pageEncoding="iso-8859-1" %>
+<%-- the login page must not show any content to somebody who may not read --%>
+<% boolean mayRead = ReadGuard.mayRead(Application.get().getConfiguration(), Application.get().getUser());
+   pageContext.setAttribute("mayRead", Boolean.valueOf(mayRead)); %>
 <% response.setContentType("text/html; charset="+Application.get().getConfiguration().getEncoding()); %>
 <%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <%@ taglib uri="http://snipsnap.com/snipsnap" prefix="s" %>
@@ -49,6 +53,7 @@
  <body>
   <div id="page-logo">
    <c:choose>
+    <c:when test="${not mayRead}"><c:out value="${app.configuration.name}" default="SnipSnap"/></c:when>
     <c:when test="${snip.name==app.configuration.startSnip && not(empty app.configuration.logo)}"><s:image root="SnipSnap/config" name="${app.configuration.logo}" alt="${app.configuration.name}"/></c:when>
     <c:when test="${snip.name!=app.configuration.startSnip && not(empty app.configuration.logo)}"><a href="<c:out value='${app.configuration.url}'/>" accesskey="1"><s:image root="SnipSnap/config" name="${app.configuration.logo}" alt="${app.configuration.name}"/></a></c:when>
     <c:when test="${snip.name==app.configuration.startSnip && empty app.configuration.logo}"><c:out value="${app.configuration.name}" default="SnipSnap"/></c:when>
@@ -66,7 +71,7 @@
    </div>
    <%
      SnipSpace space = (SnipSpace) Components.getComponent(SnipSpace.class);
-     for(int i = 1; space.exists("snipsnap-portlet-"+i) || space.exists("SnipSnap/portlet/"+i); i++) {
+     for(int i = 1; mayRead && (space.exists("snipsnap-portlet-"+i) || space.exists("SnipSnap/portlet/"+i)); i++) {
        Snip snip = space.load("snipsnap-portlet-"+i);
        if(null == snip) {
          snip = space.load("SnipSnap/portlet/" + i);
@@ -115,6 +120,6 @@
     </div>
    <% } %>
   </div>
-  <div id="page-bottom"><s:snip name="snipsnap-copyright"/></div>
+  <div id="page-bottom"><c:if test="${mayRead}"><s:snip name="snipsnap-copyright"/></c:if></div>
  </body>
 </html>
