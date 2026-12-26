@@ -3,11 +3,12 @@
 # login, page creation, rendering and search. It only relies on URLs and form
 # fields, so it stays valid while the implementation underneath is replaced.
 #
-# usage: smoke.sh <host> <installer password>
+# usage: smoke.sh <host> <installation key> [file|jdbc.mckoi]
 # needs an unconfigured server; run it through docker-compose.smoke.yml
 
 HOST=$1
 KEY=$2
+DATABASE=${3:-file}
 BASE="http://$HOST:8668"
 JAR=/tmp/admin.cookies
 ANON=/tmp/anon.cookies
@@ -26,7 +27,7 @@ status() { "$@" -o /dev/null -w '%{http_code}'; }
 location() { "$@" -o /dev/null -w '%{redirect_url}'; }
 
 i=0
-until curl -s -m 2 -o /dev/null "$BASE/install/default.css"; do
+until curl -s -m 2 -o /dev/null "$BASE/default.css"; do
   i=$((i + 1))
   if [ $i -ge 60 ]; then echo "FAIL  server did not start"; exit 1; fi
   sleep 1
@@ -34,16 +35,12 @@ done
 ok "server starts"
 
 # --- installation -----------------------------------------------------------
-has "installer rejects a wrong password" "$(anon "$BASE/install/wrong")" 'name="password"'
-
-URL=$(location admin "$BASE/install/$KEY")
-has "installer creates the application" "$URL" "/?key="
-APPKEY=${URL##*key=}
-
 CONF="$BASE/admin/configure"
-has "wizard opens with the database step" "$(admin -L "$BASE/?key=$APPKEY")" 'name="app.database"'
+has "an unconfigured server shows the installation" "$(location anon "$BASE/")" "/admin/configure"
+hasnt "installation refuses a wrong key" "$(anon "$CONF?key=wrong")" 'name="app.database"'
+has "wizard opens with the database step" "$(admin -L "$BASE/?key=$KEY")" 'name="app.database"'
 has "database step accepted" "$(admin -F step=database -F prefix=/ -F next=1 \
-  -F app.database=file -F app.file.store=%WEBINF%/files "$CONF")" 'name="app.admin.login"'
+  -F app.database=$DATABASE -F app.file.store=%WEBINF%/files "$CONF")" 'name="app.admin.login"'
 has "administrator step accepted" "$(admin -F step=administrator -F prefix=/ -F next=1 \
   -F app.admin.login=admin -F app.admin.password=smoke123 \
   -F app.admin.password.vrfy=smoke123 -F app.admin.email= "$CONF")" 'name="app.name"'
@@ -85,6 +82,16 @@ hasnt "old content is replaced" "$PAGE" "zebraword"
 admin -o /dev/null -F name=ScriptTest -F "referer=$BASE/" -F "content=<script>alert(1)</script>" "$BASE/exec/store"
 hasnt "script tags are escaped" "$(anon "$BASE/space/ScriptTest")" "<script>alert(1)"
 
+admin -o /dev/null --data-urlencode name='Zwölf Größen' --data-urlencode "content=umlautword ñ" -d "referer=" "$BASE/exec/store"
+PAGE=$(anon "$BASE/space/Zw%C3%B6lf+Gr%C3%B6%C3%9Fen")
+has "umlauts in names and simple forms survive" "$PAGE" "umlautword ñ"
+has "umlauts in names are shown" "$PAGE" "Zwölf Größen"
+has "stylesheet is served" "$(anon "$BASE/theme/default.css")" "@import"
+has "root redirects to the start page" "$(location anon "$BASE/")" "/space/start"
+has "history is rendered" "$(admin "$BASE/exec/history?name=SmokeTest")" "SmokeTest"
+has "configuration is available for the administrator" "$(admin "$CONF?step=users")" "admin"
+hasnt "configuration is not available for others" "$(anon "$CONF?step=users")" "config.users"
+
 # --- comments, attachments, labels ------------------------------------------
 admin -o /dev/null -F comment=SmokeTest -F content=commentword -F save=1 "$BASE/exec/storecomment"
 has "comment can be posted" "$(anon "$BASE/comments/SmokeTest")" "commentword"
@@ -111,7 +118,29 @@ SNIP='<methodCall><methodName>snipSnap.getSnip</methodName><params><param><value
 has "XML-RPC answers" "$(rpc -d '<methodCall><methodName>snipSnap.getVersion</methodName><params/></methodCall>')" "<methodResponse>"
 has "XML-RPC refuses wrong passwords" "$(rpc -u admin:wrong -d "$SNIP")" "<fault>"
 has "XML-RPC reads pages" "$(rpc -u admin:smoke123 -d "$SNIP")" "giraffeword"
-hasnt "administration port is not reachable from outside" "$(curl -s -m 5 -o /dev/null -w '%{http_code}' "http://$HOST:8574/RPC2")" 200
+
+admin -o /dev/null -F snip=SmokeTest -F name=CopyTest -F copy=1 "$BASE/exec/copy"
+has "page can be copied" "$(anon "$BASE/raw/CopyTest")" "giraffeword"
+has "copied page has the attachment" "$(anon "$BASE/space/CopyTest/note.txt")" "attachmentword"
+has "attachment is still there after copying" "$(anon "$BASE/space/SmokeTest/note.txt")" "attachmentword"
+admin -o /dev/null -F name=SmokeTest -F 'content=giraffeword secondversion' "$BASE/exec/store"
+has "old versions are kept" "$(admin "$BASE/exec/diff?name=SmokeTest&oldVersion=1&newVersion=2")" "giraffeword"
+
+# --- tour -------------------------------------------------------------------
+# every page and every configuration step at least renders
+for url in space/start space/SmokeTest space/snipsnap-index comments/SmokeTest \
+    exec/login.jsp exec/register.jsp exec/forgot.jsp exec/changepass.jsp exec/post.jsp exec/new \
+    'exec/edit?name=SmokeTest' 'exec/history?name=SmokeTest' 'exec/version?name=SmokeTest&version=1' \
+    'exec/diff?name=SmokeTest&oldVersion=1&newVersion=2' 'exec/labels?snipname=SmokeTest' \
+    'exec/upload?name=SmokeTest' 'exec/copy?snip=SmokeTest' raw/SmokeTest exec/rsd robots.txt \
+    rest/version favicon.ico theme/images/Icon-Comment.png \
+    $(for step in theme localization permissions mail moblog proxy expert users import export search \
+      maintenance application; do echo "admin/configure?select=$step"; done); do
+  code=$(admin -o /tmp/page -w '%{http_code}' "$BASE/$url")
+  if [ "$code" != 200 ]; then fail "$url (status $code)"
+  elif grep -qE 'Exception|class="error"|\?\?\?' /tmp/page; then fail "$url ($(grep -oE '.{0,60}(Exception|class="error"|\?\?\?).{0,80}' /tmp/page | head -1))"
+  else ok "$url"; fi
+done
 
 # --- forged requests --------------------------------------------------------
 has "POST from another site is refused" "$(status admin -H 'Origin: http://evil.example' \

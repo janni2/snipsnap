@@ -27,8 +27,8 @@ package org.snipsnap.net.admin;
 
 import snipsnap.api.config.Configuration;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
 
 public class SetupAdministrator implements SetupHandler {

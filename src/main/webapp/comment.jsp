@@ -4,8 +4,8 @@
   ** @version $Id$
   --%>
 
-<%@ taglib uri="http://java.sun.com/jstl/core" prefix="c" %>
-<%@ taglib uri="http://java.sun.com/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 <%@ taglib uri="http://snipsnap.com/snipsnap" prefix="s" %>
 
 <div class="snip-wrapper">
@@ -18,7 +18,7 @@
    <div class="comment-title">
     <a name="<c:out value='${comment.name}'/>"/>
     <h2 class="comment-name">
-     <a href="raw/<c:out value='${comment.name}'/>"><s:image name="Icon-Comment"/></a> <c:out value="${comment.modified.short}" escapeXml="false" />
+     <a href="raw/<c:out value='${comment.name}'/>"><s:image name="Icon-Comment"/></a> <c:out value="${comment.modified['short']}" escapeXml="false" />
      <a href="comments/<c:out value='${snip.nameEncoded}'/>#<c:out value='${comment.name}'/>"><s:image name="Icon-Permalink"/></a>
     </h2>
     <s:check permission="EDIT_COMMENT" context="${comment}">

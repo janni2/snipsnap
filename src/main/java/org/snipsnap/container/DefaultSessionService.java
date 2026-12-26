@@ -40,10 +40,10 @@ import snipsnap.api.snip.SnipSpace;
 import snipsnap.api.storage.UserStorage;
 import snipsnap.api.user.User;
 
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.BufferedReader;
 import java.io.StringReader;
 import java.net.MalformedURLException;
@@ -158,7 +158,7 @@ public class DefaultSessionService implements SessionService {
         // If the CA puts the users uid in the DN we can use that as login.
 
         // Check if we have a user in the certificate authentication
-        X509Certificate[] certs = (X509Certificate[]) request.getAttribute("javax.servlet.request.X509Certificate");
+        X509Certificate[] certs = (X509Certificate[]) request.getAttribute("jakarta.servlet.request.X509Certificate");
         if (certs != null) {
           X509Certificate clientCert = certs[0];
           if (clientCert != null) {

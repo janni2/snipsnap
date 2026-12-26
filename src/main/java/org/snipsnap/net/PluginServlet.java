@@ -32,11 +32,11 @@ import org.snipsnap.user.Permissions;
 import org.snipsnap.user.Roles;
 import org.snipsnap.user.Security;
 
-import javax.servlet.RequestDispatcher;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -73,7 +73,7 @@ public class PluginServlet extends HttpServlet {
 
   protected void service(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
     // get actual name of the plugin to call
-    String pluginName = (String) request.getAttribute("javax.servlet.include.path_info");
+    String pluginName = (String) request.getAttribute("jakarta.servlet.include.path_info");
     if (null == pluginName) {
       pluginName = request.getPathInfo();
     }

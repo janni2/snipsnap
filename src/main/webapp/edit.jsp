@@ -4,8 +4,8 @@
   ** @version $Id$
   --%>
 
-<%@ taglib uri="http://java.sun.com/jstl/core" prefix="c" %>
-<%@ taglib uri="http://java.sun.com/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 <%@ taglib uri="http://snipsnap.com/snipsnap" prefix="s" %>
 
 <div class="snip-wrapper">
@@ -29,7 +29,7 @@
 
   <%-- display edit part --%>
   <div class="snip-content">
-   <s:check permission="EDIT_SNIP" context="{snip}">
+   <s:check permission="EDIT_SNIP" context="${snip}">
      <div class="snip-input">
       <form class="form" name="f" method="post" action="exec/store" enctype="multipart/form-data">
         <%-- display parent selector and an editable snip name in case --%>

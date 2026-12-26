@@ -7,7 +7,7 @@ import snipsnap.api.label.Labels;
 import org.snipsnap.user.Permissions;
 import snipsnap.api.user.User;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.io.Writer;
 import java.sql.Timestamp;

@@ -24,13 +24,12 @@
  */
 package org.snipsnap.jsp;
 
-import org.apache.taglibs.standard.lang.support.ExpressionEvaluatorManager;
 import org.radeox.util.logging.Logger;
 import snipsnap.api.snip.SnipLink;
 
-import javax.servlet.jsp.JspException;
-import javax.servlet.jsp.JspWriter;
-import javax.servlet.jsp.tagext.TagSupport;
+import jakarta.servlet.jsp.JspException;
+import jakarta.servlet.jsp.JspWriter;
+import jakarta.servlet.jsp.tagext.TagSupport;
 import java.io.IOException;
 
 public class ImageTag extends TagSupport {
@@ -40,18 +39,6 @@ public class ImageTag extends TagSupport {
   private String root = null;
 
   public int doStartTag() throws JspException {
-    try {
-      name = (String) ExpressionEvaluatorManager.evaluate("name", name, String.class, this, pageContext);
-      if (alt != null) {
-        alt = (String) ExpressionEvaluatorManager.evaluate("alt", alt, String.class, this, pageContext);
-      }
-      if (ext != null) {
-        ext = (String) ExpressionEvaluatorManager.evaluate("ext", ext, String.class, this, pageContext);
-      }
-    } catch (JspException e) {
-      Logger.warn("unable to evaluate expression", e);
-    }
-
     JspWriter out = pageContext.getOut();
     try {
       if(null == root) {

@@ -24,15 +24,14 @@
  */
 package org.snipsnap.jsp;
 
-import org.apache.taglibs.standard.lang.support.ExpressionEvaluatorManager;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.render.filter.links.BackLinks;
 import snipsnap.api.snip.Snip;
 
-import javax.servlet.jsp.JspException;
-import javax.servlet.jsp.JspWriter;
-import javax.servlet.jsp.tagext.BodyTag;
-import javax.servlet.jsp.tagext.TagSupport;
+import jakarta.servlet.jsp.JspException;
+import jakarta.servlet.jsp.JspWriter;
+import jakarta.servlet.jsp.tagext.BodyTag;
+import jakarta.servlet.jsp.tagext.TagSupport;
 
 public class BackLinkTag extends TagSupport {
   snipsnap.api.snip.Snip snip = null;
@@ -55,11 +54,7 @@ public class BackLinkTag extends TagSupport {
     return;
   }
 
-  public void setSnip(String snip) {
-    try {
-      this.snip = (Snip) ExpressionEvaluatorManager.evaluate("snip", snip, Snip.class, this, pageContext);
-    } catch (JspException e) {
-      Logger.warn("unable to evaluate expression", e);
-    }
+  public void setSnip(Snip snip) {
+    this.snip = snip;
   }
 }

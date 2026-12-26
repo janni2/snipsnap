@@ -33,11 +33,10 @@ import org.snipsnap.security.AccessController;
 import snipsnap.api.snip.Snip;
 import snipsnap.api.snip.SnipSpaceFactory;
 import snipsnap.api.user.User;
-import org.apache.taglibs.standard.lang.support.ExpressionEvaluatorManager;
 
-import javax.servlet.jsp.JspException;
-import javax.servlet.jsp.JspTagException;
-import javax.servlet.jsp.jstl.core.ConditionalTagSupport;
+import jakarta.servlet.jsp.JspException;
+import jakarta.servlet.jsp.JspTagException;
+import jakarta.servlet.jsp.jstl.core.ConditionalTagSupport;
 
 public class NewCheckPermission extends ConditionalTagSupport {
   protected snipsnap.api.snip.Snip snip;
@@ -50,12 +49,7 @@ public class NewCheckPermission extends ConditionalTagSupport {
    * @param snip String with the name of the snip
    */
   public void setName(String snip) {
-    try {
-      String snipName = (String) ExpressionEvaluatorManager.evaluate("snip", snip, String.class, this, pageContext);
-      this.snip = snipsnap.api.snip.SnipSpaceFactory.getInstance().load(snipName);
-    } catch (JspException e) {
-      Logger.warn("unable to evaluate expression", e);
-    }
+    this.snip = snipsnap.api.snip.SnipSpaceFactory.getInstance().load(snip);
   }
 
   /**
@@ -63,12 +57,8 @@ public class NewCheckPermission extends ConditionalTagSupport {
     *
     * @param snip Snip to check permissions
     */
-   public void setContext(String snip) {
-    try {
-      this.snip = (Snip) ExpressionEvaluatorManager.evaluate("snip", snip, Snip.class, this, pageContext);
-    } catch (JspException e) {
-      Logger.warn("unable to evaluate expression", e);
-    }
+   public void setContext(Snip snip) {
+    this.snip = snip;
   }
 
 

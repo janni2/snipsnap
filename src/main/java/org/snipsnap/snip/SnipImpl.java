@@ -40,7 +40,7 @@ import org.snipsnap.snip.name.WeblogNameFormatter;
 import org.snipsnap.user.Permissions;
 import snipsnap.api.user.User;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 // import java.io.File;
 import java.io.IOException;
 import java.io.Writer;
@@ -524,7 +524,7 @@ public class SnipImpl implements Snip {
     snipsnap.api.snip.SnipSpace space = (SnipSpace) Components.getComponent(SnipSpace.class);
     Snip newSnip = space.create(newName, getContent());
     newSnip.setLabels(new Labels(newSnip, getLabels().toString()));
-    newSnip.setPermissions(getPermissions());
+    newSnip.setPermissions(new Permissions(getPermissions().toString()));
 
     Attachments copy = getAttachments().copy(newSnip.getName());
     newSnip.setAttachments(copy);

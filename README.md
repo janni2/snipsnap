@@ -24,29 +24,46 @@ Enjoy your SnipSnap!
 
 With a JDK (21 or later) and Maven:
 
-- `mvn package` builds the server and runs the unit tests
-- `target/dist/run.sh` starts it from `target/dist` (libraries in `lib`, configuration in `conf`)
+- `mvn package` builds `target/snipsnap.war` and runs the unit tests
+- `java -jar target/snipsnap.war` starts it at http://localhost:8668
+
+The first start prints an address with an installation key. Open it to choose
+the storage and to create the administrator.
 
 Or with Docker, meant for building and testing only:
 
 - `docker build -t snipsnap .`
 - `docker run -p 8668:8668 snipsnap`
 
-The server prints the address of the installer. In Docker it contains the
-container name; open http://localhost:8668/install/<key> instead.
+### Configuration
+
+SnipSnap is a Spring Boot application. Options can be given as arguments
+(`--server.port=80`) or environment variables (`SERVER_PORT=80`):
+
+- `server.port`: 8668 by default
+- `snipsnap.home`: directory for configuration and content, `data` by default
+- `snipsnap.install-key`: the installation key, random by default
+
+To continue with the content of an older version, make a backup and set
+`snipsnap.home` to its `WEB-INF` directory, for example
+`applications/_8668_/webapp/WEB-INF`. The search index is built again.
+
+The separate installer, the administration port 8574, its command line client
+and several web applications in one server no longer exist. Start one process
+for each application instead.
 
 ### Tests
 
 - JUnit: `mvn test` or `docker build --target test .`
-- Smoke test (fresh installation, login, pages, search; no internet access):
-  `docker compose -f docker-compose.smoke.yml up --build --abort-on-container-exit --exit-code-from smoke`
+- Smoke test (fresh installation, all pages, search, restart; no internet access):
+  `docker compose -f docker-compose.smoke.yml up --build --abort-on-container-exit --exit-code-from smoke`,
+  with `DATABASE=jdbc.mckoi` for the bundled database instead of files
 
 ### Layout
 
-- `src/main/java`, `src/main/resources`: server and wiki
-- `src/main/webapp`: the wiki web application (`snipsnap.war`)
-- `src/main/installer`: the installer (`snipsnap-installer.war`)
-- `src/main/ant/package.xml`: JSP compilation and packaging steps Maven has no plugin for
+- `src/main/java`, `src/main/resources`: the application, it starts in `SnipSnapApplication`;
+  `WebConfiguration` lists all servlets, `org.snipsnap.container` the components
+- `src/main/webapp`: pages (JSP), images and stylesheets
 - `repo`: Maven repository with the libraries of 2006 that are not on Maven Central
 
 ![Screenshot](/screenshot.png?raw=true "Screenshot")
@@ -55,29 +72,11 @@ container name; open http://localhost:8668/install/<key> instead.
 
 ## Libraries & Technologies
 
-SnipSnap relies on a robust set of open-source libraries. Here is a detailed breakdown of their usage within the codebase:
-
-### Core Server & Web Container
-*   **Jetty (`org.mortbay.jetty`):** Used as the embedded HTTP server and Servlet container. Key components like `AppServer` and `ApplicationLoader` directly interface with Jetty to lifecycle manage the web application.
-*   **XML-RPC (`org.apache.xmlrpc`):** Heavily used for remote administration and inter-service communication (e.g., `AdminXmlRpcHandler`, `SnipSnapHandler`). It powers the remote API for administering the wiki.
-
-### Search & Content Rendering
-*   **Radeox (`org.radeox`):** The heart of the wiki rendering engine. It is used extensively throughout the application (over 270 references) to parse and render SnipSnap's wiki syntax, handle macros, and filter content.
-*   **Lucene (`org.apache.lucene`):** Provides the underlying full-text search capabilities for wiki pages (Snips) and labels.
-*   **J2H:** Used for syntax highlighting of code blocks within the wiki (Java2HTML).
-
-### Data & Storage
-*   **JDBC & SQL (`java.sql`):** Standard JDBC interfaces are used for database interactions, supporting different backends like MySQL, PostgreSQL, and the embedded MckoiDB.
-*   **Dom4j (`org.dom4j`):** Used extensively for XML processing, particularly for importing/exporting data (`XMLSnipExport`, `XMLSnipImport`) and handling serialization.
-
-### Frameworks & Dependency Injection
-*   **PicoContainer (`org.picocontainer`):** Used for lightweight dependency injection, managing component lifecycles and wiring together core services.
-
-### Networking & Integration
-*   **JavaMail (`javax.mail`):** Handles email notifications and fetching content via email (`PostDaemon`).
-*   **Commons HttpClient:** Included for making outbound HTTP requests, likely for features like pinging other services or fetching remote feeds.
-
-### Utilities
-*   **Rome:** Handles RSS and Atom syndication feeds.
-*   **Jena:** Semantic Web framework used for RDF/DAML serialization.
-*   **Groovy:** Renders `.gsp` templates of plugins (`PluginServlet`).
+- **Spring Boot** with embedded Tomcat: web server; Spring also creates the components and intercepts access to snips
+- **Radeox** (from `repo`): renders the wiki syntax; **J2H** and **graph-snipsnap** draw code and graphs
+- **Lucene**: full-text search
+- **Spring JDBC** and **HikariCP**: storage in a database; drivers for MySQL, PostgreSQL and the embedded Mckoi are included
+- **dom4j**: import and export; **Rome**: RSS and Atom feeds
+- **Angus Mail**: notifications and posting by mail
+- **Apache XML-RPC** (from `repo`): weblog APIs at `/RPC2`
+- **Groovy**: `.gsp` templates of plugins

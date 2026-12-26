@@ -22,31 +22,26 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  * --LICENSE NOTICE--
  */
-package org.snipsnap.server;
 
-import org.mortbay.util.Code;
-import org.mortbay.util.Log;
+package org.snipsnap;
+
+import org.snipsnap.net.WebConfiguration;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.SpringBootConfiguration;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.context.annotation.Import;
 
 /**
- * Helper class for shutting down the Server
- * @author Matthias L. Jugel
- * @version $Id$
+ * Starts SnipSnap with an embedded web server.
+ * <p>
+ * There is no component scan: which components exist depends on the
+ * installation and is decided by {@link org.snipsnap.container.SpringContainer}.
  */
-public class Shutdown {
-  /**
-   * Shut down complete server ...
-   */
-  public static void shutdown() {
-    if (AppServer.jettyServer.isStarted()) {
-      Log.event("Application: stopping server");
-      System.out.println("INFO: Stopping server ...");
-      try {
-        AppServer.jettyServer.stop();
-      } catch (Exception e) {
-        Code.ignore(e);
-      }
-      System.out.println("INFO: SnipSnap shutdown procedure finished.");
-      Log.event("Application: stopped server");
-    }
+@SpringBootConfiguration
+@EnableAutoConfiguration
+@Import(WebConfiguration.class)
+public class SnipSnapApplication {
+  public static void main(String[] args) {
+    SpringApplication.run(SnipSnapApplication.class, args);
   }
 }

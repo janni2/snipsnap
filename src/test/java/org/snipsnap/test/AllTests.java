@@ -33,6 +33,7 @@ import org.snipsnap.test.components.AllComponentsTests;
 import org.snipsnap.test.snip.AllSnipTests;
 import org.snipsnap.test.user.AllUserTests;
 import org.snipsnap.test.render.AllRenderTests;
+import org.snipsnap.test.jsp.JspTest;
 import org.snipsnap.test.label.AllLabelTests;
 import org.snipsnap.test.container.SpringContainerTest;
 import org.snipsnap.test.security.AllSecurityTests;
@@ -50,6 +51,7 @@ public class AllTests extends TestCase {
     s.addTest(AllComponentsTests.suite());
     s.addTest(AllRenderTests.suite());
     s.addTest(AllLabelTests.suite());
+    s.addTestSuite(JspTest.class);
     s.addTestSuite(SpringContainerTest.class);
     s.addTest(AllSecurityTests.suite());
     return s;

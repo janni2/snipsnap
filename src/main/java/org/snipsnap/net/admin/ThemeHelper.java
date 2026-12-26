@@ -29,6 +29,8 @@ import org.dom4j.Document;
 import org.dom4j.Element;
 import org.dom4j.io.SAXReader;
 import org.radeox.util.logging.Logger;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import snipsnap.api.config.Configuration;
 import snipsnap.api.container.Components;
 import snipsnap.api.snip.Snip;
@@ -37,6 +39,9 @@ import snipsnap.api.snip.SnipSpace;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FilenameFilter;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -99,5 +104,18 @@ public class ThemeHelper {
       }
     }
     return themeDocs;
+  }
+
+  /** Adds the themes which are part of the application, existing files are kept. */
+  public static void copyThemes(File directory) throws IOException {
+    Files.createDirectories(directory.toPath());
+    for (Resource theme : new PathMatchingResourcePatternResolver().getResources("classpath:themes/*.snip")) {
+      File file = new File(directory, theme.getFilename());
+      if (!file.exists()) {
+        try (InputStream in = theme.getInputStream()) {
+          Files.copy(in, file.toPath());
+        }
+      }
+    }
   }
 }

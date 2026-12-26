@@ -108,7 +108,6 @@ public class FileAttachmentStorage implements AttachmentStorage {
         out.flush();
         out.close();
         in.close();
-        to.setLocation(getFile(to).getPath());
     } else {
       throw new IOException("Cannot find source file for copy");
     }

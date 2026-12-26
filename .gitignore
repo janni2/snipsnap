@@ -1,6 +1,9 @@
 # Maven Build Artifacts
 target/
 
+# Content of a SnipSnap started here
+/data/
+
 # IntelliJ IDEA
 .idea/
 *.iml

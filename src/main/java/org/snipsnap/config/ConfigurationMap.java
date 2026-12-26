@@ -47,6 +47,7 @@ import java.util.Properties;
  */
 public class ConfigurationMap {
 
+  private final static String SERVER_VERSION = "snipsnap.server.version";
   private final static String GLOBALS_CONF = "/org/snipsnap/config/globals.conf";
   private final static String DEFAULTS_CONF = "/org/snipsnap/config/defaults.conf";
   private final static String TRANSPOSE_MAP = "/org/snipsnap/config/transpose.map";
@@ -130,9 +131,9 @@ public class ConfigurationMap {
   }
 
   public String getVersion() {
-    String version = System.getProperty(ServerConfiguration.VERSION);
+    String version = System.getProperty(SERVER_VERSION);
     if (null == version) {
-      version = getGlobal(ServerConfiguration.VERSION);
+      version = getGlobal(SERVER_VERSION);
     }
     return version;
   }

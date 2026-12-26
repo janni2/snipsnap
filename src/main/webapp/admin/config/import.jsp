@@ -4,14 +4,14 @@
   ** @version $Id$
   --%>
 
-<%@ taglib uri="http://java.sun.com/jstl/core" prefix="c" %>
-<%@ taglib uri="http://java.sun.com/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 
 <fmt:setBundle basename="i18n.setup" scope="page" />
 
 <table>
   <c:choose>
-    <c:when test="${not empty running && not empty running.import}">
+    <c:when test="${not empty running && not empty running['import']}">
       <tr>
         <td>
           <fmt:message key="config.import.running"/>

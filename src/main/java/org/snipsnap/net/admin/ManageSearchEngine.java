@@ -30,8 +30,8 @@ import snipsnap.api.config.Configuration;
 import snipsnap.api.container.Components;
 import snipsnap.api.snip.SnipSpace;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.HashMap;
 import java.util.Map;
 

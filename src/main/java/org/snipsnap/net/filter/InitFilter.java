@@ -31,7 +31,7 @@ import org.snipsnap.app.ApplicationManager;
 import org.snipsnap.config.ConfigurationManager;
 import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.config.Globals;
-import org.snipsnap.config.ServerConfiguration;
+import org.snipsnap.net.admin.ThemeHelper;
 import org.snipsnap.container.SessionService;
 import org.snipsnap.user.Digest;
 import snipsnap.api.config.Configuration;
@@ -41,17 +41,16 @@ import snipsnap.api.snip.SnipSpace;
 import snipsnap.api.user.User;
 import snipsnap.api.container.Components;
 
-import javax.servlet.Filter;
-import javax.servlet.FilterChain;
-import javax.servlet.FilterConfig;
-import javax.servlet.RequestDispatcher;
-import javax.servlet.ServletContext;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.FilterConfig;
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -75,17 +74,26 @@ import java.util.Map;
 public class InitFilter implements Filter {
   // private final static String
   private Globals globals = null;
+  private final File home;
+  private final String configuredKey;
+  private final String port;
   private boolean startUpDone = false;
 
+  /**
+   * @param home       the directory for configuration and content
+   * @param installKey the key for a new installation or an empty string for a random one
+   */
+  public InitFilter(File home, String installKey, String port) {
+    this.home = home;
+    this.configuredKey = installKey;
+    this.port = port;
+  }
+
   public void init(FilterConfig filterConfig) throws ServletException {
-    ServletContext context = filterConfig.getServletContext();
-
-    // create globals configuration by getting an instance and loading application.conf
     globals = ConfigurationProxy.getInstance();
-
-    // check servlet context and then local servlet parameter or assume WEB-INF
-    String configParam = (String) context.getAttribute(ServerConfiguration.INIT_PARAM);
-    if (null == configParam) {
+    home.mkdirs();
+    globals.setWebInfDir(home);
+    File configFile = new File(home, "application.conf");
       System.out.println("SnipSnap " + globals.getVersion());
       BufferedReader br = new BufferedReader(new InputStreamReader(getClass().getResourceAsStream("/defaults/copyright.txt")));
       try {
@@ -100,36 +108,33 @@ public class InitFilter implements Filter {
         System.out.println("All Rights Reserved. See License Agreement for terms and conditions of use.");
       }
 
-      String initParam = context.getInitParameter(ServerConfiguration.INIT_PARAM);
-      if (null != initParam) {
-        configParam = context.getRealPath(initParam);
+    if (configFile.exists()) {
+      try (FileInputStream in = new FileInputStream(configFile)) {
+        globals.loadGlobals(in);
+      } catch (IOException e) {
+        throw new ServletException("unable to load " + configFile, e);
       }
-    }
-    if (null == configParam) {
-      configParam = context.getRealPath("/WEB-INF/application.conf");
-    }
-
-    // create globals configuration by getting an instance and loading application.conf
-    globals = ConfigurationProxy.getInstance();
-    try {
-      globals.loadGlobals(new FileInputStream(configParam));
-    } catch (Exception e) {
-      System.err.println("InitFilter: unable to load globals: " + configParam + ": " + e.getMessage());
+    } else {
+      globals.setGlobal(Globals.APP_PORT, port);
     }
 
     String installKey = globals.getInstallKey();
     if (null == installKey || "".equals(installKey)) {
-      globals.setInstallKey(Digest.createRandomKey());
+      globals.setInstallKey("".equals(configuredKey) ? Digest.createRandomKey() : configuredKey);
       System.out.println(">> Your installation key is '" + globals.getInstallKey() + "'");
       System.out.println(">> Remember it, you will need this key to install new instances.");
       try {
-        globals.storeGlobals(new FileOutputStream(configParam));
+        globals.storeGlobals(new FileOutputStream(configFile));
       } catch (Exception e) {
         System.err.println("InitFilter: unable to store install key: " + e.getMessage());
       }
     }
 
-    globals.setWebInfDir(new File(context.getRealPath("WEB-INF")));
+    try {
+      ThemeHelper.copyThemes(new File(home, "themes"));
+    } catch (IOException e) {
+      throw new ServletException("unable to create the themes in " + home, e);
+    }
 
     // initalize logger before starting to load configurations
     String logger = globals.getLogger();
@@ -141,7 +146,7 @@ public class InitFilter implements Filter {
 
     if (!globals.isInstalled()) {
       System.out.println(">> Please finish the installation, visit");
-      System.out.println(">> " + ((Configuration) globals).getUrl() + "?key=" + globals.getInstallKey());
+      System.out.println(">> " + "http://localhost:" + port + "/admin/configure?key=" + globals.getInstallKey());
     } else {
       loadApplicationContexts();
     }
@@ -343,10 +348,7 @@ public class InitFilter implements Filter {
       if ("".equals(path)) {
         path = "index.jsp";
       }
-      // TODO: hack, find a way not to re-encode the path request
-      if (request.getClass().getName().startsWith("org.mortbay")) {
-        path = SnipLink.encode(path);
-      }
+      path = SnipLink.encode(path);
       // try to send this request to the real servlets
       RequestDispatcher dispatcher = request.getRequestDispatcher(path);
       if (dispatcher != null) {

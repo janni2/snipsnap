@@ -24,13 +24,12 @@
  */
 package org.snipsnap.jsp;
 
-import org.apache.taglibs.standard.lang.support.ExpressionEvaluatorManager;
 import org.radeox.util.logging.Logger;
 import org.radeox.util.i18n.ResourceManager;
 
-import javax.servlet.jsp.JspException;
-import javax.servlet.jsp.JspWriter;
-import javax.servlet.jsp.tagext.TagSupport;
+import jakarta.servlet.jsp.JspException;
+import jakarta.servlet.jsp.JspWriter;
+import jakarta.servlet.jsp.tagext.TagSupport;
 import java.io.IOException;
 
 
@@ -85,18 +84,10 @@ public class PathSelectorTag extends TagSupport {
   }
 
   public void setParentName(String parent) {
-    try {
-      this.parent = (String) ExpressionEvaluatorManager.evaluate("parent", parent, String.class, this, pageContext);
-    } catch (JspException e) {
-      Logger.warn("unable to evaluate expression", e);
-    }
+    this.parent = parent;
   }
 
   public void setSelected(String selected) {
-    try {
-      this.selected = (String) ExpressionEvaluatorManager.evaluate("selected", selected, String.class, this, pageContext);
-    } catch (JspException e) {
-      Logger.warn("unable to evaluate expression", e);
-    }
+    this.selected = selected;
   }
 }

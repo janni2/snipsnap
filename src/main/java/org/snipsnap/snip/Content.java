@@ -40,7 +40,7 @@ import org.snipsnap.snip.name.WeblogNameFormatter;
 import org.snipsnap.user.Permissions;
 import snipsnap.api.user.User;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;

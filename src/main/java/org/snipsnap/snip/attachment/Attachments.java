@@ -242,7 +242,8 @@ public class Attachments {
     Iterator attsIt = atts.iterator();
     while (attsIt.hasNext()) {
       Attachment oldAtt = (Attachment) attsIt.next();
-      Attachment att = copy.addAttachment(oldAtt.getName(), oldAtt.getContentType(), oldAtt.getSize(), oldAtt.getLocation());
+      Attachment att = copy.addAttachment(oldAtt.getName(), oldAtt.getContentType(), oldAtt.getSize(),
+                                          new File(name, oldAtt.getName()).getPath());
 
       try {
         storage.copy(oldAtt, att);

@@ -11,6 +11,6 @@ RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp test
 FROM eclipse-temurin:21-jdk AS runtime
 ENV LANG=C.UTF-8 LC_ALL=C.UTF-8
 WORKDIR /app
-COPY --from=build /app/target/dist ./
-EXPOSE 8574 8668
-CMD ["sh", "run.sh"]
+COPY --from=build /app/target/snipsnap.war ./
+EXPOSE 8668
+CMD ["java", "--enable-native-access=ALL-UNNAMED", "-jar", "snipsnap.war"]

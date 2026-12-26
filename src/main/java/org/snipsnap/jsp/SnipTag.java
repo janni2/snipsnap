@@ -24,13 +24,14 @@
  */
 package org.snipsnap.jsp;
 
-import org.apache.taglibs.standard.lang.support.ExpressionEvaluatorManager;
 import org.radeox.util.logging.Logger;
 import snipsnap.api.snip.Snip;
+import snipsnap.api.snip.SnipSpace;
+import snipsnap.api.snip.SnipSpaceFactory;
 import snipsnap.api.snip.SnipSpaceFactory;
 
-import javax.servlet.jsp.JspException;
-import javax.servlet.jsp.tagext.TagSupport;
+import jakarta.servlet.jsp.JspException;
+import jakarta.servlet.jsp.tagext.TagSupport;
 import java.io.IOException;
 
 public class SnipTag extends TagSupport {
@@ -47,22 +48,12 @@ public class SnipTag extends TagSupport {
     return super.doStartTag();
   }
 
-  public void setSnip(String snip) {
-    try {
-      this.snip = (Snip) ExpressionEvaluatorManager.evaluate("snip", snip, Snip.class, this, pageContext);
-    } catch (JspException e) {
-      Logger.warn("unable to evaluate expression", e);
-    }
+  public void setSnip(Snip snip) {
+    this.snip = snip;
   }
 
   public void setName(String name) {
-    try {
-      String snipName = (String) ExpressionEvaluatorManager.evaluate("name", name, String.class, this, pageContext);
-      if (snipsnap.api.snip.SnipSpaceFactory.getInstance().exists(snipName)) {
-        snip = snipsnap.api.snip.SnipSpaceFactory.getInstance().load(snipName);
-      }
-    } catch (JspException e) {
-      Logger.warn("unable to evaluate expression", e);
-    }
+    SnipSpace space = SnipSpaceFactory.getInstance();
+    snip = space.exists(name) ? space.load(name) : null;
   }
 }

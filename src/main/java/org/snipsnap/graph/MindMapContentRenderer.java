@@ -30,9 +30,9 @@ import org.snipsnap.graph.context.GraphRendererContext;
 import org.snipsnap.graph.renderer.MindMapRenderer;
 import org.snipsnap.graph.renderer.Renderer;
 
-import javax.servlet.ServletOutputStream;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletOutputStream;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 public class MindMapContentRenderer implements ContentRenderer {

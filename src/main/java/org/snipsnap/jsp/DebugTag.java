@@ -28,9 +28,9 @@ import org.radeox.util.logging.Logger;
 import snipsnap.api.app.Application;
 import snipsnap.api.snip.Snip;
 
-import javax.servlet.jsp.JspException;
-import javax.servlet.jsp.JspWriter;
-import javax.servlet.jsp.tagext.TagSupport;
+import jakarta.servlet.jsp.JspException;
+import jakarta.servlet.jsp.JspWriter;
+import jakarta.servlet.jsp.tagext.TagSupport;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.List;

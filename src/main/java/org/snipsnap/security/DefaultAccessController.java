@@ -62,15 +62,12 @@ public class DefaultAccessController implements AccessController {
   public boolean checkPermission(User user, Permission permission, AccessContext context) {
     Subject subject = user.getSubject();
 
-    System.err.println("Check user=" + user.getLogin() + ":" + subject.getName() + " permission=" + permission + " principals=" + subject.getPrincipals());
     boolean hasPermission;
     if (VIEW_LOGIN_PERMISSION.equals(permission)) {
       hasPermission = user.isGuest();
     } else {
       hasPermission = manager.checkPermission(subject.getPrincipals(), permission);
     }
-//    boolean hasPermission = manager.checkPermission(subject.getPrincipals(), permission);
-    System.err.println("  hasPermission=" + hasPermission);
     return hasPermission;
   }
 }

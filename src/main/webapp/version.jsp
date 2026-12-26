@@ -4,7 +4,7 @@
                      snipsnap.api.snip.SnipSpaceFactory"%><%--
 --%><% response.setHeader("ETag", snipsnap.api.snip.SnipSpaceFactory.getInstance().getETag()); %><%--
 --%><?xml version="1.0" encoding="UTF-8"?>
-<%@ taglib uri="http://java.sun.com/jstl/core" prefix="c" %><%-- hack to remove linefeed
+<%@ taglib uri="jakarta.tags.core" prefix="c" %><%-- hack to remove linefeed
 --%><%@ taglib uri="http://snipsnap.com/snipsnap" prefix="s" %><%--
 --%><!-- name="generator" content="SnipSnap/<c:out value="${config.version}"/>" -->
 <rsv version="0.1">
