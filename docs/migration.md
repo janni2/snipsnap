@@ -19,7 +19,7 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 | Feeds, RDF | Rome 0.5, Jena | Rome 2, written directly |
 | Database | DBCP, own JDBC code in a closed JAR | HikariCP, Spring JDBC |
 | Passwords | SHA-1 | PBKDF2 with salt |
-| Unit tests | never started, `junit.jar` was missing | 80 |
+| Unit tests | never started, `junit.jar` was missing | 85 |
 | Tests over HTTP | none | 151 checks, with files and with a database |
 
 ## The rule: every step works
@@ -82,6 +82,8 @@ followed from that:
 - Feeds and macros written in Groovy inside of wiki pages: every user who could
   create such a page could have run code on the server
 - DAML export
+- The way to the PDF of the developer guide: a Ruby script copied the examples into XML, XSLT made LaTeX of it.
+  The guide is written in AsciiDoc now and its examples are unit tests
 - Jabber and jmDNS notifications, Python macros: never connected to the rest
 
 Everything can still be found in the Git history.

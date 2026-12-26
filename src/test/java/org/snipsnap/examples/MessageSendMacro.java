@@ -23,30 +23,32 @@
  * --LICENSE NOTICE--
  */
 
-package examples;
+package org.snipsnap.examples;
 
-import org.radeox.filter.FilterSupport;
-import org.radeox.filter.context.FilterContext;
-import org.snipsnap.render.filter.context.SnipFilterContext;
-import org.snipsnap.render.context.SnipRenderContext;
-import org.snipsnap.snip.Snip;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.notification.Message;
+import org.snipsnap.notification.MessageService;
+import org.snipsnap.render.macro.SnipMacro;
+import org.snipsnap.render.macro.parameter.SnipMacroParameter;
+
+import java.io.Writer;
 
 /**
- * Example which shows howto get the Snip from the filter context.
+ * Shows how to get a component and send a message. Part of docs/developer-guide.adoc.
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
+// tag::code[]
+public class MessageSendMacro extends SnipMacro {
+  public String getName() {
+    return "send-message";
+  }
 
-// cut:start-1
-public class UserFilter extends FilterSupport {
-  public String filter(String input, FilterContext context) {
-    //! Refactor to context like SnipRenderContext
-    SnipRenderContext renderContext =
-      ((SnipFilterContext) context).getSnipRenderContext();
-    Snip snip = (Snip)
-        renderContext.getAttribute(SnipRenderContext.SNIP);
-    return snip.getMUser()+" wrote:\n\n";
+  public void execute(Writer writer, SnipMacroParameter params) {
+    Snip snip = params.getSnipRenderContext().getSnip();
+    MessageService service = (MessageService) Components.getComponent(MessageService.class);
+    service.send(new Message("SNIP_VIEWED", snip));
   }
 }
-// cut:end-1
+// end::code[]

@@ -23,49 +23,36 @@
  * --LICENSE NOTICE--
  */
 
-package examples;
+package org.snipsnap.examples;
 
-import org.snipsnap.render.context.SnipRenderContext;
+import org.radeox.util.Encoder;
+import org.snipsnap.api.snip.Snip;
 import org.snipsnap.render.macro.SnipMacro;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
-import org.snipsnap.snip.Snip;
-import org.snipsnap.notification.Message;
-import org.snipsnap.notification.MessageService;
-import org.picocontainer.PicoContainer;
+import org.snipsnap.snip.attachment.Attachment;
 
 import java.io.IOException;
 import java.io.Writer;
 
 /**
- * Example which shows howto get some component from the backend
- * and sending a message.
+ * Shows how to list the attachments of a snip. Part of docs/developer-guide.adoc.
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
-
-// cut:start-1
-public class MessageSendMacro extends SnipMacro {
-
-  public void execute(Writer writer, SnipMacroParameter params)
-    throws IllegalArgumentException, IOException {
-
-    SnipRenderContext context = params.getSnipRenderContext();
-    Snip snip = (Snip)
-        context.getAttribute(SnipRenderContext.SNIP);
-    PicoContainer container = (PicoContainer)
-      context.getAttribute(SnipRenderContext.CONTAINER);
-
-    MessageService service = (MessageService)
-      container.getComponentInstance(MessageService.class);
-    Message message = new Message("SNIP_VIEWED",
-                                  snip.getName());
-    service.send(message);
+// tag::code[]
+public class ShowAttachmentsMacro extends SnipMacro {
+  public String getName() {
+    return "show-attachments";
   }
 
-
-  public String getName() {
-    return "send-message";
+  public void execute(Writer writer, SnipMacroParameter params) throws IOException {
+    Snip snip = params.getSnipRenderContext().getSnip();
+    writer.write("<ul>");
+    for (Object entry : snip.getAttachments().getAll()) {
+      Attachment attachment = (Attachment) entry;
+      writer.write("<li>" + Encoder.escape(attachment.getName()) + ", " + attachment.getSize() + " bytes</li>");
+    }
+    writer.write("</ul>");
   }
 }
-// cut:end-1
+// end::code[]

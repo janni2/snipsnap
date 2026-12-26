@@ -23,42 +23,32 @@
  * --LICENSE NOTICE--
  */
 
-package examples;
+package org.snipsnap.examples;
 
-import org.snipsnap.render.context.SnipRenderContext;
+import org.radeox.util.Encoder;
+import org.snipsnap.api.render.context.SnipRenderContext;
+import org.snipsnap.api.user.User;
 import org.snipsnap.render.macro.SnipMacro;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
-import org.snipsnap.user.User;
 
 import java.io.IOException;
 import java.io.Writer;
 
 /**
- * Example which shows howto get the User from the context.
+ * Shows how to get the user from the context. Part of docs/developer-guide.adoc.
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
-
-// cut:start-1
+// tag::code[]
 public class GreetUserMacro extends SnipMacro {
-
-  public void execute(Writer writer, SnipMacroParameter params)
-    throws IllegalArgumentException, IOException {
-
-    SnipRenderContext context = params.getSnipRenderContext();
-    User user = (User)
-        context.getAttribute(SnipRenderContext.USER);
-    // Users which are not logged in are guests
-    if (user.isGuest()) {
-      writer.write("Hello, unknown friend.");
-    } else {
-      writer.write("Hello, " + user.getLogin());
-    }
-  }
-
   public String getName() {
     return "greet";
   }
+
+  public void execute(Writer writer, SnipMacroParameter params) throws IOException {
+    User user = (User) params.getSnipRenderContext().getAttribute(SnipRenderContext.USER);
+    // users who are not logged in are guests
+    writer.write("Hello, " + (user.isGuest() ? "unknown friend" : Encoder.escape(user.getLogin())));
+  }
 }
-// cut:end-1
+// end::code[]

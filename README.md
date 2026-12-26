@@ -4,15 +4,14 @@ A project memory for small software teams: a weblog and a wiki that share the
 same pages, links and search. Written in Java from 2002 to 2006 at Fraunhofer
 FIRST, now running on Java 21 and Spring Boot.
 
-![Screenshot](docs/images/screenshot.png "Screenshot")
-
 | | |
 |---|---|
 | [Quickstart](#quickstart-with-docker) | Try it out with Docker |
 | [docs/development.md](docs/development.md) | Start here to change the code |
+| [docs/developer-guide.adoc](docs/developer-guide.adoc) | How it works inside: macros, filters, storages |
 | [docs/migration.md](docs/migration.md) | How it got from 2006 to Spring Boot |
 | [docs/roadmap.md](docs/roadmap.md) | What is being done and ideas for later |
-| [docs/archive](docs/archive/README.md) | Documents of the original authors |
+| [CHANGELOG.md](CHANGELOG.md) | What changed, since 2002 |
 
 ## The idea
 

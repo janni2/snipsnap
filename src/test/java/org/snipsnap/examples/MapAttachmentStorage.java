@@ -23,58 +23,59 @@
  * --LICENSE NOTICE--
  */
 
-package examples;
+package org.snipsnap.examples;
 
 import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
 
-import java.io.*;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Map;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Attachment storage which stores attachments in a Map in memory.
- * Attachments are stored with the location as key and a byte array
- * as the value.
+ * Keeps attachments in memory, with the location as key. Part of docs/developer-guide.adoc.
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
+// tag::code[]
+public class MapAttachmentStorage implements AttachmentStorage {
+  private final Map<String, ByteArrayOutputStream> storage = new ConcurrentHashMap<>();
 
-// cut:start-1
-public class MapAttachmentStorage
-    implements AttachmentStorage {
-
-  private Map storage;
-
-  public MapAttachmentStorage() {
-    storage = new HashMap();
-  }
-
-  public boolean exists(Attachment attachment)
-      throws IOException {
+  public boolean exists(Attachment attachment) {
     return storage.containsKey(attachment.getLocation());
   }
 
-  public OutputStream getOutputStream(Attachment attachment)
-      throws IOException {
+  public OutputStream getOutputStream(Attachment attachment) {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     storage.put(attachment.getLocation(), out);
     return out;
   }
 
-  public InputStream getInputStream(Attachment attachment)
-      throws IOException {
-    ByteArrayOutputStream out = (ByteArrayOutputStream)
-        storage.get(attachment.getLocation());
-    byte[] data = out.toByteArray();
-    return new ByteArrayInputStream(data);
+  public InputStream getInputStream(Attachment attachment) throws IOException {
+    ByteArrayOutputStream out = storage.get(attachment.getLocation());
+    if (out == null) {
+      throw new FileNotFoundException(attachment.getLocation());
+    }
+    return new ByteArrayInputStream(out.toByteArray());
   }
 
-  public void delete(Attachment attachment)
-      throws IOException {
+  public void delete(Attachment attachment) {
     storage.remove(attachment.getLocation());
-
   }
-// cut:end-1
+
+  public void copy(Attachment from, Attachment to) throws IOException {
+    try (InputStream in = getInputStream(from); OutputStream out = getOutputStream(to)) {
+      in.transferTo(out);
+    }
+  }
+
+  public boolean verify(Attachment attachment) {
+    return exists(attachment);
+  }
 }
+// end::code[]

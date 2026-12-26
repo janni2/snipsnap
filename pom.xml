@@ -222,4 +222,58 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <!-- ./mvnw -Pdocs generate-resources writes the developer guide to target/docs -->
+    <profile>
+      <id>docs</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.asciidoctor</groupId>
+            <artifactId>asciidoctor-maven-plugin</artifactId>
+            <version>3.3.0</version>
+            <dependencies>
+              <dependency>
+                <groupId>org.asciidoctor</groupId>
+                <artifactId>asciidoctorj-pdf</artifactId>
+                <version>2.3.28</version>
+              </dependency>
+            </dependencies>
+            <configuration>
+              <sourceDirectory>docs</sourceDirectory>
+              <sourceDocumentName>developer-guide.adoc</sourceDocumentName>
+              <outputDirectory>${project.build.directory}/docs</outputDirectory>
+              <attributes>
+                <data-uri/>
+              </attributes>
+              <logHandler>
+                <failIf>
+                  <severity>WARN</severity>
+                </failIf>
+              </logHandler>
+            </configuration>
+            <executions>
+              <execution>
+                <id>html</id>
+                <phase>generate-resources</phase>
+                <goals><goal>process-asciidoc</goal></goals>
+                <configuration>
+                  <backend>html5</backend>
+                </configuration>
+              </execution>
+              <execution>
+                <id>pdf</id>
+                <phase>generate-resources</phase>
+                <goals><goal>process-asciidoc</goal></goals>
+                <configuration>
+                  <backend>pdf</backend>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

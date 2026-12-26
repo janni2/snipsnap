@@ -49,7 +49,7 @@ changed Java code needs a restart. Warnings about missing files like
 
 The directories are those of every Maven project. In addition there are:
 
-- `docs`: documents, `docs/archive` those of the original authors
+- `docs`: documents. `./mvnw -Pdocs generate-resources` writes the developer guide as HTML and PDF to `target/docs`
 - `repo`: Maven repository with the libraries of 2006 that are not on Maven Central
 - `contrib`: extras that are not part of the application
 
@@ -133,5 +133,5 @@ comes from users.
   `org/snipsnap/config/defaults.conf` and its texts in `i18n/setup.properties` (English) and the translations
 - Radeox, J2H, graph-snipsnap, XML-RPC and Mckoi are libraries of 2006 without a
   current version, they come from `repo`
-- [archive/DeveloperGuide](archive/DeveloperGuide/DeveloperGuide.xml) is the original guide of 2004. Its ideas about macros,
-  filters and storage still help, but build, container and packages have changed
+- The [developer guide](developer-guide.adoc) explains rendering, attachments, labels and storages.
+  Its examples are in `src/test/java/org/snipsnap/examples`

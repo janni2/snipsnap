@@ -1,0 +1,213 @@
+= SnipSnap Developer Guide
+Stephan J. Schmidt; Matthias L. Jugel
+:revdate: 2004, revised in 2026
+:toc:
+:title-page:
+:autofit-option:
+:sectnums:
+:icons: font
+:source-highlighter: rouge
+:imagesdir: images
+:main: ../src/main/java/org/snipsnap
+:examples: ../src/test/java/org/snipsnap/examples
+
+This guide explains how SnipSnap works inside and how to extend it with macros, filters
+and storages. To set up your computer and to run SnipSnap, read link:development.md[Getting started as a developer] first.
+
+The original guide was written at Fraunhofer FIRST in 2004. This edition describes the current code.
+The examples are part of the unit tests, so they compile and work.
+
+ifdef::env-github[]
+NOTE: GitHub does not show the source code of the examples here. Run `./mvnw -Pdocs generate-resources`
+and open `target/docs/developer-guide.html` or `.pdf`.
+endif::[]
+
+== Conventions
+
+Names of classes tell what they are for:
+
+`<Name>Support`:: cannot be used on its own, usually an abstract class, for example `FilterSupport`
+`Base<Name>`:: has the basic functions and can be extended, for example `BaseRenderEngine`
+`<Name>Impl` or `Default<Name>`:: implements the interface `<Name>` and is usually the only one that does,
+for example `SnipSpaceImpl`
+
+Components are created by Spring and depend on each other by the parameters of their constructors.
+Everything else gets them with `Components.getComponent(SnipSpace.class)`.
+They are registered in `ComponentConfiguration`.
+
+`Application.get()` belongs to the current thread, that is to the current request. It knows the user, the
+configuration and the parameters of the request.
+
+== Rendering
+
+SnipSnap uses the engine Radeox to turn wiki markup into HTML. Radeox has filters and macros:
+
+* A *filter* replaces markup in the text. The `BoldFilter` makes *bold* out of `+__bold__+`.
+* A *macro* is a command with optional parameters, for example `{user-count}` or `{index:AtoZ}`.
+It shows a list, searches, draws a graph or colors source code. Macros are called by a filter, the `MacroFilter`.
+
+Some of them are part of Radeox, others need to know about snips and are part of SnipSnap.
+
+.From a snip to HTML
+image::rendering.svg[Snip, SnipRenderEngine, filters and macros,width=90%]
+
+=== What happens when a snip is shown
+
+. `InitFilter` finds the configuration and the user and puts them into `Application`.
+. `SnipViewServlet` finds the name of the snip in the address, loads it from the `SnipSpace` and forwards to the JSPs.
+Interceptors around the `SnipSpace` and the snips check the permissions.
+. `util/snip-base.jsp` asks the snip for its HTML with `getXMLContent()`.
+. `SnipImpl.toXML()` creates a `SnipRenderContext` and calls the engine. This is the `SnipRenderEngine`, unless
+the snip has a label that names another one.
+. `SnipRenderEngine` sends the text through all filters. The filters tell in `before()` which others have to run after them.
+. `MacroFilter` calls the macros and replaces them with what they write.
+
+=== Writing macros
+
+A macro extends `SnipMacro`. It writes HTML, so everything that comes from users has to be escaped.
+
+==== The snip that contains the macro
+
+[source,java]
+----
+include::{examples}/HelloSnipMacro.java[tag=code]
+----
+
+==== The snip that is displayed
+
+A page consists of several snips, every portlet is one. If a macro is called in a portlet, the
+snip above is the portlet. The snip the user is looking at is an attribute of the context:
+
+[source,java]
+----
+Snip viewed = (Snip) params.getSnipRenderContext().getAttribute(SnipRenderContext.VIEWED);
+----
+
+It is `null` if no snip is displayed, for example in a feed.
+
+==== The user
+
+[source,java]
+----
+include::{examples}/GreetUserMacro.java[tag=code]
+----
+
+==== Components and messages
+
+This macro gets the `MessageService` and sends a message to everybody who has registered there as `Consumer`.
+SnipSnap itself sends `SNIP_CREATE`, `SNIP_MODIFIED` and `SNIP_REMOVE`.
+
+[source,java]
+----
+include::{examples}/MessageSendMacro.java[tag=code]
+----
+
+==== Registering a macro
+
+Add the name of the class to `src/main/resources/META-INF/services/org.radeox.macro.Macro` and restart SnipSnap.
+
+=== Writing filters
+
+A filter gets the whole text and returns the changed one. This one writes at the top of every
+snip who changed it last:
+
+[source,java]
+----
+include::{examples}/UserFilter.java[tag=code]
+----
+
+To replace only what matches a regular expression, extend `RegexTokenFilter` like `CalendarFilter` does.
+Filters are registered in `META-INF/services/org.radeox.filter.Filter`.
+
+== Snips
+
+`SnipSpace` is the way to all snips: it creates, loads, stores, removes and searches them and knows the weblogs.
+
+=== Attachments
+
+`snip.getAttachments()` describes the files of a snip: name, size, type, date and location. The content is in the
+`AttachmentStorage`.
+
+.Listing attachments
+[source,java]
+----
+include::{examples}/ShowAttachmentsMacro.java[tag=code]
+----
+
+.Writing an attachment
+[source,java,indent=0]
+----
+include::{examples}/ExamplesTest.java[tag=write]
+----
+
+.Reading an attachment
+[source,java,indent=0]
+----
+include::{examples}/ExamplesTest.java[tag=read]
+----
+
+In SnipSnap the storage is a component: `Components.getComponent(AttachmentStorage.class)`. It keeps the files in a
+directory. To keep them somewhere else, implement `AttachmentStorage` and replace `FileAttachmentStorage` in
+`ComponentConfiguration`. This one keeps them in memory:
+
+[source,java]
+----
+include::{examples}/MapAttachmentStorage.java[tag=code]
+----
+
+=== Labels
+
+A label is a name and a value attached to a snip. The class of a label decides how it is entered and shown, for example
+`TypeLabel` for the type of a snip or `CategoryLabel`. New ones extend `BaseLabel` and are registered in
+`META-INF/services/org.snipsnap.api.label.Label`.
+
+=== Feeds
+
+A `Feeder` returns a list of snips that changes over time. `+/exec/rss?type=...+` shows it as RSS or Atom.
+
+[cols="1,2"]
+|===
+|Feeder |Snips
+
+|`BlogFeeder` |Posts of a weblog, the default
+|`NewCommentFeeder` |New comments
+|`NewSnipFeeder` |New snips
+|`RecentlySnipChangedFeeder` |Recently changed snips
+|===
+
+Feeders are registered in `META-INF/services/org.snipsnap.feeder.Feeder`.
+
+== Users
+
+.Users and passwords
+image::users.svg[AuthenticationService, UserManager and PasswordService use the UserStorage,width=90%]
+
+`AuthenticationService` checks passwords for all ways to log in, so it is also the place that slows down guessing
+(`LoginThrottle`). Passwords are only stored as salted PBKDF2 hashes, see `PasswordHash`. `SessionService` finds the user of a
+request in the session or by the signed cookie.
+
+== Storages
+
+During the installation somebody chooses files or a database. Depending on that, `SpringContainer` uses
+`FileStorageConfiguration` or `DatabaseStorageConfiguration`.
+
+.Storages for snips
+image::storage.svg[SnipSpace uses a storage in memory in front of files or a database,width=90%]
+
+By default (`app.cache=full`) all snips are kept in memory, with files and with a database. The setting `cache` is meant for
+large databases and keeps only the snips that are used.
+
+WARNING: `app.cache=cache` does not work with a database at the moment, see the link:roadmap.md[roadmap].
+
+=== Files
+
+`FileSnipStorage` creates and removes files and directories and keeps old versions. There are two classes to extend, which only
+need to know how to read and write the streams:
+
+`OneFileSnipStorage`:: one file for each snip. `XMLFileSnipStorage` is an example
+`TwoFileSnipStorage`:: one file for the content and one for everything else. `PropertyFileSnipStorage` is what SnipSnap uses
+
+=== Other storages
+
+Implement `SnipStorage` to store snips somewhere else, `UserStorage` for users, `ApplicationStorage` for the list of
+applications and `VersionStorage` for old versions, then write a configuration like `DatabaseStorageConfiguration`.

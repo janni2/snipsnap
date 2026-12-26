@@ -23,49 +23,30 @@
  * --LICENSE NOTICE--
  */
 
-package examples;
+package org.snipsnap.examples;
 
-import org.snipsnap.render.context.SnipRenderContext;
+import org.radeox.util.Encoder;
+import org.snipsnap.api.snip.Snip;
 import org.snipsnap.render.macro.SnipMacro;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
-import org.snipsnap.snip.Snip;
-import org.snipsnap.notification.Message;
-import org.snipsnap.notification.MessageService;
-import org.picocontainer.PicoContainer;
 
 import java.io.IOException;
 import java.io.Writer;
 
 /**
- * Example which shows howto get some component from the backend
- * and sending a message.
+ * Shows how to get the snip from the context. Part of docs/developer-guide.adoc.
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
-
-// cut:start-1
-public class MessageSendMacro extends SnipMacro {
-
-  public void execute(Writer writer, SnipMacroParameter params)
-    throws IllegalArgumentException, IOException {
-
-    SnipRenderContext context = params.getSnipRenderContext();
-    Snip snip = (Snip)
-        context.getAttribute(SnipRenderContext.SNIP);
-    PicoContainer container = (PicoContainer)
-      context.getAttribute(SnipRenderContext.CONTAINER);
-
-    MessageService service = (MessageService)
-      container.getComponentInstance(MessageService.class);
-    Message message = new Message("SNIP_VIEWED",
-                                  snip.getName());
-    service.send(message);
+// tag::code[]
+public class HelloSnipMacro extends SnipMacro {
+  public String getName() {
+    return "hello-snip";
   }
 
-
-  public String getName() {
-    return "send-message";
+  public void execute(Writer writer, SnipMacroParameter params) throws IOException {
+    Snip snip = params.getSnipRenderContext().getSnip();
+    writer.write("Hello, my name is " + Encoder.escape(snip.getName()));
   }
 }
-// cut:end-1
+// end::code[]
