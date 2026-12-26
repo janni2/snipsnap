@@ -1,29 +1,20 @@
-SnipSnap 
-Copyright (c) 2000-2006 Fraunhofer Gesellschaft
-Fraunhofer Institute for Computer Architecture and Software Technology
-All Rights Reserved. See License Agreement for terms and conditions of use.
-Responsible Authors: Stephan J. Schmidt, Matthias L. Jugel.
+# SnipSnap
 
-SnipSnap is a personal content management system in a box.
-It is available under the terms and conditions of the GNU
-General Public License (see license.txt).
+A project memory for small software teams: a weblog and a wiki that share the
+same pages, links and search. Written in Java from 2002 to 2006 at Fraunhofer
+FIRST, now running on Java 21 and Spring Boot.
 
-The latest version is always available here:
+![Screenshot](docs/images/screenshot.png "Screenshot")
 
-	http://snipsnap.org/
-
-Installation instructions can be found here:
-
-	http://snipsnap.org/space/install
-
-Enjoy your SnipSnap!
-
------------------------------------------------------------------------
+| | |
+|---|---|
+| [Quickstart](#quickstart-with-docker) | Try it out with Docker |
+| [docs/development.md](docs/development.md) | Start here to change the code |
+| [docs/migration.md](docs/migration.md) | How it got from 2006 to Spring Boot |
+| [docs/roadmap.md](docs/roadmap.md) | What is being done and ideas for later |
+| [docs/archive](docs/archive/README.md) | Documents of the original authors |
 
 ## The idea
-
-SnipSnap is a project memory for small software teams: a weblog and a wiki
-that share the same pages, links and search.
 
 ### Where it comes from
 
@@ -53,22 +44,15 @@ This is our reading of the paper, the talk and the code:
 ### Where it is going
 
 This project tries out the original idea on a current technical basis. It is an
-experiment, not a product, and every step has to leave a version that works.
-
-- [x] Maven, Java 21, current libraries and Spring Boot
-- [x] Knowledge that stays in the team: reading only with a login
-- [ ] Page types that do something: templates and overviews for meetings,
-      technologies, processes and people
-- [ ] Notifications by mail or webhook; the old setting for Jabber has no effect
-- [ ] Posting by mail: test it, then repair or remove it
+experiment, not a product. For now it is only about modernization and fixing bugs,
+new functions come later. Every step has to leave a version that works. The
+[roadmap](docs/roadmap.md) has the details.
 
 One question is open: how does the idea change with AI? Condensing notes into
 linked pages is the work teams never found time for, and a machine could now
 help with it. What matters more then is what is true, what is still valid and
 why something was decided. Pages with an author and a history are a good start
 for that.
-
------------------------------------------------------------------------
 
 ## Quickstart with Docker
 
@@ -84,19 +68,19 @@ Only your own computer can reach it. The content survives a restart.
 `docker compose down` stops SnipSnap, `docker compose down -v` also **deletes the
 content**.
 
-To change the code, read [Getting started as a developer](DEVELOPMENT.md).
+To change the code, read [Getting started as a developer](docs/development.md).
 
-### Build & Run without Docker
+## Build and run without Docker
 
-With a JDK (21 or later) and Maven:
+With a JDK (21 or later); on Windows use `.\mvnw` instead of `./mvnw`:
 
-- `mvn package` builds `target/snipsnap.war` and runs the unit tests
+- `./mvnw package` builds `target/snipsnap.war` and runs the unit tests
 - `java -jar target/snipsnap.war` starts it at http://localhost:8668
 
 The first start prints an address with an installation key. Open it to choose
 the storage and to create the administrator.
 
-### Configuration
+## Configuration
 
 SnipSnap is a Spring Boot application. Options can be given as arguments
 (`--server.port=80`) or environment variables (`SERVER_PORT=80`):
@@ -119,11 +103,7 @@ The separate installer, the administration port 8574, its command line client
 and several web applications in one server no longer exist. Start one process
 for each application instead.
 
-![Screenshot](/screenshot.png?raw=true "Screenshot")
-
------------------------------------------------------------------------
-
-## Libraries & Technologies
+## Libraries
 
 - **Spring Boot** with embedded Tomcat: web server; Spring also creates the components and intercepts access to snips
 - **Radeox** (from `repo`): renders the wiki syntax; **J2H** and **graph-snipsnap** draw code and graphs
@@ -133,3 +113,12 @@ for each application instead.
 - **Angus Mail**: password reset and posting by mail
 - **Apache XML-RPC** (from `repo`): weblog APIs at `/RPC2`
 - **Groovy**: `.gsp` templates of plugins
+
+## License
+
+Copyright (c) 2000-2006 Fraunhofer Gesellschaft, Fraunhofer Institute for Computer
+Architecture and Software Technology. Responsible authors: Stephan J. Schmidt and
+Matthias L. Jugel.
+
+SnipSnap is available under the terms and conditions of the GNU General Public
+License, see [LICENSE](LICENSE).

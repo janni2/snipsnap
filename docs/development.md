@@ -1,14 +1,15 @@
 # Getting started as a developer
 
-What SnipSnap is and where it is going is described in the [README](README.md).
+What SnipSnap is and where it is going is described in the [README](../README.md).
 This page takes you from a checkout to your first change.
 
 ## Start
 
-You need a JDK (21 or later) and Maven.
+You need a JDK (21 or later). Maven is downloaded when it is needed, on Windows use
+`.\mvnw` instead of `./mvnw`.
 
 ```
-mvn spring-boot:run
+./mvnw spring-boot:run
 ```
 
 starts SnipSnap at http://localhost:8668. In an IDE, import `pom.xml` and run
@@ -19,7 +20,7 @@ new posts.
 
 Content and settings are in `data`. Delete this directory to start again.
 
-With `mvn spring-boot:run` a changed JSP shows up when you load the page again,
+With `./mvnw spring-boot:run` a changed JSP shows up when you load the page again,
 changed Java code needs a restart. Warnings about missing files like
 `jakarta-oro.jar` are harmless, old libraries name files that are not needed.
 
@@ -46,6 +47,12 @@ changed Java code needs a restart. Warnings about missing files like
 
 ## Where to find what
 
+The directories are those of every Maven project. In addition there are:
+
+- `docs`: documents, `docs/archive` those of the original authors
+- `repo`: Maven repository with the libraries of 2006 that are not on Maven Central
+- `contrib`: extras that are not part of the application
+
 In `src/main/java`:
 
 | Package | Content |
@@ -55,6 +62,7 @@ In `src/main/java`:
 | `org.snipsnap.snip` | Snips, their labels, attachments and storage |
 | `org.snipsnap.render` | Filters and macros |
 | `org.snipsnap.container` | Which components exist and how they are created |
+| `org.snipsnap.security` | Who may do what; `acl` reads the rules from `access.acl` in the resources |
 | `org.snipsnap.interceptor` | Permission checks around snips, the space and weblogs |
 | `org.snipsnap.user` | Users, passwords, sessions, roles |
 | `org.snipsnap.components` | Search |
@@ -108,10 +116,10 @@ comes from users.
 
 | What | Command |
 |---|---|
-| Unit tests | `mvn test` |
+| Unit tests | `./mvnw test` |
 | Everything over HTTP | `docker compose -f docker-compose.smoke.yml up --build --abort-on-container-exit --exit-code-from smoke` |
 
-- New unit tests have to be added to a suite, for example `AllSnipTests`; Maven only runs `AllTests`
+- The test of a class is in the same package below `src/test/java` and its name ends in `Test`
 - `JspTest` compiles all pages, so it finds mistakes in a JSP without a browser
 - `src/test/smoke/smoke.sh` installs SnipSnap and uses it like a browser. Set
   `DATABASE=jdbc.mckoi` to run it with the bundled database instead of files
@@ -122,8 +130,8 @@ comes from users.
 - With "Reading without Login" switched off, new addresses are closed for guests.
   Only what is needed to log in belongs on the list in `ReadGuard`
 - A new setting needs a constant with getter and setter in `Configuration`, a default in
-  `org/snipsnap/config/defaults.conf` and its texts in all `i18n/setup_*.properties`
+  `org/snipsnap/config/defaults.conf` and its texts in `i18n/setup.properties` (English) and the translations
 - Radeox, J2H, graph-snipsnap, XML-RPC and Mckoi are libraries of 2006 without a
   current version, they come from `repo`
-- `documentation/DeveloperGuide` is the original guide of 2004. Its ideas about macros,
+- [archive/DeveloperGuide](archive/DeveloperGuide/DeveloperGuide.xml) is the original guide of 2004. Its ideas about macros,
   filters and storage still help, but build, container and packages have changed
