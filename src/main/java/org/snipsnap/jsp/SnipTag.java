@@ -28,7 +28,6 @@ import org.radeox.util.logging.Logger;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.SnipSpaceFactory;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 
 import jakarta.servlet.jsp.JspException;
 import jakarta.servlet.jsp.tagext.TagSupport;

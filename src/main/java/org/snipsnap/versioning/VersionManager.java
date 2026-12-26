@@ -26,6 +26,8 @@
 package org.snipsnap.versioning;
 
 
+import org.snipsnap.api.snip.Snip;
+
 import java.util.List;
 
 /**
@@ -36,8 +38,8 @@ import java.util.List;
  */
 
 public interface VersionManager {
-  public void storeVersion(org.snipsnap.api.snip.Snip snip);
-  public org.snipsnap.api.snip.Snip loadVersion(org.snipsnap.api.snip.Snip snip, int version);
-  public List<VersionInfo> getHistory(org.snipsnap.api.snip.Snip snip);
-  public List<ChangeInfo> diff(org.snipsnap.api.snip.Snip snip, int version1, int version2);
+  public void storeVersion(Snip snip);
+  public Snip loadVersion(Snip snip, int version);
+  public List<VersionInfo> getHistory(Snip snip);
+  public List<ChangeInfo> diff(Snip snip, int version1, int version2);
 }

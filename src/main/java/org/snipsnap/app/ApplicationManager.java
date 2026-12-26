@@ -81,7 +81,7 @@ public class ApplicationManager {
   }
 
   public String getApplication(String prefix) {
-    Properties prefixProps = (Properties) prefixMap.get(prefix);
+    Properties prefixProps = prefixMap.get(prefix);
     if(null != prefixProps) {
       return prefixProps.getProperty(ApplicationStorage.OID);
     }

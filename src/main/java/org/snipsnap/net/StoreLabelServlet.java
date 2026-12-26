@@ -27,10 +27,13 @@ package org.snipsnap.net;
 import org.snipsnap.security.AccessController;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
+import org.snipsnap.api.label.Label;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.snip.label.LabelManager;
 
@@ -52,7 +55,7 @@ import java.util.Map;
 public class StoreLabelServlet extends HttpServlet {
 
   protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-    org.snipsnap.api.config.Configuration config = Application.get().getConfiguration();
+    Configuration config = Application.get().getConfiguration();
     // If this is not a multipart/form-data request continue
     String type = request.getHeader("Content-Type");
     if (type != null && type.startsWith("multipart/form-data")) {
@@ -68,7 +71,7 @@ public class StoreLabelServlet extends HttpServlet {
 
   private void storeLabel(HttpServletRequest request, HttpServletResponse response)
           throws IOException, ServletException {
-    org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
+    Configuration config = Application.get().getConfiguration();
 
     String snipName = request.getParameter("snipname");
 
@@ -79,10 +82,10 @@ public class StoreLabelServlet extends HttpServlet {
     }
 
     if (null == request.getParameter("back")) {
-      Snip snip = (Components.getComponent(org.snipsnap.api.snip.SnipSpace.class)).load(snipName);
+      Snip snip = (Components.getComponent(SnipSpace.class)).load(snipName);
       String labelType = request.getParameter("labeltype");
 
-      org.snipsnap.api.label.Label label = null;
+      Label label = null;
       if (null != labelType && canEdit(snip)) {
         LabelManager manager = Components.getComponent(LabelManager.class);
         label = manager.getLabel(labelType);
@@ -104,7 +107,7 @@ public class StoreLabelServlet extends HttpServlet {
     return snip != null && controller.checkPermission(Application.get().getUser(), AccessController.EDIT_SNIP, snip);
   }
 
-  private void handleLabel(org.snipsnap.api.label.Label label, HttpServletRequest request) {
+  private void handleLabel(Label label, HttpServletRequest request) {
     Map<String, String> params = new HashMap<>();
     for (String name : request.getParameterMap().keySet()) {
       params.put(name, request.getParameter(name));

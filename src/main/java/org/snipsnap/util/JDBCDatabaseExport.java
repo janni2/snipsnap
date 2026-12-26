@@ -87,7 +87,7 @@ public class JDBCDatabaseExport {
     if (value != null) {
       int idx = value.indexOf("%WEBINF%");
       if (idx != -1) {
-        StringBuffer replaced = new StringBuffer();
+        StringBuilder replaced = new StringBuilder();
         if (idx > 0) {
           replaced.append(value.substring(0, idx));
         }
@@ -112,7 +112,7 @@ public class JDBCDatabaseExport {
     try {
       Class.forName(config.getProperty(Configuration.APP_JDBC_DRIVER));
       Properties jdbcInfo = new Properties();
-      jdbcInfo.setProperty("user", config.getProperty(org.snipsnap.api.config.Configuration.APP_JDBC_USER));
+      jdbcInfo.setProperty("user", config.getProperty(Configuration.APP_JDBC_USER));
       jdbcInfo.setProperty("password", config.getProperty(Configuration.APP_JDBC_PASSWORD));
       Connection connection = DriverManager.getConnection(config.getProperty(Configuration.APP_JDBC_URL), jdbcInfo);
       store(System.out, appOid, connection);
@@ -194,8 +194,7 @@ public class JDBCDatabaseExport {
       Object object = results.getObject(i);
       String name = meta.getColumnName(i);
       if (null != object) {
-        if (object instanceof Timestamp) {
-          Timestamp time = (Timestamp) object;
+        if (object instanceof Timestamp time) {
           elementMap.put(DBSER.get(name), "" + time.getTime());
         } else {
           elementMap.put(DBSER.get(name), object);

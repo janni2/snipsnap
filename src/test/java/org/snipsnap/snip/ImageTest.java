@@ -42,7 +42,7 @@ public class ImageTest extends SnipTestSupport {
 
   public void testImage() throws IOException {
     StringWriter writer = new StringWriter();
-    org.snipsnap.api.snip.SnipLink.appendImage(writer, "test", null);
+    SnipLink.appendImage(writer, "test", null);
     assertEquals("Image without alt is rendered",
         "<img src=\"theme/images/test.png\" alt=\"test\" border=\"0\"/>", writer.toString());
   }
@@ -56,7 +56,7 @@ public class ImageTest extends SnipTestSupport {
 
   public void testImageAltExtension() throws IOException {
     StringWriter writer = new StringWriter();
-    org.snipsnap.api.snip.SnipLink.appendImage(writer, "test", "alttext", "jpg");
+    SnipLink.appendImage(writer, "test", "alttext", "jpg");
     assertEquals("Image with alt and extension is rendered",
         "<img src=\"theme/images/test.jpg\" alt=\"alttext\" border=\"0\"/>", writer.toString());
   }
@@ -64,7 +64,7 @@ public class ImageTest extends SnipTestSupport {
   public void testSnipAttachedImage() throws IOException {
     StringWriter writer = new StringWriter();
     Snip snip = new SnipImpl("test", "test");
-    org.snipsnap.api.snip.SnipLink.appendImage(writer, snip, "test", "alttext", "jpg", null);
+    SnipLink.appendImage(writer, snip, "test", "alttext", "jpg", null);
     assertEquals("Image without position is rendered",
         "<img src=\"space/test/test.jpg\" alt=\"alttext\" border=\"0\"/>", writer.toString());
   }

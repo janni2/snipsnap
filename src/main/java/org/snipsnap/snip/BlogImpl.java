@@ -37,9 +37,8 @@ import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.List;
 
-import org.snipsnap.api.snip.*;
-import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpace;
 
 /**
  * BlogImpl for Blog.
@@ -52,7 +51,7 @@ public class BlogImpl implements Blog {
   private String startName;
   private String name;
   private Snip blog;
-  private org.snipsnap.api.snip.SnipSpace space;
+  private SnipSpace space;
 
   public BlogImpl(SnipSpace space, String blogName) {
     this.space = space;

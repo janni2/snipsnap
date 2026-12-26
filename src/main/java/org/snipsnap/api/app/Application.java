@@ -61,7 +61,7 @@ public class Application {
 
   // TODO make this an application-aware map to get old functionality
   private Map<String, Object> objectStore = new HashMap<>();
-  private org.snipsnap.api.user.User user;
+  private User user;
   private Configuration config;
   private List<String> log = new ArrayList<>();
   // TODO use private NotificationService notification;
@@ -105,7 +105,7 @@ public class Application {
     Logger.log(Logger.PERF, output + " - " + (System.currentTimeMillis() - start));
   }
 
-  public org.snipsnap.api.user.User getUser() {
+  public User getUser() {
     return user;
   }
 
@@ -121,7 +121,7 @@ public class Application {
     this.params = parameters;
   }
 
-  public void setUser(org.snipsnap.api.user.User user, HttpSession session) {
+  public void setUser(User user, HttpSession session) {
     if (this.user == user) {
       return;
     }
@@ -137,16 +137,16 @@ public class Application {
     return;
   }
 
-  public static synchronized void addCurrentUser(org.snipsnap.api.user.User user, HttpSession session) {
+  public static synchronized void addCurrentUser(User user, HttpSession session) {
 //    Logger.debug("Binding user to session: "+user+": "+session);
     currentUsers.get().put(session, user);
   }
 
   public static List<User> getCurrentUsers() {
     List<User> users = new ArrayList<>();
-    Iterator<org.snipsnap.api.user.User> iterator = currentUsers.get().values().iterator();
+    Iterator<User> iterator = currentUsers.get().values().iterator();
     while (iterator.hasNext()) {
-      org.snipsnap.api.user.User user = iterator.next();
+      User user = iterator.next();
       if (!(user.isGuest() || user.isNonUser() || users.contains(user))) {
         users.add(user);
       }
@@ -158,7 +158,7 @@ public class Application {
     List<User> users = new ArrayList<>();
     Iterator<User> iterator = currentUsers.get().values().iterator();
     while (iterator.hasNext()) {
-      org.snipsnap.api.user.User user = iterator.next();
+      User user = iterator.next();
       if (user.isNonUser() && !users.contains(user) && !"IGNORE".equals(user.getEmail())) {
         users.add(user);
       }
@@ -192,7 +192,7 @@ public class Application {
     }
 
     if (null != currentUsersMap && currentUsersMap.containsKey(session)) {
-      org.snipsnap.api.user.User user = (org.snipsnap.api.user.User) currentUsersMap.get(session);
+      User user = currentUsersMap.get(session);
       AuthenticationService service = Components.getComponent(AuthenticationService.class);
 
       if (service.isAuthenticated(user)) {

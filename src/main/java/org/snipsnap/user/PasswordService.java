@@ -36,7 +36,7 @@ public class PasswordService {
   private UserStorage storage;
   private static final long VALID_MILLIS = 60 * 60 * 1000;
 
-  private final Map<String, Request> authKeys = new HashMap<String, Request>();
+  private final Map<String, Request> authKeys = new HashMap<>();
 
   private static class Request {
     final User user;

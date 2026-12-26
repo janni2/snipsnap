@@ -37,10 +37,10 @@ import org.snipsnap.api.app.Application;
 
 public abstract class ApplicationLogger implements LogHandler {
   public void log(String output) {
-    org.snipsnap.api.app.Application.get().log(output);
+    Application.get().log(output);
   }
 
   public void log(String output, Throwable e) {
-    org.snipsnap.api.app.Application.get().log(output+": "+e.getMessage());
+    Application.get().log(output+": "+e.getMessage());
   }
 }

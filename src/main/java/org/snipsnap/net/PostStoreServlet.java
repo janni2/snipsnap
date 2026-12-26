@@ -26,10 +26,12 @@ package org.snipsnap.net;
  */
 
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.snip.Blog;
 import org.snipsnap.snip.BlogKit;
 import org.snipsnap.snip.SnipFormatter;
 import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.user.Roles;
 import org.snipsnap.user.Security;
 import org.snipsnap.api.user.User;
@@ -60,7 +62,7 @@ public class PostStoreServlet extends HttpServlet {
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
-    org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
+    Configuration config = Application.get().getConfiguration();
     // If this is not a multipart/form-data request continue
     String type = request.getHeader("Content-Type");
     if (type != null && type.startsWith("multipart/form-data")) {
@@ -96,7 +98,7 @@ public class PostStoreServlet extends HttpServlet {
       if (session != null) {
         User user = Application.get().getUser();
 //        AuthenticationService service = Components.getComponent(AuthenticationService.class);
-        Blog blog = org.snipsnap.api.snip.SnipSpaceFactory.getInstance().getBlog(snipName);
+        Blog blog = SnipSpaceFactory.getInstance().getBlog(snipName);
 
         if (Security.hasRoles(user, blog.getSnip(), REQUIRED_ROLES)) {
           if (null == title || "".equals(title)) {

@@ -48,7 +48,7 @@ public class PathTag extends TagSupport {
     if (null != snip) {
        try {
         JspWriter out = pageContext.getOut();
-        snip.getPath().append(out, org.snipsnap.api.snip.SnipSpaceFactory.getInstance());
+        snip.getPath().append(out, SnipSpaceFactory.getInstance());
       } catch (IOException e) {
         Logger.warn("doStartTag in PathTag", e);
       }

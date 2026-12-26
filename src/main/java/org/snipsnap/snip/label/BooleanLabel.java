@@ -28,7 +28,7 @@ package org.snipsnap.snip.label;
 import org.apache.lucene.document.Document;
 import org.snipsnap.lucene.SnipDocument;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.label.*;
+import org.snipsnap.api.label.Label;
 import org.snipsnap.api.label.LabelContext;
 
 import java.util.Map;
@@ -40,7 +40,7 @@ import java.util.Map;
  * @version $Id$
  */
 
-public class BooleanLabel implements org.snipsnap.api.label.Label {
+public class BooleanLabel implements Label {
   protected String name;
   protected String value;
   protected Snip snip;
@@ -69,16 +69,16 @@ public class BooleanLabel implements org.snipsnap.api.label.Label {
     return new LabelContext(snip, this);
   }
 
-  public void setSnip(org.snipsnap.api.snip.Snip snip) {
+  public void setSnip(Snip snip) {
     this.snip = snip;
   }
 
-  public org.snipsnap.api.snip.Snip getSnip() {
+  public Snip getSnip() {
     return snip;
   }
 
   public String getInputProxy() {
-    StringBuffer buffer = new StringBuffer();
+    StringBuilder buffer = new StringBuilder();
     buffer.append("<input type=\"checkbox\" value=\"");
     buffer.append(BaseLabel.html(value));
     buffer.append("\" name=\"label.boolean\"/>");
@@ -86,7 +86,7 @@ public class BooleanLabel implements org.snipsnap.api.label.Label {
   }
 
   public String getListProxy() {
-    StringBuffer buffer = new StringBuffer();
+    StringBuilder buffer = new StringBuilder();
     buffer.append("<td>");
     buffer.append(BaseLabel.html(name));
     buffer.append("</td><td>");
@@ -107,7 +107,7 @@ public class BooleanLabel implements org.snipsnap.api.label.Label {
 
   public void handleInput(Map<String, String> input) {
     if (input.containsKey("label.boolean")) {
-      this.value = checkValue((String) input.get("label.boolean"));
+      this.value = checkValue(input.get("label.boolean"));
     }
   }
 

@@ -36,6 +36,7 @@ import org.snipsnap.util.X509NameTokenizer;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.storage.UserStorage;
 import org.snipsnap.api.user.User;
@@ -48,6 +49,7 @@ import java.io.BufferedReader;
 import java.io.StringReader;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.security.Principal;
 import java.security.cert.X509Certificate;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -71,7 +73,7 @@ public class DefaultSessionService implements SessionService {
     this.authService = authService;
 
     try {
-      org.snipsnap.api.snip.Snip robots = space.load(org.snipsnap.api.config.Configuration.SNIPSNAP_CONFIG_ROBOTS);
+      Snip robots = space.load(Configuration.SNIPSNAP_CONFIG_ROBOTS);
       if (robots != null) {
         BufferedReader crawler = new BufferedReader(new StringReader(robots.getContent()));
         String line;
@@ -163,7 +165,7 @@ public class DefaultSessionService implements SessionService {
           X509Certificate clientCert = certs[0];
           if (clientCert != null) {
             // Get the Distinguised Name for the user.
-            java.security.Principal userDN = clientCert.getSubjectDN();
+            Principal userDN = clientCert.getSubjectDN();
             String dn = userDN.toString();
             // Get uid, which is the username we will use
             String uid = getPartFromDN(dn, "UID");
@@ -236,7 +238,7 @@ public class DefaultSessionService implements SessionService {
 
   private String getCookiePath() {
     String path;
-    org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
+    Configuration config = Application.get().getConfiguration();
     try {
       path = new URL(config.getUrl()).getPath();
       if (path == null || path.length() == 0) {

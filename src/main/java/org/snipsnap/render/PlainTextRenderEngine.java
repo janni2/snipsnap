@@ -73,7 +73,7 @@ public class PlainTextRenderEngine implements RenderEngine {
     init();
     FilterContext filterContext = new BaseFilterContext();
     filterContext.setRenderContext(context);
-    StringBuffer plainText = new StringBuffer("<div id=\"code\"><pre>");
+    StringBuilder plainText = new StringBuilder("<div id=\"code\"><pre>");
     plainText.append(fp.filter(content, filterContext));
     plainText.append("</pre></div>").toString();
     return plainText.toString();
@@ -87,7 +87,7 @@ public class PlainTextRenderEngine implements RenderEngine {
    *                configuration information
    */
   public String render(Reader in, RenderContext context) throws IOException {
-    StringBuffer buffer = new StringBuffer();
+    StringBuilder buffer = new StringBuilder();
     BufferedReader inputReader = new BufferedReader(in);
     String line;
     while ((line = inputReader.readLine()) != null) {

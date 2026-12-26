@@ -33,7 +33,6 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 
-import org.snipsnap.api.label.*;
 import org.snipsnap.api.label.Label;
 
 /**
@@ -80,7 +79,7 @@ public class LabelManager {
     if (null == type) {
       return null;
     }
-    Class<?> labelClass = (Class) typeMap.get(type);
+    Class<?> labelClass = typeMap.get(type);
     if (null == labelClass) {
       return null;
     }
@@ -94,7 +93,7 @@ public class LabelManager {
     return label;
   }
 
-  public org.snipsnap.api.label.Label getDefaultLabel() {
+  public Label getDefaultLabel() {
     return getLabel(defaultName);
   }
 

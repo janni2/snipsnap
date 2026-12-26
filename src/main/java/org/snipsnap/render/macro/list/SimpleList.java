@@ -56,10 +56,10 @@ public class SimpleList implements ListFormatter {
       Iterator<?> nameIterator = c.iterator();
       while (nameIterator.hasNext()) {
         Object object = nameIterator.next();
-        if (object instanceof Linkable) {
-          writer.write(((Linkable) object).getLink());
-        } else if (object instanceof Nameable) {
-          writer.write(((Nameable) object).getName());
+        if (object instanceof Linkable linkable) {
+          writer.write(linkable.getLink());
+        } else if (object instanceof Nameable nameable) {
+          writer.write(nameable.getName());
         } else {
           writer.write(object.toString());
         }

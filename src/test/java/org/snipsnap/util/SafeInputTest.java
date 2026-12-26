@@ -2,9 +2,13 @@ package org.snipsnap.util;
 
 import junit.framework.TestCase;
 import org.dom4j.DocumentException;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.render.PageParameters;
 
 import java.io.File;
 import java.io.StringReader;
+import java.util.Map;
+import java.util.regex.Pattern;
 
 public class SafeInputTest extends TestCase {
   private final File base = new File("target", "safefile");
@@ -39,11 +43,11 @@ public class SafeInputTest extends TestCase {
 
   public void testPageParametersContainNoMarkup() {
     String text = "<b>{link:a|b} $c \\ [d] \"ä & #";
-    java.util.Map<String, Object> old = org.snipsnap.api.app.Application.get().getParameters();
-    org.snipsnap.api.app.Application.get().setParameters(java.util.Map.of("text", text));
-    String escaped = (String) org.snipsnap.render.PageParameters.get().get("text");
-    org.snipsnap.api.app.Application.get().setParameters(old);
-    assertFalse(escaped, java.util.regex.Pattern.compile("[<>{}|\\\\$\\[\\]\"]").matcher(escaped).find());
-    assertEquals(text, org.snipsnap.render.PageParameters.unescape(escaped));
+    Map<String, Object> old = Application.get().getParameters();
+    Application.get().setParameters(Map.of("text", text));
+    String escaped = (String) PageParameters.get().get("text");
+    Application.get().setParameters(old);
+    assertFalse(escaped, Pattern.compile("[<>{}|\\\\$\\[\\]\"]").matcher(escaped).find());
+    assertEquals(text, PageParameters.unescape(escaped));
   }
 }

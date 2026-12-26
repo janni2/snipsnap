@@ -34,7 +34,7 @@ public class MailTest extends TestCase {
   private static String getSenderDomain(String mailDomain, String host) {
     // fails if the address of the request is used
     return Mail.getSenderDomain((Configuration) Proxy.newProxyInstance(Configuration.class.getClassLoader(),
-      new Class[]{Configuration.class}, (proxy, method, args) -> switch (method.getName()) {
+      new Class<?>[]{Configuration.class}, (proxy, method, args) -> switch (method.getName()) {
         case "getMailDomain" -> mailDomain;
         case "getRealHost" -> host;
         default -> throw new UnsupportedOperationException(method.getName());

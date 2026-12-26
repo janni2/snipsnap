@@ -30,6 +30,7 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.snip.attachment.Attachments;
@@ -46,7 +47,10 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.io.*;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Date;
 
 
@@ -91,7 +95,7 @@ public class FileUploadServlet extends HttpServlet {
       return;
     }
 
-    org.snipsnap.api.snip.SnipSpace space = SnipSpaceFactory.getInstance();
+    SnipSpace space = SnipSpaceFactory.getInstance();
     Snip snip = space.load(snipName);
 
     if (request.getParameter("cancel") != null) {
@@ -143,7 +147,7 @@ public class FileUploadServlet extends HttpServlet {
     dispatcher.forward(request, response);
   }
 
-  public String uploadFile(HttpServletRequest request, org.snipsnap.api.snip.Snip snip) throws IOException {
+  public String uploadFile(HttpServletRequest request, Snip snip) throws IOException {
     AttachmentStorage attachmentStorage = Components.getComponent(AttachmentStorage.class);
 
     MultipartWrapper wrapper = (MultipartWrapper) request;
@@ -175,7 +179,7 @@ public class FileUploadServlet extends HttpServlet {
 
       snip.getAttachments().addAttachment(attachment);
 
-      org.snipsnap.api.snip.SnipSpaceFactory.getInstance().store(snip);
+      SnipSpaceFactory.getInstance().store(snip);
       return fileName;
     }
     return null;

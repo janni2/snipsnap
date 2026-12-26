@@ -25,10 +25,10 @@
 
 package org.snipsnap.snip.storage;
 
-import java.util.Map;
 import org.snipsnap.util.SafeFile;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.label.Labels;
 import org.snipsnap.interceptor.Aspects;
 import org.snipsnap.snip.Links;
 import org.snipsnap.api.snip.Snip;
@@ -253,7 +253,7 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
    * @param snip Snip to store
    * @param snipDir Directory to store the snip in
    */
-  protected abstract void storeSnip(org.snipsnap.api.snip.Snip snip, File snipDir);
+  protected abstract void storeSnip(Snip snip, File snipDir);
 
   public void storageStore(List<Snip> snips) {
     Iterator<Snip> iterator = snips.iterator();
@@ -270,18 +270,18 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
    *
    * @param snip Snip to store
    */
-  public void storageStore(org.snipsnap.api.snip.Snip snip) {
+  public void storageStore(Snip snip) {
     File snipDir = SafeFile.resolve(getWorkingDir(), snip.getName());
     storeSnip(snip, snipDir);
   }
 
   public Snip storageCreate(String name, String content) {
-    org.snipsnap.api.app.Application app = Application.get();
+    Application app = Application.get();
     String applicationOid = (String) app.getObject(Application.OID);
     String login = app.getUser().getLogin();
 
     Snip snip = SnipFactory.createSnip(name, content);
-    Timestamp cTime = new Timestamp(new java.util.Date().getTime());
+    Timestamp cTime = new Timestamp(new Date().getTime());
     Timestamp mTime = (Timestamp) cTime.clone();
     snip.setCTime(cTime);
     snip.setMTime(mTime);
@@ -291,14 +291,14 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
     snip.setPermissions(new Permissions());
     snip.setBackLinks(new Links());
     snip.setSnipLinks(new Links());
-    snip.setLabels(new org.snipsnap.api.label.Labels());
+    snip.setLabels(new Labels());
     snip.setAttachments(new Attachments());
     snip.setApplication(applicationOid);
     storageStore(snip);
     return SnipFactory.wrap(snip);
   }
 
-  private org.snipsnap.api.snip.Snip parseSnip(Map<String, Object> snipMap) {
+  private Snip parseSnip(Map<String, Object> snipMap) {
     // the application oid is a special for file snip storage
     String applicationOid = (String) snipMap.get(SnipSerializer.SNIP_APPLICATION);
     String name = (String) snipMap.get(SnipSerializer.SNIP_NAME);
@@ -306,19 +306,19 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
       return cache.get(applicationOid).get(name.toUpperCase());
     }
 
-    org.snipsnap.api.snip.Snip newSnip = SnipFactory.createSnip(name, (String) snipMap.get(SnipSerializer.SNIP_CONTENT));
+    Snip newSnip = SnipFactory.createSnip(name, (String) snipMap.get(SnipSerializer.SNIP_CONTENT));
     Snip snip = serializer.deserialize(snipMap, newSnip);
 
     // Aspects.setTarget(proxy, snip);
     // return proxy;
-    snip = (org.snipsnap.api.snip.Snip) Aspects.wrap(snip);
+    snip = (Snip) Aspects.wrap(snip);
     cache.get(applicationOid).put(name.toUpperCase(), snip);
     return snip;
   }
 
   // SnipStorage
   public List<Snip> storageAll() {
-    String applicationOid = (String) Application.get().getObject(org.snipsnap.api.app.Application.OID);
+    String applicationOid = (String) Application.get().getObject(Application.OID);
     return storageAll(applicationOid);
   }
 
@@ -402,7 +402,7 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public List<Snip> storageByParentNameOrder(org.snipsnap.api.snip.Snip parent, int count) {
+  public List<Snip> storageByParentNameOrder(Snip parent, int count) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
@@ -418,7 +418,7 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public org.snipsnap.api.snip.Snip[] match(String start, String end) {
+  public Snip[] match(String start, String end) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 

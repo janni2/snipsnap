@@ -32,6 +32,7 @@ import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.snip.SnipSpaceFactory;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -54,7 +55,7 @@ public class SnipTreeMacro extends BaseMacro {
   private SnipSpace space;
 
   public SnipTreeMacro() {
-    space = org.snipsnap.api.snip.SnipSpaceFactory.getInstance();
+    space = SnipSpaceFactory.getInstance();
   }
 
   public String getName() {

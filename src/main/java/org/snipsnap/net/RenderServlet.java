@@ -67,7 +67,7 @@ public class RenderServlet extends HttpServlet {
    */
   static {
     Iterator<ContentRenderer> contentRenderer =
-            Services.providers(org.snipsnap.graph.ContentRenderer.class);
+            Services.providers(ContentRenderer.class);
     while (contentRenderer.hasNext()) {
       ContentRenderer renderer = contentRenderer.next();
       handlers.put(renderer.getName(), renderer);
@@ -111,7 +111,7 @@ public class RenderServlet extends HttpServlet {
     TreeBuilder builder = new StringTreeBuilder((String) contentMap.get(renderId));
     ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-    Renderer renderer = ((ContentRenderer) handlers.get(handler)).getRenderer();
+    Renderer renderer = handlers.get(handler).getRenderer();
     if (null != renderer) {
       UrlContext context = new UrlContext(renderId, renderer);
       mapRenderer.render(builder.build(), out, context);
@@ -141,7 +141,7 @@ public class RenderServlet extends HttpServlet {
     String id = request.getParameter("id");
     String content = (String) contentMap.get(id);
 
-    ContentRenderer renderer = (ContentRenderer) handlers.get(handler);
+    ContentRenderer renderer = handlers.get(handler);
     if (null == renderer) {
       renderer = DEFAULT_HANDLER;
     }

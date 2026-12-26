@@ -35,8 +35,6 @@ import org.snipsnap.render.filter.context.SnipFilterContext;
 import org.snipsnap.api.snip.Snip;
 
 import java.text.MessageFormat;
-import java.text.FieldPosition;
-import java.util.ResourceBundle;
 
 /*
  * Class that VCAL content
@@ -55,16 +53,16 @@ public class CalendarFilter extends RegexTokenFilter {
   private final static int CALENDAR_PREFIX_LENGTH = "calendar-".length();
 
   public void handleMatch(StringBuffer buffer, MatchResult result, FilterContext context) {
-    org.snipsnap.api.snip.Snip snip = ((SnipFilterContext) context).getSnip();
-    org.snipsnap.api.app.Application app = org.snipsnap.api.app.Application.get();
-    org.snipsnap.api.config.Configuration config = app.getConfiguration();
-    org.snipsnap.api.snip.Snip parent = snip.getParent();
+    Snip snip = ((SnipFilterContext) context).getSnip();
+    Application app = Application.get();
+    Configuration config = app.getConfiguration();
+    Snip parent = snip.getParent();
 
-    StringBuffer linkBuffer = new StringBuffer();
+    StringBuilder linkBuffer = new StringBuilder();
     linkBuffer.append("<a href=\"");
 
     String file = null;
-    StringBuffer url = new StringBuffer("exec/ical/");
+    StringBuilder url = new StringBuilder("exec/ical/");
     if (parent != null) {
       file = snip.getName().substring(CALENDAR_PREFIX_LENGTH + parent.getName().length() + 1);
       url.append(parent.getName()).append("/");

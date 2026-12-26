@@ -23,8 +23,10 @@
  * --LICENSE NOTICE--
  */
 package org.snipsnap.net;
-
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.versioning.ChangeInfo;
+import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.versioning.VersionManager;
@@ -50,7 +52,7 @@ public class DiffServlet extends HttpServlet {
 
     String name = request.getParameter("name");
     if (null == name) {
-      Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
+      Configuration config = Application.get().getConfiguration();
       response.sendRedirect(config.getUrl("/space/"+config.getStartSnip()));
       return;
     }
@@ -59,14 +61,14 @@ public class DiffServlet extends HttpServlet {
     int oldVersion = Integer.parseInt(oldString);
     int newVersion = Integer.parseInt(newString);
 
-    org.snipsnap.api.snip.SnipSpace space = org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
-    org.snipsnap.api.snip.Snip snip = space.load(name);
+    SnipSpace space = Components.getComponent(SnipSpace.class);
+    Snip snip = space.load(name);
 
     VersionManager versionManager = Components.getComponent(VersionManager.class);
     List<ChangeInfo> diff = versionManager.diff(snip, oldVersion, newVersion);
 
-    request.setAttribute("oldVersion", new Integer(oldVersion));
-    request.setAttribute("newVersion", new Integer(newVersion));
+    request.setAttribute("oldVersion", Integer.valueOf(oldVersion));
+    request.setAttribute("newVersion", Integer.valueOf(newVersion));
     request.setAttribute("snip", snip);
     request.setAttribute("diff", diff);
     request.setAttribute("URI", request.getRequestURL().toString());

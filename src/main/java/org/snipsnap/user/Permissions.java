@@ -76,7 +76,7 @@ public class Permissions {
   public void remove(String permission, String role) {
     init();
     if (permissions.containsKey(permission)) {
-      Roles roles = (Roles) permissions.get(permission);
+      Roles roles = permissions.get(permission);
       roles.remove(role);
       // remove permission if there are no more roles
       if (roles.isEmpty()) {
@@ -100,7 +100,7 @@ public class Permissions {
     if (!permissions.containsKey(permission)) {
       permissions.put(permission, new Roles());
     }
-    ((Roles) permissions.get(permission)).add(role);
+    permissions.get(permission).add(role);
     return;
   }
 
@@ -109,21 +109,21 @@ public class Permissions {
     if (!permissions.containsKey(permission)) {
       permissions.put(permission, new Roles());
     }
-    ((Roles) permissions.get(permission)).addAll(roles);
+    permissions.get(permission).addAll(roles);
     return;
   }
 
   public boolean exists(String permission, Roles roles) {
     // if no permission is set, then return false
     if (null == permissions || !permissions.containsKey(permission)) { return false; }
-    Roles permRoles = (Roles) permissions.get(permission);
+    Roles permRoles = permissions.get(permission);
     return permRoles.containsAny(roles);
   }
 
   public boolean check(String permission, Roles roles) {
     // Policy: If no permission is set, everything is allowed
     if (null == permissions || !permissions.containsKey(permission)) { return true; }
-    Roles permRoles = (Roles) permissions.get(permission);
+    Roles permRoles = permissions.get(permission);
 //    Logger.debug("--check");
 //    Logger.debug("permission="+ permission);
 //    Logger.debug("roles="+roles);
@@ -150,13 +150,13 @@ public class Permissions {
   private String serialize() {
     if (null == permissions || permissions.isEmpty()) { return ""; }
 
-    StringBuffer permBuffer = new StringBuffer();
+    StringBuilder permBuffer = new StringBuilder();
     Iterator<String> iterator = permissions.keySet().iterator();
     while (iterator.hasNext()) {
       String permission = iterator.next();
       permBuffer.append(permission);
       permBuffer.append(":");
-      Roles roles = (Roles) permissions.get(permission);
+      Roles roles = permissions.get(permission);
       Iterator<String> rolesIterator = roles.iterator();
       while (rolesIterator.hasNext()) {
         String role = rolesIterator.next();

@@ -26,6 +26,7 @@
 package org.snipsnap.net.admin;
 
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.SnipSpace;
 
@@ -41,10 +42,10 @@ public class ManageSearchEngine implements SetupHandler {
 
   private Map<String, Thread> indexerThreads = new HashMap<>();
 
-  public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, org.snipsnap.api.config.Configuration config, Map<String, String> errors) {
+  public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
     if (request.getParameter("reset") != null) {
       final String appOid = (String) Application.get().getObject(Application.OID);
-      Thread indexerThread = (Thread) indexerThreads.get(appOid);
+      Thread indexerThread = indexerThreads.get(appOid);
       if (indexerThread != null && indexerThread.isAlive()) {
         if (request.getSession().getAttribute("running") == null) {
           request.getSession().setAttribute("running", new HashMap<>());
@@ -57,7 +58,7 @@ public class ManageSearchEngine implements SetupHandler {
       }
       indexerThread = new Thread() {
         public void run() {
-          org.snipsnap.api.app.Application.get().storeObject(org.snipsnap.api.app.Application.OID, appOid);
+          Application.get().storeObject(Application.OID, appOid);
           (Components.getComponent(SnipSpace.class)).reIndex();
         }
       };

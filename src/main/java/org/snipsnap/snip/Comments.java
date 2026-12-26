@@ -30,6 +30,7 @@ import org.snipsnap.user.Roles;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.api.config.Configuration;
 
@@ -49,7 +50,7 @@ import java.util.Set;
 public class Comments {
   private Snip snip;
   private List<Snip> comments;
-  private org.snipsnap.api.snip.SnipSpace space;
+  private SnipSpace space;
   private Set<String> users;
 
   public Comments(Snip snip) {
@@ -118,7 +119,7 @@ public class Comments {
       // @TODO do not link to comments if snip is a comment, but link to parent comments object
       SnipLink.appendLinkWithRoot(buffer, SnipLink.getCommentsRoot(),
               SnipLink.encode(snip.getName()),
-              mf.format(new Object[]{new Integer(getCount())}));
+              mf.format(new Object[]{Integer.valueOf(getCount())}));
       buffer.append(" ");
       MessageFormat mfBy = new MessageFormat(ResourceManager.getString("i18n.messages", "comments.by"));
       buffer.append(mfBy.format(new Object[]{getUserString()}));

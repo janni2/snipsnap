@@ -26,6 +26,7 @@
 package org.snipsnap.snip;
 
 import org.radeox.util.logging.Logger;
+import org.snipsnap.api.app.Application;
 import org.snipsnap.util.ApplicationAwareMap;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
@@ -66,12 +67,12 @@ public class Access {
   public static List<String> getReferrerBlackList() {
     List<String> cachedBlackList = blackListCache.get();
 
-    SnipSpace space = Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+    SnipSpace space = Components.getComponent(SnipSpace.class);
     if (space.exists(BLACKLIST)) {
       Snip blackListSnip = space.load(BLACKLIST);
       Timestamp mTime = blackListSnip.getMTime();
-      String appOid = (String) org.snipsnap.api.app.Application.get().getObject(org.snipsnap.api.app.Application.OID);
-      Timestamp cachedMTime = (Timestamp) lastModified.get(appOid);
+      String appOid = (String) Application.get().getObject(Application.OID);
+      Timestamp cachedMTime = lastModified.get(appOid);
 
       // update blacklist from snip if it does not exist or is new
       if (null == cachedMTime || cachedMTime.getTime() < mTime.getTime()) {
@@ -115,7 +116,7 @@ public class Access {
 
   // DO NOT store snip in Acess this creates problems with Aspects
   public void handle(String snipName, HttpServletRequest request) {
-    User user = org.snipsnap.api.app.Application.get().getUser();
+    User user = Application.get().getUser();
     if (!user.isNonUser()) {
       incViewCount();
 //      preparation for better link statistics
@@ -129,7 +130,7 @@ public class Access {
       if (null != referrer) {
         // Decode URL to remove jsessionid for example
         // referrer =
-        String domain = org.snipsnap.api.app.Application.get().getConfiguration().getUrl();
+        String domain = Application.get().getConfiguration().getUrl();
         if (referrer.startsWith(domain)) {
           int index = referrer.indexOf("/space/");
           // Does the referrer point to a snip ?
@@ -153,7 +154,7 @@ public class Access {
 
             String name = SnipLink.decode(url);
 
-            if (!org.snipsnap.api.app.Application.get().getConfiguration().getStartSnip().equals(name)
+            if (!Application.get().getConfiguration().getStartSnip().equals(name)
                     && !snipName.equals(name)) {
               snipLinks.addLink(name);
             }

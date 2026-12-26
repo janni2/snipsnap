@@ -51,8 +51,8 @@ public class SnipLockServlet extends HttpServlet {
   public void doPost(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
     String name = request.getParameter("name");
-    SnipSpace space = org.snipsnap.api.snip.SnipSpaceFactory.getInstance();
-    org.snipsnap.api.snip.Snip snip = space.load(name);
+    SnipSpace space = SnipSpaceFactory.getInstance();
+    Snip snip = space.load(name);
 
     User user = Application.get().getUser();
     if (user != null && user.getRoles().containsAny(ALLOWED_ROLES)) {
@@ -68,7 +68,7 @@ public class SnipLockServlet extends HttpServlet {
       }
       space.store(snip);
     }
-    org.snipsnap.api.config.Configuration config = Application.get().getConfiguration();
-    response.sendRedirect(config.getUrl("/space/" + org.snipsnap.api.snip.SnipLink.encode(name)));
+    Configuration config = Application.get().getConfiguration();
+    response.sendRedirect(config.getUrl("/space/" + SnipLink.encode(name)));
   }
 }

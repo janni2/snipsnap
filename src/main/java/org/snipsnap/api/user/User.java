@@ -25,11 +25,14 @@
 package org.snipsnap.api.user;
 
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.render.macro.list.Linkable;
 import org.snipsnap.user.Roles;
 import org.snipsnap.user.PasswordHash;
 
 import java.sql.Timestamp;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.Set;
 import java.util.HashSet;
@@ -125,7 +128,7 @@ public class User implements Linkable {
    * to find snips since his last access.
    */
   public void lastAccess() {
-    this.lastAccess = new Timestamp(new java.util.Date().getTime());
+    this.lastAccess = new Timestamp(new Date().getTime());
     //Logger.debug(this.login+" hashcode: "+((Object) this).hashCode());
     //Logger.debug("Set lastAccess() "+this.login+" "+lastAccess);
   }
@@ -153,7 +156,7 @@ public class User implements Linkable {
   }
 
   public void lastLogin() {
-    setLastLogin(new Timestamp(new java.util.Date().getTime()));
+    setLastLogin(new Timestamp(new Date().getTime()));
   }
 
   public void setLastLogin(Timestamp lastLogin) {
@@ -222,8 +225,8 @@ public class User implements Linkable {
   }
 
   public boolean isAdmin() {
-    Application app = org.snipsnap.api.app.Application.get();
-    org.snipsnap.api.config.Configuration config = app.getConfiguration();
+    Application app = Application.get();
+    Configuration config = app.getConfiguration();
     return (config.getAdminLogin() != null && config.getAdminLogin().equals(login))
         || getRoles().contains(Roles.ADMIN);
   }
@@ -249,8 +252,8 @@ public class User implements Linkable {
   }
 
   public boolean equals(Object obj) {
-    if (obj instanceof User && obj != null && this.getLogin() != null) {
-      return this.getLogin().equals(((User) obj).getLogin());
+    if (obj instanceof User other && this.getLogin() != null) {
+      return this.getLogin().equals(other.getLogin());
     }
     return false;
   }
@@ -261,7 +264,7 @@ public class User implements Linkable {
 
   public String getLink() {
     if (isNonUser()) {
-      StringBuffer tmp = new StringBuffer();
+      StringBuilder tmp = new StringBuilder();
       tmp.append("<a href=\"");
       tmp.append(getEmail());
       tmp.append("\">");
@@ -271,7 +274,7 @@ public class User implements Linkable {
     } else if (isGuest()) {
       return "Guest";
     } else {
-      return org.snipsnap.api.snip.SnipLink.createLink(getLogin());
+      return SnipLink.createLink(getLogin());
     }
   }
 

@@ -1,6 +1,5 @@
 package org.snipsnap.user;
 
-import org.snipsnap.api.user.*;
 import org.snipsnap.api.user.User;
 
 /*
@@ -39,5 +38,5 @@ public interface AuthenticationService {
     return false;
   }
 
-  public boolean isAuthenticated(org.snipsnap.api.user.User user);
+  public boolean isAuthenticated(User user);
 }

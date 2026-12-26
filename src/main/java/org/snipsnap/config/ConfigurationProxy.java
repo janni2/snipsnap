@@ -24,7 +24,6 @@
  */
 package org.snipsnap.config;
 
-import org.snipsnap.api.config.*;
 import org.snipsnap.api.config.Configuration;
 
 import java.lang.reflect.Field;
@@ -108,7 +107,7 @@ public class ConfigurationProxy implements InvocationHandler {
       name = name.substring(prefix.length());
     }
     StringTokenizer tokenizer = new StringTokenizer(name, ".", false);
-    StringBuffer result = new StringBuffer();
+    StringBuilder result = new StringBuilder();
     while (tokenizer.hasMoreTokens()) {
       String token = tokenizer.nextToken();
       result.append(token.substring(0, 1).toUpperCase());
@@ -182,7 +181,7 @@ public class ConfigurationProxy implements InvocationHandler {
   // PROXY FACTORY HANDLING
   public static Configuration proxy = null;
 
-  public static org.snipsnap.api.config.Configuration getInstance() {
+  public static Configuration getInstance() {
     if (proxy == null) {
       newInstance();
     }

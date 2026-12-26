@@ -45,6 +45,10 @@ that current Java versions refuse
 . *Libraries*, one after the other
 . *Spring Boot*, replacing the server, the installer and `web.xml`
 . *Standard layout* of directories, tests and packages
+. *Type parameters.* The sources are older than Java 5 and had 923 raw types like `List` or `Map`.
+No tool can guess what was meant to be in them, that took reading the code and asking the compiler.
+OpenRewrite did the rest: superfluous casts, names of classes written out with their package,
+`instanceof` followed by a cast
 
 == Decisions
 
@@ -79,6 +83,8 @@ Only a test with parallel requests showed it
 the installation failed. The tests in Docker used another JDK and did not notice
 * *A space in the path was enough.* Started from a directory like `My Projects`, every page
 failed, because Tomcat encodes the path of a war twice. Such a war is unpacked at the start now
+* *Adding types uncovered bugs.* The permission manager changed its own table when it only wanted to
+check a permission, and the comparison for the most viewed pages contradicted itself for equal numbers
 * *Tests depended on the language* of the computer they ran on
 
 == Left behind

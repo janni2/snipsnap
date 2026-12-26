@@ -25,6 +25,7 @@
 package org.snipsnap.net;
 
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.user.User;
 import org.snipsnap.user.PasswordService;
 import org.snipsnap.api.container.Components;
@@ -58,9 +59,9 @@ public class ChangePasswordServlet extends HttpServlet {
     String key = request.getParameter("key");
 
     if (request.getParameter("cancel") == null) {
-      org.snipsnap.api.user.User user;
+      User user;
       if (null != password1 && password1.equals(password2)) {
-        PasswordService passwordService = org.snipsnap.api.container.Components.getComponent(PasswordService.class);
+        PasswordService passwordService = Components.getComponent(PasswordService.class);
         user = passwordService.changePassWord(key, password1);
       } else {
         request.setAttribute("error", "user.password.error.nomatch");
@@ -70,15 +71,15 @@ public class ChangePasswordServlet extends HttpServlet {
       }
 
       if (null != user) {
-        if (org.snipsnap.api.app.Application.getCurrentUsers().contains(user)) {
-          org.snipsnap.api.app.Application.getCurrentUsers().remove(user);
+        if (Application.getCurrentUsers().contains(user)) {
+          Application.getCurrentUsers().remove(user);
         }
         HttpSession session = request.getSession();
-        org.snipsnap.api.app.Application.get().setUser(user, session);
+        Application.get().setUser(user, session);
 
         SessionService service = Components.getComponent(SessionService.class);
         service.setUser(request, response, user);
-        response.sendRedirect(config.getUrl("/space/"+org.snipsnap.api.snip.SnipLink.encode(user.getLogin())));
+        response.sendRedirect(config.getUrl("/space/"+SnipLink.encode(user.getLogin())));
       } else {
         request.setAttribute("error", "user.password.error.keymismatch");
         RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/forgot.jsp");

@@ -27,6 +27,7 @@ package org.snipsnap.net.filter;
 import org.radeox.util.i18n.ResourceManager;
 import org.radeox.util.logging.LogHandler;
 import org.radeox.util.logging.Logger;
+import org.snipsnap.api.app.Application;
 import org.snipsnap.app.ApplicationManager;
 import org.snipsnap.config.ConfigurationManager;
 import org.snipsnap.config.ConfigurationProxy;
@@ -38,6 +39,7 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.api.user.User;
 import org.snipsnap.api.container.Components;
 
@@ -153,18 +155,18 @@ public class InitFilter implements Filter {
   }
 
   private void loadApplicationContexts() {
-    ApplicationManager appManager = org.snipsnap.api.container.Components.getComponent(ApplicationManager.class);
+    ApplicationManager appManager = Components.getComponent(ApplicationManager.class);
     Collection<String> prefixes = appManager.getPrefixes();
-    org.snipsnap.api.app.Application app = org.snipsnap.api.app.Application.get();
+    Application app = Application.get();
     int okCount = 0;
     boolean weblogsPing = false;
     for (String prefix : prefixes) {
       String appOid = appManager.getApplication(prefix);
-      app.storeObject(org.snipsnap.api.app.Application.OID, appOid);
+      app.storeObject(Application.OID, appOid);
 
       System.out.print(">> Loading: " + prefix + " ");
       Configuration appConfig = ConfigurationProxy.newInstance();
-      org.snipsnap.api.snip.SnipSpace space = org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
+      SnipSpace space = Components.getComponent(SnipSpace.class);
       if (space.exists(Configuration.SNIPSNAP_CONFIG)) {
         Snip configSnip = space.load(Configuration.SNIPSNAP_CONFIG);
         String configContent = configSnip.getContent();
@@ -210,8 +212,8 @@ public class InitFilter implements Filter {
     String path = request.getServletPath();
 
     HttpSession session = request.getSession();
-    org.snipsnap.api.app.Application app = org.snipsnap.api.app.Application.forceGet();
-    app.storeObject(org.snipsnap.api.app.Application.REMOTE_ADDRESS, request.getRemoteAddr());
+    Application app = Application.forceGet();
+    app.storeObject(Application.REMOTE_ADDRESS, request.getRemoteAddr());
     ConfigurationManager configManager = ConfigurationManager.getInstance();
     ApplicationManager appManager = null;
 
@@ -220,7 +222,7 @@ public class InitFilter implements Filter {
     resourceManager.setLocale(request.getLocale(), request.getLocales());
 
     if (globals.isInstalled()) {
-      appManager = org.snipsnap.api.container.Components.getComponent(ApplicationManager.class);
+      appManager = Components.getComponent(ApplicationManager.class);
     }
 
     String prefix = "/";
@@ -247,7 +249,7 @@ public class InitFilter implements Filter {
       appOid = appManager.getApplication(prefix);
       appConfig = configManager.getConfiguration(appOid);
       app.setConfiguration(appConfig);
-      app.storeObject(org.snipsnap.api.app.Application.OID, appOid);
+      app.storeObject(Application.OID, appOid);
     }
 
     // make sure XML-RPC is handled directly after determining the instance
@@ -275,9 +277,9 @@ public class InitFilter implements Filter {
         if (colonIndex != -1) {
           host = host.substring(0, colonIndex);
           int port = Integer.parseInt(xForwardedHost.substring(colonIndex + 1));
-          app.storeObject(org.snipsnap.api.app.Application.URL, new URL(protocol, host, port, contextPath));
+          app.storeObject(Application.URL, new URL(protocol, host, port, contextPath));
         } else {
-          app.storeObject(org.snipsnap.api.app.Application.URL, new URL(protocol, host, contextPath));
+          app.storeObject(Application.URL, new URL(protocol, host, contextPath));
         }
       } else {
         String protocol = new URL(request.getRequestURL().toString()).getProtocol();
@@ -286,9 +288,9 @@ public class InitFilter implements Filter {
         String contextPath = request.getContextPath() + ("/".equals(prefix) ? "" : prefix);
 
         if (port != 80) {
-          app.storeObject(org.snipsnap.api.app.Application.URL, new URL(protocol, host, port, contextPath));
+          app.storeObject(Application.URL, new URL(protocol, host, port, contextPath));
         } else {
-          app.storeObject(org.snipsnap.api.app.Application.URL, new URL(protocol, host, contextPath));
+          app.storeObject(Application.URL, new URL(protocol, host, contextPath));
         }
       }
 //      System.out.println("autoconfigured url: " + appConfig.getUrl());
@@ -311,7 +313,7 @@ public class InitFilter implements Filter {
       request.setAttribute(Configuration.APP_PREFIX, prefix);
 
       session.setAttribute("app", app);
-      session.setAttribute("space", org.snipsnap.api.snip.SnipSpaceFactory.getInstance());
+      session.setAttribute("space", SnipSpaceFactory.getInstance());
 
       // check for a logged in user
       SessionService service = Components.getComponent(SessionService.class);

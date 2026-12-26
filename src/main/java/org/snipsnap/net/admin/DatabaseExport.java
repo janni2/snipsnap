@@ -24,9 +24,10 @@
  * --LICENSE NOTICE--
  */
 package org.snipsnap.net.admin;
-
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
 import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.snip.XMLSnipExport;
@@ -57,7 +58,7 @@ public class DatabaseExport implements SetupHandler {
   }
 
   public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
-    String appOid = (String) org.snipsnap.api.app.Application.get().getObject(org.snipsnap.api.app.Application.OID);
+    String appOid = (String) Application.get().getObject(Application.OID);
     ExportThread workerThread = (ExportThread) workerThreads.get(appOid);
     if (workerThread != null && workerThread.isAlive()) {
       setRunning(workerThread, request.getSession());
@@ -74,8 +75,8 @@ public class DatabaseExport implements SetupHandler {
     String exportTypes[] = request.getParameterValues("export.types");
     request.setAttribute("exportTypes", exportTypes);
 
-    UserManager um = org.snipsnap.api.container.Components.getComponent(UserManager.class);
-    org.snipsnap.api.snip.SnipSpace space = Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+    UserManager um = Components.getComponent(UserManager.class);
+    SnipSpace space = Components.getComponent(SnipSpace.class);
 
     List<User> users = null;
     List<Snip> snips = null;

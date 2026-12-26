@@ -66,7 +66,7 @@ public abstract class XmlRpcSupport implements XmlRpcHandler {
    */
 
   protected User authenticate(String username, String password) throws XmlRpcException {
-    org.snipsnap.api.user.User user = authenticationService.authenticate(username, password);
+    User user = authenticationService.authenticate(username, password);
     if (user != null) {
       Application.get().setUser(user);
       return user;

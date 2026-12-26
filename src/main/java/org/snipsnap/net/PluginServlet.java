@@ -109,13 +109,13 @@ public class PluginServlet extends HttpServlet {
     // check for registered plugins
     Map<String, String> plugins = ServletPluginLoader.getPlugins();
     if (plugins.containsKey(pluginName)) {
-      String handlerMIMEType = (String) plugins.get(pluginName);
+      String handlerMIMEType = plugins.get(pluginName);
 
       // try to find a mime type for the requested plugin
       if (null == handlerMIMEType) {
         int extIndex = pluginName.indexOf(".");
         if (extIndex != -1) {
-          handlerMIMEType = (String) extTypeMap.get(pluginName.substring(extIndex));
+          handlerMIMEType = extTypeMap.get(pluginName.substring(extIndex));
         }
       }
 
@@ -131,7 +131,7 @@ public class PluginServlet extends HttpServlet {
         return;
       } else {
         // a non-script plugin (i.e. servlet or simply a file)
-        ServletPlugin servletPlugin = (ServletPlugin) servletCache.get(pluginName);
+        ServletPlugin servletPlugin = servletCache.get(pluginName);
         if (null == servletPlugin) {
           try {
             servletPlugin = getServletPlugin(pluginName);
@@ -212,7 +212,7 @@ public class PluginServlet extends HttpServlet {
     if (null != resource) {
       // if there is no snip to load, try jar/classpath based file read
       BufferedReader reader = new BufferedReader(new InputStreamReader(resource));
-      StringBuffer content = new StringBuffer();
+      StringBuilder content = new StringBuilder();
       char buffer[] = new char[1024];
       int length = 0;
       while ((length = reader.read(buffer)) != -1) {

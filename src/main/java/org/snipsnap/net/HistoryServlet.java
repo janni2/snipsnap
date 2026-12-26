@@ -28,6 +28,7 @@ import org.snipsnap.versioning.VersionInfo;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.versioning.VersionManager;
 
@@ -58,8 +59,8 @@ public class HistoryServlet extends HttpServlet {
       return;
     }
 
-    org.snipsnap.api.snip.SnipSpace space = Components.getComponent(SnipSpace.class);
-    org.snipsnap.api.snip.Snip snip = space.load(name);
+    SnipSpace space = Components.getComponent(SnipSpace.class);
+    Snip snip = space.load(name);
 
     VersionManager versionManager = Components.getComponent(VersionManager.class);
     List<VersionInfo> history = versionManager.getHistory(snip);

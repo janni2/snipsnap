@@ -40,7 +40,7 @@ public class DefaultAuthenticationService implements AuthenticationService {
     this.throttle = throttle;
   }
 
-  public org.snipsnap.api.user.User authenticate(String login, String passwd) {
+  public User authenticate(String login, String passwd) {
     if (login == null || login.length() == 0) {
       return null;
     }

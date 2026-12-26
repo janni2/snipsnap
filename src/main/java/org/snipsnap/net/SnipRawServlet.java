@@ -25,6 +25,8 @@
 package org.snipsnap.net;
 
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.user.AuthenticationService;
@@ -47,8 +49,8 @@ public class SnipRawServlet extends HttpServlet {
   public void doGet(HttpServletRequest request, HttpServletResponse response)
       throws IOException, ServletException {
 
-    User user = org.snipsnap.api.app.Application.get().getUser();
-    AuthenticationService service = org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
+    User user = Application.get().getUser();
+    AuthenticationService service = Components.getComponent(AuthenticationService.class);
 
     if (service.isAuthenticated(user)) {
       user.lastAccess();
@@ -56,17 +58,17 @@ public class SnipRawServlet extends HttpServlet {
 
     String name = request.getPathInfo();
     if (null == name || "/".equals(name)) {
-      name = org.snipsnap.api.app.Application.get().getConfiguration().getStartSnip();
+      name = Application.get().getConfiguration().getStartSnip();
     } else {
       name = name.substring(1);
     }
 
-    org.snipsnap.api.config.Configuration config = Application.get().getConfiguration();
+    Configuration config = Application.get().getConfiguration();
     String encodedSpace = config.getEncodedSpace();
     if (encodedSpace != null && encodedSpace.length() > 0) {
       name = name.replace(encodedSpace.charAt(0), ' ');
     }
-    org.snipsnap.api.snip.Snip snip = SnipSpaceFactory.getInstance().load(name);
+    Snip snip = SnipSpaceFactory.getInstance().load(name);
 
     response.setContentType("text/plain; charset="+Application.get().getConfiguration().getEncoding());
     PrintWriter out = response.getWriter();

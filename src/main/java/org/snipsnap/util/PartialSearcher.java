@@ -52,11 +52,11 @@ public class PartialSearcher implements Map<String, Snip> {
      return match(s, s + '\uFFFF');
   }
 
-  public org.snipsnap.api.snip.Snip[] match(String start, String end) {
+  public Snip[] match(String start, String end) {
     int startIdx = binarySearch(sortedArray, start, 0, sortedArray.length - 1);
     int endIdx = binarySearch(sortedArray, end, 0, sortedArray.length - 1);
 
-    org.snipsnap.api.snip.Snip[] objs = new org.snipsnap.api.snip.Snip[endIdx - startIdx];
+    Snip[] objs = new Snip[endIdx - startIdx];
     for (int i = startIdx; i < endIdx; i++) {
       objs[i - startIdx] = hash.get(sortedArray[i]);
     }

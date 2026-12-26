@@ -29,7 +29,6 @@ import org.snipsnap.util.SafeFile;
 import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.app.Application;
-import org.radeox.util.logging.Logger;
 
 import java.io.*;
 

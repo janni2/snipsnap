@@ -27,6 +27,8 @@ package org.snipsnap.net.admin;
 import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.user.Digest;
 import org.radeox.util.logging.Logger;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.user.User;
 import org.snipsnap.app.ApplicationManager;
 import org.snipsnap.config.ConfigurationManager;
 import org.snipsnap.config.ConfigurationProxy;
@@ -183,7 +185,7 @@ public class ConfigureServlet extends HttpServlet {
 
     String prefix = request.getParameter(ATT_PREFIX);
     if (null == prefix) {
-      prefix = (String) request.getAttribute(org.snipsnap.api.config.Configuration.APP_PREFIX);
+      prefix = (String) request.getAttribute(Configuration.APP_PREFIX);
     }
     if (prefix != null && config != null && !prefix.equals(config.getPrefix())) {
       session.removeAttribute(ATT_CONFIG);
@@ -218,10 +220,10 @@ public class ConfigureServlet extends HttpServlet {
     request.setAttribute(ATT_PREFIX, prefix);
 
     // TODO same as in InitFilter
-    org.snipsnap.api.app.Application app = org.snipsnap.api.app.Application.get();
+    Application app = Application.get();
     String xForwardedHost = request.getHeader("X-Forwarded-Host");
     if (xForwardedHost != null) {
-      String protocol = config.get(org.snipsnap.api.config.Configuration.APP_REAL_PROTOCOL, "http");
+      String protocol = config.get(Configuration.APP_REAL_PROTOCOL, "http");
       String contextPath = config.get(Configuration.APP_REAL_PATH, "");
 
       int colonIndex = xForwardedHost.indexOf(':');
@@ -229,9 +231,9 @@ public class ConfigureServlet extends HttpServlet {
       if (colonIndex != -1) {
         host = host.substring(0, colonIndex);
         int port = Integer.parseInt(xForwardedHost.substring(colonIndex + 1));
-        app.storeObject(org.snipsnap.api.app.Application.URL, new URL(protocol, host, port, contextPath));
+        app.storeObject(Application.URL, new URL(protocol, host, port, contextPath));
       } else {
-        app.storeObject(org.snipsnap.api.app.Application.URL, new URL(protocol, host, contextPath));
+        app.storeObject(Application.URL, new URL(protocol, host, contextPath));
       }
     } else {
       String protocol = new URL(request.getRequestURL().toString()).getProtocol();
@@ -239,10 +241,10 @@ public class ConfigureServlet extends HttpServlet {
       int port = request.getServerPort();
       String contextPath = request.getContextPath() + ("/".equals(prefix) ? "" : prefix);
 
-      app.storeObject(org.snipsnap.api.app.Application.URL, new URL(protocol, host, port, contextPath));
+      app.storeObject(Application.URL, new URL(protocol, host, port, contextPath));
     }
 
-    org.snipsnap.api.app.Application.get().setConfiguration(config);
+    Application.get().setConfiguration(config);
     session.setAttribute(ATT_CONFIG, config);
 
 //    if (config.allow(Configuration.APP_PERM_REGISTER) &&
@@ -257,7 +259,7 @@ public class ConfigureServlet extends HttpServlet {
 //      session.setAttribute(ATT_USAGE, "custom");
 //    }
 
-    org.snipsnap.api.user.User user = org.snipsnap.api.app.Application.get().getUser();
+    User user = Application.get().getUser();
     if (!config.isInstalled() || !config.isConfigured() || user.isAdmin()) {
       @SuppressWarnings("unchecked")
       List<String> steps = (List<String>) session.getAttribute(ATT_STEPS);
@@ -272,7 +274,7 @@ public class ConfigureServlet extends HttpServlet {
           session.setAttribute(ATT_DEFAULTS, "true");
           session.setAttribute(ATT_USER, user);
         } else {
-          String installKey = (String) session.getAttribute(org.snipsnap.api.config.Configuration.APP_INSTALL_KEY);
+          String installKey = (String) session.getAttribute(Configuration.APP_INSTALL_KEY);
           if (null == installKey) {
             installKey = request.getParameter("key");
             if (null == installKey || !Digest.equal(config.getInstallKey(), installKey)) {
@@ -283,7 +285,7 @@ public class ConfigureServlet extends HttpServlet {
               session.removeAttribute(ATT_CONFIG);
               return;
             }
-            session.setAttribute(org.snipsnap.api.config.Configuration.APP_INSTALL_KEY, installKey);
+            session.setAttribute(Configuration.APP_INSTALL_KEY, installKey);
           }
 
           steps = new ArrayList<>(BASIC_STEPS);
@@ -298,10 +300,10 @@ public class ConfigureServlet extends HttpServlet {
       if (session.getAttribute(ATT_DEFAULTS) == null) {
         Locale locale = request.getLocale();
         if (null != locale.getCountry() && !"".equals(locale.getCountry())) {
-          config.set(org.snipsnap.api.config.Configuration.APP_COUNTRY, locale.getCountry());
+          config.set(Configuration.APP_COUNTRY, locale.getCountry());
         }
         if (null != locale.getLanguage() && !"".equals(locale.getLanguage())) {
-          config.set(org.snipsnap.api.config.Configuration.APP_LANGUAGE, locale.getLanguage());
+          config.set(Configuration.APP_LANGUAGE, locale.getLanguage());
         }
         // divide offset (ms) by an hour
         int offset = TimeZone.getDefault().getRawOffset() / (60 * 60 * 1000);
@@ -314,7 +316,7 @@ public class ConfigureServlet extends HttpServlet {
       if (null == step || "".equals(step)) {
         step = request.getParameter("select");
         if (null == step || "".equals(step)) {
-          step = (String) steps.get(0);
+          step = steps.get(0);
         }
       } else {
         Map<String, String> errors = checkStep(step, request, response, config);
@@ -359,15 +361,15 @@ public class ConfigureServlet extends HttpServlet {
                   }
                   addSteps(steps, list);
                 }
-                step = (String) steps.get(idx);
+                step = steps.get(idx);
               } else {
-                step = (String) steps.get(idx + 1);
+                step = steps.get(idx + 1);
               }
             } else if (request.getParameter("previous") != null) {
               int idx = steps.indexOf(step);
-              step = (String) steps.get(idx - 1);
+              step = steps.get(idx - 1);
             } else if (request.getParameter("save") != null) {
-              SnipSpace space = org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+              SnipSpace space = Components.getComponent(SnipSpace.class);
               ByteArrayOutputStream configStream = new ByteArrayOutputStream();
               config.store(configStream);
               Snip configSnip = space.load(Configuration.SNIPSNAP_CONFIG);
@@ -410,7 +412,7 @@ public class ConfigureServlet extends HttpServlet {
     Map<String, String> errors = new HashMap<>();
 
     if (handlers.containsKey(step)) {
-      SetupHandler handler = (SetupHandler) handlers.get(step);
+      SetupHandler handler = handlers.get(step);
       return handler.setup(request, response, config, errors);
     } else {
       System.err.println("ConfigureServlet: unknown step: " + step);

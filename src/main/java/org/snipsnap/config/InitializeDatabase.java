@@ -58,7 +58,7 @@ public class InitializeDatabase {
   private static void message(String message) {
     if (null != output.get()) {
       PrintWriter writer = (PrintWriter) output.get();
-      writer.println("[" + org.snipsnap.api.app.Application.get().getConfiguration().getName() + "] " + message);
+      writer.println("[" + Application.get().getConfiguration().getName() + "] " + message);
       writer.flush();
     }
   }
@@ -80,7 +80,7 @@ public class InitializeDatabase {
     String appOid = prefixProps.getProperty(ApplicationStorage.OID);
     try {
       message("created application oid: " + appOid);
-      app.storeObject(org.snipsnap.api.app.Application.OID, appOid);
+      app.storeObject(Application.OID, appOid);
 
       new File(config.getFileStore()).mkdirs();
       // automatically created by the indexer
@@ -118,7 +118,7 @@ public class InitializeDatabase {
 
       postFirstBlog(config, space);
 
-      config.set(org.snipsnap.api.config.Configuration.APP_PERM_WEBLOGSPING, ping);
+      config.set(Configuration.APP_PERM_WEBLOGSPING, ping);
       config.set(Configuration.APP_PERM_NOTIFICATION, notify);
 
       ConfigurationManager configManager = ConfigurationManager.getInstance();
@@ -137,12 +137,12 @@ public class InitializeDatabase {
     return appOid;
   }
 
-  public static void createConfigSnipFromFile(String name, String file, org.snipsnap.api.snip.SnipSpace space) throws IOException {
+  public static void createConfigSnipFromFile(String name, String file, SnipSpace space) throws IOException {
     String content = getResourceAsString(InitializeDatabase.class.getResourceAsStream(file));
     createConfigSnip(name, content, space);
   }
 
-  public static org.snipsnap.api.snip.Snip createConfigSnip(String name, String content, org.snipsnap.api.snip.SnipSpace space) {
+  public static Snip createConfigSnip(String name, String content, SnipSpace space) {
     Snip snip = space.create(name, content);
     snip.getPermissions().add(Permissions.EDIT_SNIP, Roles.ADMIN);
     snip.getPermissions().add(Permissions.ATTACH_TO_SNIP, Roles.ADMIN);
@@ -151,7 +151,7 @@ public class InitializeDatabase {
     return snip;
   }
 
-  private static void postFirstBlog(Configuration config, org.snipsnap.api.snip.SnipSpace space) throws IOException {
+  private static void postFirstBlog(Configuration config, SnipSpace space) throws IOException {
     message("posting initial weblog entry");
     String weblogPost = getResourceAsString(getLocalizedResource("i18n.welcome", "blog", config.getLocale()));
     String title = weblogPost.substring(0, weblogPost.indexOf('\n'));
@@ -162,7 +162,7 @@ public class InitializeDatabase {
   public final static String LOGO_FILE = "_logofile";
   public final static String LOGO_FILE_TYPE = "_logofiletype";
 
-  private static void storeConfiguration(Configuration config, org.snipsnap.api.snip.SnipSpace space) throws IOException {
+  private static void storeConfiguration(Configuration config, SnipSpace space) throws IOException {
     String logoFileName = config.get(LOGO_FILE);
     String logoFileType = config.get(LOGO_FILE_TYPE);
     config.getProperties().remove(LOGO_FILE);
@@ -196,7 +196,7 @@ public class InitializeDatabase {
     }
   }
 
-  private static org.snipsnap.api.user.User createAdministrator(Configuration config) {
+  private static User createAdministrator(Configuration config) {
     // create admin account
     message("creating administrator account and snip");
     UserManager um = UserManagerFactory.getInstance();
@@ -214,7 +214,7 @@ public class InitializeDatabase {
     config.setAdminPassword(admin.getPasswd());
 
     // set current user and create it's homepage
-    org.snipsnap.api.app.Application.get().setUser(admin);
+    Application.get().setUser(admin);
     HomePage.create(config.getAdminLogin());
 
     return admin;
@@ -223,7 +223,7 @@ public class InitializeDatabase {
 
   private static String getResourceAsString(InputStream is) throws IOException {
     BufferedReader in = new BufferedReader(new InputStreamReader(is, "UTF-8"));
-    StringBuffer contents = new StringBuffer();
+    StringBuilder contents = new StringBuilder();
     String line = null;
     while ((line = in.readLine()) != null) {
       contents.append(line).append("\n");

@@ -26,6 +26,7 @@
 package org.snipsnap.interceptor;
 
 import org.aopalliance.intercept.MethodInterceptor;
+import org.snipsnap.api.snip.Snip;
 import org.snipsnap.interceptor.custom.ACLInterceptor;
 import org.snipsnap.interceptor.custom.BlogACLInterceptor;
 import org.snipsnap.snip.BlogImpl;
@@ -43,9 +44,9 @@ public class Aspects {
   }
 
   public static Object wrap(Object object) {
-    if (object instanceof SnipImpl) {
+    if (object instanceof SnipImpl impl) {
       Object proxy = wrap(object, Interceptors.SNIP);
-      ((SnipImpl) object).setProxy((org.snipsnap.api.snip.Snip) proxy);
+      impl.setProxy((Snip) proxy);
       return proxy;
     } else if (object instanceof BlogImpl) {
       return wrap(object, Interceptors.BLOG);

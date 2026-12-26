@@ -23,7 +23,7 @@
  * --LICENSE NOTICE--
  */
 package org.snipsnap.snip;
-
+import org.snipsnap.render.PageParameters;
 import org.snipsnap.security.acl.Principal;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.RenderContext;
@@ -46,10 +46,9 @@ import java.io.Writer;
 import java.sql.Timestamp;
 import java.util.List;
 
-import org.snipsnap.api.snip.*;
-import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 
 /**
@@ -78,7 +77,7 @@ public class SnipImpl implements Snip {
   // @TODO: Composite Object
   private Permissions permissions;
   private Access access;
-  private org.snipsnap.api.label.Labels labels;
+  private Labels labels;
   private Attachments attachments;
   private Modified modified;
   private int version = 1;
@@ -198,11 +197,11 @@ public class SnipImpl implements Snip {
     this.attachments = attachments;
   }
 
-  public org.snipsnap.api.label.Labels getLabels() {
+  public Labels getLabels() {
     return labels;
   }
 
-  public void setLabels(org.snipsnap.api.label.Labels labels) {
+  public void setLabels(Labels labels) {
     this.labels = labels;
   }
 
@@ -266,7 +265,7 @@ public class SnipImpl implements Snip {
     return modified.getmUser();
   }
 
-  public void setMUser(org.snipsnap.api.user.User mUser) {
+  public void setMUser(User mUser) {
     this.modified.setmUser(mUser.getLogin());
   }
 
@@ -464,7 +463,7 @@ public class SnipImpl implements Snip {
 
     RenderContext context = new SnipRenderContext(proxy,
                                                   Components.getComponent(SnipSpace.class));
-    context.setParameters(org.snipsnap.render.PageParameters.get());
+    context.setParameters(PageParameters.get());
 
     return engine.render(getContent(), context);
   }
@@ -520,7 +519,7 @@ public class SnipImpl implements Snip {
   }
 
   public Snip copy(String newName) {
-    org.snipsnap.api.snip.SnipSpace space = Components.getComponent(SnipSpace.class);
+    SnipSpace space = Components.getComponent(SnipSpace.class);
     Snip newSnip = space.create(newName, getContent());
     newSnip.setLabels(new Labels(newSnip, getLabels().toString()));
     newSnip.setPermissions(new Permissions(getPermissions().toString()));

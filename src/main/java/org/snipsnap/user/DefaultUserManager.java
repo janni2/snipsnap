@@ -64,7 +64,7 @@ public class DefaultUserManager implements UserManager {
         synchronized (delayed) {
           ListIterator<User> iterator = delayed.listIterator();
           while (iterator.hasNext()) {
-            User user = (User) iterator.next();
+            User user = iterator.next();
             systemStore(user);
             iterator.remove();
           }
@@ -136,7 +136,7 @@ public class DefaultUserManager implements UserManager {
    *
    * @param user User to store
    */
-  public void delayedStore(org.snipsnap.api.user.User user) {
+  public void delayedStore(User user) {
     synchronized (delayed) {
       if (!delayed.contains(user)) {
         delayed.add(user);

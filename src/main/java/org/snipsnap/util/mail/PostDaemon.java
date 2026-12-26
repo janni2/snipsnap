@@ -27,6 +27,7 @@ package org.snipsnap.util.mail;
 
 import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.user.User;
 import org.snipsnap.app.ApplicationManager;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.config.ConfigurationManager;
@@ -129,7 +130,7 @@ public class PostDaemon extends TimerTask {
           process(pop3Host, pop3User, pop3Pass, mailPass);
 
           // set new execution point by adding current time and interval
-          pop3Tasks.put(appOid, new Long(date.getTime() + (minutes * 60 * 1000)));
+          pop3Tasks.put(appOid, Long.valueOf(date.getTime() + (minutes * 60 * 1000)));
         }
       }
     }
@@ -193,7 +194,7 @@ public class PostDaemon extends TimerTask {
             String user = app.getConfiguration().getAdminLogin();
             Logger.debug(user);
             Logger.debug((String) app.getObject(Application.OID));
-            org.snipsnap.api.user.User admin = UserManagerFactory.getInstance().load(user);
+            User admin = UserManagerFactory.getInstance().load(user);
             Logger.debug(admin.toString());
             app.setUser(admin);
             Blog blog = SnipSpaceFactory.getInstance().getBlog();

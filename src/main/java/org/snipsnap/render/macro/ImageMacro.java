@@ -62,7 +62,7 @@ public class ImageMacro extends SnipMacro {
   }
 
   public ImageMacro() {
-    config = org.snipsnap.api.app.Application.get().getConfiguration();
+    config = Application.get().getConfiguration();
   }
 
   public void execute(Writer writer, SnipMacroParameter params)
@@ -70,8 +70,7 @@ public class ImageMacro extends SnipMacro {
 
     RenderEngine engine = params.getContext().getRenderEngine();
 
-    if (engine instanceof ImageRenderEngine) {
-      ImageRenderEngine imageEngine = (ImageRenderEngine) engine;
+    if (engine instanceof ImageRenderEngine imageEngine) {
 
       if (params.getLength() > 0) {
         String img = params.get("img");
@@ -102,7 +101,7 @@ public class ImageMacro extends SnipMacro {
         String imageName = img;
 
         if (imageName.startsWith("http://") || imageName.startsWith("https://")) {
-          if (config.allow(org.snipsnap.api.config.Configuration.APP_PERM_EXTERNALIMAGES)) {
+          if (config.allow(Configuration.APP_PERM_EXTERNALIMAGES)) {
             appendExternalImage(writer, imageName, align);
           }
         } else {
@@ -113,7 +112,7 @@ public class ImageMacro extends SnipMacro {
             imageName = imageName.substring(0, dotIndex);
           }
 
-          org.snipsnap.api.snip.Snip snip = params.getSnipRenderContext().getSnip();
+          Snip snip = params.getSnipRenderContext().getSnip();
           int slashIndex = imageName.lastIndexOf('/');
           if (-1 != slashIndex) {
             String snipName = imageName.substring(0, slashIndex);

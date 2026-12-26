@@ -64,7 +64,7 @@ public class CssHandlerServlet extends HttpServlet {
     Timestamp cssTimestamp = timeStamps.get().get(themeId);
     if (null == cssSnip || null == cssTimestamp || cssSnip.getMTime().after(cssTimestamp)) {
       SnipSpace space = Components.getComponent(SnipSpace.class);
-      String snipName = org.snipsnap.api.config.Configuration.SNIPSNAP_THEMES + "/" + theme + ("/default.css".equals(id) ? "/css" : id);
+      String snipName = Configuration.SNIPSNAP_THEMES + "/" + theme + ("/default.css".equals(id) ? "/css" : id);
       cssSnip = space.load(snipName);
       styleSheets.get().put(themeId, cssSnip);
       timeStamps.get().put(themeId, (Timestamp) cssSnip.getMTime().clone());

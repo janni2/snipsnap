@@ -26,10 +26,12 @@
 package org.snipsnap.net;
 
 import org.snipsnap.net.filter.RequestGuard;
+import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.api.label.Label;
 import org.snipsnap.snip.label.LabelManager;
+import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.net.filter.MultipartWrapper;
@@ -50,7 +52,7 @@ import java.io.IOException;
 public class LabelsServlet extends HttpServlet {
   protected void doPost(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
-    Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
+    Configuration config = Application.get().getConfiguration();
     // If this is not a multipart/form-data request continue
     String type = request.getHeader("Content-Type");
     if (type != null && type.startsWith("multipart/form-data")) {
@@ -65,7 +67,7 @@ public class LabelsServlet extends HttpServlet {
   }
 
   public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
-    org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
+    Configuration config = Application.get().getConfiguration();
 
     String snipName = request.getParameter("snipname");
     if (null == snipName) {
@@ -79,7 +81,7 @@ public class LabelsServlet extends HttpServlet {
       return;
     }
 
-    org.snipsnap.api.snip.Snip snip = SnipSpaceFactory.getInstance().load(snipName);
+    Snip snip = SnipSpaceFactory.getInstance().load(snipName);
     request.setAttribute("snip", snip);
 
     LabelManager manager = Components.getComponent(LabelManager.class);

@@ -40,6 +40,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.storage.ApplicationStorage;
 
 public class PropertyFileApplicationStorage implements ApplicationStorage {
@@ -50,7 +51,7 @@ public class PropertyFileApplicationStorage implements ApplicationStorage {
 
   public PropertyFileApplicationStorage() {
     applications = new HashMap<>();
-    org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
+    Configuration config = Application.get().getConfiguration();
     File fileStore = new File(config.getGlobal(Globals.APP_FILE_STORE));
     File[] instances = fileStore.listFiles(new FileFilter() {
       public boolean accept(File file) {
@@ -81,7 +82,7 @@ public class PropertyFileApplicationStorage implements ApplicationStorage {
     Iterator<String> it = applications.keySet().iterator();
     while(it.hasNext()) {
       String prefix = it.next();
-      Properties prefixProps = (Properties)applications.get(prefix);
+      Properties prefixProps = applications.get(prefix);
       if(oid.equals(prefixProps.getProperty(OID))) {
         File prefixFile = getPrefixFile(prefixProps);
         prefixFile.renameTo(new File(prefixFile.getPath()+".removed"));

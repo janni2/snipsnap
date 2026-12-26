@@ -30,6 +30,7 @@ import org.dom4j.Element;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
@@ -52,9 +53,9 @@ public class ThemeImageServlet extends HttpServlet {
 
     Configuration config = Application.get().getConfiguration();
     Map<String, Object> installedThemes = ThemeHelper.getInstalledThemes();
-    AttachmentStorage storage = org.snipsnap.api.container.Components.getComponent(AttachmentStorage.class);
+    AttachmentStorage storage = Components.getComponent(AttachmentStorage.class);
     if(installedThemes.containsKey(name)) {
-      Snip themeSnip = (org.snipsnap.api.snip.Snip)installedThemes.get(name);
+      Snip themeSnip = (Snip)installedThemes.get(name);
       Attachment att = themeSnip.getAttachments().getAttachment("screenshot.png");
       if(att != null) {
         sendImage(response, storage.getInputStream(att),

@@ -9,7 +9,7 @@ public class AclParser {
     int PRINCIPAL;
     boolean negative = false;
     Principal principal = null;
-    ArrayList<Permission> permissions = new ArrayList<Permission>();
+    ArrayList<Permission> permissions = new ArrayList<>();
     Acl acl = new Acl(owner, name);
     int PERMISSIONS = 1;
     int state = PRINCIPAL = 2;

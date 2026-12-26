@@ -25,7 +25,6 @@
 
 package org.snipsnap.api.render.context;
 
-import org.radeox.api.engine.context.RenderContext;
 import org.radeox.engine.context.BaseRenderContext;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.app.Application;
@@ -67,7 +66,7 @@ public class SnipRenderContext extends BaseRenderContext {
 
     HttpServletRequest request =
       (HttpServletRequest) Application.get().getParameters().get("request");
-    Locale locale = org.snipsnap.api.app.Application.get().getConfiguration().getLocale();
+    Locale locale = Application.get().getConfiguration().getLocale();
     if(null != request && null != request.getLocale()) {
       ResourceManager.get().setLocale(request.getLocale(), request.getLocales());
     } else {
@@ -98,11 +97,11 @@ public class SnipRenderContext extends BaseRenderContext {
     attributes = new HashMap<>();
     attributes.put(SNIP, snip);
     attributes.put(USER, Application.get().getUser());
-    attributes.put(VIEWED, org.snipsnap.api.app.Application.get().getParameters().get("viewed"));
+    attributes.put(VIEWED, Application.get().getParameters().get("viewed"));
     attributes.put(CONTAINER, Components.getContainer());
     HttpServletRequest request = (HttpServletRequest)Application.get().getParameters().get("request");
     attributes.put(HTTP_REQUEST, request);
-    attributes.put(HTTP_PARAMS, org.snipsnap.api.app.Application.get().getParameters());
+    attributes.put(HTTP_PARAMS, Application.get().getParameters());
   }
 
   public void setAttribute(String key, Object value) {

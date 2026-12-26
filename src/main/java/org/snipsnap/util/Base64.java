@@ -30,7 +30,7 @@ public class Base64 {
 	 */
 	public static char[] encode(String text) {
 		if(text == null) { return null; }
-		return encode(convertCRLF((String)text).toCharArray());
+		return encode(convertCRLF(text).toCharArray());
 	}
 	 
 	/**
@@ -212,9 +212,9 @@ public class Base64 {
 			return (char) (a-52+'0');
 		}
 		if(a == 62) {
-			return (char) '+';
+			return '+';
 		}
-		return (char) '/';
+		return '/';
 	}
 	
 	/**
@@ -232,7 +232,7 @@ public class Base64 {
 		if(text.length() == 0) {
 			return text;
 		}
-		StringBuffer t = new StringBuffer(text);
+		StringBuilder t = new StringBuilder(text);
 		int p = 0;
 		if(t.charAt(p) == '\n') {
 			t.insert(p,'\r');

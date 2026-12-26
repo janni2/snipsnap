@@ -74,14 +74,14 @@ public class Links implements Iterable<String> {
 
     if (linkMap.containsKey(url)) {
       int currentCount = 0;
-      Integer tmp = ((Integer) linkMap.get(url));
+      Integer tmp = linkMap.get(url);
       if (tmp != null) {
         currentCount = tmp.intValue();
       }
       currentCount++;
-      linkMap.put(url, new Integer(currentCount));
+      linkMap.put(url, Integer.valueOf(currentCount));
     } else {
-      linkMap.put(url, new Integer(1));
+      linkMap.put(url, Integer.valueOf(1));
     }
 
     // If there is a sorted cached key set, then add url
@@ -165,7 +165,7 @@ public class Links implements Iterable<String> {
     }
     int currentCount = 0;
     if (linkMap.containsKey(url)) {
-      currentCount = ((Integer) linkMap.get(url)).intValue();
+      currentCount = linkMap.get(url).intValue();
     } else {
       currentCount = -1;
     }
@@ -216,13 +216,13 @@ public class Links implements Iterable<String> {
       return "";
     }
 
-    StringBuffer linkBuffer = new StringBuffer();
+    StringBuilder linkBuffer = new StringBuilder();
     Iterator<String> iterator = linkMap.keySet().iterator();
     while (iterator.hasNext()) {
       String url = iterator.next();
       linkBuffer.append(url);
       linkBuffer.append(":");
-      Integer count = (Integer) linkMap.get(url);
+      Integer count = linkMap.get(url);
       linkBuffer.append(count);
       if (iterator.hasNext()) {
         linkBuffer.append("|");
@@ -247,9 +247,9 @@ public class Links implements Iterable<String> {
 
   private Integer getCount(String urlString) {
     try {
-      return new Integer(after(urlString, ":"));
+      return Integer.valueOf(after(urlString, ":"));
     } catch (NumberFormatException e) {
-      return new Integer(1);
+      return Integer.valueOf(1);
     }
   }
 

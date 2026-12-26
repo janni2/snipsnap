@@ -76,7 +76,7 @@ public class ConfigurationManager implements Consumer {
   }
 
   public void removeConfiguration(String oid) {
-    Configuration config = (Configuration) configMap.get(oid);
+    Configuration config = configMap.get(oid);
     if (config != null) {
       configMap.remove(oid);
       prefixMap.remove(config);
@@ -84,11 +84,11 @@ public class ConfigurationManager implements Consumer {
   }
 
   public Configuration getConfiguration(String oid) {
-    return (Configuration) configMap.get(oid);
+    return configMap.get(oid);
   }
 
   public String checkForPrefix(String prefix) {
-    return (String) prefixMap.get(prefix);
+    return prefixMap.get(prefix);
   }
 
   public Iterator<String> getOids() {
@@ -97,7 +97,7 @@ public class ConfigurationManager implements Consumer {
 
   public void consume(Message messsage) {
     if (Message.SNIP_MODIFIED.equals(messsage.getType())) {
-      Snip snip = (org.snipsnap.api.snip.Snip) messsage.getValue();
+      Snip snip = (Snip) messsage.getValue();
       if ("SnipSnap/config".equals(snip.getName())) {
         String appOid = snip.getApplication();
         Configuration config = getConfiguration(appOid);

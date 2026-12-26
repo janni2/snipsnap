@@ -28,11 +28,10 @@ package org.snipsnap.snip;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.RenderContext;
 import org.snipsnap.api.container.Components;
-
-
-import org.snipsnap.api.snip.*;
-import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.render.context.SnipRenderContext;
 import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.render.PageParameters;
 
 /**
  * SnipFormatter supplies some methods for handling Snip Content.
@@ -45,9 +44,9 @@ public class SnipFormatter
 	public static String toXML(Snip snip, String content)
 	{
     //@FIXME: This duplicates SnipImpl.toXML()
-    RenderEngine engine = (RenderEngine) org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.container.Components.DEFAULT_ENGINE);
-    RenderContext context = new org.snipsnap.api.render.context.SnipRenderContext(snip, Components.getComponent(SnipSpace.class));
-    context.setParameters(org.snipsnap.render.PageParameters.get());
+    RenderEngine engine = (RenderEngine) Components.getComponent(Components.DEFAULT_ENGINE);
+    RenderContext context = new SnipRenderContext(snip, Components.getComponent(SnipSpace.class));
+    context.setParameters(PageParameters.get());
     return engine.render(content, context);
   }
 }

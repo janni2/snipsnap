@@ -88,7 +88,7 @@ public class QuerySnipStorage implements SnipStorage {
     return storage.storageCreate(name, content);
   }
 
-  public void storageRemove(org.snipsnap.api.snip.Snip snip) {
+  public void storageRemove(Snip snip) {
     storage.storageRemove(snip);
   }
 

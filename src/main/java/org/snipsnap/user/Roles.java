@@ -124,7 +124,7 @@ public class Roles {
   private String serialize(Set<String> roles) {
     if (null == roles || roles.isEmpty()) { return ""; }
 
-    StringBuffer buffer = new StringBuffer();
+    StringBuilder buffer = new StringBuilder();
     Iterator<String> iterator = roles.iterator();
     while (iterator.hasNext()) {
       String role = iterator.next();

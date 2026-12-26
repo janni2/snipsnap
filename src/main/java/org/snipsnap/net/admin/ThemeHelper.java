@@ -32,6 +32,8 @@ import org.radeox.util.logging.Logger;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 
 import java.io.File;
@@ -51,8 +53,8 @@ public class ThemeHelper {
   public final static int CONTENT = 2;
 
   public static Map<String, Object> getInstalledThemes() {
-    SnipSpace space = org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
-    org.snipsnap.api.snip.Snip[] themeSnips = space.match(THEME_PREFIX);
+    SnipSpace space = Components.getComponent(SnipSpace.class);
+    Snip[] themeSnips = space.match(THEME_PREFIX);
     Map<String, Object> themes = new HashMap<>();
     for (int t = 0; t < themeSnips.length; t++) {
       String name = themeSnips[t].getName();

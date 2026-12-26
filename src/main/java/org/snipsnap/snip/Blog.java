@@ -25,7 +25,6 @@
 
 package org.snipsnap.snip;
 
-import org.snipsnap.api.snip.*;
 import org.snipsnap.api.snip.Snip;
 
 import java.sql.Date;
@@ -42,7 +41,7 @@ import java.util.List;
 public interface Blog {
   public String getName();
 
-  public org.snipsnap.api.snip.Snip post(String content, String title);
+  public Snip post(String content, String title);
 
   public Snip post(String content);
 

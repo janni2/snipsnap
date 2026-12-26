@@ -5,6 +5,7 @@ import org.aopalliance.intercept.MethodInterceptor;
 import org.snipsnap.interceptor.Aspects;
 import org.snipsnap.interceptor.custom.MissingInterceptor;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,13 +32,13 @@ public class SpringContainerTest extends TestCase {
 
   public void testExceptionsAreNotWrapped() {
     Service service = (Service) Aspects.wrap((Service) argument -> {
-      throw new java.io.IOException(argument);
+      throw new IOException(argument);
     }, new MissingInterceptor());
     try {
       service.call("broken");
       fail("exception expected");
     } catch (Exception e) {
-      assertEquals(java.io.IOException.class, e.getClass());
+      assertEquals(IOException.class, e.getClass());
     }
   }
 }

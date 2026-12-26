@@ -54,6 +54,6 @@ public class GeneratorHandler extends XmlRpcSupport {
    * @return version string
    */
   public String version() {
-    return "SnipSnap/"+org.snipsnap.api.app.Application.get().getConfiguration().getVersion();
+    return "SnipSnap/"+Application.get().getConfiguration().getVersion();
   }
 }

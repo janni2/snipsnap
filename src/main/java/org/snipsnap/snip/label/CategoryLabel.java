@@ -33,7 +33,8 @@ import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.SnipSpaceFactory;
-import org.snipsnap.snip.label.BaseLabel;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.api.label.Label;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.user.AuthenticationService;
@@ -73,8 +74,8 @@ public class CategoryLabel extends BaseLabel {
    * @return
    */
   public String getInputProxy() {
-    StringBuffer buffer = new StringBuffer();
-    org.snipsnap.api.snip.SnipSpace snipspace = org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
+    StringBuilder buffer = new StringBuilder();
+    SnipSpace snipspace = Components.getComponent(SnipSpace.class);
     List<Snip> snipList = snipspace.getAll();
 
     buffer.append("Category: ");
@@ -121,13 +122,13 @@ public class CategoryLabel extends BaseLabel {
    * Create s snipLink, should probably moved around
    */
   private StringBuffer getSnipLink(StringBuffer buffer, String name) {
-    AuthenticationService service = org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
+    AuthenticationService service = Components.getComponent(AuthenticationService.class);
 
     if (SnipSpaceFactory.getInstance().exists(name)) {
       String[] strings = name.split("/");
       String string = strings[strings.length - 1];
       SnipLink.appendLink(buffer, name, string);
-    } else if (!service.isAuthenticated(org.snipsnap.api.app.Application.get().getUser())) {
+    } else if (!service.isAuthenticated(Application.get().getUser())) {
       buffer.append(html(name));
     } else {
       SnipLink.appendCreateLink(buffer, name);

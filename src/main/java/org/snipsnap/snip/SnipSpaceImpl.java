@@ -29,8 +29,10 @@ import java.util.Properties;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.app.ApplicationManager;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.storage.ApplicationStorage;
 import org.snipsnap.api.container.Components;
+import org.snipsnap.interceptor.Aspects;
 import org.snipsnap.notification.Message;
 import org.snipsnap.notification.MessageService;
 import org.snipsnap.snip.storage.JDBCSnipStorage;
@@ -47,6 +49,7 @@ import org.snipsnap.components.IndexerService;
 import java.io.IOException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.ListIterator;
@@ -68,7 +71,7 @@ import org.snipsnap.api.snip.Snip;
  * @version $Id$
  */
 
-public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
+public class SnipSpaceImpl implements SnipSpace {
   private ApplicationAwareMap<Queue> changed;
     // List of snips that are scheduled for storage
   private List<Snip> delayed;
@@ -124,7 +127,7 @@ public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
 
         ListIterator<Snip> iterator = toStoreList.listIterator();
         while (iterator.hasNext()) {
-          Snip snip = (Snip) iterator.next();
+          Snip snip = iterator.next();
           // make sure the OID is set to the corresponding snips SnipSpace
           Application.get().storeObject(Application.OID, snip.getApplication());
           systemStore(snip);
@@ -147,7 +150,7 @@ public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
   }
 
   public Blog getBlog() {
-    return getBlog(org.snipsnap.api.app.Application.get().getConfiguration().getStartSnip());
+    return getBlog(Application.get().getConfiguration().getStartSnip());
   }
 
   // Perhaps add getBlog(Snip)
@@ -159,7 +162,7 @@ public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
     } else {
 //      System.out.println("SnipSpace aspect="+Aspects.getThis());
 //      System.out.flush();
-      blog = (Blog) org.snipsnap.interceptor.Aspects.wrap(
+      blog = (Blog) Aspects.wrap(
           // BUG: Use this from Nanning!!
           new BlogImpl(this, name));
       blogs.get().put(name, blog);
@@ -174,7 +177,7 @@ public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
   }
 
   public void setETag() {
-    eTag = Digest.getDigest(new java.util.Date().toString());
+    eTag = Digest.getDigest(new Date().toString());
   }
 
   public int getSnipCount() {
@@ -269,7 +272,7 @@ public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
     Application app = Application.get();
     changed(snip);
     snip.setMUser(app.getUser());
-    snip.setMTime(new Timestamp(new java.util.Date().getTime()));
+    snip.setMTime(new Timestamp(new Date().getTime()));
     synchronized (snip) {
       snip.setVersion(snip.getVersion() + 1);
     }

@@ -66,7 +66,7 @@ public class SnipSerializer extends SnipDataSerializer {
    * @param snip the snip to store
    * @return the serialized snip as XML
    */
-  public Element serialize(org.snipsnap.api.snip.Snip snip) {
+  public Element serialize(Snip snip) {
     return serialize(createSnipMap(snip));
   }
 
@@ -80,7 +80,7 @@ public class SnipSerializer extends SnipDataSerializer {
     return deserialize(snipMap, snip);
   }
 
-  public Snip deserialize(Map<String, Object> snipMap, org.snipsnap.api.snip.Snip snip) {
+  public Snip deserialize(Map<String, Object> snipMap, Snip snip) {
 //    System.out.println("deserializing: "+snipMap.get(SNIP_NAME));
     for (String element : snipMap.keySet()) {
       String value = "";
@@ -124,8 +124,8 @@ public class SnipSerializer extends SnipDataSerializer {
       } else if (SNIP_LABELS.equals(element)) {
         snip.setLabels(new Labels(snip, value));
       } else if (SNIP_ATTACHMENTS.equals(element)) {
-        if (elementValue instanceof Element) {
-          snip.setAttachments(new Attachments((Element) elementValue));
+        if (elementValue instanceof Element attachments) {
+          snip.setAttachments(new Attachments(attachments));
         } else {
           snip.setAttachments(new Attachments(value));
         }
@@ -144,7 +144,7 @@ public class SnipSerializer extends SnipDataSerializer {
     return snip;
   }
 
-  public Map<String, Object> createSnipMap(org.snipsnap.api.snip.Snip snip) {
+  public Map<String, Object> createSnipMap(Snip snip) {
     Map<String, Object> snipMap = new HashMap<>();
     snipMap.put(SNIP_NAME, notNull(snip.getName()));
     snipMap.put(SNIP_OUSER, notNull(snip.getOUser()));
@@ -165,7 +165,7 @@ public class SnipSerializer extends SnipDataSerializer {
     // TODO deprecated
     Snip parent = snip.getParent();
     snipMap.put(SNIP_PARENT, null == parent ? "" : parent.getName());
-    org.snipsnap.api.snip.Snip comment = snip.getCommentedSnip();
+    Snip comment = snip.getCommentedSnip();
     snipMap.put(SNIP_COMMENTED, null == comment ? "" : comment.getName());
     return snipMap;
   }

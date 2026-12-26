@@ -72,7 +72,7 @@ public class LoginsMacro extends ListOutputMacro {
       if (guests > 0) {
         MessageFormat formatter = new MessageFormat(ResourceManager.getString("i18n.messages", "macro.logins.guests"),
                                                     ResourceManager.getLocale("i18n.messages"));
-        writer.write(formatter.format(new Object[]{new Integer(guests)}));
+        writer.write(formatter.format(new Object[]{Integer.valueOf(guests)}));
       }
     } else {
       throw new IllegalArgumentException("Number of arguments does not match");

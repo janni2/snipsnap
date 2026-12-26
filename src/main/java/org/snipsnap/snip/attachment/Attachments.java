@@ -34,6 +34,7 @@ import org.dom4j.io.SAXReader;
 import org.dom4j.io.XMLWriter;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
 import org.snipsnap.api.snip.SnipLink;
 
@@ -96,12 +97,12 @@ public class Attachments {
 
   public Attachment getAttachment(String name) {
     deserialize();
-    return (Attachment) attachments.get(name);
+    return attachments.get(name);
   }
 
   public void removeAttachment(String name) {
     deserialize();
-    Attachment attachment = (Attachment) attachments.get(name);
+    Attachment attachment = attachments.get(name);
     if (attachment != null) {
       removeAttachment(attachment);
     }
@@ -209,14 +210,14 @@ public class Attachments {
   }
 
   public String getLinks(String name) {
-    AttachmentStorage storage = org.snipsnap.api.container.Components.getComponent(AttachmentStorage.class);
+    AttachmentStorage storage = Components.getComponent(AttachmentStorage.class);
 
-    StringBuffer tmp = new StringBuffer();
+    StringBuilder tmp = new StringBuilder();
     Iterator<Attachment> it = iterator();
     while (it.hasNext()) {
       Attachment att = it.next();
       if (storage.exists(att)) {
-        tmp.append(org.snipsnap.api.snip.SnipLink.createLink(SnipLink.getSpaceRoot() + "/" + org.snipsnap.api.snip.SnipLink.encode(name), att.getName(), att.getName()));
+        tmp.append(SnipLink.createLink(SnipLink.getSpaceRoot() + "/" + SnipLink.encode(name), att.getName(), att.getName()));
         tmp.append(" (").append(att.getSize()).append(")");
         if (it.hasNext()) {
           tmp.append("<br/> ");
@@ -229,7 +230,7 @@ public class Attachments {
   }
 
   public Attachments copy(String name) {
-    AttachmentStorage storage = org.snipsnap.api.container.Components.getComponent(AttachmentStorage.class);
+    AttachmentStorage storage = Components.getComponent(AttachmentStorage.class);
     Attachments copy = new Attachments();
     List<Attachment> atts = getAll();
     for (Attachment oldAtt : atts) {

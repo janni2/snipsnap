@@ -26,6 +26,7 @@
 package org.snipsnap.util.mail;
 
 import org.radeox.util.logging.Logger;
+import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 
 import jakarta.mail.*;
@@ -61,7 +62,7 @@ public class Mail {
 
   public Mail() {
     Properties props = new Properties();
-    org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
+    Configuration config = Application.get().getConfiguration();
     String mailhost = config.getMailHost();
     InetAddress addr = null;
     try {
@@ -97,7 +98,7 @@ public class Mail {
     Collection<String> recipientList = new ArrayList<>();
     recipientList.add(recipient);
     //@TODO get admin mail / host
-    Configuration configuration = org.snipsnap.api.app.Application.get().getConfiguration();
+    Configuration configuration = Application.get().getConfiguration();
     sendMail("do-not-reply@" + getSenderDomain(configuration), recipientList, subject, content);
   }
 

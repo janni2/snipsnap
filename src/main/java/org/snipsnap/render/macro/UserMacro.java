@@ -26,7 +26,6 @@
 package org.snipsnap.render.macro;
 
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
-import org.snipsnap.user.UserManager;
 import org.snipsnap.user.UserManagerFactory;
 import org.radeox.util.i18n.ResourceManager;
 

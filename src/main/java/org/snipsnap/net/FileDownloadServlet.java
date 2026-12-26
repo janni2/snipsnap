@@ -25,6 +25,7 @@
 package org.snipsnap.net;
 
 import org.radeox.util.logging.Logger;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
@@ -76,7 +77,7 @@ public class FileDownloadServlet extends HttpServlet {
   public void doPost(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
 
-    AttachmentStorage attachmentStorage = org.snipsnap.api.container.Components.getComponent(AttachmentStorage.class);
+    AttachmentStorage attachmentStorage = Components.getComponent(AttachmentStorage.class);
 
     Snip snip = (Snip) request.getAttribute(SNIP);
     String fileName = (String) request.getAttribute(FILENAME);

@@ -25,7 +25,6 @@
 
 package org.snipsnap.snip;
 
-import junit.framework.Test;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.jmock.Mock;
@@ -44,7 +43,7 @@ public class SnipPathTest extends SnipTestSupport {
   protected void setUp() throws Exception {
     super.setUp();
     writer = new StringWriter();
-    mockSpace = mock(org.snipsnap.api.snip.SnipSpace.class);
+    mockSpace = mock(SnipSpace.class);
   }
 
   public void testPathWithoutSnips() {
@@ -52,7 +51,7 @@ public class SnipPathTest extends SnipTestSupport {
 
     Snip snip = new SnipImpl("SWT/Stephan/Students", "Test Content");
     try {
-      snip.getPath().append(writer, (org.snipsnap.api.snip.SnipSpace) mockSpace.proxy());
+      snip.getPath().append(writer, (SnipSpace) mockSpace.proxy());
     } catch (IOException e) {
       fail("Exception thrown "+e.getMessage());
     }

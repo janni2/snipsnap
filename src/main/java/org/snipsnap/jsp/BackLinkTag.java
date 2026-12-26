@@ -24,7 +24,6 @@
  */
 package org.snipsnap.jsp;
 
-import org.radeox.util.logging.Logger;
 import org.snipsnap.render.filter.links.BackLinks;
 import org.snipsnap.api.snip.Snip;
 
@@ -34,7 +33,7 @@ import jakarta.servlet.jsp.tagext.BodyTag;
 import jakarta.servlet.jsp.tagext.TagSupport;
 
 public class BackLinkTag extends TagSupport {
-  org.snipsnap.api.snip.Snip snip = null;
+  Snip snip = null;
   int count = 15;
 
   public int doStartTag() throws JspException {

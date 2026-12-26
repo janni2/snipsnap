@@ -29,7 +29,7 @@ import org.apache.lucene.document.Document;
 import org.snipsnap.lucene.SnipDocument;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.label.*;
+import org.snipsnap.api.label.Label;
 import org.snipsnap.api.label.LabelContext;
 
 import java.util.Map;
@@ -42,7 +42,7 @@ import java.util.Map;
  * @version $Id$
  */
 
-public class RenderEngineLabel implements org.snipsnap.api.label.Label {
+public class RenderEngineLabel implements Label {
   protected String name;
   protected String engine;
   protected Snip snip;
@@ -65,11 +65,11 @@ public class RenderEngineLabel implements org.snipsnap.api.label.Label {
     return new LabelContext(snip, this);
   }
 
-  public void setSnip(org.snipsnap.api.snip.Snip snip) {
+  public void setSnip(Snip snip) {
     this.snip = snip;
   }
 
-  public org.snipsnap.api.snip.Snip getSnip() {
+  public Snip getSnip() {
     return snip;
   }
 
@@ -79,7 +79,7 @@ public class RenderEngineLabel implements org.snipsnap.api.label.Label {
   }
 
   public String getInputProxy() {
-    StringBuffer buffer = new StringBuffer();
+    StringBuilder buffer = new StringBuilder();
     buffer.append("<select name=\"label.renderEngine\">");
     buffer.append("<option value=\"org.snipsnap.render.PlainTextRenderEngine\">");
     buffer.append("Plain Text</option>");
@@ -101,7 +101,7 @@ public class RenderEngineLabel implements org.snipsnap.api.label.Label {
 
   public void handleInput(Map<String, String> input) {
     if (input.containsKey("label.renderEngine")) {
-      this.engine = (String) input.get("label.renderEngine");
+      this.engine = input.get("label.renderEngine");
       this.name = "RenderEngine";
     }
 

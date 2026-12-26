@@ -25,6 +25,7 @@
 
 package org.snipsnap.api.label;
 
+import org.snipsnap.api.snip.Snip;
 import org.snipsnap.snip.label.Indexable;
 import org.snipsnap.snip.label.LifeCycle;
 
@@ -56,9 +57,9 @@ public interface Label extends Indexable, LifeCycle {
 
   public void setValue(String value);
 
-  public void setSnip(org.snipsnap.api.snip.Snip snip);
+  public void setSnip(Snip snip);
 
-  public org.snipsnap.api.snip.Snip getSnip();
+  public Snip getSnip();
 
-  public org.snipsnap.api.label.LabelContext getContext();
+  public LabelContext getContext();
 }

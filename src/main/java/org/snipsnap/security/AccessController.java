@@ -26,12 +26,7 @@
 package org.snipsnap.security;
 
 import org.snipsnap.security.acl.Permission;
-import org.snipsnap.security.acl.Subject;
-import org.snipsnap.security.acl.AccessManager;
-import org.snipsnap.security.acl.AccessManagerImpl;
 import org.snipsnap.security.acl.AccessContext;
-import org.snipsnap.security.acl.FileAclStore;
-import org.snipsnap.security.acl.AclParser;
 import org.snipsnap.api.user.User;
 import org.snipsnap.api.snip.Snip;
 
@@ -47,6 +42,6 @@ public interface AccessController {
   public static Permission COPY_SNIP = new Permission("COPY_SNIP");
   public static Permission ADD_ATTACHMENT = new Permission("ADD_ATTACHMENT");
 
-  boolean checkPermission(org.snipsnap.api.user.User user, Permission permission, AccessContext context);
-  boolean checkPermission(org.snipsnap.api.user.User user, Permission permission, org.snipsnap.api.snip.Snip snip);
+  boolean checkPermission(User user, Permission permission, AccessContext context);
+  boolean checkPermission(User user, Permission permission, Snip snip);
 }

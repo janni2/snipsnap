@@ -32,6 +32,7 @@ import org.snipsnap.snip.HomePage;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.user.UserManagerFactory;
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.user.User;
@@ -62,7 +63,7 @@ public class NewUserServlet extends HttpServlet {
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
-    org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
+    Configuration config = Application.get().getConfiguration();
 
     // If this is not a multipart/form-data request continue
     String type = request.getHeader("Content-Type");
@@ -78,7 +79,7 @@ public class NewUserServlet extends HttpServlet {
     session.removeAttribute("errors");
     Map<String, String> errors = new HashMap<>();
 
-    if (!config.deny(org.snipsnap.api.config.Configuration.APP_PERM_REGISTER)) {
+    if (!config.deny(Configuration.APP_PERM_REGISTER)) {
       String login = request.getParameter("login");
       String email = request.getParameter("email");
       String password = request.getParameter("password");

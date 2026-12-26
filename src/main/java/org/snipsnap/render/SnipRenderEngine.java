@@ -74,19 +74,19 @@ public class SnipRenderEngine extends BaseRenderEngine
   }
 
   public boolean showCreate() {
-    return authService.isAuthenticated(org.snipsnap.api.app.Application.get().getUser());
+    return authService.isAuthenticated(Application.get().getUser());
   }
 
   public void appendLink(StringBuffer buffer, String name, String view, String anchor) {
-    org.snipsnap.api.snip.SnipLink.appendLink(buffer, name, view, anchor);
+    SnipLink.appendLink(buffer, name, view, anchor);
   }
 
   public void appendLink(StringBuffer buffer, String name, String view) {
-    org.snipsnap.api.snip.SnipLink.appendLink(buffer, name, view);
+    SnipLink.appendLink(buffer, name, view);
   }
 
   public void appendCreateLink(StringBuffer buffer, String name, String view) {
-    Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
+    Configuration config = Application.get().getConfiguration();
     String encodedSpace = config.getEncodedSpace();
 
     if (name.indexOf(encodedSpace.charAt(0)) == -1) {
@@ -97,7 +97,7 @@ public class SnipRenderEngine extends BaseRenderEngine
   }
 
   public String include(String name) {
-    org.snipsnap.api.snip.Snip includeSnip = SnipSpaceFactory.getInstance().load(name);
+    Snip includeSnip = SnipSpaceFactory.getInstance().load(name);
     if (null != includeSnip) {
       return includeSnip.getContent();
     } else {
@@ -108,7 +108,7 @@ public class SnipRenderEngine extends BaseRenderEngine
   public String getExternalImageLink() {
       Writer writer = new StringBufferWriter();
       try {
-        org.snipsnap.api.snip.SnipLink.appendImage(writer, "Icon-Extlink", "&gt;&gt;");
+        SnipLink.appendImage(writer, "Icon-Extlink", "&gt;&gt;");
       } catch (IOException e) {
         // ignore
       }

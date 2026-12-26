@@ -57,7 +57,7 @@ public class Layouter extends HttpServlet {
     if (null == layout) {
       layout = SnipLink.decode(request.getPathInfo());
     }
-    Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
+    Configuration config = Application.get().getConfiguration();
 
     if (null == layout || "/".equals(layout)) {
       response.sendRedirect(config.getUrl("/space/" + config.getStartSnip()));

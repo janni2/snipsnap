@@ -27,7 +27,6 @@ package org.snipsnap.util;
 
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.snip.SnipTestSupport;
-import org.radeox.util.Encoder;
 
 import java.io.UnsupportedEncodingException;
 
@@ -46,13 +45,13 @@ public class EncoderTest extends SnipTestSupport {
     super.setUp();
     System.setProperty("file.encoding", "UTF-8");
 
-    StringBuffer longUnencodedString = new StringBuffer();
+    StringBuilder longUnencodedString = new StringBuilder();
     for (int chars = 0; chars < 20; chars++) {
       longUnencodedString.append(UTF8_CHARS);
     }
     unencodedString = longUnencodedString.toString();
 
-    StringBuffer longEncodedString = new StringBuffer();
+    StringBuilder longEncodedString = new StringBuilder();
     for (int chars = 0; chars < 20; chars++) {
       longEncodedString.append(UTF8_ENCODED);
     }
@@ -74,13 +73,13 @@ public class EncoderTest extends SnipTestSupport {
   }
 
   public void testCutLength() throws UnsupportedEncodingException {
-    assertEquals(unencodedString.substring(0, 7) + "...", org.snipsnap.api.snip.SnipLink.cutLength(unencodedString, 10));
+    assertEquals(unencodedString.substring(0, 7) + "...", SnipLink.cutLength(unencodedString, 10));
   }
 
   public void testCutLengthLink() throws UnsupportedEncodingException {
     assertEquals("Cutting link text is broken",
                  "<a href=\"space/" + encodedString + "\">" + unencodedString.substring(0, 22) + "...</a>",
-                 org.snipsnap.api.snip.SnipLink.createLink(unencodedString, org.snipsnap.api.snip.SnipLink.cutLength(unencodedString, 25)));
+                 SnipLink.createLink(unencodedString, SnipLink.cutLength(unencodedString, 25)));
   }
 
 }

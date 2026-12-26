@@ -25,6 +25,8 @@
 
 package org.snipsnap.util;
 
+import org.snipsnap.render.macro.list.Linkable;
+
 import java.sql.Timestamp;
 import java.util.Date;
 
@@ -35,7 +37,7 @@ import java.util.Date;
  * @version $Id$
  */
 
-public class Weblog implements org.snipsnap.render.macro.list.Linkable {
+public class Weblog implements Linkable {
   private String name;
   private String url;
   private Timestamp update;
@@ -45,7 +47,7 @@ public class Weblog implements org.snipsnap.render.macro.list.Linkable {
     this.name = name;
     this.url = url;
     this.update = new Timestamp(new Date().getTime());
-    StringBuffer tmp = new StringBuffer();
+    StringBuilder tmp = new StringBuilder();
     tmp.append("<a href=\"");
     tmp.append(url);
     tmp.append("\">");

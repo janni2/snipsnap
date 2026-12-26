@@ -26,7 +26,9 @@ package org.snipsnap.date;
 
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 
 import java.text.DateFormatSymbols;
@@ -95,7 +97,7 @@ public class Month {
     Set<String> days = new HashSet<>();
 
     while (iterator.hasNext()) {
-      org.snipsnap.api.snip.Snip snip = iterator.next();
+      Snip snip = iterator.next();
       days.add(snip.getName());
     }
     return days;
@@ -103,7 +105,7 @@ public class Month {
 
   public String getView(boolean navigation) {
     Calendar today = new GregorianCalendar(locale);
-    today.setTime(new java.util.Date());
+    today.setTime(new Date());
     return getView(today.get(Calendar.MONTH) + 1, today.get(Calendar.YEAR), navigation);
   }
 
@@ -123,15 +125,15 @@ public class Month {
     }
 
     Application app = Application.get();
-    org.snipsnap.api.config.Configuration config = app.getConfiguration();
-    Snip viewedSnip = (org.snipsnap.api.snip.Snip) app.getParameters().get("viewed");
+    Configuration config = app.getConfiguration();
+    Snip viewedSnip = (Snip) app.getParameters().get("viewed");
     String weblogName = (String) app.getParameters().get("weblog");
     String viewed = viewedSnip != null ? viewedSnip.getName() : config.getStartSnip();
     if (weblogName == null) {
       weblogName = viewedSnip != null && viewedSnip.isWeblog() ? viewedSnip.getName() : config.getStartSnip();
     }
 
-    StringBuffer view = new StringBuffer();
+    StringBuilder view = new StringBuilder();
     view.append("<div class=\"calendar\">");
     view.append("<table summary=\"");
     view.append(ResourceManager.getString("i18n.messages", "month.summary"));
@@ -141,10 +143,10 @@ public class Month {
 
     if (navigation) {
       view.append("<a href=\"");
-      view.append(org.snipsnap.api.snip.SnipLink.getSpaceRoot()).append("/");
+      view.append(SnipLink.getSpaceRoot()).append("/");
       view.append(viewed);
       view.append("?calsnip=");
-      view.append(org.snipsnap.api.snip.SnipLink.encode(viewed));
+      view.append(SnipLink.encode(viewed));
       view.append("&amp;calmonth=");
       view.append(prevMonth);
       view.append("&amp;calyear=");
@@ -157,10 +159,10 @@ public class Month {
     view.append(" ");
     if (navigation) {
       view.append("<a href=\"");
-      view.append(org.snipsnap.api.snip.SnipLink.getSpaceRoot()).append("/");
+      view.append(SnipLink.getSpaceRoot()).append("/");
       view.append(viewed);
       view.append("?calsnip=");
-      view.append(org.snipsnap.api.snip.SnipLink.encode(viewed));
+      view.append(SnipLink.encode(viewed));
       view.append("&amp;calmonth=");
       view.append(nextMonth);
       view.append("&amp;calyear=");
@@ -169,7 +171,7 @@ public class Month {
     }
     if (viewedSnip != null && !weblogName.equals(config.getStartSnip())) {
       view.append(" (");
-      org.snipsnap.api.snip.Snip weblogSnip = org.snipsnap.api.snip.SnipSpaceFactory.getInstance().load(weblogName);
+      Snip weblogSnip = SnipSpaceFactory.getInstance().load(weblogName);
       view.append(weblogSnip.getLink());
       view.append(")");
     }
@@ -180,7 +182,7 @@ public class Month {
     }
 
     Calendar today = new GregorianCalendar(locale);
-    today.setTime(new java.util.Date());
+    today.setTime(new Date());
     int todayNumber = today.get(Calendar.DAY_OF_MONTH);
 
     GregorianCalendar calendar = new GregorianCalendar(locale);
@@ -218,9 +220,9 @@ public class Month {
       String calBlogNew = weblogName + "/" + calBlogOld + "/1";
 
       if (days.contains(calBlogNew)) {
-        day = makeLink(org.snipsnap.api.snip.SnipLink.encode(calBlogNew) + "?calsnip=" + org.snipsnap.api.snip.SnipLink.encode(viewed) + "&amp;calmonth=" + month + "&amp;calyear=" + year, day);
+        day = makeLink(SnipLink.encode(calBlogNew) + "?calsnip=" + SnipLink.encode(viewed) + "&amp;calmonth=" + month + "&amp;calyear=" + year, day);
       } else if (days.contains(calBlogOld)) {
-        day = makeLink(org.snipsnap.api.snip.SnipLink.encode(calBlogOld) + "?calsnip=" + org.snipsnap.api.snip.SnipLink.encode(viewed) + "&amp;calmonth=" + month + "&amp;calyear=" + year, day);
+        day = makeLink(SnipLink.encode(calBlogOld) + "?calsnip=" + SnipLink.encode(viewed) + "&amp;calmonth=" + month + "&amp;calyear=" + year, day);
       }
 
       if (i == todayNumber && month == today.get(Calendar.MONTH) + 1 && year == today.get(Calendar.YEAR)) {
@@ -247,7 +249,7 @@ public class Month {
   }
 
   private String getHeader(int offset) {
-    StringBuffer buffer = new StringBuffer();
+    StringBuilder buffer = new StringBuilder();
     buffer.append("<tr>");
     for (int i = offset - 1; i < weekDaysShort.length - 2 + offset; i++) {
       buffer.append("<th abbr=\"");
@@ -262,6 +264,6 @@ public class Month {
 
   private String makeLink(String snipName, String view) {
     StringBuffer linkBuffer = new StringBuffer();
-    return org.snipsnap.api.snip.SnipLink.appendLinkWithRoot(linkBuffer, org.snipsnap.api.snip.SnipLink.getSpaceRoot(), snipName, view).toString();
+    return SnipLink.appendLinkWithRoot(linkBuffer, SnipLink.getSpaceRoot(), snipName, view).toString();
   }
 }

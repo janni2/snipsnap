@@ -41,13 +41,13 @@ import org.snipsnap.api.snip.Snip;
  */
 
 public class SnipFilterContext extends BaseFilterContext {
-  private org.snipsnap.api.snip.Snip snip;
+  private Snip snip;
 
-  public SnipFilterContext(org.snipsnap.api.snip.Snip snip) {
+  public SnipFilterContext(Snip snip) {
     this.snip = snip;
   }
 
-  public org.snipsnap.api.snip.Snip getSnip() {
+  public Snip getSnip() {
     return snip;
   }
 

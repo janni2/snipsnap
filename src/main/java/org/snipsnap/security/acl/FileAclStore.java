@@ -20,7 +20,7 @@ public class FileAclStore implements AclStore {
     InputStreamReader input = null;
     Acl acl = null;
     try {
-      input = new InputStreamReader(org.snipsnap.security.acl.FileAclStore.class.getResourceAsStream(getAclName(name)));
+      input = new InputStreamReader(FileAclStore.class.getResourceAsStream(getAclName(name)));
       acl = parse(owner, name, input);
     }
     catch (Exception e) {
@@ -36,7 +36,7 @@ public class FileAclStore implements AclStore {
 
   public Acl parse(Principal owner, String name, Reader in) {
     BufferedReader reader = new BufferedReader(in);
-    StringBuffer buffer = new StringBuffer();
+    StringBuilder buffer = new StringBuilder();
     try {
       String line = "";
       while (null != (line = reader.readLine())) {

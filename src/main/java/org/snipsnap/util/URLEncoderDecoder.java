@@ -69,7 +69,7 @@ public class URLEncoderDecoder {
    */
   public static String encode(String s, String enc) throws UnsupportedEncodingException {
     byte[] buf = s.getBytes(enc);
-    StringBuffer result = new StringBuffer();
+    StringBuilder result = new StringBuilder();
     for (int i = 0; i < buf.length; i++) {
       int c = (int) buf[i];
       if (dontNeedEncoding.get(c & 0xFF)) {

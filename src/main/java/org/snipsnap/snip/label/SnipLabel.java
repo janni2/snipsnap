@@ -26,6 +26,7 @@
 package org.snipsnap.snip.label;
 
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.user.AuthenticationService;
@@ -49,7 +50,7 @@ public class SnipLabel extends BaseLabel {
     }
 
     public String getInputProxy() {
-        StringBuffer buffer = new StringBuffer();
+        StringBuilder buffer = new StringBuilder();
         buffer.append("<table border=\"0\" cellpadding=\"0\" cellspacing=\"2\">");
         buffer.append("<tr>");
         buffer.append("<td>Name: </td>");
@@ -87,14 +88,14 @@ public class SnipLabel extends BaseLabel {
 
   private StringBuffer getSnipLink(StringBuffer buffer, String name) {
     // @TODO: move this to SnipLink or Snip
-    AuthenticationService service = org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
+    AuthenticationService service = Components.getComponent(AuthenticationService.class);
 
     if (SnipSpaceFactory.getInstance().exists(name)) {
-      org.snipsnap.api.snip.SnipLink.appendLink(buffer, name, name);
+      SnipLink.appendLink(buffer, name, name);
     } else if (!service.isAuthenticated(Application.get().getUser())) {
       buffer.append(html(name));
     } else {
-      org.snipsnap.api.snip.SnipLink.appendCreateLink(buffer, name);
+      SnipLink.appendCreateLink(buffer, name);
     }
     return buffer;
   }

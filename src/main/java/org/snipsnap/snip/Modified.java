@@ -31,8 +31,8 @@ import org.snipsnap.user.UserManager;
 
 import java.sql.Timestamp;
 import java.text.MessageFormat;
+import java.util.Date;
 
-import org.snipsnap.api.snip.*;
 import org.snipsnap.api.snip.SnipLink;
 
 /**
@@ -102,7 +102,7 @@ public class Modified {
     UserManager um = Components.getComponent(UserManager.class);
     return mf.format(new Object[]{
       um.exists(cUser) ? SnipLink.createLink(cUser) : cUser,
-      um.exists(mUser) ? org.snipsnap.api.snip.SnipLink.createLink(mUser) : mUser,
+      um.exists(mUser) ? SnipLink.createLink(mUser) : mUser,
       getNiceTime(mTime)
     });
   }
@@ -136,7 +136,7 @@ public class Modified {
     if (time == null) {
       return "";
     }
-    java.util.Date now = new java.util.Date();
+    Date now = new Date();
     return getNiceTime(now.getTime(), time.getTime());
 
   }
@@ -160,19 +160,19 @@ public class Modified {
       if (hours == 0) {
         MessageFormat mf = new MessageFormat(ResourceManager.getString("i18n.messages", "modified.time.minutes"),
                                              ResourceManager.getLocale("i18n.messages"));
-        mf.format(new Object[]{new Long(min)}, nice, null);
+        mf.format(new Object[]{Long.valueOf(min)}, nice, null);
       } else if (days == 0) {
         MessageFormat mf = new MessageFormat(ResourceManager.getString("i18n.messages", "modified.time.hours"),
                                              ResourceManager.getLocale("i18n.messages"));
-        mf.format(new Object[]{new Long(hour), new Long(min)}, nice, null);
+        mf.format(new Object[]{Long.valueOf(hour), Long.valueOf(min)}, nice, null);
       } else if(years == 0) {
         MessageFormat mf = new MessageFormat(ResourceManager.getString("i18n.messages", "modified.time.days"),
                                              ResourceManager.getLocale("i18n.messages"));
-        mf.format(new Object[]{new Long(days)}, nice, null);
+        mf.format(new Object[]{Long.valueOf(days)}, nice, null);
       } else {
         MessageFormat mf = new MessageFormat(ResourceManager.getString("i18n.messages", "modified.time.years"),
                                              ResourceManager.getLocale("i18n.messages"));
-        mf.format(new Object[]{new Long(years), new Long(day)}, nice, null);
+        mf.format(new Object[]{Long.valueOf(years), Long.valueOf(day)}, nice, null);
       }
     }
     return nice.toString();

@@ -27,6 +27,7 @@ package org.snipsnap.net;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.user.UserManager;
+import org.snipsnap.api.user.User;
 import org.snipsnap.user.PasswordService;
 import org.snipsnap.user.UserManagerFactory;
 import org.snipsnap.util.mail.Mail;
@@ -56,7 +57,7 @@ public class MailPasswordKeyServlet extends HttpServlet {
 
     if (request.getParameter("cancel") == null) {
       UserManager um = UserManagerFactory.getInstance();
-      org.snipsnap.api.user.User user = um.load(login);
+      User user = um.load(login);
 
       if (user == null) {
         // same answer as for existing users, to not reveal who is registered
@@ -80,7 +81,7 @@ public class MailPasswordKeyServlet extends HttpServlet {
         return;
       }
     } else {
-      org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
+      Configuration config = Application.get().getConfiguration();
       response.sendRedirect(config.getUrl("/space/"+config.getStartSnip()));
       return;
     }

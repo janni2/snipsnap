@@ -26,7 +26,6 @@
 package org.snipsnap.render.macro;
 
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
-import org.snipsnap.api.render.context.SnipRenderContext;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.radeox.util.i18n.ResourceManager;
@@ -34,7 +33,6 @@ import org.radeox.util.i18n.ResourceManager;
 import java.io.IOException;
 import java.io.Writer;
 import java.text.MessageFormat;
-import java.util.ResourceBundle;
 
 /*
  * Places a HTML anchor tag into the snip
@@ -72,15 +70,15 @@ public class AnchorMacro extends SnipMacro {
       writer.write("<a href=\"");
       Snip snip = params.getSnipRenderContext().getSnip();
       if (null != snip) {
-        org.snipsnap.api.snip.SnipLink.appendUrl(writer, snip.getName(), anchor);
+        SnipLink.appendUrl(writer, snip.getName(), anchor);
       } else {
-        org.snipsnap.api.snip.SnipLink.appendUrl(writer, "", anchor);
+        SnipLink.appendUrl(writer, "", anchor);
       }
       writer.write("\" title=\"");
       MessageFormat mf = new MessageFormat(ResourceManager.getString("i18n.messages", "macro.anchor.permalink"));
       writer.write(mf.format(new Object[] { anchor }));
       writer.write("\">");
-      org.snipsnap.api.snip.SnipLink.appendImage(writer, "Icon-Permalink", "");
+      SnipLink.appendImage(writer, "Icon-Permalink", "");
       writer.write("</a>");
     }
     return;

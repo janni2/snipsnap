@@ -27,8 +27,9 @@ package org.snipsnap.snip.label;
 
 import org.radeox.util.Encoder;
 import org.apache.lucene.document.Document;
+import org.snipsnap.api.snip.Snip;
 import org.snipsnap.lucene.SnipDocument;
-import org.snipsnap.api.label.*;
+import org.snipsnap.api.label.Label;
 import org.snipsnap.api.label.LabelContext;
 
 import java.util.Map;
@@ -40,10 +41,10 @@ import java.util.Map;
  * @version $Id$
  */
 
-public abstract class BaseLabel implements org.snipsnap.api.label.Label {
+public abstract class BaseLabel implements Label {
   protected String name;
   protected String value;
-  protected org.snipsnap.api.snip.Snip snip;
+  protected Snip snip;
 
   public BaseLabel() {
     name = "";
@@ -55,11 +56,11 @@ public abstract class BaseLabel implements org.snipsnap.api.label.Label {
     this.value = value;
   }
 
-  public void setSnip(org.snipsnap.api.snip.Snip snip) {
+  public void setSnip(Snip snip) {
     this.snip = snip;
   }
 
-  public org.snipsnap.api.snip.Snip getSnip() {
+  public Snip getSnip() {
     return snip;
   }
 
@@ -77,7 +78,7 @@ public abstract class BaseLabel implements org.snipsnap.api.label.Label {
   }
 
   public String getInputProxy() {
-    StringBuffer buffer = new StringBuffer();
+    StringBuilder buffer = new StringBuilder();
     buffer.append("<input type=\"text\" value=\"");
     buffer.append(html(name));
     buffer.append("\" name=\"label.name\"/>");
@@ -88,7 +89,7 @@ public abstract class BaseLabel implements org.snipsnap.api.label.Label {
   }
 
   public String getListProxy() {
-    StringBuffer buffer = new StringBuffer();
+    StringBuilder buffer = new StringBuilder();
     buffer.append("<td>");
     buffer.append(html(name));
     buffer.append("</td><td>");
@@ -99,10 +100,10 @@ public abstract class BaseLabel implements org.snipsnap.api.label.Label {
 
   public void handleInput(Map<String, String> input) {
     if (input.containsKey("label.name")) {
-      this.name = (String) input.get("label.name");
+      this.name = input.get("label.name");
     }
     if (input.containsKey("label.value")) {
-      this.value = (String) input.get("label.value");
+      this.value = input.get("label.value");
     }
   }
 

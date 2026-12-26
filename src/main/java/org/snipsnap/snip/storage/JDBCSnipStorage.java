@@ -155,7 +155,7 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
   }
 
   public void storageStore(List<Snip> snips) {
-    ((List<Snip>) snips).forEach(this::storageStore);
+    snips.forEach(this::storageStore);
   }
 
   public void storageStore(Snip snip) {
@@ -244,7 +244,7 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
     Map<String, Snip> snips = cache.get(snip.getApplication());
     Snip wrapped = (Snip) Aspects.wrap(snip);
     // another request may have loaded it at the same time
-    Snip known = (Snip) snips.putIfAbsent(snip.getName().toUpperCase(), wrapped);
+    Snip known = snips.putIfAbsent(snip.getName().toUpperCase(), wrapped);
     return null == known ? wrapped : known;
   }
 

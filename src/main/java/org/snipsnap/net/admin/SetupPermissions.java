@@ -40,8 +40,8 @@ public class SetupPermissions implements SetupHandler {
     config.setPermRead(allowDeny(request.getParameter(Configuration.APP_PERM_READ)));
     config.setPermRegister(allowDeny(request.getParameter(Configuration.APP_PERM_REGISTER)));
     config.setPermWeblogsPing(allowDeny(request.getParameter(Configuration.APP_PERM_WEBLOGSPING)));
-    config.setPermNotification(allowDeny(request.getParameter(org.snipsnap.api.config.Configuration.APP_PERM_NOTIFICATION)));
-    config.setPermExternalImages(allowDeny(request.getParameter(org.snipsnap.api.config.Configuration.APP_PERM_EXTERNALIMAGES)));
+    config.setPermNotification(allowDeny(request.getParameter(Configuration.APP_PERM_NOTIFICATION)));
+    config.setPermExternalImages(allowDeny(request.getParameter(Configuration.APP_PERM_EXTERNALIMAGES)));
     config.setPermMultiplePosts(allowDeny(request.getParameter(Configuration.APP_PERM_MULTIPLEPOSTS)));
     return errors;
   }

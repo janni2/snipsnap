@@ -24,7 +24,7 @@
  */
 package org.snipsnap.util;
 
-import org.snipsnap.util.SafeXml;
+import org.apache.commons.codec.binary.Base64;
 import org.dom4j.Document;
 import org.dom4j.DocumentException;
 import org.dom4j.DocumentHelper;
@@ -181,7 +181,7 @@ public class XMLSnipRepair {
         String id = element.getName() + "[" + idElement.getText() + "]";
         long mtime = Long.parseLong(element.element("mTime").getTextTrim());
 
-        Element existingElement = (Element) data.get(id);
+        Element existingElement = data.get(id);
         if (existingElement != null) {
           long lastmtime = Long.parseLong(existingElement.element("mTime").getTextTrim());
           if (mtime > lastmtime) {
@@ -354,7 +354,7 @@ public class XMLSnipRepair {
       data.write(buffer, 0, count);
     }
     data.close();
-    att.addElement("data").addText(new String(org.apache.commons.codec.binary.Base64.encodeBase64(data.toByteArray()), "UTF-8"));
+    att.addElement("data").addText(new String(Base64.encodeBase64(data.toByteArray()), "UTF-8"));
   }
 
 }

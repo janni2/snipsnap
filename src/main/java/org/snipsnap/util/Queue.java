@@ -54,12 +54,12 @@ public class Queue {
     queue.addAll(list);
   }
 
-  public org.snipsnap.api.snip.Snip add(Snip snip) {
+  public Snip add(Snip snip) {
     Logger.debug("Adding snip="+snip);
     Logger.debug("Class="+snip.getClass());
-    Iterator<org.snipsnap.api.snip.Snip> iterator = queue.iterator();
+    Iterator<Snip> iterator = queue.iterator();
     while (iterator.hasNext()) {
-      org.snipsnap.api.snip.Snip snip1 = iterator.next();
+      Snip snip1 = iterator.next();
     }
     // Queue already contains object, so remove it
     if (queue.contains(snip)) {
@@ -75,7 +75,7 @@ public class Queue {
     return snip;
   }
 
-  public void remove(org.snipsnap.api.snip.Snip snip) {
+  public void remove(Snip snip) {
     queue.remove(snip);
   }
 

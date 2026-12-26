@@ -26,9 +26,6 @@
 package org.snipsnap.snip;
 
 
-import java.sql.Timestamp;
-
-
 public class ModifiedTest extends SnipTestSupport {
   private final static long ONE_SECOND = 1000;
   private final static long ONE_MINUTE = 60 * ONE_SECOND;

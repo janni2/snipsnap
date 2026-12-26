@@ -330,7 +330,7 @@ public class CookbookDiff {
 
   private void setLast(List<ChangeInfo> result) {
     if (null != last) {
-      last.setLines((String[]) lines.toArray(new String[0]));
+      last.setLines(lines.toArray(new String[0]));
       result.add(last);
     }
     lines = new ArrayList<>();

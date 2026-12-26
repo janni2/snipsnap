@@ -41,7 +41,7 @@ public interface SnipSpace  {
   public String getETag();
 
   // A snip is changed by the user (created, stored)
-  public void changed(org.snipsnap.api.snip.Snip snip);
+  public void changed(Snip snip);
 
   public void init();
 
@@ -68,15 +68,15 @@ public interface SnipSpace  {
    */
   public List<Snip> getHot(int count);
 
-  public List<Snip> getComments(org.snipsnap.api.snip.Snip snip);
+  public List<Snip> getComments(Snip snip);
 
   public List<Snip> getByUser(String login);
 
-  public List<Snip> getChildren(org.snipsnap.api.snip.Snip snip);
+  public List<Snip> getChildren(Snip snip);
 
-  public List<Snip> getChildrenDateOrder(org.snipsnap.api.snip.Snip snip, int count);
+  public List<Snip> getChildrenDateOrder(Snip snip, int count);
 
-  public List<Snip> getChildrenModifiedOrder(org.snipsnap.api.snip.Snip snip, int count);
+  public List<Snip> getChildrenModifiedOrder(Snip snip, int count);
 
   public void reIndex();
 
@@ -87,15 +87,15 @@ public interface SnipSpace  {
 
   public boolean exists(String name);
 
-  public org.snipsnap.api.snip.Snip[] match(String pattern);
+  public Snip[] match(String pattern);
 
-  public org.snipsnap.api.snip.Snip[] match(String start, String end);
+  public Snip[] match(String start, String end);
 
-  public org.snipsnap.api.snip.Snip load(String name);
+  public Snip load(String name);
 
   public void systemStore(List<Snip> snips);
 
-  public void store(org.snipsnap.api.snip.Snip snip);
+  public void store(Snip snip);
 
   /**
    * Method with with wich the system can store snips.
@@ -104,7 +104,7 @@ public interface SnipSpace  {
    *
    * @param snip The snip to store
    */
-  public void systemStore(org.snipsnap.api.snip.Snip snip);
+  public void systemStore(Snip snip);
 
   /**
    * Delays the storage of a snip for some time. Some information
@@ -115,7 +115,7 @@ public interface SnipSpace  {
    *
    * @param snip Snip to delay for storage
    */
-  public void delayedStore(org.snipsnap.api.snip.Snip snip);
+  public void delayedStore(Snip snip);
 
   /**
    * Create a new snip with the specified content.
@@ -123,7 +123,7 @@ public interface SnipSpace  {
    * @param content initial content
    * @return the new copied snip
    */
-  public org.snipsnap.api.snip.Snip create(String name, String content);
+  public Snip create(String name, String content);
 
-  public void remove(org.snipsnap.api.snip.Snip snip);
+  public void remove(Snip snip);
 }

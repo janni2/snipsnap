@@ -29,6 +29,7 @@ import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
+import org.snipsnap.api.user.User;
 import org.snipsnap.container.SessionService;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.user.AuthenticationService;
@@ -53,7 +54,7 @@ public class LoginServlet extends HttpServlet {
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
-    org.snipsnap.api.config.Configuration config = Application.get().getConfiguration();
+    Configuration config = Application.get().getConfiguration();
 
     // If this is not a multipart/form-data request continue
     String type = request.getHeader("Content-Type");
@@ -71,7 +72,7 @@ public class LoginServlet extends HttpServlet {
 
     if (request.getParameter("cancel") == null) {
       AuthenticationService authentication = Components.getComponent(AuthenticationService.class);
-      org.snipsnap.api.user.User user = authentication.authenticate(login, password);
+      User user = authentication.authenticate(login, password);
       if (Application.getCurrentUsers().contains(user)) {
         Application.getCurrentUsers().remove(user);
       }
@@ -114,7 +115,7 @@ public class LoginServlet extends HttpServlet {
           throws ServletException, IOException {
     String referer = request.getHeader("REFERER");
     if (referer == null || referer.length() == 0) {
-      org.snipsnap.api.config.Configuration config = Application.get().getConfiguration();
+      Configuration config = Application.get().getConfiguration();
       referer = config.getSnipUrl(config.getStartSnip());
     }
 

@@ -41,7 +41,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.text.MessageFormat;
 
-import org.snipsnap.api.snip.*;
 import org.snipsnap.api.snip.Snip;
 
 /**
@@ -102,7 +101,7 @@ public class SnipLink {
     MessageFormat formatter = new MessageFormat(ResourceManager.getString("i18n.messages", "sniplink.create"),
                                                 ResourceManager.getLocale("i18n.messages"));
 
-    StringBuffer link = new StringBuffer();
+    StringBuilder link = new StringBuilder();
     link.append("<a href=\"");
     link.append(getExecRoot());
     link.append("/new?name=");
@@ -131,7 +130,7 @@ public class SnipLink {
     return appendLink(writer, snip.getName());
   }
 
-  public static StringBuffer appendLink(StringBuffer buffer, org.snipsnap.api.snip.Snip snip) {
+  public static StringBuffer appendLink(StringBuffer buffer, Snip snip) {
     return appendLink(buffer, snip.getName());
   }
 
@@ -276,7 +275,7 @@ public class SnipLink {
   // TODO 1.4 buffer.append(URLEncoder.encode(key, "iso-8859-1"));
   public static String encode(String s) {
     try {
-      org.snipsnap.api.config.Configuration config = Application.get().getConfiguration();
+      Configuration config = Application.get().getConfiguration();
       String encodedSpace = config.getEncodedSpace();
       if(null != encodedSpace && encodedSpace.length() > 0) {
         return URLEncoderDecoder.encode(s, config.getEncoding()).replace(' ', encodedSpace.charAt(0));
@@ -291,7 +290,7 @@ public class SnipLink {
 
   public static String decode(String s) {
     try {
-      org.snipsnap.api.config.Configuration config = Application.get().getConfiguration();
+      Configuration config = Application.get().getConfiguration();
       String encodedSpace = config.getEncodedSpace();
       if (null != encodedSpace && encodedSpace.length() > 0) {
         s = s.replace(encodedSpace.charAt(0), ' ');

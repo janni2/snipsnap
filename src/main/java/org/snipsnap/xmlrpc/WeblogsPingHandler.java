@@ -27,7 +27,6 @@
 package org.snipsnap.xmlrpc;
 
 import org.radeox.util.logging.Logger;
-import org.snipsnap.api.xmlrpc.*;
 import org.snipsnap.api.xmlrpc.SnipSnapPing;
 
 
@@ -62,7 +61,7 @@ public class WeblogsPingHandler extends XmlRpcSupport {
    **/
   public String ping(String weblogName, String weblogUrl) {
     Logger.debug("XML-RPC call to ping() from " + weblogName);
-    org.snipsnap.api.xmlrpc.SnipSnapPing.getInstance().addChangedWeblog(weblogName, weblogUrl);
+    SnipSnapPing.getInstance().addChangedWeblog(weblogName, weblogUrl);
     return "";
   }
 }

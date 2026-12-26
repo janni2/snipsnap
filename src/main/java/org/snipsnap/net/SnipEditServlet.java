@@ -26,6 +26,7 @@ package org.snipsnap.net;
 
 import org.radeox.util.Encoder;
 import org.radeox.util.logging.Logger;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.security.AccessController;
 import org.snipsnap.snip.label.TypeLabel;
 import org.snipsnap.user.Roles;
@@ -71,10 +72,10 @@ public class SnipEditServlet extends HttpServlet {
     String type = request.getParameter("type");
     String editHandler = request.getParameter("handler");
 
-    org.snipsnap.api.snip.SnipSpace space = Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
-    AccessController controller = org.snipsnap.api.container.Components.getComponent(AccessController.class);
+    SnipSpace space = Components.getComponent(SnipSpace.class);
+    AccessController controller = Components.getComponent(AccessController.class);
 
-    org.snipsnap.api.snip.Snip snip = null;
+    Snip snip = null;
     if (name != null && space.exists(name)) {
       snip = space.load(name);
       // get all mime types associated with the snip
@@ -153,19 +154,19 @@ public class SnipEditServlet extends HttpServlet {
   private List<String> getTemplates() {
     List<String> templates = new ArrayList<>();
 
-    org.snipsnap.api.snip.SnipSpace snipspace = org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+    SnipSpace snipspace = Components.getComponent(SnipSpace.class);
     List<Snip> snipList = snipspace.getAll();
 
-    Iterator<org.snipsnap.api.snip.Snip> iterator = snipList.iterator();
+    Iterator<Snip> iterator = snipList.iterator();
     while (iterator.hasNext()) {
-      org.snipsnap.api.snip.Snip snip = iterator.next();
+      Snip snip = iterator.next();
       Labels labels = snip.getLabels();
       boolean noLabelsAll = labels.getAll().isEmpty();
 
       if (!noLabelsAll) {
         Collection<Label> labelsCat = labels.getLabels("TypeLabel");
         if (!labelsCat.isEmpty()) {
-          for (org.snipsnap.api.label.Label label : labelsCat) {
+          for (Label label : labelsCat) {
             if (label.getValue().equals("Template")) {
               templates.add(snip.getName());
             }

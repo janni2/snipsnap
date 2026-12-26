@@ -25,8 +25,8 @@
 
 package org.snipsnap.user;
 
+import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.user.*;
 import org.snipsnap.api.user.User;
 
 /**
@@ -45,7 +45,7 @@ public class Security {
    */
   private static Roles getRoles(User user) {
     Roles userRoles = new Roles(user.getRoles());
-    AuthenticationService service = org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
+    AuthenticationService service = Components.getComponent(AuthenticationService.class);
 
     if (service.isAuthenticated(user)) {
       userRoles.add(Roles.AUTHENTICATED);
@@ -60,7 +60,7 @@ public class Security {
    * @param object Object with possible owner
    * @return List of roles for user and object
    */
-  private static Roles getRoles(User user, org.snipsnap.api.snip.Snip object) {
+  private static Roles getRoles(User user, Snip object) {
     Roles roles = getRoles(user);
 //    if (object instanceof Ownable) {
 //      Ownable o = object;
@@ -81,7 +81,7 @@ public class Security {
    * @param roles Roles object containing the roles
    * @return true if the object has the permission for the roles
    */
-  public static boolean existsPermission(String permission, org.snipsnap.api.snip.Snip object, Roles roles) {
+  public static boolean existsPermission(String permission, Snip object, Roles roles) {
     Permissions permissions = object.getPermissions();
     return permissions.exists(permission, roles);
   }
@@ -105,7 +105,7 @@ public class Security {
    * @param object the object that should be manipulated
    * @return
    */
-  public static boolean checkPermission(String permission, org.snipsnap.api.user.User user, org.snipsnap.api.snip.Snip object) {
+  public static boolean checkPermission(String permission, User user, Snip object) {
     Permissions permissions = object.getPermissions();
     if (null == permissions || permissions.empty()) {
       return true;

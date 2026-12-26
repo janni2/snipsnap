@@ -27,6 +27,7 @@ package org.snipsnap.xmlrpc;
 
 import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.xmlrpc.ping.PingHandler;
@@ -54,13 +55,13 @@ import java.util.Map;
 public class WeblogsPing extends Thread implements Consumer {
   private final static String WEBLOGSPING = "SnipSnap/config/weblogsping";
 
-  private org.snipsnap.api.config.Configuration config;
+  private Configuration config;
   private Map<String, Object> appParams;
 
-  private org.snipsnap.api.snip.Snip weblog;
+  private Snip weblog;
   private static List<PingHandler> handlers;
 
-  public WeblogsPing(org.snipsnap.api.config.Configuration configuration, Snip weblog) {
+  public WeblogsPing(Configuration configuration, Snip weblog) {
     this.appParams = Application.get().getParameters();
     this.config = configuration;
     this.weblog = weblog;
@@ -80,9 +81,9 @@ public class WeblogsPing extends Thread implements Consumer {
 
   public void run() {
     // ensure the right configuration is set
-    org.snipsnap.api.app.Application.get().setConfiguration(config);
-    org.snipsnap.api.app.Application.get().setParameters(appParams);
-    if (config.allow(org.snipsnap.api.config.Configuration.APP_PERM_WEBLOGSPING)) {
+    Application.get().setConfiguration(config);
+    Application.get().setParameters(appParams);
+    if (config.allow(Configuration.APP_PERM_WEBLOGSPING)) {
       if (handlers.size() > 0) {
         Iterator<PingHandler> iterator = handlers.iterator();
         while (iterator.hasNext()) {
@@ -123,7 +124,7 @@ public class WeblogsPing extends Thread implements Consumer {
 
   public void consume(Message message) {
     if (Message.SNIP_MODIFIED.equals(message.getType())) {
-      org.snipsnap.api.snip.Snip snip = (org.snipsnap.api.snip.Snip) message.getValue();
+      Snip snip = (Snip) message.getValue();
       if (WEBLOGSPING.equals(snip.getName())) {
         try {
           Logger.log("reloading weblogs ping handler for: " + snip.getApplication());

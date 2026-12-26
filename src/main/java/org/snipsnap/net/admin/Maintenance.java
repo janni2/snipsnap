@@ -30,6 +30,7 @@ import org.snipsnap.snip.Access;
 import org.snipsnap.snip.Links;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 
@@ -53,7 +54,7 @@ public class Maintenance implements SetupHandler {
   private Map<String, Thread> workerThreads = new HashMap<>();
 
   public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
-    String appOid = (String) Application.get().getObject(org.snipsnap.api.app.Application.OID);
+    String appOid = (String) Application.get().getObject(Application.OID);
     CheckConsistency workerThread = (CheckConsistency) workerThreads.get(appOid);
     if (workerThread != null && workerThread.isAlive()) {
       setRunning(workerThread, request.getSession());
@@ -87,7 +88,7 @@ public class Maintenance implements SetupHandler {
         request.setAttribute("fixParents", workerThread.getParentsToFix());
         request.setAttribute("duplicates", workerThread.getDuplicates());
         request.setAttribute("notFixable", workerThread.getNonFixable());
-        request.setAttribute("spamedSnips", new Integer(workerThread.getSpamList().size()));
+        request.setAttribute("spamedSnips", Integer.valueOf(workerThread.getSpamList().size()));
       }
     }
 
@@ -134,15 +135,15 @@ public class Maintenance implements SetupHandler {
     }
 
     public void run() {
-      org.snipsnap.api.app.Application.get().storeObject(org.snipsnap.api.app.Application.OID, appOid);
-      SnipSpace space = org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+      Application.get().storeObject(Application.OID, appOid);
+      SnipSpace space = Components.getComponent(SnipSpace.class);
 
       if (!repair) {
         List<Snip> allSnips = Collections.unmodifiableList(space.getAll());
         Set<String> uniqeSnipNames = new HashSet<>();
         snipCount = allSnips.size();
         Logger.debug("Need to check " + snipCount + " snips.");
-        for (org.snipsnap.api.snip.Snip snip : allSnips) {
+        for (Snip snip : allSnips) {
           check(snip, space);
           if (!uniqeSnipNames.add(snip.getName())) {
             fixDuplicates.add(snip);
@@ -153,17 +154,17 @@ public class Maintenance implements SetupHandler {
         snipCount = fixParents.size() +
                     fixComments.size() + fixDuplicates.size() + fixSpam.size();
         currentCount = 0;
-        Iterator<org.snipsnap.api.snip.Snip> parentIt = fixParents.iterator();
+        Iterator<Snip> parentIt = fixParents.iterator();
         while (parentIt.hasNext()) {
-          org.snipsnap.api.snip.Snip snip = parentIt.next();
+          Snip snip = parentIt.next();
           fixParent(snip);
           space.systemStore(snip);
           currentCount++;
           parentIt.remove();
         }
-        Iterator<org.snipsnap.api.snip.Snip> commentIt = fixComments.iterator();
+        Iterator<Snip> commentIt = fixComments.iterator();
         while (commentIt.hasNext()) {
-          org.snipsnap.api.snip.Snip snip = commentIt.next();
+          Snip snip = commentIt.next();
           fixComment(snip, space);
           space.systemStore(snip);
           currentCount++;
@@ -172,7 +173,7 @@ public class Maintenance implements SetupHandler {
         List<String> blackList = Access.getReferrerBlackList();
         Iterator<Snip> spamIt = fixSpam.iterator();
         while (spamIt.hasNext()) {
-          org.snipsnap.api.snip.Snip snip = spamIt.next();
+          Snip snip = spamIt.next();
           Links backLinks = snip.getBackLinks();
 
           Iterator<String> blackListIt = blackList.iterator();
@@ -236,7 +237,7 @@ public class Maintenance implements SetupHandler {
       return fixSpam;
     }
 
-    private void check(org.snipsnap.api.snip.Snip snip, SnipSpace space) {
+    private void check(Snip snip, SnipSpace space) {
       String snipName = snip.getName();
       if (snipName.startsWith("comment-")) {
         if (null == snip.getCommentedSnip() && (null == snip.getCommentedName() || "".equals(snip.getCommentedName()))) {

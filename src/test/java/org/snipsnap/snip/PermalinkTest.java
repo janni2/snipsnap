@@ -44,10 +44,10 @@ public class PermalinkTest extends SnipTestSupport {
   }
 
   public void testUrl() {
-    org.snipsnap.api.snip.Snip snip = new SnipImpl("test", "test");
+    Snip snip = new SnipImpl("test", "test");
     String anchor = "anchor";
     try {
-      org.snipsnap.api.snip.SnipLink.appendUrl(writer, snip.getName(), anchor);
+      SnipLink.appendUrl(writer, snip.getName(), anchor);
     } catch (IOException e) {
       // Ignore
     }

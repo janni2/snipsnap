@@ -27,6 +27,8 @@ package org.snipsnap.net;
 import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.security.AccessController;
 import org.radeox.util.logging.Logger;
+import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
@@ -74,10 +76,10 @@ public class SnipCopyServlet extends HttpServlet {
       return;
     }
 
-    org.snipsnap.api.snip.SnipSpace space = org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+    SnipSpace space = Components.getComponent(SnipSpace.class);
 
     if (null != name && space.exists(name)) {
-      org.snipsnap.api.snip.Snip snip = space.load(name);
+      Snip snip = space.load(name);
       if (request.getParameter("copy") != null) {
         if (!RequestGuard.isPost(request, response)) {
           return;
@@ -100,13 +102,13 @@ public class SnipCopyServlet extends HttpServlet {
           Snip subSnip = space.load(subSnipName);
           if (subSnip != null && subSnipName.startsWith(name)) {
             String newSubSnipName = newName + "/" + subsnips[s].substring(name.length() + 1);
-            org.snipsnap.api.snip.Snip newSubSnip = subSnip.copy(newSubSnipName);
+            Snip newSubSnip = subSnip.copy(newSubSnipName);
             Logger.log("SnipCopyServlet: copied " + subSnip.getName() + " to " + newSubSnip.getName());
           } else {
             Logger.warn("SnipCopyServlet: snip does not exist: " + subsnips[s]);
           }
         }
-        response.sendRedirect(config.getUrl("/space/" + org.snipsnap.api.snip.SnipLink.encode(newName)));
+        response.sendRedirect(config.getUrl("/space/" + SnipLink.encode(newName)));
         return;
       }
       request.setAttribute("name", name);

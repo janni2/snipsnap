@@ -94,7 +94,7 @@ public class PropertyFileUserStorage extends FileUserStorage {
       String fileName = files[i];
       String login = fileName.substring(0, fileName.lastIndexOf("."));
       try {
-        org.snipsnap.api.user.User user = parseUser(loadUser(login, new FileInputStream(new File(userDir, fileName))));
+        User user = parseUser(loadUser(login, new FileInputStream(new File(userDir, fileName))));
         users.add(user);
       } catch (Exception e) {
         Logger.log("PropertyFileUserStorage: cannot load user "+fileName, e);

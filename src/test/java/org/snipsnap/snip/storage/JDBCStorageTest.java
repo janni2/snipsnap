@@ -4,9 +4,11 @@ import junit.framework.TestCase;
 import org.h2.jdbcx.JdbcDataSource;
 import org.snipsnap.app.JDBCApplicationStorage;
 import org.snipsnap.jdbc.Tables;
+import org.snipsnap.user.PasswordHash;
 import org.snipsnap.user.Roles;
 import org.snipsnap.versioning.JDBCVersionStorage;
 import org.snipsnap.versioning.VersionInfo;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.user.User;
@@ -62,7 +64,7 @@ public class JDBCStorageTest extends TestCase {
     storage.storageCreate("fred", "password", "fred@example.com");
     User user = storage.storageLoad("fred");
     assertTrue("hash is not hashed again", user.getPasswd().equals(storage.storageLoad("fred").getPasswd()));
-    assertTrue(org.snipsnap.user.PasswordHash.matches("password", user.getPasswd()));
+    assertTrue(PasswordHash.matches("password", user.getPasswd()));
 
     user.setRoles(new Roles("Editor"));
     user.setEmail("new@example.com");
@@ -86,7 +88,7 @@ public class JDBCStorageTest extends TestCase {
     snip.setViewCount(7);
     storage.storageStore(snip);
 
-    new org.springframework.jdbc.core.JdbcTemplate(dataSource).update("UPDATE Snip SET parentSnip='Parent' WHERE name='some_Page'");
+    new JdbcTemplate(dataSource).update("UPDATE Snip SET parentSnip='Parent' WHERE name='some_Page'");
 
     // nothing cached
     storage = new JDBCSnipStorage(dataSource);
@@ -119,7 +121,7 @@ public class JDBCStorageTest extends TestCase {
       "other/2004-08-01/1", "2003-01-01")) {
       storage.storageCreate(name, "content");
     }
-    new org.springframework.jdbc.core.JdbcTemplate(dataSource).update("UPDATE Snip SET parentSnip='blog' WHERE name='2003-01-01'");
+    new JdbcTemplate(dataSource).update("UPDATE Snip SET parentSnip='blog' WHERE name='2003-01-01'");
 
     assertEquals("newest first, then those with the old names",
       List.of("blog/2004-08-02/2", "blog/2004-08-02/1", "blog/2004-08-01/1", "2003-01-01"),

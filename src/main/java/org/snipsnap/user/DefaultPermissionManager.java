@@ -24,8 +24,7 @@
  */
 package org.snipsnap.user;
 
-import java.util.Collections;
-import org.snipsnap.api.user.*;
+import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.user.User;
 
 import java.util.*;
@@ -65,7 +64,7 @@ public class DefaultPermissionManager implements PermissionManager {
     Iterator<String> iterator = rolesToPermissions.keySet().iterator();
     while (iterator.hasNext()) {
       String role = iterator.next();
-      Permission[] rolePermissions = (Permission[]) rolesToPermissions.get(role);
+      Permission[] rolePermissions = rolesToPermissions.get(role);
       for (int i = 0; i < rolePermissions.length; i++) {
         Permission permission = rolePermissions[i];
         Set<String> permissions;
@@ -82,7 +81,7 @@ public class DefaultPermissionManager implements PermissionManager {
     //System.err.println("permissionToRoles="+permissionToRoles);
   }
 
-  public boolean check(Permission permission, org.snipsnap.api.user.User user, org.snipsnap.api.snip.Snip snip) {
+  public boolean check(Permission permission, User user, Snip snip) {
     // for all roles of the user
     //    check for all permission of the roles
     //       if permission is in
@@ -121,7 +120,7 @@ public class DefaultPermissionManager implements PermissionManager {
    * @param object Object with possible owner
    * @return List of roles for user and object
    */
-  private Roles getRoles(User user, org.snipsnap.api.snip.Snip object) {
+  private Roles getRoles(User user, Snip object) {
     Roles roles = getRoles(user);
 //    if (object instanceof Ownable) {
 //      Ownable o = object;

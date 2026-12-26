@@ -24,7 +24,7 @@
  */
 
 package org.snipsnap.snip.storage;
-
+import org.snipsnap.api.snip.Snip;
 import org.snipsnap.util.SafeXml;
 import org.dom4j.Document;
 import org.dom4j.DocumentException;
@@ -76,7 +76,7 @@ public class XMLFileSnipStorage extends OneFileSnipStorage {
     return null;
   }
 
-  protected void storeSnip(org.snipsnap.api.snip.Snip snip, OutputStream out) {
+  protected void storeSnip(Snip snip, OutputStream out) {
     Document snipDocument = DocumentHelper.createDocument();
     snipDocument.add(serializer.serialize(snip));
 

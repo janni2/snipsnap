@@ -67,7 +67,7 @@ public class Digest {
    */
   public static String digestToHexString(byte[] digest) {
     byte b = 0;
-    StringBuffer buffer = new StringBuffer();
+    StringBuilder buffer = new StringBuilder();
 
     for (int i = 0; i < digest.length; ++i) {
       b = digest[i];

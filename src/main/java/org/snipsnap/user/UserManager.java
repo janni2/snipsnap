@@ -24,7 +24,6 @@
  */
 package org.snipsnap.user;
 
-import org.snipsnap.api.user.*;
 import org.snipsnap.api.user.User;
 
 import java.util.List;
@@ -96,7 +95,7 @@ public interface UserManager {
    * @param login Login of the user to load
    * @return
    */
-  public org.snipsnap.api.user.User load(String login);
+  public User load(String login);
 
   /**
    * Test if an user in the system exists

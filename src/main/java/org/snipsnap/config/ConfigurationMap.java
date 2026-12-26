@@ -25,7 +25,6 @@
 package org.snipsnap.config;
 
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.config.*;
 import org.snipsnap.api.config.Configuration;
 
 import java.io.File;
@@ -122,7 +121,7 @@ public class ConfigurationMap {
   }
 
   public String getFileStore() {
-    return getFileStore((String)org.snipsnap.api.app.Application.get().getObject(org.snipsnap.api.app.Application.OID)).getPath();
+    return getFileStore((String)Application.get().getObject(Application.OID)).getPath();
   }
 
   public File getFileStore(String applicationOid) {
@@ -141,7 +140,7 @@ public class ConfigurationMap {
    * Initialize new configuration map
    * @param init
    */
-  public ConfigurationMap(org.snipsnap.api.config.Configuration init) {
+  public ConfigurationMap(Configuration init) {
     initDefaults();
     webInfDir = init.getWebInfDir();
     initialize((Properties) init.getProperties().clone());
@@ -282,7 +281,7 @@ public class ConfigurationMap {
     if (value != null) {
       int idx = value.indexOf("%WEBINF%");
       if (idx != -1) {
-        StringBuffer replaced = new StringBuffer();
+        StringBuilder replaced = new StringBuilder();
         if (idx > 0) {
           replaced.append(value.substring(0, idx));
         }
@@ -320,7 +319,7 @@ public class ConfigurationMap {
   }
 
   public File getFilePath() {
-    return getFilePath((String) org.snipsnap.api.app.Application.get().getObject(Application.OID));
+    return getFilePath((String) Application.get().getObject(Application.OID));
   }
 
   public File getIndexPath() {
@@ -355,7 +354,7 @@ public class ConfigurationMap {
    * Return base url to Snipsnap instance
    */
   public String getUrl() {
-    URL url = (URL)Application.get().getObject(org.snipsnap.api.app.Application.URL);
+    URL url = (URL)Application.get().getObject(Application.URL);
     if(null != url) {
       return url.toExternalForm();
     }
@@ -371,7 +370,7 @@ public class ConfigurationMap {
       path = getGlobal(Globals.APP_PATH);
     }
 
-    StringBuffer tmp = new StringBuffer();
+    StringBuilder tmp = new StringBuilder();
     tmp.append(prot).append("://");
     try {
       tmp.append(host == null || host.length() == 0 /*|| "localhost".equals(host)*/ ? InetAddress.getLocalHost().getHostName() : host);
@@ -426,7 +425,7 @@ public class ConfigurationMap {
 
 
   public String toString() {
-    StringBuffer result = new StringBuffer();
+    StringBuilder result = new StringBuilder();
     result.append("{");
     for (Object key : properties.keySet()) {
       result.append(key).append("=" + properties.get(key)).append(",");

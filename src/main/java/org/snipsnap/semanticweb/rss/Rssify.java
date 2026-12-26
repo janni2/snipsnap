@@ -44,7 +44,7 @@ import java.util.regex.Matcher;
  */
 
 public class Rssify {
-  public static List<Snip> rssify(org.snipsnap.api.snip.Snip snip) {
+  public static List<Snip> rssify(Snip snip) {
     return rssify(snip.getChildrenDateOrder());
   }
 
@@ -59,9 +59,9 @@ public class Rssify {
       Logger.warn("bad pattern", e);
     }
 
-    Iterator<org.snipsnap.api.snip.Snip> iterator = snips.iterator();
+    Iterator<Snip> iterator = snips.iterator();
     while (iterator.hasNext() && result.size() <= 10) {
-      org.snipsnap.api.snip.Snip snip = iterator.next();
+      Snip snip = iterator.next();
 
       String content = snip.getContent();
       Matcher matcher = pattern.matcher(content);

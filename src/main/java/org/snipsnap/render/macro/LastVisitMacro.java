@@ -25,18 +25,15 @@
 
 package org.snipsnap.render.macro;
 
-import org.radeox.macro.Macro;
 import org.radeox.macro.BaseMacro;
 import org.radeox.macro.parameter.MacroParameter;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.snip.Modified;
 import org.snipsnap.api.user.User;
-import org.snipsnap.user.UserManager;
 import org.snipsnap.user.UserManagerFactory;
 
 import java.io.IOException;
 import java.io.Writer;
-import java.util.ResourceBundle;
 
 /*
  * Macro that show last logout time from user

@@ -26,6 +26,7 @@ package org.snipsnap.snip.label;
 
 import org.snipsnap.util.Services;
 import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.api.app.Application;
 import org.snipsnap.net.ServletPluginLoader;
 
 import java.util.HashMap;
@@ -156,8 +157,8 @@ public class TypeLabel extends BaseLabel {
   }
 
   public String getInputProxy() {
-    StringBuffer buffer = new StringBuffer();
-    if (org.snipsnap.api.app.Application.get().getUser().isAdmin()) {
+    StringBuilder buffer = new StringBuilder();
+    if (Application.get().getUser().isAdmin()) {
       buffer.append("<input type=\"hidden\" name=\"label.name\" value=\"");
       buffer.append(html(name));
       buffer.append("\"/>");
@@ -242,7 +243,7 @@ public class TypeLabel extends BaseLabel {
   }
 
   public String getListProxy() {
-    StringBuffer buffer = new StringBuffer();
+    StringBuilder buffer = new StringBuilder();
     buffer.append("<td>");
     buffer.append(html(name));
     buffer.append("</td><td>");
@@ -253,16 +254,16 @@ public class TypeLabel extends BaseLabel {
 
   public void handleInput(Map<String, String> input) {
     // ADMIN ONLY!
-    if (org.snipsnap.api.app.Application.get().getUser().isAdmin()) {
+    if (Application.get().getUser().isAdmin()) {
       super.handleInput(input);
       if (input.containsKey("label.type")) {
-        type = (String) input.get("label.type");
+        type = input.get("label.type");
       }
       if (input.containsKey("label.viewhandler")) {
-        viewHandler = (String) input.get("label.viewhandler");
+        viewHandler = input.get("label.viewhandler");
       }
       if (input.containsKey("label.edithandler")) {
-        editHandler = (String) input.get("label.edithandler");
+        editHandler = input.get("label.edithandler");
       }
       // tricky ... set the actual value by using our own getValue() method
       super.setValue(getValue());

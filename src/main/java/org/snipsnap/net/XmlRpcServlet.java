@@ -25,7 +25,7 @@
 package org.snipsnap.net;
 
 import org.apache.xmlrpc.XmlRpcServer;
-import org.apache.xmlrpc.XmlRpc;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.config.Globals;
 import org.snipsnap.util.Base64;
@@ -57,7 +57,7 @@ public class XmlRpcServlet extends HttpServlet {
   }
 
   private void initialize() {
-    Collection<XmlRpcHandler> components = org.snipsnap.api.container.Components.findComponents(XmlRpcHandler.class);
+    Collection<XmlRpcHandler> components = Components.findComponents(XmlRpcHandler.class);
 
     Iterator<XmlRpcHandler> iterator = components.iterator();
     while (iterator.hasNext()) {

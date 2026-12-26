@@ -26,7 +26,10 @@
 package org.snipsnap.net;
 
 import org.snipsnap.api.container.Components;
+import org.snipsnap.api.label.Label;
+import org.snipsnap.api.label.Labels;
 import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.plugin.ServletPlugin;
 import org.snipsnap.snip.label.TypeLabel;
 import org.snipsnap.util.Services;
@@ -60,18 +63,18 @@ public class ServletPluginLoader {
    */
   private static Map<String, String> getSnipPlugins() {
     Map<String, String> snipPlugins = new HashMap<>();
-    org.snipsnap.api.snip.SnipSpace snipspace = Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+    SnipSpace snipspace = Components.getComponent(SnipSpace.class);
     Iterator<Snip> iterator = snipspace.getAll().iterator();
     while (iterator.hasNext()) {
       Snip snip = iterator.next();
-      org.snipsnap.api.label.Labels labels = snip.getLabels();
+      Labels labels = snip.getLabels();
       boolean noLabelsAll = labels.getAll().isEmpty();
 
       if (!noLabelsAll) {
-        org.snipsnap.api.label.Label label = labels.getLabel("Type");
-        if (null != label && label instanceof TypeLabel) {
+        Label label = labels.getLabel("Type");
+        if (null != label && label instanceof TypeLabel typeLabel) {
           // only add labels that have the type text/gsp
-          String type = ((TypeLabel) label).getTypeValue();
+          String type = typeLabel.getTypeValue();
           if ("text/gsp".equalsIgnoreCase(type) || "text/groovy".equalsIgnoreCase(type)) {
             String handler = snip.getName();
             snipPlugins.put(handler, type);

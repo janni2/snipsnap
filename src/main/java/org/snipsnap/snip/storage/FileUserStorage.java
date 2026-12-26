@@ -38,6 +38,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.sql.Timestamp;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -140,9 +141,9 @@ public abstract class FileUserStorage implements UserStorage {
     }
     File userFile = SafeFile.resolve(userDir, getFileName(login));
 
-    User user = new org.snipsnap.api.user.User(login, passwd, email);
+    User user = new User(login, passwd, email);
     String applicationOid = (String) Application.get().getObject(Application.OID);
-    Timestamp cTime = new Timestamp(new java.util.Date().getTime());
+    Timestamp cTime = new Timestamp(new Date().getTime());
     user.setCTime(cTime);
     user.setMTime(cTime);
     user.setLastLogin(cTime);
@@ -162,7 +163,7 @@ public abstract class FileUserStorage implements UserStorage {
    *
    * @param user User to remove
    */
-  public void storageRemove(org.snipsnap.api.user.User user) {
+  public void storageRemove(User user) {
     removeUser(user, getWorkingDir());
   }
 
@@ -172,7 +173,7 @@ public abstract class FileUserStorage implements UserStorage {
    * @param user User to remove
    * @param userDir Directory which contains the user data
    */
-  protected void removeUser(org.snipsnap.api.user.User user, File userDir) {
+  protected void removeUser(User user, File userDir) {
     File userFile = SafeFile.resolve(userDir, getFileName(user.getLogin()));
     if (userFile.exists()) {
       File backup = new File(userFile.getPath() + ".removed");

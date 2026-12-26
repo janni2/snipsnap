@@ -25,6 +25,7 @@
 
 package org.snipsnap.versioning;
 
+import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.storage.VersionStorage;
 import org.snipsnap.snip.SnipFactory;
 
@@ -46,22 +47,22 @@ public class DefaultVersionManager implements VersionManager {
     this.service = service;
   }
 
-  public void storeVersion(org.snipsnap.api.snip.Snip snip) {
+  public void storeVersion(Snip snip) {
     // Consistently increase the version of the snip
     storage.storeVersion(snip);
   };
 
-  public org.snipsnap.api.snip.Snip loadVersion(org.snipsnap.api.snip.Snip snip, int version) {
+  public Snip loadVersion(Snip snip, int version) {
     return SnipFactory.wrap(storage.loadVersion(snip, version));
   };
 
-  public List<ChangeInfo> diff(org.snipsnap.api.snip.Snip snip, int version1, int version2) {
+  public List<ChangeInfo> diff(Snip snip, int version1, int version2) {
 //    System.err.println("old="+version1);
 //    System.err.println("new="+version2);
     return service.diff(loadVersion(snip, version1).getContent(), loadVersion(snip, version2).getContent());
   }
 
-  public List<VersionInfo> getHistory(org.snipsnap.api.snip.Snip snip) {
+  public List<VersionInfo> getHistory(Snip snip) {
     return storage.getVersionHistory(snip);
   }
 }

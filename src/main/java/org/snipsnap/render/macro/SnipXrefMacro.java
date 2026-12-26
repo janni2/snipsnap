@@ -31,6 +31,7 @@ import org.radeox.macro.parameter.MacroParameter;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.components.SearchResult;
 import org.snipsnap.components.SearchService;
@@ -81,7 +82,7 @@ public class SnipXrefMacro extends BaseMacro {
       AuthenticationService service = Components.getComponent(AuthenticationService.class);
 
       if (searchString != null && searchString.length() > 0 &&
-        !org.snipsnap.api.snip.SnipSpaceFactory.getInstance().exists(searchString) &&
+        !SnipSpaceFactory.getInstance().exists(searchString) &&
         service.isAuthenticated(Application.get().getUser())) {
         MessageFormat mf = new MessageFormat(ResourceManager.getString("i18n.messages", "macro.snipxref.norefs"));
         writer.write("<p>");

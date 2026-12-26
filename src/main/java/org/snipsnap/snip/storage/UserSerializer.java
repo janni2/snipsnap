@@ -77,7 +77,7 @@ public class UserSerializer extends SerializerSupport {
    * @param user the user to store
    * @return the serialized user as XML
    */
-  public Element serialize(org.snipsnap.api.user.User user) {
+  public Element serialize(User user) {
     Element userElement = DocumentHelper.createElement(USER);
     userElement.addElement(USER_NAME).addText(user.getLogin());
     userElement.addElement(USER_PASSWORD).addText(notNull(user.getPasswd()));
@@ -99,12 +99,12 @@ public class UserSerializer extends SerializerSupport {
    * @param userEl the XML node containing the user
    * @return the modified user
    */
-  public org.snipsnap.api.user.User deserialize(Element userEl, org.snipsnap.api.user.User user) {
+  public User deserialize(Element userEl, User user) {
     Map<String, Object> snipMap = getElementMap(userEl);
     return deserialize(snipMap, user);
   }
 
-  public User deserialize(Map<String, Object> userMap, org.snipsnap.api.user.User user) {
+  public User deserialize(Map<String, Object> userMap, User user) {
     for (String element : userMap.keySet()) {
       String value = "";
       Object elementValue = userMap.get(element);
@@ -147,7 +147,7 @@ public class UserSerializer extends SerializerSupport {
     return user;
   }
 
-  public Map<String, Object> createUserMap(org.snipsnap.api.user.User user) {
+  public Map<String, Object> createUserMap(User user) {
     Map<String, Object> userMap = new HashMap<>();
     userMap.put(USER_NAME, user.getLogin());
     userMap.put(USER_PASSWORD, notNull(user.getPasswd()));

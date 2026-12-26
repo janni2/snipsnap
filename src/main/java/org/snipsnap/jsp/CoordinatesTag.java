@@ -34,7 +34,7 @@ import jakarta.servlet.jsp.tagext.TagSupport;
 import java.io.IOException;
 
 public class CoordinatesTag extends TagSupport {
-  org.snipsnap.api.snip.Snip snip = null;
+  Snip snip = null;
 
   public int doStartTag() throws JspException {
     try {

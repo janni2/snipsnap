@@ -68,7 +68,7 @@ public abstract class ListOutputMacro extends SnipMacro {
   private final static ListFormatter defaultFormatter = new SimpleList();
 
   public void output(Writer writer, Linkable root, String listComment, Collection<?> c, String emptyText, String style, boolean showSize) throws IOException {
-    ListFormatter formatter = (ListFormatter) ListOutputMacro.formatterMap.get(style != null ? style.toLowerCase() : null);
+    ListFormatter formatter = ListOutputMacro.formatterMap.get(style != null ? style.toLowerCase() : null);
 
     if (formatter != null) {
       formatter.format(writer, root, listComment, c, emptyText, showSize);

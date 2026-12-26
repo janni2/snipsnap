@@ -31,6 +31,7 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.user.User;
 import org.snipsnap.snip.label.TypeLabel;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.user.Roles;
@@ -63,8 +64,8 @@ public class SnipViewServlet extends HttpServlet {
           throws IOException, ServletException {
 
     Configuration config = Application.get().getConfiguration();
-    org.snipsnap.api.user.User user = org.snipsnap.api.app.Application.get().getUser();
-    AuthenticationService service = org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
+    User user = Application.get().getUser();
+    AuthenticationService service = Components.getComponent(AuthenticationService.class);
 
     if (service.isAuthenticated(user)) {
       user.lastAccess();
@@ -84,8 +85,8 @@ public class SnipViewServlet extends HttpServlet {
 //    System.out.println("name='"+name+"'");
 
     // load snip and set attributes for request
-    SnipSpace space = Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
-    org.snipsnap.api.snip.Snip snip = space.load(name);
+    SnipSpace space = Components.getComponent(SnipSpace.class);
+    Snip snip = space.load(name);
 
     String subname = null;
     if (null == snip) {

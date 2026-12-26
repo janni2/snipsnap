@@ -27,8 +27,6 @@ package org.snipsnap.security;
 
 import org.snipsnap.security.acl.Permission;
 import org.snipsnap.security.acl.Subject;
-import org.snipsnap.security.acl.Principal;
-import org.snipsnap.security.acl.Acl;
 import org.snipsnap.security.acl.AccessManager;
 import org.snipsnap.security.acl.AccessManagerImpl;
 import org.snipsnap.security.acl.AclStore;
@@ -55,7 +53,7 @@ public class DefaultAccessController implements AccessController {
     manager = new AccessManagerImpl(store);
   }
 
-  public boolean checkPermission(User user, Permission permission, org.snipsnap.api.snip.Snip snip) {
+  public boolean checkPermission(User user, Permission permission, Snip snip) {
     return checkPermission(user, permission, new OwnerAccessContext(snip));
   }
 

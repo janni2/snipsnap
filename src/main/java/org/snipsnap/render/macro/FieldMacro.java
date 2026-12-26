@@ -31,7 +31,6 @@ import org.radeox.util.i18n.ResourceManager;
 
 import java.io.IOException;
 import java.io.Writer;
-import java.util.ResourceBundle;
 
 /*
  * Macro that creates (HTML) input fields with forms.
@@ -65,7 +64,7 @@ public class FieldMacro extends SnipMacro {
       if (params.getLength() >= 3) {
         SnipLink.appendUrl(writer, params.get("2"));
       } else {
-        org.snipsnap.api.snip.SnipLink.appendUrl(writer, params.getSnipRenderContext().getSnip().getName());
+        SnipLink.appendUrl(writer, params.getSnipRenderContext().getSnip().getName());
       }
       writer.write("\" method=\"get\">");
       writer.write("<input size=\"18\" name=\"");

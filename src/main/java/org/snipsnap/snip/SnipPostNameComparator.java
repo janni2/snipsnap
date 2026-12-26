@@ -25,7 +25,6 @@
 
 package org.snipsnap.snip;
 
-import org.snipsnap.api.snip.*;
 import org.snipsnap.api.snip.Snip;
 
 import java.util.Comparator;

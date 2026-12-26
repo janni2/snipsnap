@@ -26,7 +26,6 @@
 package org.snipsnap.render.macro;
 
 import org.radeox.api.engine.context.RenderContext;
-import org.radeox.macro.Macro;
 import org.radeox.macro.BaseMacro;
 import org.radeox.macro.parameter.MacroParameter;
 import org.radeox.util.logging.Logger;
@@ -68,8 +67,8 @@ public class HotSnipMacro extends BaseMacro {
       throws IllegalArgumentException, IOException {
 
     RenderContext context = params.getContext();
-    if (context instanceof SnipRenderContext) {
-      SnipSpace space = ((SnipRenderContext) context).getSpace();
+    if (context instanceof SnipRenderContext renderContext) {
+      SnipSpace space = renderContext.getSpace();
 
       int length = 10;
       boolean showSize = false;
@@ -93,7 +92,7 @@ public class HotSnipMacro extends BaseMacro {
         }
         writer.write("</div><ul>");
         while (iterator.hasNext()) {
-          org.snipsnap.api.snip.Snip hotSnip = iterator.next();
+          Snip hotSnip = iterator.next();
           writer.write("<li><span class=\"count\">");
           writer.write("" + hotSnip.getViewCount());
           writer.write("</span>");

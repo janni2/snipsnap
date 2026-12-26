@@ -23,9 +23,10 @@
  * --LICENSE NOTICE--
  */
 package org.snipsnap.net;
-
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
-
+import org.snipsnap.api.snip.SnipSpaceFactory;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -46,22 +47,22 @@ public class CommentViewServlet extends HttpServlet {
 
     String name = request.getPathInfo();
     if (null == name) {
-      org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
+      Configuration config = Application.get().getConfiguration();
 
-      response.sendRedirect(config.getUrl("/space/"+org.snipsnap.api.app.Application.get().getConfiguration().getStartSnip()));
+      response.sendRedirect(config.getUrl("/space/"+Application.get().getConfiguration().getStartSnip()));
       return;
     } else {
       name = name.substring(1);
     }
 
-    Snip snip = org.snipsnap.api.snip.SnipSpaceFactory.getInstance().load(name.replace('+', ' '));
+    Snip snip = SnipSpaceFactory.getInstance().load(name.replace('+', ' '));
     // Snip does not exist
     if (null == snip) {
       System.err.println("Snip does not exist: name=" + name);
-      snip = org.snipsnap.api.snip.SnipSpaceFactory.getInstance().load("snipsnap-notfound");
+      snip = SnipSpaceFactory.getInstance().load("snipsnap-notfound");
     }
 
-    org.snipsnap.api.app.Application app = org.snipsnap.api.app.Application.get();
+    Application app = Application.get();
     Map<String, Object> params = app.getParameters();
     params.put("viewed", snip);
     params.put("RSS", params.get("RSS") + "?snip=" + snip.getNameEncoded());

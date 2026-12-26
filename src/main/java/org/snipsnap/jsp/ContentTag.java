@@ -47,7 +47,7 @@ import java.io.StringWriter;
  */
 
 public class ContentTag extends TagSupport {
-  org.snipsnap.api.snip.Snip snip = null;
+  Snip snip = null;
   boolean extract = false;
   boolean removeHtml = false;
   boolean encodeHtml = false;

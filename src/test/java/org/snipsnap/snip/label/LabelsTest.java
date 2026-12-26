@@ -22,8 +22,6 @@ package org.snipsnap.snip.label;
 
 import java.util.Collection;
 
-import junit.framework.Test;
-
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.snip.SnipImpl;
 import org.snipsnap.api.label.Label;
@@ -36,8 +34,8 @@ import org.snipsnap.snip.SnipTestSupport;
  *
  */
 public class LabelsTest extends SnipTestSupport {
-  private org.snipsnap.api.label.Labels m_emptyLabels;
-  private org.snipsnap.api.label.Labels m_filledLabels;
+  private Labels m_emptyLabels;
+  private Labels m_filledLabels;
   private int m_numberOfLabels;
   private Snip m_aSnip;
 
@@ -47,8 +45,8 @@ public class LabelsTest extends SnipTestSupport {
 
   protected void setUp() throws Exception {
     m_aSnip = new SnipImpl("Labeled Snip", "Test Content");
-    m_emptyLabels = new org.snipsnap.api.label.Labels();
-    m_filledLabels = new org.snipsnap.api.label.Labels(m_aSnip, "TypeLabel:Type:Template"
+    m_emptyLabels = new Labels();
+    m_filledLabels = new Labels(m_aSnip, "TypeLabel:Type:Template"
         + "|CategoryLabel:Category:zz"
         + "|CategoryLabel:Category:yy"
         + "|CategoryLabel:Category:xx"
@@ -94,11 +92,11 @@ public class LabelsTest extends SnipTestSupport {
   protected void getLabels(Labels aLabels, String name) {
     int before = aLabels.getAll().size();
 
-    org.snipsnap.api.label.Label c1 = new CategoryLabel("1");
-    org.snipsnap.api.label.Label c2 = new CategoryLabel("2");
-    org.snipsnap.api.label.Label c3 = new CategoryLabel("3");
+    Label c1 = new CategoryLabel("1");
+    Label c2 = new CategoryLabel("2");
+    Label c3 = new CategoryLabel("3");
     Label t1 = new TypeLabel("1");
-    org.snipsnap.api.label.Label t2 = new TypeLabel("2");
+    Label t2 = new TypeLabel("2");
 
     aLabels.addLabel(c1);
     aLabels.addLabel(c2);
@@ -121,12 +119,12 @@ public class LabelsTest extends SnipTestSupport {
     getLabels(m_filledLabels, "m_filledLabels");
   }
 
-  protected void removeLabels(org.snipsnap.api.label.Labels aLabels, String name) {
+  protected void removeLabels(Labels aLabels, String name) {
     int before = aLabels.getAll().size();
 
-    org.snipsnap.api.label.Label c1 = new CategoryLabel("1");
+    Label c1 = new CategoryLabel("1");
     Label c2 = new CategoryLabel("2");
-    org.snipsnap.api.label.Label t1 = new TypeLabel("1");
+    Label t1 = new TypeLabel("1");
 
     aLabels.addLabel(c1);
     aLabels.addLabel(c2);
@@ -156,7 +154,7 @@ public class LabelsTest extends SnipTestSupport {
 
     int before = aLabels.getAll().size();
 
-    org.snipsnap.api.label.Label c1 = new CategoryLabel("1");
+    Label c1 = new CategoryLabel("1");
     aLabels.addLabel(c1);
 
     aLabels.removeLabel(c1.getName(), c1.getValue());

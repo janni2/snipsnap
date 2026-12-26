@@ -25,7 +25,6 @@
 
 package org.snipsnap.xmlrpc;
 
-import org.snipsnap.api.snip.Snip;
 import org.snipsnap.user.AuthenticationService;
 
 import java.util.Hashtable;

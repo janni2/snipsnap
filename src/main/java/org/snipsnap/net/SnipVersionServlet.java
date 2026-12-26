@@ -68,8 +68,8 @@ public class SnipVersionServlet extends HttpServlet {
 
     request.setAttribute("snip", snip);
     request.setAttribute("versionSnip", versionSnip);
-    request.setAttribute("version", new Integer(version));
-    request.setAttribute("maxVersion", new Integer(snip.getVersion()));
+    request.setAttribute("version", Integer.valueOf(version));
+    request.setAttribute("maxVersion", Integer.valueOf(snip.getVersion()));
     request.setAttribute("URI", request.getRequestURL().toString());
 
     RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/versionsnip.jsp");

@@ -129,6 +129,7 @@ comes from users.
 |Everything over HTTP |`docker compose -f docker-compose.smoke.yml up --build --abort-on-container-exit --exit-code-from smoke`
 |===
 
+* Raw types like `List` instead of `List<Snip>` and unchecked casts do not compile
 * The test of a class is in the same package below `src/test/java` and its name ends in `Test`
 * `JspTest` compiles all pages, so it finds mistakes in a JSP without a browser
 * `src/test/smoke/smoke.sh` installs SnipSnap and uses it like a browser. Set

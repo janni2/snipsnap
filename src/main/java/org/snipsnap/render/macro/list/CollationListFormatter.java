@@ -71,8 +71,8 @@ public class CollationListFormatter implements ListFormatter {
       for (Object object : c) {
         String name, indexChar;
 
-        if (object instanceof Nameable) {
-          name = ((Nameable) object).getName();
+        if (object instanceof Nameable nameable) {
+          name = nameable.getName();
         } else {
           name = object.toString();
         }
@@ -84,8 +84,8 @@ public class CollationListFormatter implements ListFormatter {
 
         String finalName = removeParents(name);
         indexChar = finalName.substring(0, 1).toUpperCase();
-        if (object instanceof Linkable) {
-          name = ((Linkable) object).getLink();
+        if (object instanceof Linkable linkable) {
+          name = linkable.getLink();
         }
 
         CollationKey cKey = collator.getCollationKey(indexChar);

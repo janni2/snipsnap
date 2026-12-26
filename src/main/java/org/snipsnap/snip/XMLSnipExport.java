@@ -46,7 +46,6 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.List;
 
-import org.snipsnap.api.snip.*;
 import org.snipsnap.api.snip.Snip;
 
 /**
@@ -94,7 +93,7 @@ public class XMLSnipExport {
     if (snips != null && snips.size() > 0) {
       SnipSerializer snipSerializer = SnipSerializer.getInstance();
 
-      for (org.snipsnap.api.snip.Snip snip : snips) {
+      for (Snip snip : snips) {
         if (filter == null || !snip.getName().matches(filter)) {
           Element snipEl = snipSerializer.serialize(snip);
           if (null != ignoreElements) {

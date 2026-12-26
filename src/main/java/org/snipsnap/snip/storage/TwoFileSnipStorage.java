@@ -29,7 +29,7 @@ import org.radeox.util.logging.Logger;
 import org.snipsnap.api.snip.Snip;
 
 import java.io.*;
-import java.util.*;
+import java.util.Map;
 
 /**
  * SnipStorage backend that uses files for persisting data. This storage
@@ -92,7 +92,7 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
    * @param out
    */
 
-  protected abstract void storeContent(org.snipsnap.api.snip.Snip snip, OutputStream out);
+  protected abstract void storeContent(Snip snip, OutputStream out);
 
   /**
    * Store the metadata of a snip to
@@ -103,7 +103,7 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
    * @param snip
    * @param out
    */
-  protected abstract void storeMetadata(org.snipsnap.api.snip.Snip snip, OutputStream out);
+  protected abstract void storeMetadata(Snip snip, OutputStream out);
 
   /**
    * Return the special checker to get the version number
@@ -145,7 +145,7 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
    *
    * @param snip
    */
-  protected void storageRemoveContent(org.snipsnap.api.snip.Snip snip, File snipDir) {
+  protected void storageRemoveContent(Snip snip, File snipDir) {
     File contentFile = new File(snipDir, getContentFileName());
     Logger.debug(contentFile+": exists? "+contentFile.exists());
     if (contentFile.exists()) {
@@ -161,7 +161,7 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
    *
    * @param snip Snip to remove
    */
-  public void storageRemoveFile(org.snipsnap.api.snip.Snip snip, File snipDir) {
+  public void storageRemoveFile(Snip snip, File snipDir) {
     storageRemoveMetadata(snip, snipDir);
     storageRemoveContent(snip, snipDir);
   }
@@ -246,7 +246,7 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
    * @param snip
    * @param snipDir
    */
-  protected void storeSnip(org.snipsnap.api.snip.Snip snip, File snipDir) {
+  protected void storeSnip(Snip snip, File snipDir) {
     if (!snipDir.exists()) {
       snipDir.mkdirs();
     }

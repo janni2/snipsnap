@@ -47,7 +47,7 @@ public class SnipUtil {
   }
 
   public static String toDate(String dateString) {
-    org.snipsnap.api.config.Configuration config = Application.get().getConfiguration();
+    Configuration config = Application.get().getConfiguration();
 
     int index = dateString.lastIndexOf('/');
     //@TODO: replace with regex check

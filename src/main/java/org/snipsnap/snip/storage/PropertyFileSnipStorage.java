@@ -28,6 +28,7 @@ package org.snipsnap.snip.storage;
 import java.util.HashMap;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.snip.Snip;
 
 import java.io.*;
 import java.util.Map;
@@ -76,7 +77,7 @@ public class PropertyFileSnipStorage extends TwoFileSnipStorage {
    * @param snip
    * @param out
    */
-  protected void storeContent(org.snipsnap.api.snip.Snip snip, OutputStream out) {
+  protected void storeContent(Snip snip, OutputStream out) {
     PrintWriter snipWriter = null;
     try {
       String enc = Application.get().getConfiguration().getEncoding();
@@ -98,7 +99,7 @@ public class PropertyFileSnipStorage extends TwoFileSnipStorage {
    * @param snip
    * @param out
    */
-  protected void storeMetadata(org.snipsnap.api.snip.Snip snip, OutputStream out) {
+  protected void storeMetadata(Snip snip, OutputStream out) {
     // serialize snip, remove content and add application oid
     Properties snipProps = new Properties();
     SnipSerializer serializer = SnipSerializer.getInstance();
@@ -138,7 +139,7 @@ public class PropertyFileSnipStorage extends TwoFileSnipStorage {
    * @throws IOException
    */
   public String loadContent(InputStream in) throws IOException {
-    StringBuffer content = new StringBuffer();
+    StringBuilder content = new StringBuilder();
     String enc = Application.get().getConfiguration().getEncoding();
     BufferedReader snipReader = new BufferedReader(new InputStreamReader(in, enc != null ? enc : "UTF-8"));
     char[] buffer = new char[8192];

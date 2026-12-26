@@ -24,34 +24,6 @@
  */
 package org.snipsnap.snip;
 
-import org.radeox.api.engine.RenderEngine;
-import org.radeox.api.engine.context.RenderContext;
-import org.radeox.util.logging.Logger;
-import org.snipsnap.api.app.Application;
-import org.snipsnap.api.container.Components;
-import org.snipsnap.api.render.context.SnipRenderContext;
-import org.snipsnap.snip.attachment.Attachment;
-import org.snipsnap.snip.attachment.Attachments;
-import org.snipsnap.api.label.Labels;
-import org.snipsnap.snip.label.RenderEngineLabel;
-import org.snipsnap.snip.name.NameFormatter;
-import org.snipsnap.snip.name.PathRemoveFormatter;
-import org.snipsnap.snip.name.WeblogNameFormatter;
-import org.snipsnap.user.Permissions;
-import org.snipsnap.api.user.User;
-
-import jakarta.servlet.http.HttpServletRequest;
-import java.io.BufferedInputStream;
-import java.io.BufferedOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.Writer;
-import java.sql.Timestamp;
-import java.util.Iterator;
-import java.util.List;
-
 /**
  * Content of a snip.
  *
