@@ -41,6 +41,11 @@ What users and administrators notice. How it was done is told in [docs/migration
   the classes are drawn in the order of the text now
 - `snipSnap.restoreXml` with flags could not be called by XML-RPC
 - SnipSnap did not start with a database and the caching strategy "Least Used Caching". It can be chosen in the setup now
+- MySQL: pages with more than 64 KB could not be saved, times were rounded to seconds, and names or logins that differ
+  only in accents or case were mixed up. This needs the tables of a new installation, existing tables are not changed
+- MySQL and PostgreSQL: lists of pages were sorted in the order of the database, and pages with a
+  German sharp s in the name were not found
+- The setup failed with an error page if the driver of the database was missing
 
 ### Security
 

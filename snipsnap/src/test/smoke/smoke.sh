@@ -3,7 +3,7 @@
 # login, page creation, rendering and search. It only relies on URLs and form
 # fields, so it stays valid while the implementation underneath is replaced.
 #
-# usage: smoke.sh <host> <installation key> [file|jdbc.mckoi] [full|cache]
+# usage: smoke.sh <host> <installation key> [file|jdbc.mckoi|jdbc.mysql|jdbc.postgresql] [full|cache]
 # needs an unconfigured server; run it through docker-compose.smoke.yml
 
 HOST=$1
@@ -40,8 +40,30 @@ CONF="$BASE/admin/configure"
 has "an unconfigured server shows the installation" "$(location anon "$BASE/")" "/admin/configure"
 hasnt "installation refuses a wrong key" "$(anon "$CONF?key=wrong")" 'name="app.database"'
 has "wizard opens with the database step" "$(admin -L "$BASE/?key=$KEY")" 'name="app.database"'
-has "database step accepted" "$(admin -F step=database -F prefix=/ -F next=1 \
-  -F app.database=$DATABASE -F app.file.store=%WEBINF%/files "$CONF")" 'name="app.admin.login"'
+# the same as the script in database.jsp fills in
+case $DATABASE in
+  jdbc.mysql) DRIVER=com.mysql.cj.jdbc.Driver URL=jdbc:mysql://mysql/snipsnapdb ;;
+  jdbc.postgresql) DRIVER=org.postgresql.Driver URL="jdbc:postgresql://postgresql/snipsnapdb?charSet=utf-8" ;;
+  *) DRIVER= URL= ;;
+esac
+database() {
+  admin -F step=database -F prefix=/ -F next=1 -F app.database=$DATABASE -F app.file.store=%WEBINF%/files \
+    -F app.jdbc.driver=$DRIVER -F "app.jdbc.url=$URL" -F app.jdbc.user=snipsnap -F "app.jdbc.password=$1" "$CONF"
+}
+if [ -n "$URL" ]; then
+  has "installation refuses a missing driver" "$(DRIVER=; database smoketest)" 'name="app.database"'
+  has "installation refuses a wrong database password" "$(database wrong)" 'name="app.database"'
+  # a database server needs a while to start
+  i=0
+  until PAGE=$(database smoketest); case "$PAGE" in *'name="app.admin.login"'*) true ;; *) false ;; esac; do
+    i=$((i + 1))
+    if [ $i -ge 20 ]; then break; fi
+    sleep 3
+  done
+else
+  PAGE=$(database "")
+fi
+has "database step accepted" "$PAGE" 'name="app.admin.login"'
 has "administrator step accepted" "$(admin -F step=administrator -F prefix=/ -F next=1 \
   -F app.admin.login=admin -F app.admin.password=smoke123 \
   -F app.admin.password.vrfy=smoke123 -F app.admin.email= "$CONF")" 'name="app.name"'
