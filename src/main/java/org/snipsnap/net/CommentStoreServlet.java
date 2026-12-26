@@ -24,8 +24,9 @@
  */
 package org.snipsnap.net;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.net.filter.RequestGuard;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
@@ -52,6 +53,8 @@ import java.io.IOException;
  * @version $Id$
  */
 public class CommentStoreServlet extends HttpServlet {
+  private static final Logger LOG = LoggerFactory.getLogger(CommentStoreServlet.class);
+
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
     Configuration config = Application.get().getConfiguration();
@@ -61,7 +64,7 @@ public class CommentStoreServlet extends HttpServlet {
       try {
         request = new MultipartWrapper(request, config.getEncoding() != null ? config.getEncoding() : "UTF-8");
       } catch (IllegalArgumentException e) {
-        Logger.warn("CommentStoreServlet: multipart/form-data wrapper:" + e.getMessage());
+        LOG.warn("multipart/form-data wrapper: {}", e.getMessage());
       }
     }
 

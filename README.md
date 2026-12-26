@@ -86,7 +86,9 @@ SnipSnap is a Spring Boot application. Options can be given as arguments
 
 - `server.port`: 8668 by default
 - `snipsnap.home`: directory for configuration and content, `data` by default
-- `snipsnap.install-key`: the installation key, random by default
+- `snipsnap.install-key`: the installation key, random by default. XML-RPC accepts it as the password of an
+  administrator, so keep it secret on a public site
+- `logging.level.org.snipsnap`: `info` by default, `debug` tells more. `logging.file.name` writes the log to a file
 
 Who can read is decided during the installation. On an intranet and in a closed
 community only users who are logged in can read, feed readers send the login with

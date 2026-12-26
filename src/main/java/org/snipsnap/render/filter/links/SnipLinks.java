@@ -25,7 +25,8 @@
 
 package org.snipsnap.render.filter.links;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.snip.Links;
 import org.snipsnap.api.snip.SnipLink;
@@ -43,6 +44,8 @@ import java.util.Iterator;
  */
 
 public class SnipLinks {
+  private static final Logger LOG = LoggerFactory.getLogger(SnipLinks.class);
+
   public static void appendTo(Writer writer, Links snipLinks, int width, String start, String end) {
     Iterator<String> iterator = snipLinks.iterator();
     int size = snipLinks.getSize();
@@ -74,7 +77,7 @@ public class SnipLinks {
         writer.write("</tr></table>\n");
       }
     } catch (IOException e) {
-      Logger.warn("unable write to writer", e);
+      LOG.warn("unable write to writer", e);
     }
   }
 }

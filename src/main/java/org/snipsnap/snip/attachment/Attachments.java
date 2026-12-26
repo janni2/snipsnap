@@ -25,6 +25,8 @@
 
 package org.snipsnap.snip.attachment;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.util.SafeXml;
 import org.dom4j.Document;
 import org.dom4j.DocumentHelper;
@@ -32,7 +34,6 @@ import org.dom4j.Element;
 import org.dom4j.io.OutputFormat;
 import org.dom4j.io.SAXReader;
 import org.dom4j.io.XMLWriter;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
@@ -56,6 +57,7 @@ import java.util.Map;
  */
 
 public class Attachments {
+  private static final Logger LOG = LoggerFactory.getLogger(Attachments.class);
 
   private String cache = null;
   private final static Comparator<Attachment> attSorter = Comparator.comparing(Attachment::getName);
@@ -162,11 +164,11 @@ public class Attachments {
               String location = attElement.element(LOCATION).getTextTrim();
               attachments.put(name, new Attachment(name, contentType, size, date, location));
             } catch (Exception e) {
-              Logger.warn("Attachments: ignoring attachment: " + attElement);
+              LOG.warn("ignoring attachment: {}", attElement);
             }
           }
         } catch (Exception e) {
-          Logger.warn("Attachments: unable to deserialize: '" + cache + "'");
+          LOG.warn("unable to deserialize: '{}'", cache);
         }
       }
     }
@@ -198,7 +200,7 @@ public class Attachments {
       xmlWriter.write(attElement);
       xmlWriter.flush();
     } catch (IOException e) {
-      Logger.warn("Attachments: unable to serialize", e);
+      LOG.warn("unable to serialize", e);
     }
     
     try {
@@ -223,7 +225,7 @@ public class Attachments {
           tmp.append("<br/> ");
         }
       } else {
-        Logger.log(Logger.WARN, att.getLocation() + " is missing");
+        LOG.warn("{} is missing", att.getLocation());
       }
     }
     return tmp.toString();

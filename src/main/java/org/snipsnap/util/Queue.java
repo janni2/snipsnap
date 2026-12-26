@@ -24,7 +24,8 @@
  */
 package org.snipsnap.util;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.snip.Snip;
 
 import java.util.Iterator;
@@ -37,6 +38,8 @@ import java.util.List;
  * @version $Id$
  */
 public class Queue {
+  private static final Logger LOG = LoggerFactory.getLogger(Queue.class);
+
   private LinkedList<Snip> queue;
   private int size;
 
@@ -55,8 +58,7 @@ public class Queue {
   }
 
   public Snip add(Snip snip) {
-    Logger.debug("Adding snip="+snip);
-    Logger.debug("Class="+snip.getClass());
+    LOG.debug("Adding snip={}", snip);
     Iterator<Snip> iterator = queue.iterator();
     while (iterator.hasNext()) {
       Snip snip1 = iterator.next();

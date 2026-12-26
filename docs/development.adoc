@@ -129,6 +129,9 @@ comes from users.
 |Everything over HTTP |`docker compose -f docker-compose.smoke.yml up --build --abort-on-container-exit --exit-code-from smoke`
 |===
 
+* Log with SLF4J: `private static final Logger LOG = LoggerFactory.getLogger(MyClass.class)`. Hand over an
+exception as the last argument, and never log passwords. `./mvnw spring-boot:run -Dspring-boot.run.arguments=--logging.level.org.snipsnap=debug`
+shows the details
 * Raw types like `List` instead of `List<Snip>` and unchecked casts do not compile
 * The test of a class is in the same package below `src/test/java` and its name ends in `Test`
 * `JspTest` compiles all pages, so it finds mistakes in a JSP without a browser

@@ -25,6 +25,8 @@
 
 package org.snipsnap.components;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.apache.lucene.analysis.standard.StandardAnalyzer;
 import org.apache.lucene.index.DirectoryReader;
 import org.apache.lucene.index.IndexFormatTooOldException;
@@ -40,7 +42,6 @@ import org.apache.lucene.search.ScoreDoc;
 import org.apache.lucene.search.TopDocs;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.lucene.SnipDocument;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
@@ -57,6 +58,8 @@ import java.util.List;
  * @author Stephan J. Schmidt
  */
 public class LuceneIndexerService implements IndexerService {
+  private static final Logger LOG = LoggerFactory.getLogger(LuceneIndexerService.class);
+
   private final static String[] SEARCH_FIELDS = {"content", "title"};
 
   private interface Change {
@@ -88,7 +91,7 @@ public class LuceneIndexerService implements IndexerService {
         rebuild(SnipSpaceFactory.getInstance().getAll());
       }
     } catch (IOException e) {
-      Logger.warn("Unable to update the index for " + snip.getName(), e);
+      LOG.warn("unable to update the index for {}", snip.getName(), e);
     }
   }
 
@@ -114,14 +117,14 @@ public class LuceneIndexerService implements IndexerService {
       try {
         return search(query, maxHits);
       } catch (IndexNotFoundException | IndexFormatTooOldException e) {
-        Logger.log("building a new index: " + e.getMessage());
+        LOG.info("building a new index: {}", e.getMessage());
         rebuild(SnipSpaceFactory.getInstance().getAll());
         return search(query, maxHits);
       }
     } catch (ParseException e) {
-      Logger.warn("Unable to parse: '" + queryString + "'");
+      LOG.info("unable to parse: '{}'", queryString.replaceAll("\\p{Cntrl}", " "));
     } catch (IOException e) {
-      Logger.warn("Unable to search the index", e);
+      LOG.warn("unable to search the index", e);
     }
     return SearchResult.EMPTY;
   }

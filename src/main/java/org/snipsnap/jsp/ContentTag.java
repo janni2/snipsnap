@@ -24,9 +24,10 @@
  */
 package org.snipsnap.jsp;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.filter.Filter;
 import org.radeox.filter.HtmlRemoveFilter;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.snip.Snip;
 import org.dom4j.io.XMLWriter;
 import org.dom4j.io.OutputFormat;
@@ -47,6 +48,8 @@ import java.io.StringWriter;
  */
 
 public class ContentTag extends TagSupport {
+  private static final Logger LOG = LoggerFactory.getLogger(ContentTag.class);
+
   Snip snip = null;
   boolean extract = false;
   boolean removeHtml = false;
@@ -80,7 +83,7 @@ public class ContentTag extends TagSupport {
           xmlWriter.write(content);
           xmlWriter.flush();
         } catch (IOException e) {
-          Logger.warn("ContentTag: unable to write encoded content: "+e);
+          LOG.warn("unable to write encoded content", e);
         }
         content = stringWriter.toString();
       }
@@ -88,7 +91,7 @@ public class ContentTag extends TagSupport {
         JspWriter out = pageContext.getOut();
         out.print(content);
       } catch (IOException e) {
-        Logger.warn("doStartTag in ContentTag", e);
+        LOG.warn("doStartTag in ContentTag", e);
       }
     }
     return super.doStartTag();

@@ -24,7 +24,8 @@
  */
 package org.snipsnap.jsp;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.SnipSpaceFactory;
@@ -34,6 +35,8 @@ import jakarta.servlet.jsp.tagext.TagSupport;
 import java.io.IOException;
 
 public class SnipTag extends TagSupport {
+  private static final Logger LOG = LoggerFactory.getLogger(SnipTag.class);
+
   Snip snip = null;
 
   public int doStartTag() throws JspException {
@@ -41,7 +44,7 @@ public class SnipTag extends TagSupport {
       try {
         snip.appendTo(pageContext.getOut());
       } catch (IOException e) {
-        Logger.warn("SnipTag: unable to write snip xml content: " + snip);
+        LOG.warn("unable to write snip xml content: {}", snip);
       }
     }
     return super.doStartTag();

@@ -25,6 +25,8 @@
 
 package org.snipsnap.net;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
@@ -35,7 +37,6 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.net.filter.MultipartWrapper;
-import org.radeox.util.logging.Logger;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -50,6 +51,8 @@ import java.io.IOException;
  * @version $Id$
  */
 public class LabelsServlet extends HttpServlet {
+  private static final Logger LOG = LoggerFactory.getLogger(LabelsServlet.class);
+
   protected void doPost(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
     Configuration config = Application.get().getConfiguration();
@@ -59,7 +62,7 @@ public class LabelsServlet extends HttpServlet {
       try {
         request = new MultipartWrapper(request, config.getEncoding() != null ? config.getEncoding() : "UTF-8");
       } catch (IllegalArgumentException e) {
-        Logger.warn("AddLabelServlet: multipart/form-data wrapper:" + e.getMessage());
+        LOG.warn("multipart/form-data wrapper: {}", e.getMessage());
       }
     }
 

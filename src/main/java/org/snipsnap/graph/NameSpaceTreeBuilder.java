@@ -24,6 +24,8 @@
  */
 package org.snipsnap.graph;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.graph.builder.TreeBuilder;
 import org.snipsnap.graph.graph.Tree;
 import org.snipsnap.graph.graph.TreeNode;
@@ -32,6 +34,8 @@ import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 
 public class NameSpaceTreeBuilder implements TreeBuilder {
+  private static final Logger LOG = LoggerFactory.getLogger(NameSpaceTreeBuilder.class);
+
   private String root;
 
   public NameSpaceTreeBuilder(String root) {
@@ -86,8 +90,8 @@ public class NameSpaceTreeBuilder implements TreeBuilder {
     //  tree.setMaxChildren(maxChildren);
     //  tree.setMaxAttributes(maxAttributes);
 
-    System.err.println("Tree=" + tree);
-    System.err.println("Tree depth=" + tree.getDepth());
+    LOG.debug("Tree={}", tree);
+    LOG.debug("Tree depth={}", tree.getDepth());
     return tree;
   }
 }

@@ -24,6 +24,8 @@
  */
 package org.snipsnap.net;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.util.Services;
 import org.snipsnap.graph.ContentRenderer;
 import org.snipsnap.graph.HorizontalContentRenderer;
@@ -55,6 +57,8 @@ import java.util.Map;
  * @version $Id$
  */
 public class RenderServlet extends HttpServlet {
+  private static final Logger LOG = LoggerFactory.getLogger(RenderServlet.class);
+
   private final static String RENDER_ID = "__render_id";
 
   private static Map<String, Object> contentMap = Collections.synchronizedMap(new HashMap<>());
@@ -120,7 +124,7 @@ public class RenderServlet extends HttpServlet {
         out.close();
       } catch (IOException e) {
         // ignore as this is unlikely to happen
-        e.printStackTrace();
+        LOG.error("unable to write the diagram", e);
       }
       try {
         return out.toString(Application.get().getConfiguration().getEncoding());

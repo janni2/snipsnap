@@ -25,8 +25,9 @@
 
 package org.snipsnap.snip.storage;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.util.HashMap;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
 
@@ -43,6 +44,8 @@ import java.util.Properties;
  */
 
 public class PropertyFileSnipStorage extends TwoFileSnipStorage {
+  private static final Logger LOG = LoggerFactory.getLogger(PropertyFileSnipStorage.class);
+
   private final static String SNIP_FILE_PROPERTIES = "metadata.properties";
   private final static String SNIP_FILE_CONTENT = "content.txt";
 
@@ -84,7 +87,7 @@ public class PropertyFileSnipStorage extends TwoFileSnipStorage {
       snipWriter = new PrintWriter(new BufferedWriter(new OutputStreamWriter(out, enc != null ? enc : "UTF-8")));
       snipWriter.print(snip.getContent());
     } catch (Exception e) {
-      Logger.log("FileSnipStorage: unable to store snip content" + snip.getName(), e);
+      LOG.error("unable to store snip content {}", snip.getName(), e);
     } finally {
       snipWriter.flush();
       snipWriter.close();
@@ -109,7 +112,7 @@ public class PropertyFileSnipStorage extends TwoFileSnipStorage {
     try {
       snipProps.store(out, "Properties for " + snip.getName());
     } catch (IOException e) {
-      Logger.log("FileSnipStorage: unable to store properties for '" + snip.getName() + "'");
+      LOG.error("unable to store properties for '{}'", snip.getName(), e);
     }
   }
 

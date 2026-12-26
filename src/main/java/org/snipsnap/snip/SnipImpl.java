@@ -23,11 +23,12 @@
  * --LICENSE NOTICE--
  */
 package org.snipsnap.snip;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.render.PageParameters;
 import org.snipsnap.security.acl.Principal;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.RenderContext;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.render.context.SnipRenderContext;
 import org.snipsnap.snip.attachment.Attachments;
@@ -60,6 +61,8 @@ import org.snipsnap.api.snip.SnipSpaceFactory;
  * @version $Id$
  */
 public class SnipImpl implements Snip {
+  private static final Logger LOG = LoggerFactory.getLogger(SnipImpl.class);
+
   private Snip proxy;
   private Content content;
 
@@ -451,7 +454,7 @@ public class SnipImpl implements Snip {
       try {
         engine = (RenderEngine) Components.getComponent(Class.forName(reLabel.getValue()));
       } catch (ClassNotFoundException e) {
-        e.printStackTrace();
+        LOG.error("unknown render engine", e);
       }
     }
 
@@ -475,10 +478,9 @@ public class SnipImpl implements Snip {
       tmp = toXML();
     } catch (Exception e) {
       tmp = "<span class=\"error\">" + e + "</span>";
-      e.printStackTrace();
-      Logger.warn("SnipImpl: unable to get XMLContent", e);
+      LOG.error("unable to render {}", getName(), e);
     } catch (Error err) {
-      err.printStackTrace();
+      LOG.error("unable to render {}", getName(), err);
       tmp = "<span class=\"error\">" + err + "</span>";
     }
 

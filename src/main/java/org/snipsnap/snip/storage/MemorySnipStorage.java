@@ -25,6 +25,8 @@
 
 package org.snipsnap.snip.storage;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.util.PartialSearcher;
 import org.snipsnap.util.ApplicationAwareMap;
@@ -48,6 +50,8 @@ import java.util.*;
  */
 
 public class MemorySnipStorage implements SnipStorage {
+  private static final Logger LOG = LoggerFactory.getLogger(MemorySnipStorage.class);
+
   public static final String NOT_SUPPORTED_EXCEPTION_MSG =
       "Method not supported, do not call MemorySnipStorage directly";
 
@@ -138,7 +142,7 @@ public class MemorySnipStorage implements SnipStorage {
     if (null != allSnips) {
       allSnips.remove(snip);
     } else {
-      System.err.println("WARNING: access to unknown oid: "+snip.getApplication());
+      LOG.warn("access to unknown oid: {}", snip.getApplication());
     }
     cache.get(applicationOid).remove(snip.getName().toUpperCase());
   }

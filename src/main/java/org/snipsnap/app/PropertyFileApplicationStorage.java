@@ -25,8 +25,9 @@
  */
 package org.snipsnap.app;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.config.Globals;
-import org.radeox.util.logging.Logger;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -44,6 +45,8 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.storage.ApplicationStorage;
 
 public class PropertyFileApplicationStorage implements ApplicationStorage {
+  private static final Logger LOG = LoggerFactory.getLogger(PropertyFileApplicationStorage.class);
+
   private final static String PREFIX_FILE = "prefix.properties";
 
   Map<String, Properties> applications;
@@ -67,7 +70,7 @@ public class PropertyFileApplicationStorage implements ApplicationStorage {
           prefixProps.load(new FileInputStream(prefixInfo));
           applications.put(prefixProps.getProperty(PREFIX), prefixProps);
         } catch (IOException e) {
-          Logger.warn("ignoring prefix: "+instances[f].getPath());
+          LOG.warn("ignoring prefix: {}", instances[f].getPath());
         }
       }
     }
@@ -108,8 +111,7 @@ public class PropertyFileApplicationStorage implements ApplicationStorage {
       prefixFile.getParentFile().mkdirs();
       prefixProps.store(new FileOutputStream(prefixFile), "$Revision$");
     } catch (IOException e) {
-      System.err.println("unable to store prefix properties: " + e);
-      e.printStackTrace();
+      LOG.error("unable to store prefix properties", e);
     }
   }
 

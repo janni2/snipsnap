@@ -25,6 +25,8 @@
 
 package org.snipsnap.snip;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.app.Application;
 
@@ -43,6 +45,8 @@ import org.snipsnap.api.snip.SnipSpace;
  */
 
 public class SnipPath {
+  private static final Logger LOG = LoggerFactory.getLogger(SnipPath.class);
+
   private Snip snip;
 
   public SnipPath(Snip snip) {
@@ -81,7 +85,7 @@ public class SnipPath {
       // we display the this element already
       writer.write(name.substring(lastIndex));
     } catch (IOException e) {
-      System.out.println("SnipPath: Error writing to writer.");
+      LOG.error("error writing to writer.");
     }
     return writer;
   }

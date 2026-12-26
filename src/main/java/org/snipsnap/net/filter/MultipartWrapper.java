@@ -24,7 +24,8 @@
  */
 package org.snipsnap.net.filter;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.util.mail.InputStreamDataSource;
 
 import jakarta.mail.BodyPart;
@@ -51,6 +52,7 @@ import java.util.Map;
  * @version $Id$
  */
 public class MultipartWrapper extends HttpServletRequestWrapper {
+  private static final Logger LOG = LoggerFactory.getLogger(MultipartWrapper.class);
 
   private String encoding = "UTF-8";
   private MimeMultipart multipart = null;
@@ -65,7 +67,7 @@ public class MultipartWrapper extends HttpServletRequestWrapper {
       "".getBytes(enc);
     }
 
-    Logger.debug("MultipartWrapper: parsing input data ...");
+    LOG.debug("parsing input data ...");
     InputStreamDataSource ds = new InputStreamDataSource(new BufferedInputStream(request.getInputStream()), request.getContentType());
     try {
       multipart = new MimeMultipart(ds);
@@ -91,10 +93,10 @@ public class MultipartWrapper extends HttpServletRequestWrapper {
         files.put(name, body);
       }
     } catch (MessagingException e) {
-      Logger.warn("Error parsing request (not multipart/form-data)", e);
+      LOG.warn("error parsing request (not multipart/form-data)", e);
       throw new IllegalArgumentException("Error parsing request (not multipart/form-data?)");
     }
-    Logger.debug("MultipartWrapper: finished parsing input data ...");
+    LOG.debug("finished parsing input data ...");
   }
 
   public Enumeration<String> getParameterNames() {
@@ -138,11 +140,14 @@ public class MultipartWrapper extends HttpServletRequestWrapper {
 
     String fileName = null;
     MimeBodyPart part = (MimeBodyPart) getBodyPart(name);
+    if (null == part) {
+      return null;
+    }
     try {
       // HACK: the tokenizer removes backslashes '\' from original input, so we need to
       // parse ourself, not very nice, but necessary
       String contentDisposition = new String(part.getHeader("content-disposition", null).getBytes("iso-8859-1"), encoding);
-      Logger.log(Logger.DEBUG, "content-disposition: " + contentDisposition);
+      LOG.debug("content-disposition: {}", contentDisposition);
       HeaderTokenizer tokenizer = new HeaderTokenizer(contentDisposition, HeaderTokenizer.MIME, true);
       HeaderTokenizer.Token token = null;
       while ((token = tokenizer.next()).getType() != HeaderTokenizer.Token.EOF) {
@@ -154,18 +159,17 @@ public class MultipartWrapper extends HttpServletRequestWrapper {
         }
       }
     } catch (Exception e) {
-      Logger.log(Logger.FATAL, "error parsing uploaded file name: "+e.getMessage());
+      LOG.error("error parsing uploaded file name: {}", e.getMessage());
     }
 
-    if (null == fileName && part != null) {
+    if (null == fileName) {
       try {
         fileName = new String(part.getFileName().getBytes("iso-8859-1"), encoding);
       } catch (Exception e) {
-        e.printStackTrace();
-        throw new IOException(e.getMessage());
+        throw new IOException(e.getMessage(), e);
       }
     }
-    Logger.log(Logger.DEBUG, "file name: '" + fileName + "'");
+    LOG.debug("file name: '{}'", fileName);
     return fileName;
   }
 
@@ -191,7 +195,7 @@ public class MultipartWrapper extends HttpServletRequestWrapper {
     try {
       return part.getInputStream();
     } catch (MessagingException e) {
-      throw new IOException(e.getMessage());
+      throw new IOException(e.getMessage(), e);
     }
   }
 

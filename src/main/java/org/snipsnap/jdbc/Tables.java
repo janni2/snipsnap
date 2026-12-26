@@ -25,7 +25,8 @@
 
 package org.snipsnap.jdbc;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -35,6 +36,8 @@ import javax.sql.DataSource;
  * Creates the tables of a new installation.
  */
 public class Tables {
+  private static final Logger LOG = LoggerFactory.getLogger(Tables.class);
+
   private final static String[][] TABLES = {
     {"Application",
       "applicationOid VARCHAR(100) NOT NULL, name VARCHAR(100) NOT NULL, prefix VARCHAR(100)"},
@@ -62,7 +65,7 @@ public class Tables {
       try {
         template.execute("DROP TABLE " + table[0]);
       } catch (DataAccessException e) {
-        Logger.log("table " + table[0] + " is not dropped, this seems to be a new installation");
+        LOG.debug("table {} is not dropped, this seems to be a new installation", table[0]);
       }
       template.execute("CREATE TABLE " + table[0] + " (" + table[1] + ")");
     }

@@ -24,6 +24,8 @@
  * --LICENSE NOTICE--
  */
 package org.snipsnap.net.admin;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
 import org.snipsnap.api.snip.Snip;
@@ -33,7 +35,6 @@ import org.snipsnap.api.container.Components;
 import org.snipsnap.snip.XMLSnipExport;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.util.IntHolder;
-import org.radeox.util.logging.Logger;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -51,6 +52,8 @@ import java.util.Map;
 import java.util.HashMap;
 
 public class DatabaseExport implements SetupHandler {
+  private static final Logger LOG = LoggerFactory.getLogger(DatabaseExport.class);
+
   private HashMap<String, Thread> workerThreads = new HashMap<>();
 
   public String getName() {
@@ -193,7 +196,7 @@ public class DatabaseExport implements SetupHandler {
       try {
         out.close();
       } catch (IOException e) {
-        Logger.warn("DatabaseExport: unable to close document", e);
+        LOG.warn("unable to close document", e);
       }
     }
   }

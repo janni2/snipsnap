@@ -25,6 +25,8 @@
 
 package org.snipsnap.xmlrpc;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.app.ApplicationManager;
 import org.snipsnap.config.ConfigurationManager;
 import org.snipsnap.config.ConfigurationProxy;
@@ -42,7 +44,6 @@ import org.apache.xmlrpc.XmlRpcException;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.OutputStreamWriter;
 import java.util.Arrays;
 import java.util.Hashtable;
 import java.util.List;
@@ -63,6 +64,8 @@ import org.snipsnap.api.container.Components;
  */
 
 public class SnipSnapHandler extends AuthXmlRpcHandler implements XmlRpcHandler {
+  private static final Logger LOG = LoggerFactory.getLogger(SnipSnapHandler.class);
+
   private final static List<String> FREE_METHODS = Arrays.asList(new String[]{
     "getVersion",
     "authenticateUser"
@@ -106,7 +109,7 @@ public class SnipSnapHandler extends AuthXmlRpcHandler implements XmlRpcHandler 
       Application.get().setUser(user);
       return true;
     }
-    System.err.println("XML-RPC authenticate: invalid login for " + username);
+    LOG.warn("XML-RPC authenticate: invalid login for '{}'", String.valueOf(username).replaceAll("\\p{Cntrl}", " "));
     return false;
   }
 
@@ -155,7 +158,7 @@ public class SnipSnapHandler extends AuthXmlRpcHandler implements XmlRpcHandler 
       writer.write(SnipSerializer.getInstance().serialize(snip));
       writer.flush();
     } catch (IOException e) {
-      e.printStackTrace();
+      LOG.error("unable to export snip", e);
     }
     return out.toString();
   }
@@ -230,7 +233,7 @@ public class SnipSnapHandler extends AuthXmlRpcHandler implements XmlRpcHandler 
     try {
       XMLSnipImport.load(importStream, flags);
     } catch (Exception e) {
-      System.err.println("SnipSnapHandler.restoreXml: unable to import snips: "+e);
+      LOG.error("unable to import snips", e);
       throw new IOException(e.getMessage());
     }
     return true;
@@ -255,7 +258,7 @@ public class SnipSnapHandler extends AuthXmlRpcHandler implements XmlRpcHandler 
         }
         config.setPrefix(prefix);
       }
-      appOid = InitializeDatabase.init(config, new OutputStreamWriter(System.out));
+      appOid = InitializeDatabase.init(config);
       return configManager.getConfiguration(appOid).getUrl(prefix);
     }
 

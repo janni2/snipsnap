@@ -40,12 +40,8 @@ public class Components {
       try {
         container = (Container) Class.forName(DEFAULT_CONTAINER_SERVICE).newInstance();
         container.init();
-      } catch (InstantiationException e) {
-        e.printStackTrace();
-      } catch (IllegalAccessException e) {
-        e.printStackTrace();
-      } catch (ClassNotFoundException e) {
-        e.printStackTrace();
+      } catch (ReflectiveOperationException e) {
+        throw new IllegalStateException("unable to create " + DEFAULT_CONTAINER_SERVICE, e);
       }
     }
 

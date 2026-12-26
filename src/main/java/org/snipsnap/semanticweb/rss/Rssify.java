@@ -25,7 +25,8 @@
 
 package org.snipsnap.semanticweb.rss;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.filter.regex.MatchResult;
 import org.snipsnap.api.snip.Snip;
 
@@ -44,6 +45,8 @@ import java.util.regex.Matcher;
  */
 
 public class Rssify {
+  private static final Logger LOG = LoggerFactory.getLogger(Rssify.class);
+
   public static List<Snip> rssify(Snip snip) {
     return rssify(snip.getChildrenDateOrder());
   }
@@ -56,7 +59,7 @@ public class Rssify {
     try {
       pattern = Pattern.compile("^[\\p{Space}]*(1(\\.1)*)[\\p{Space}]+(.*?)$", Pattern.DOTALL | Pattern.MULTILINE);
     } catch (Exception e) {
-      Logger.warn("bad pattern", e);
+      LOG.warn("bad pattern", e);
     }
 
     Iterator<Snip> iterator = snips.iterator();

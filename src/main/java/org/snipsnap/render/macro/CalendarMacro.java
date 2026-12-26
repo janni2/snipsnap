@@ -24,10 +24,11 @@
  */
 package org.snipsnap.render.macro;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.macro.BaseMacro;
 import org.radeox.macro.parameter.MacroParameter;
 import org.radeox.util.i18n.ResourceManager;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.date.Month;
 
 import java.io.IOException;
@@ -41,6 +42,8 @@ import java.io.Writer;
  */
 
 public class CalendarMacro extends BaseMacro {
+  private static final Logger LOG = LoggerFactory.getLogger(CalendarMacro.class);
+
   public String getName() {
     return "calendar";
   }
@@ -67,7 +70,7 @@ public class CalendarMacro extends BaseMacro {
         //Logger.warn("CalendarMacro: month is not a number: " + params.get("1"));
       }
     } else if (params.getLength() > 0) {
-      Logger.warn("CalendarMacro: illegal number of arguments: " + params.getLength());
+      LOG.warn("illegal number of arguments: {}", params.getLength());
     }
 
     Month m = new Month();

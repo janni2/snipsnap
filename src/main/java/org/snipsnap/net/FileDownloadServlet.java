@@ -24,7 +24,8 @@
  */
 package org.snipsnap.net;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.snip.attachment.Attachment;
@@ -45,6 +46,7 @@ import java.io.IOException;
  * @version $Id$
  */
 public class FileDownloadServlet extends HttpServlet {
+  private static final Logger LOG = LoggerFactory.getLogger(FileDownloadServlet.class);
 
   protected long getLastModified(HttpServletRequest request) {
     Snip snip = (Snip) request.getAttribute(SNIP);
@@ -106,7 +108,7 @@ public class FileDownloadServlet extends HttpServlet {
         return;
       } else {
         // legacy: found a default image download
-        Logger.log(Logger.DEBUG, "old style image: " + fileName);
+        LOG.debug("old style image: {}", fileName);
         String oldStyleFile = "/images/image-" + snip.getName() + "-" + fileName;
         if (getServletContext().getResource(oldStyleFile) != null) {
           RequestDispatcher dispatcher = request.getRequestDispatcher(oldStyleFile);

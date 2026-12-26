@@ -25,8 +25,9 @@
 
 package org.snipsnap.snip;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.util.Properties;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.app.ApplicationManager;
 import org.snipsnap.api.snip.SnipSpace;
@@ -72,6 +73,8 @@ import org.snipsnap.api.snip.Snip;
  */
 
 public class SnipSpaceImpl implements SnipSpace {
+  private static final Logger LOG = LoggerFactory.getLogger(SnipSpaceImpl.class);
+
   private ApplicationAwareMap<Queue> changed;
     // List of snips that are scheduled for storage
   private List<Snip> delayed;
@@ -239,8 +242,7 @@ public class SnipSpaceImpl implements SnipSpace {
     try {
       indexer.rebuild(getAll());
     } catch (IOException e) {
-      Logger.fatal("unable to re-index SnipSpace: ", e);
-      e.printStackTrace();
+      LOG.error("unable to re-index SnipSpace", e);
     }
   }
 
@@ -315,7 +317,7 @@ public class SnipSpaceImpl implements SnipSpace {
    */
   public void delayedStore(Snip snip) {
     //Logger.debug("delayedStore - "+snip.getName());
-    Logger.debug("delayedStore");
+    LOG.debug("delayedStore");
     synchronized (delayed) {
       if (!delayed.contains(snip)) {
         delayed.add(snip);

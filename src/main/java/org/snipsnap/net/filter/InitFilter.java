@@ -24,9 +24,10 @@
  */
 package org.snipsnap.net.filter;
 
+import org.snipsnap.util.log.RadeoxLogHandler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.util.i18n.ResourceManager;
-import org.radeox.util.logging.LogHandler;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.app.ApplicationManager;
 import org.snipsnap.config.ConfigurationManager;
@@ -73,6 +74,8 @@ import java.util.Map;
  * @version $Id$
  */
 public class InitFilter implements Filter {
+  private static final Logger LOG = LoggerFactory.getLogger(InitFilter.class);
+
   // private final static String
   private Globals globals = null;
   private final File home;
@@ -95,19 +98,13 @@ public class InitFilter implements Filter {
     home.mkdirs();
     globals.setWebInfDir(home);
     File configFile = new File(home, "application.conf");
-      System.out.println("SnipSnap " + globals.getVersion());
-      BufferedReader br = new BufferedReader(new InputStreamReader(getClass().getResourceAsStream("/defaults/copyright.txt")));
-      try {
-        String line;
-        while (null != (line = br.readLine())) {
-          System.out.println(line);
-        }
-      } catch (IOException e) {
-        // create copyright output if the copyrights file was not found
-        System.out.println("Copyright (c) Fraunhofer Gesellschaft");
-        System.out.println("Fraunhofer Institute for Computer Architecture and Software Technology");
-        System.out.println("All Rights Reserved. See License Agreement for terms and conditions of use.");
-      }
+    org.radeox.util.logging.Logger.setHandler(new RadeoxLogHandler());
+    LOG.info("SnipSnap {}", globals.getVersion());
+    try (BufferedReader br = new BufferedReader(new InputStreamReader(getClass().getResourceAsStream("/defaults/copyright.txt")))) {
+      br.lines().forEach(LOG::info);
+    } catch (IOException e) {
+      LOG.warn("unable to show the copyright", e);
+    }
 
     if (configFile.exists()) {
       try (FileInputStream in = new FileInputStream(configFile)) {
@@ -122,12 +119,10 @@ public class InitFilter implements Filter {
     String installKey = globals.getInstallKey();
     if (null == installKey || "".equals(installKey)) {
       globals.setInstallKey("".equals(configuredKey) ? Digest.createRandomKey() : configuredKey);
-      System.out.println(">> Your installation key is '" + globals.getInstallKey() + "'");
-      System.out.println(">> Remember it, you will need this key to install new instances.");
       try {
         globals.storeGlobals(new FileOutputStream(configFile));
       } catch (Exception e) {
-        System.err.println("InitFilter: unable to store install key: " + e.getMessage());
+        LOG.error("unable to store the installation key", e);
       }
     }
 
@@ -137,17 +132,8 @@ public class InitFilter implements Filter {
       throw new ServletException("unable to create the themes in " + home, e);
     }
 
-    // initalize logger before starting to load configurations
-    String logger = globals.getLogger();
-    try {
-      Logger.setHandler((LogHandler) Class.forName(logger).newInstance());
-    } catch (Exception e) {
-      System.err.println("InitFilter: LogHandler not found: " + logger);
-    }
-
     if (!globals.isInstalled()) {
-      System.out.println(">> Please finish the installation, visit");
-      System.out.println(">> " + "http://localhost:" + port + "/admin/configure?key=" + globals.getInstallKey());
+      LOG.info("Please finish the installation, visit http://localhost:{}/admin/configure?key={}", port, globals.getInstallKey());
     } else {
       loadApplicationContexts();
     }
@@ -164,7 +150,6 @@ public class InitFilter implements Filter {
       String appOid = appManager.getApplication(prefix);
       app.storeObject(Application.OID, appOid);
 
-      System.out.print(">> Loading: " + prefix + " ");
       Configuration appConfig = ConfigurationProxy.newInstance();
       SnipSpace space = Components.getComponent(SnipSpace.class);
       if (space.exists(Configuration.SNIPSNAP_CONFIG)) {
@@ -173,26 +158,21 @@ public class InitFilter implements Filter {
         try {
           appConfig.load(new ByteArrayInputStream(configContent.getBytes()));
           okCount++;
-          System.out.print("(" + appConfig.getName() + ", " + appConfig.getUrl() + ")");
+          LOG.info("loaded {}: {}, {}", prefix, appConfig.getName(), appConfig.getUrl());
         } catch (IOException e) {
-          System.out.print("ERROR: " + e.getMessage());
+          LOG.error("unable to load the configuration of {}", prefix, e);
           continue;
         }
         ConfigurationManager.getInstance().addConfiguration(appOid, appConfig);
       } else {
-        System.out.print("(NOT CONFIGURED)");
+        LOG.warn("{} is not configured", prefix);
       }
       weblogsPing = appConfig.allow(Configuration.APP_PERM_WEBLOGSPING);
-      System.out.println();
     }
     if (weblogsPing) {
-      System.out.println(">> WARNING: Weblogs ping is enabled for some instances.\n" +
-              ">> This means that SnipSnap sends notifications to hosts on the internet\n" +
-              ">> when your weblog changes. To turn this off take a look at the FAQ at\n" +
-              ">> http://snipsnap.org/space/faq");
+      LOG.warn("Weblogs ping is enabled, services on the internet are told when a weblog changes. Turn it off in the settings");
     }
-    System.out.println(">> Installation key: " + globals.getInstallKey());
-    System.out.println(">> Loaded " + okCount + " instances (" + (prefixes.size() - okCount) + " not configured).");
+    LOG.info("loaded {} instances, {} not configured", okCount, prefixes.size() - okCount);
   }
 
   public void destroy() {

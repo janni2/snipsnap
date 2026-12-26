@@ -25,6 +25,8 @@
 
 package org.snipsnap.xmlrpc;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.apache.xmlrpc.XmlRpcException;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.net.FileUploadServlet;
@@ -57,6 +59,8 @@ import org.snipsnap.security.AccessController;
  */
 
 public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
+  private static final Logger LOG = LoggerFactory.getLogger(MetaWeblogHandler.class);
+
     public String API_PREFIX = "metaWeblog";
     private AccessController accessController;
     private AttachmentStorage attachmentStorage;
@@ -247,13 +251,13 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
                                     String password,
                                     Hashtable<String, Object> content) throws Exception {
         User user = authenticate(username, password);
-        System.out.println("new media object.");
+        LOG.debug("new media object.");
 
         byte[] data = (byte[]) content.get("bits");
         String fileName = (String) content.get("name");
         String mime = (String) content.get("key");
         String snipId = (String) content.get("postid");
-        System.out.println("the postid is: "+snipId);
+        LOG.debug("the postid is: {}", snipId);
 
         SnipSpace space = SnipSpaceFactory.getInstance();
         Snip snip = space.load(snipId);

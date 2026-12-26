@@ -24,6 +24,8 @@
  */
 package org.snipsnap.config;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.storage.ApplicationStorage;
 import org.snipsnap.app.ApplicationManager;
@@ -52,20 +54,14 @@ import java.util.Map;
  * @version $Id$
  */
 public class InitializeDatabase {
+  private static final Logger LOG = LoggerFactory.getLogger(InitializeDatabase.class);
 
-  private static ThreadLocal<Writer> output = new ThreadLocal<>();
 
   private static void message(String message) {
-    if (null != output.get()) {
-      PrintWriter writer = (PrintWriter) output.get();
-      writer.println("[" + Application.get().getConfiguration().getName() + "] " + message);
-      writer.flush();
-    }
+    LOG.info("[{}] {}", Application.get().getConfiguration().getName(), message);
   }
 
-  public static String init(Configuration config, Writer w) throws Exception {
-    output.set(new PrintWriter(w));
-
+  public static String init(Configuration config) throws Exception {
     Application app = Application.get();
     app.setConfiguration(config);
 
@@ -130,7 +126,6 @@ public class InitializeDatabase {
     } catch (Exception e) {
       appManager.removeApplication(appOid);
       config.getFileStore(appOid).delete();
-      e.printStackTrace();
       throw e;
     }
 

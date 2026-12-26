@@ -25,8 +25,9 @@
 
 package org.snipsnap.snip.storage;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.util.HashMap;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.user.User;
 
 import java.io.File;
@@ -49,6 +50,7 @@ import java.util.Properties;
  */
 
 public class PropertyFileUserStorage extends FileUserStorage {
+  private static final Logger LOG = LoggerFactory.getLogger(PropertyFileUserStorage.class);
 
   /**
    * Return name of the file to store
@@ -93,11 +95,11 @@ public class PropertyFileUserStorage extends FileUserStorage {
     for (int i = 0; i < files.length; i++) {
       String fileName = files[i];
       String login = fileName.substring(0, fileName.lastIndexOf("."));
-      try {
-        User user = parseUser(loadUser(login, new FileInputStream(new File(userDir, fileName))));
+      try (FileInputStream in = new FileInputStream(new File(userDir, fileName))) {
+        User user = parseUser(loadUser(login, in));
         users.add(user);
       } catch (Exception e) {
-        Logger.log("PropertyFileUserStorage: cannot load user "+fileName, e);
+        LOG.error("cannot load user {}", fileName, e);
       }
     }
     return users;

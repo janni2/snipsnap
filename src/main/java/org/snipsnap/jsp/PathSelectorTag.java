@@ -24,7 +24,8 @@
  */
 package org.snipsnap.jsp;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.util.i18n.ResourceManager;
 
 import jakarta.servlet.jsp.JspException;
@@ -41,6 +42,8 @@ import java.io.IOException;
  */
 
 public class PathSelectorTag extends TagSupport {
+  private static final Logger LOG = LoggerFactory.getLogger(PathSelectorTag.class);
+
   String parent = null;
   String selected = null;
 
@@ -77,7 +80,7 @@ public class PathSelectorTag extends TagSupport {
         }
         out.write("</select>");
       } catch (IOException e) {
-        Logger.warn("doStartTag in PathTag", e);
+        LOG.warn("doStartTag in PathTag", e);
       }
     }
     return super.doStartTag();

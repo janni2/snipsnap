@@ -24,11 +24,12 @@
  */
 package org.snipsnap.net.admin;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.util.SafeXml;
 import org.dom4j.Document;
 import org.dom4j.Element;
 import org.dom4j.io.SAXReader;
-import org.radeox.util.logging.Logger;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.snipsnap.api.config.Configuration;
@@ -47,6 +48,8 @@ import java.util.Iterator;
 import java.util.Map;
 
 public class ThemeHelper {
+  private static final Logger LOG = LoggerFactory.getLogger(ThemeHelper.class);
+
   public final static String THEME_PREFIX = "SnipSnap/themes/";
   public final static int FILES = 0;
   public final static int DOCUMENTS = 1;
@@ -100,7 +103,7 @@ public class ThemeHelper {
           }
         }
       } catch (Exception e) {
-        Logger.warn("Error reading potential theme file", e);
+        LOG.warn("error reading potential theme file", e);
       }
     }
     return themeDocs;

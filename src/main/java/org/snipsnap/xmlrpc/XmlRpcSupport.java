@@ -26,8 +26,9 @@
 
 package org.snipsnap.xmlrpc;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.apache.xmlrpc.XmlRpcException;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.api.user.User;
@@ -43,6 +44,8 @@ import org.snipsnap.api.user.User;
  * @version $Id$
  */
 public abstract class XmlRpcSupport implements XmlRpcHandler {
+  private static final Logger LOG = LoggerFactory.getLogger(XmlRpcSupport.class);
+
    protected AuthenticationService authenticationService;
 
    public static final int    AUTHORIZATION_EXCEPTION = 0001;
@@ -71,7 +74,7 @@ public abstract class XmlRpcSupport implements XmlRpcHandler {
       Application.get().setUser(user);
       return user;
     }
-    Logger.warn("XML-RPC authenticate: invalid login for "+username);
+    LOG.warn("XML-RPC authenticate: invalid login for '{}'", String.valueOf(username).replaceAll("\\p{Cntrl}", " "));
     throw new XmlRpcException(AUTHORIZATION_EXCEPTION, AUTHORIZATION_EXCEPTION_MSG);
   }
 

@@ -25,6 +25,8 @@
  */
 package org.snipsnap.net;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.label.Label;
 import org.snipsnap.api.label.Labels;
@@ -33,13 +35,14 @@ import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.plugin.ServletPlugin;
 import org.snipsnap.snip.label.TypeLabel;
 import org.snipsnap.util.Services;
-import org.radeox.util.logging.Logger;
 
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
 public class ServletPluginLoader {
+  private static final Logger LOG = LoggerFactory.getLogger(ServletPluginLoader.class);
+
   // TODO make selectable via application OID
   private static Map<String, String> pluginServlets;
 
@@ -100,9 +103,9 @@ public class ServletPluginLoader {
           String[] pluginInfo = pluginLine.split("\\p{Space}+");
           if (pluginInfo.length > 0) {
             pluginServlets.put(pluginInfo[0], pluginInfo.length > 1 ? pluginInfo[1] : null);
-            Logger.log("found plugin: " + pluginInfo[0]);
+            LOG.info("found plugin: {}", pluginInfo[0]);
           } else {
-            Logger.warn("ignoring servlet plugin '" + pluginLine + "': missing type or servlet");
+            LOG.warn("ignoring servlet plugin '{}': missing type or servlet", pluginLine);
           }
         }
       }

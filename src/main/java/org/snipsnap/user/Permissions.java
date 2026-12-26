@@ -25,8 +25,8 @@
 
 package org.snipsnap.user;
 
-import org.radeox.util.logging.Logger;
 
+import org.slf4j.Logger;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -80,10 +80,7 @@ public class Permissions {
       roles.remove(role);
       // remove permission if there are no more roles
       if (roles.isEmpty()) {
-        Logger.debug("Empty.");
         permissions.remove(permission);
-      } else {
-        Logger.debug("not Empty." + permissions.toString());
       }
     }
   }

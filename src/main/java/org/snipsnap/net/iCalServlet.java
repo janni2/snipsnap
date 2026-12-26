@@ -24,6 +24,8 @@
  */
 package org.snipsnap.net;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
@@ -50,6 +52,8 @@ import java.io.PrintWriter;
  * @version $Id$
  */
 public class iCalServlet extends HttpServlet {
+  private static final Logger LOG = LoggerFactory.getLogger(iCalServlet.class);
+
   private final static int WD_CREATED = 201;
   private final static int WD_BAD_REQUEST = 400;
   private final static int WD_UNAUTHORIZED = 401;
@@ -93,7 +97,7 @@ public class iCalServlet extends HttpServlet {
       // ignore and let the if below handle
     }
 
-    System.err.println("iCalServlet: " + method + "(" + user.getLogin() + "," + file + ")");
+    LOG.debug("{}({},{})", method, user.getLogin(), file);
 
     // check that we have a name and a file
     if (!user.getLogin().equals(name) || null == name || null == file) {

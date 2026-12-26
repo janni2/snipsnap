@@ -24,6 +24,8 @@
  * --LICENSE NOTICE--
  */
 package org.snipsnap.net.admin;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.util.IntHolder;
@@ -41,6 +43,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class DatabaseImport implements SetupHandler {
+  private static final Logger LOG = LoggerFactory.getLogger(DatabaseImport.class);
+
   private HashMap<String, Thread> workerThreads = new HashMap<>();
 
   public String getName() {
@@ -147,7 +151,7 @@ public class DatabaseImport implements SetupHandler {
 
       Configuration config = Application.get().getConfiguration();
 
-      System.err.println("ConfigureServlet: Disabling weblogs ping and jabber notification ...");
+      LOG.info("Disabling weblogs ping and jabber notification ...");
       String ping = config.get(Configuration.APP_PERM_WEBLOGSPING);
       String noty = config.get(Configuration.APP_PERM_NOTIFICATION);
       config.set(Configuration.APP_PERM_WEBLOGSPING, "deny");
@@ -158,13 +162,12 @@ public class DatabaseImport implements SetupHandler {
       try {
         XMLSnipImport.load(file, mask);
       } catch (Exception e) {
-        System.err.println("ConfigurServlet.importDatabase: unable to import snips: " + e);
-        e.printStackTrace();
+        LOG.error("unable to import snips", e);
         errors = new HashMap<>();
         errors.put("message", "import.failed");
       }
 
-      System.err.println("ConfigureServlet: Resetting weblogs ping and jabber notification to config settings ...");
+      LOG.info("Resetting weblogs ping and jabber notification to config settings ...");
       config.set(Configuration.APP_PERM_WEBLOGSPING, ping);
       config.set(Configuration.APP_PERM_NOTIFICATION, noty);
     }

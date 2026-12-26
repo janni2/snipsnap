@@ -25,10 +25,11 @@
  */
 package org.snipsnap.snip.storage;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.user.PasswordHash;
 import org.dom4j.DocumentHelper;
 import org.dom4j.Element;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.user.Roles;
 import org.snipsnap.api.user.User;
 
@@ -42,6 +43,8 @@ import java.util.Map;
  * @version $Id$
  */
 public class UserSerializer extends SerializerSupport {
+  private static final Logger LOG = LoggerFactory.getLogger(UserSerializer.class);
+
   public final static String USER = "user";
 
   public final static String USER_NAME = "login";
@@ -140,7 +143,7 @@ public class UserSerializer extends SerializerSupport {
       } else if(USER_APPLICATION.equals(element)) {
         user.setApplication(value);
       } else {
-        Logger.warn("unknown entry in serialized user: " + element + "='" + value + "'");
+        LOG.warn("unknown entry in serialized user: {}", element);
       }
     }
 

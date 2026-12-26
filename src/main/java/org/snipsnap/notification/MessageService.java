@@ -25,6 +25,8 @@
 
 package org.snipsnap.notification;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.notification.Consumer;
 
 import java.util.ArrayList;
@@ -41,10 +43,12 @@ import java.util.List;
  */
 
 public class MessageService {
+  private static final Logger LOG = LoggerFactory.getLogger(MessageService.class);
+
   private List<Consumer> consumers;
 
   public MessageService() {
-    System.err.println("Creating new MessageService: "+this);
+    LOG.debug("creating new MessageService: {}", this);
     consumers = new ArrayList<>();
   }
 

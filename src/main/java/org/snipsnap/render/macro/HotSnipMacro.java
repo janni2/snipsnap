@@ -25,10 +25,11 @@
 
 package org.snipsnap.render.macro;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.api.engine.context.RenderContext;
 import org.radeox.macro.BaseMacro;
 import org.radeox.macro.parameter.MacroParameter;
-import org.radeox.util.logging.Logger;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.render.context.SnipRenderContext;
 import org.snipsnap.api.snip.Snip;
@@ -48,6 +49,8 @@ import java.util.Iterator;
  */
 
 public class HotSnipMacro extends BaseMacro {
+  private static final Logger LOG = LoggerFactory.getLogger(HotSnipMacro.class);
+
   public HotSnipMacro() {
   }
 
@@ -76,7 +79,7 @@ public class HotSnipMacro extends BaseMacro {
         try {
           length = Integer.parseInt(params.get("0"));
         } catch (NumberFormatException e) {
-          Logger.warn("HotnessMacro: illegal parameter count='" + params.get("0") + "'");
+          LOG.warn("illegal parameter count='{}'", params.get("0"));
         }
       }
 

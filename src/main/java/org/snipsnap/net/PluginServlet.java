@@ -24,10 +24,11 @@
  */
 package org.snipsnap.net;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.label.Label;
 import groovy.text.SimpleTemplateEngine;
 import groovy.text.Template;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.snip.label.TypeLabel;
 import org.snipsnap.user.Permissions;
 import org.snipsnap.user.Roles;
@@ -56,6 +57,8 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.container.Components;
 
 public class PluginServlet extends HttpServlet {
+  private static final Logger LOG = LoggerFactory.getLogger(PluginServlet.class);
+
   private Map<String, String> extTypeMap = new HashMap<>();
   private Map<String, ServletPlugin> servletCache = new HashMap<>();
 
@@ -124,7 +127,7 @@ public class PluginServlet extends HttpServlet {
         try {
           handleGroovyTemplate(getTemplateSource(pluginName), writer);
         } catch (Exception e) {
-          e.printStackTrace();
+          LOG.error("error in a Groovy template", e);
           writer.write("<span class=\"error\">" + e.getLocalizedMessage() + "</span>");
         }
         writer.flush();
@@ -146,7 +149,7 @@ public class PluginServlet extends HttpServlet {
           try {
             servletPlugin.service(request, response);
           } catch (Exception e) {
-            Logger.warn("error while executing servlet plugin", e);
+            LOG.warn("error while executing servlet plugin", e);
             throw new ServletException("error while executing servlet plugin", e);
           }
         } else {
@@ -194,7 +197,7 @@ public class PluginServlet extends HttpServlet {
       Template groovyTemplate = templateEngine.createTemplate(source);
       groovyTemplate.make(Application.get().getParameters()).writeTo(out);
     } catch (Error e) {
-      e.printStackTrace();
+      LOG.error("error in a Groovy template", e);
       throw new ServletException("groovy error", e);
     }
   }

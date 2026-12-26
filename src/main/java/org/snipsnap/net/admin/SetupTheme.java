@@ -25,6 +25,8 @@
  */
 package org.snipsnap.net.admin;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
@@ -43,6 +45,8 @@ import java.util.List;
 import java.util.Map;
 
 public class SetupTheme implements SetupHandler {
+  private static final Logger LOG = LoggerFactory.getLogger(SetupTheme.class);
+
   public String getName() {
     return "theme";
   }
@@ -82,7 +86,7 @@ public class SetupTheme implements SetupHandler {
           XMLSnipImport.load(new FileInputStream(themeFile), XMLSnipImport.OVERWRITE | XMLSnipImport.IMPORT_SNIPS);
         } catch (IOException e) {
           errors.put(Configuration.APP_THEME, Configuration.APP_THEME);
-          e.printStackTrace();
+          LOG.error("unable to load the theme", e);
           return errors;
         }
       }

@@ -25,6 +25,8 @@
 
 package org.snipsnap.api.label;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.util.StringUtil;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.container.Components;
@@ -40,6 +42,8 @@ import java.util.*;
  */
 
 public class Labels {
+  private static final Logger LOG = LoggerFactory.getLogger(Labels.class);
+
   private Map<String, Map<String, Label>> labels;
   private String cache;
 
@@ -137,7 +141,7 @@ public class Labels {
       label.setValue(value);
 
     } else {
-      System.err.println("Labels: Label not found: "+type);
+      LOG.warn("Label not found: {}", type);
     }
     return label;
   }
@@ -158,7 +162,7 @@ public class Labels {
         label.setSnip(snip);
         addLabel(label);
       } else {
-        System.err.println("Labels: Broken Label: '" + labelToken + "' ignored");
+        LOG.warn("Broken Label: '{}' ignored", labelToken);
       }
     }
     return;

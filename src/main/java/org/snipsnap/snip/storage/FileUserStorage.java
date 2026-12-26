@@ -25,8 +25,9 @@
 
 package org.snipsnap.snip.storage;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.util.SafeFile;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.user.User;
 import org.snipsnap.api.storage.UserStorage;
@@ -51,6 +52,8 @@ import java.util.Map;
  */
 
 public abstract class FileUserStorage implements UserStorage {
+  private static final Logger LOG = LoggerFactory.getLogger(FileUserStorage.class);
+
   /**
    * Return name of the file to store
    * user into
@@ -113,7 +116,7 @@ public abstract class FileUserStorage implements UserStorage {
 
     File userFile = SafeFile.resolve(userDir, getFileName(user.getLogin()));
     if (userFile.exists()) {
-      Logger.log("FileUserStorage: backing up " + userFile.getPath());
+      LOG.debug("backing up {}", userFile.getPath());
       File backup = new File(userFile.getPath() + ".bck");
       userFile.renameTo(backup);
     }
@@ -121,7 +124,7 @@ public abstract class FileUserStorage implements UserStorage {
     try {
       storeUser(user, new FileOutputStream(userFile));
     } catch (IOException e) {
-      Logger.log("FileUserStorage: Cannot store user "+user.getLogin(), e);
+      LOG.error("cannot store user {}", user.getLogin(), e);
     }
   }
 
@@ -153,7 +156,7 @@ public abstract class FileUserStorage implements UserStorage {
     try {
       storeUser(user, new FileOutputStream(userFile));
     } catch (Exception e) {
-      Logger.log("FileUserStorage: Cannot create user "+login, e);
+      LOG.error("cannot create user {}", login, e);
     }
     return user;
   }
@@ -199,19 +202,24 @@ public abstract class FileUserStorage implements UserStorage {
    * @return
    */
  public User storageLoad(String login) {
-    Map<String, Object> map = null;
+    if (null == login) {
+      return null;
+    }
     try {
       File userFile = SafeFile.resolve(getWorkingDir(), getFileName(login));
-      map = loadUser(login, new FileInputStream(userFile));
-      // create user from map
-    } catch (Exception e) {
-      Logger.log("FileUserStorage: Cannot load user "+login, e);
-    }
-
-    if (null == map) {
+      // quite normal, every link in a page may be the name of a user
+      if (!userFile.isFile()) {
+        return null;
+      }
+      try (FileInputStream in = new FileInputStream(userFile)) {
+        return parseUser(loadUser(login, in));
+      }
+    } catch (IllegalArgumentException e) {
+      LOG.warn("refused to load a user: {}", String.valueOf(e.getMessage()).replaceAll("\\p{Cntrl}", " "));
       return null;
-    } else {
-      return parseUser(map);
+    } catch (Exception e) {
+      LOG.error("cannot load user {}", login, e);
+      return null;
     }
   }
 

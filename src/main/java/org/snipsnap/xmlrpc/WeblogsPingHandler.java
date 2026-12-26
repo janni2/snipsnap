@@ -26,7 +26,8 @@
 
 package org.snipsnap.xmlrpc;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.xmlrpc.SnipSnapPing;
 
 
@@ -39,6 +40,8 @@ import org.snipsnap.api.xmlrpc.SnipSnapPing;
  */
 
 public class WeblogsPingHandler extends XmlRpcSupport {
+  private static final Logger LOG = LoggerFactory.getLogger(WeblogsPingHandler.class);
+
   public static final String API_PREFIX = "weblogUpdates";
 
   public String getName() {
@@ -50,7 +53,7 @@ public class WeblogsPingHandler extends XmlRpcSupport {
    * the name and version of the weblog tool
    */
   public String versionPing(String weblogName, String weblogUrl, String toolName, String toolVersion) {
-    Logger.debug("XML-RPC call to ping() from " + weblogName+" "+toolName+" "+toolVersion);
+    LOG.debug("XML-RPC call to ping() from {} {} {}", weblogName, toolName, toolVersion);
     SnipSnapPing.getInstance().addChangedWeblog(weblogName, weblogUrl);
     return "";
   }
@@ -60,7 +63,7 @@ public class WeblogsPingHandler extends XmlRpcSupport {
    * weblogUpdates.ping()
    **/
   public String ping(String weblogName, String weblogUrl) {
-    Logger.debug("XML-RPC call to ping() from " + weblogName);
+    LOG.debug("XML-RPC call to ping() from {}", weblogName);
     SnipSnapPing.getInstance().addChangedWeblog(weblogName, weblogUrl);
     return "";
   }

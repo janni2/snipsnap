@@ -24,8 +24,9 @@
  */
 package org.snipsnap.net;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.net.filter.RequestGuard;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.container.SessionService;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.snip.HomePage;
@@ -54,6 +55,8 @@ import java.util.Map;
  * @version $Id$
  */
 public class NewUserServlet extends HttpServlet {
+  private static final Logger LOG = LoggerFactory.getLogger(NewUserServlet.class);
+
   private final static String ERR_EXISTS = "login.register.error.user.exists";
   private final static String ERR_TOO_SHORT = "login.register.error.user.short";
   private final static String ERR_ILLEGAL = "login.register.error.user.illegal";
@@ -71,7 +74,7 @@ public class NewUserServlet extends HttpServlet {
       try {
         request = new MultipartWrapper(request, config.getEncoding() != null ? config.getEncoding() : "UTF-8");
       } catch (IllegalArgumentException e) {
-        Logger.warn("NewUserServlet: multipart/form-data wrapper:" + e.getMessage());
+        LOG.warn("multipart/form-data wrapper: {}", e.getMessage());
       }
     }
 

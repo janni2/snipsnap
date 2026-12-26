@@ -25,12 +25,13 @@
  */
 package org.snipsnap.snip.storage;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.util.SafeXml;
 import org.dom4j.Document;
 import org.dom4j.DocumentHelper;
 import org.dom4j.Element;
 import org.dom4j.io.SAXReader;
-import org.radeox.util.logging.Logger;
 
 import java.io.StringReader;
 import java.util.Map;
@@ -42,6 +43,8 @@ import java.util.Map;
  * @version $Id$
  */
 public class SnipDataSerializer extends SerializerSupport implements Serializer {
+  private static final Logger LOG = LoggerFactory.getLogger(SnipDataSerializer.class);
+
   public final static String SNIP = "snip";
 
   public final static String SNIP_NAME = "name";
@@ -128,8 +131,7 @@ public class SnipDataSerializer extends SerializerSupport implements Serializer 
         Document doc = saxReader.read(stringReader);
         return doc.getRootElement();
       } catch (Exception e) {
-        Logger.warn("SnipSerializer: unable to add xml content: " + e);
-        e.printStackTrace();
+        LOG.warn("unable to add xml content", e);
       }
     }
     return DocumentHelper.createElement(elementName);

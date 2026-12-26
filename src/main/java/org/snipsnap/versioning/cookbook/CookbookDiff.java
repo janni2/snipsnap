@@ -40,6 +40,8 @@
 
 package org.snipsnap.versioning.cookbook;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.versioning.ChangeInfo;
 
 import java.util.ArrayList;
@@ -57,6 +59,8 @@ import java.util.StringTokenizer;
  */
 
 public class CookbookDiff {
+  private static final Logger LOG = LoggerFactory.getLogger(CookbookDiff.class);
+
   private ChangeInfo last;
   private List<String> lines = new ArrayList<>();
 
@@ -123,7 +127,7 @@ public class CookbookDiff {
   void storeLine(String linebuffer, SourceInfo pinfo) {
     int linenum = ++pinfo.maxLine;    /* note, no line zero */
     if (linenum > SourceInfo.MAXLINECOUNT) {
-      System.err.println("MAXLINECOUNT exceeded, must stop.");
+      LOG.error("MAXLINECOUNT exceeded, must stop.");
     }
     pinfo.symbol[linenum] =
       Node.addSymbol(linebuffer, pinfo == oldInfo, linenum);
@@ -465,7 +469,7 @@ public class CookbookDiff {
     int count;
     printstatus = idle;
     if (newInfo.other[printnewline] != printoldline) {
-      System.err.println("BUG IN LINE REFERENCING");
+      LOG.error("BUG IN LINE REFERENCING");
     }
     count = blocklen[printoldline];
     printoldline += count;

@@ -24,9 +24,10 @@
  */
 package org.snipsnap.net.admin;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.user.Digest;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.user.User;
 import org.snipsnap.app.ApplicationManager;
@@ -54,6 +55,7 @@ import java.util.*;
  * @version $Id$
  */
 public class ConfigureServlet extends HttpServlet {
+  private static final Logger LOG = LoggerFactory.getLogger(ConfigureServlet.class);
 
   protected final static String ATT_PREFIX = "prefix";
   protected final static String ATT_KEY = "key";
@@ -150,10 +152,9 @@ public class ConfigureServlet extends HttpServlet {
         SetupHandler handler = (SetupHandler) Class.forName(className).newInstance();
         String handlerName = handler.getName();
         handlers.put(handlerName, handler);
-        System.err.println("ConfigureServlet: added setup handler: " + handlerName);
+        LOG.debug("added setup handler: {}", handlerName);
       } catch (Exception e) {
-        System.err.println("ConfigureServlet: unable to instantiate setup handler: " + e);
-        e.printStackTrace();
+        LOG.error("unable to instantiate setup handler", e);
       }
     }
   }
@@ -171,7 +172,7 @@ public class ConfigureServlet extends HttpServlet {
       try {
         request = new MultipartWrapper(request, "UTF-8");
       } catch (IllegalArgumentException e) {
-        Logger.warn("ConfigureServlet: multipart/form-data wrapper:" + e.getMessage());
+        LOG.warn("multipart/form-data wrapper: {}", e.getMessage());
       }
     }
 
@@ -335,13 +336,13 @@ public class ConfigureServlet extends HttpServlet {
 //            }
 
             try {
-              InitializeDatabase.init(config, new OutputStreamWriter(System.out));
+              InitializeDatabase.init(config);
               response.sendRedirect(config.getUrl());
               return;
             } catch (Exception e) {
               // restore config just to be sure
               errors.put("fatal", e.getMessage());
-              e.printStackTrace();
+              LOG.error("unable to create the instance", e);
             }
           } else {
             if (request.getParameter("next") != null) {
@@ -415,7 +416,7 @@ public class ConfigureServlet extends HttpServlet {
       SetupHandler handler = handlers.get(step);
       return handler.setup(request, response, config, errors);
     } else {
-      System.err.println("ConfigureServlet: unknown step: " + step);
+      LOG.debug("unknown step: {}", step);
     }
 
     return errors;

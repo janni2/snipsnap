@@ -25,7 +25,8 @@
 
 package org.snipsnap.snip.storage;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.snip.Snip;
 
 import java.io.*;
@@ -43,6 +44,7 @@ import java.util.Map;
  */
 
 public abstract class OneFileSnipStorage extends FileSnipStorage {
+  private static final Logger LOG = LoggerFactory.getLogger(OneFileSnipStorage.class);
 
   /**
    * Load the snip from an InputStream and
@@ -84,7 +86,7 @@ public abstract class OneFileSnipStorage extends FileSnipStorage {
 
   protected void storageRemoveFile(Snip snip, File snipDir) {
     File file = new File(snipDir, getFileName());
-    Logger.debug(file + ": exists? " + file.exists());
+    LOG.debug("{}: exists? {}", file, file.exists());
     if (file.exists()) {
       File backup = new File(file.getPath() + ".removed");
       file.renameTo(backup);
@@ -156,7 +158,7 @@ public abstract class OneFileSnipStorage extends FileSnipStorage {
       out = new FileOutputStream(file);
       storeSnip(snip, out);
     } catch (IOException e) {
-      Logger.log("FileSnipStorage: unable to store version snip" + snip.getName(), e);
+      LOG.error("unable to store version snip {}", snip.getName(), e);
     } finally {
       close(out);
     }
@@ -178,7 +180,7 @@ public abstract class OneFileSnipStorage extends FileSnipStorage {
 
     File file = new File(snipDir, getFileName());
     if (file.exists()) {
-      Logger.log("FileSnipStorage: backing up " + file.getPath());
+      LOG.debug("backing up {}", file.getPath());
       File backup = new File(file.getPath() + ".bck");
       file.renameTo(backup);
     }
@@ -188,7 +190,7 @@ public abstract class OneFileSnipStorage extends FileSnipStorage {
       out = new FileOutputStream(file);
       storeSnip(snip, out);
     } catch (IOException e) {
-      Logger.log("FileSnipStorage: unable to store snip metadata" + snip.getName(), e);
+      LOG.error("unable to store snip metadata {}", snip.getName(), e);
     } finally {
       close(out);
     }

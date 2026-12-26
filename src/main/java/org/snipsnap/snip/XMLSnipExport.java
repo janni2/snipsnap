@@ -24,11 +24,12 @@
  */
 package org.snipsnap.snip;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.dom4j.DocumentHelper;
 import org.dom4j.Element;
 import org.dom4j.io.OutputFormat;
 import org.dom4j.io.XMLWriter;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.util.IntHolder;
 import org.snipsnap.snip.storage.SnipSerializer;
@@ -54,6 +55,7 @@ import org.snipsnap.api.snip.Snip;
  * @version $Id$
  */
 public class XMLSnipExport {
+  private static final Logger LOG = LoggerFactory.getLogger(XMLSnipExport.class);
 
   private static final ThreadLocal<IntHolder> instance = ThreadLocal.withInitial(() -> new IntHolder(0));
 
@@ -74,7 +76,7 @@ public class XMLSnipExport {
       xmlWriter.writeClose(root);
       xmlWriter.flush();
     } catch (Exception e) {
-      e.printStackTrace();
+      LOG.error("unable to export", e);
     }
   }
 
@@ -133,8 +135,7 @@ public class XMLSnipExport {
       try {
         addAttachmentFile(att, new File(attRoot, att.elementText("location")));
       } catch (Exception e) {
-        Logger.fatal("unable to export attachment: " + e);
-        e.printStackTrace();
+        LOG.error("unable to export attachment", e);
       }
     }
   }

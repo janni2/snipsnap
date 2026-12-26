@@ -25,8 +25,9 @@
 
 package org.snipsnap.render.macro;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.util.Weblog;
-import org.radeox.util.logging.Logger;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.api.xmlrpc.SnipSnapPing;
@@ -44,6 +45,8 @@ import java.util.Collection;
  */
 
 public class RecentWeblogMacro extends ListOutputMacro {
+  private static final Logger LOG = LoggerFactory.getLogger(RecentWeblogMacro.class);
+
   public String getName() {
     return "recent-weblog";
   }
@@ -69,7 +72,7 @@ public class RecentWeblogMacro extends ListOutputMacro {
         try {
           length = Integer.parseInt(params.get("1"));
         } catch (NumberFormatException e) {
-          Logger.warn("RecentWeblogMacro: illegal parameter count='" + params.get("1") + "'");
+          LOG.warn("illegal parameter count='{}'", params.get("1"));
         }
       }
     }

@@ -85,6 +85,8 @@ the installation failed. The tests in Docker used another JDK and did not notice
 failed, because Tomcat encodes the path of a war twice. Such a war is unpacked at the start now
 * *Adding types uncovered bugs.* The permission manager changed its own table when it only wanted to
 check a permission, and the comparison for the most viewed pages contradicted itself for equal numbers
+* *Errors were thrown away.* The default logger of Radeox does nothing, so nearly all warnings of SnipSnap were
+never seen. The program uses SLF4J now
 * *Tests depended on the language* of the computer they ran on
 
 == Left behind

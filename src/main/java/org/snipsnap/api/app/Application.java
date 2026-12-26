@@ -24,7 +24,8 @@
  */
 package org.snipsnap.api.app;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.api.container.Components;
@@ -47,6 +48,8 @@ import java.util.Map;
  * @version $Id: Application.java 1704 2004-07-07 07:47:05Z stephan $
  */
 public class Application {
+  private static final Logger LOG = LoggerFactory.getLogger(Application.class);
+
   public final static String OID = "_applicationOid";
   public final static String URL = "_url";
   public final static String REMOTE_ADDRESS = "_remoteAddress";
@@ -63,7 +66,6 @@ public class Application {
   private Map<String, Object> objectStore = new HashMap<>();
   private User user;
   private Configuration config;
-  private List<String> log = new ArrayList<>();
   // TODO use private NotificationService notification;
   private Map<String, Object> params;
 
@@ -85,24 +87,12 @@ public class Application {
     instance.set(application);
   }
 
-  public void clearLog() {
-    log = new ArrayList<>();
-  }
-
-  public List<String> getLog() {
-    return log;
-  }
-
-  public void log(String output) {
-    log.add(output);
-  }
-
   public long start() {
     return System.currentTimeMillis();
   }
 
   public void stop(long start, String output) {
-    Logger.log(Logger.PERF, output + " - " + (System.currentTimeMillis() - start));
+    LOG.debug("{} - {}", output, (System.currentTimeMillis() - start));
   }
 
   public User getUser() {
@@ -196,17 +186,17 @@ public class Application {
       AuthenticationService service = Components.getComponent(AuthenticationService.class);
 
       if (service.isAuthenticated(user)) {
-        Logger.debug("Removing authenticated user from session: " + user);
+        LOG.debug("Removing authenticated user from session: {}", user);
         user.setLastLogout(user.getLastAccess());
         // we ensure we remove the correct user by setting the OID from the user object
         Application.get().storeObject(Application.OID, user.getApplication());
         UserManagerFactory.getInstance().systemStore(user);
       } else {
-        Logger.debug("Removing unauthenticated user from session: " + user);
+        LOG.debug("Removing unauthenticated user from session: {}", user);
       }
       currentUsersMap.remove(session);
     } else {
-      Logger.warn("Unable to remove current user from session '" + session + "'");
+      LOG.debug("nobody to remove from session {}", session);
     }
   }
 

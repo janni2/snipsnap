@@ -25,8 +25,9 @@
 
 package org.snipsnap.xmlrpc.ping;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.apache.xmlrpc.XmlRpcClient;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
@@ -41,6 +42,8 @@ import java.util.Vector;
  */
 
 public class SnipSnapPingHandler implements PingHandler {
+  private static final Logger LOG = LoggerFactory.getLogger(SnipSnapPingHandler.class);
+
   private String url;
 
   public SnipSnapPingHandler() {
@@ -68,7 +71,7 @@ public class SnipSnapPingHandler implements PingHandler {
       snipsnapServer.execute("weblogUpdates.versionPing", params);
       //Logger.warn("weblogs.ping received: " + result);
     } catch (Exception e) {
-      Logger.warn("SnipSnapPingHandler: Unable to ping " + url, e);
+      LOG.warn("unable to ping {}", url, e);
     }
   }
 }

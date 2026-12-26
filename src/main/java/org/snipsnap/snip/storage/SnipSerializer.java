@@ -25,8 +25,9 @@
  */
 package org.snipsnap.snip.storage;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.dom4j.Element;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.snip.Links;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.snip.attachment.Attachments;
@@ -44,6 +45,8 @@ import java.util.Map;
  * @version $Id$
  */
 public class SnipSerializer extends SnipDataSerializer {
+  private static final Logger LOG = LoggerFactory.getLogger(SnipSerializer.class);
+
   private static SnipSerializer serializer = null;
 
   /**
@@ -138,7 +141,7 @@ public class SnipSerializer extends SnipDataSerializer {
       } else if (SNIP_APPLICATION.equals(element)) {
         snip.setApplication(value);
       } else {
-        Logger.warn("unknown entry in serialized snip: " + element + "='" + value + "'");
+        LOG.warn("unknown entry in serialized snip: {}='{}'", element, value);
       }
     }
     return snip;

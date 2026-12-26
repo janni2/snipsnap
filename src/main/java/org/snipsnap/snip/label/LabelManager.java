@@ -25,7 +25,8 @@
 
 package org.snipsnap.snip.label;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.util.Services;
 
 import java.util.HashMap;
@@ -42,6 +43,8 @@ import org.snipsnap.api.label.Label;
  * @version $Id$
  */
 public class LabelManager {
+  private static final Logger LOG = LoggerFactory.getLogger(LabelManager.class);
+
   private Map<String, Class<?>> typeMap;
   private String defaultName;
   private static LabelManager instance = null;
@@ -64,7 +67,7 @@ public class LabelManager {
       Class<?> labelClass = Class.forName(className);
       addLabelType(name, labelClass);
     } catch (ClassNotFoundException e) {
-      Logger.warn("LabelManager: label class " + className + " not found and therefore not registered.", e);
+      LOG.warn("label class {} not found and therefore not registered.", className, e);
     }
   }
 
@@ -88,7 +91,7 @@ public class LabelManager {
       label = (Label) labelClass.newInstance();
       label.create();
     } catch (Exception e) {
-      Logger.warn("LabelManager: label class of type " + type + " could not be instantiated.", e);
+      LOG.warn("label class of type {} could not be instantiated.", type, e);
     }
     return label;
   }

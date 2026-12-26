@@ -25,8 +25,9 @@
 
 package org.snipsnap.xmlrpc.ping;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.apache.xmlrpc.XmlRpcClient;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
@@ -41,6 +42,8 @@ import java.util.Vector;
  */
 
 public class RssPingHandler implements PingHandler {
+  private static final Logger LOG = LoggerFactory.getLogger(RssPingHandler.class);
+
   private String url;
 
   public RssPingHandler() {
@@ -65,7 +68,7 @@ public class RssPingHandler implements PingHandler {
       Object result = weblogs_com.execute("rssUpdate.ping", params);
       //Logger.warn("weblogs.ping received: " + result);
     } catch (Exception e) {
-      Logger.warn("RssPingHandler: Unable to ping RSS weblogs.com ", e);
+      LOG.warn("unable to ping RSS weblogs.com", e);
     }
   }
 }

@@ -25,7 +25,8 @@
 
 package org.snipsnap.snip.storage;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.snip.Snip;
 
 import java.io.*;
@@ -44,6 +45,7 @@ import java.util.Map;
  */
 
 public abstract class TwoFileSnipStorage extends FileSnipStorage {
+  private static final Logger LOG = LoggerFactory.getLogger(TwoFileSnipStorage.class);
 
   /**
    * Load the metadata of a snip from an InputStream and
@@ -131,7 +133,7 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
    */
   protected void storageRemoveMetadata(Snip snip, File snipDir) {
     File metadataFile = new File(snipDir, getMetadataFileName());
-    Logger.debug(metadataFile + ": exists? " + metadataFile.exists());
+    LOG.debug("{}: exists? {}", metadataFile, metadataFile.exists());
     if (metadataFile.exists()) {
       File backup = new File(metadataFile.getPath() + ".removed");
       metadataFile.renameTo(backup);
@@ -147,7 +149,7 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
    */
   protected void storageRemoveContent(Snip snip, File snipDir) {
     File contentFile = new File(snipDir, getContentFileName());
-    Logger.debug(contentFile+": exists? "+contentFile.exists());
+    LOG.debug("{}: exists? {}", contentFile, contentFile.exists());
     if (contentFile.exists()) {
       File backup = new File(contentFile.getPath() + ".removed");
       contentFile.renameTo(backup);
@@ -221,7 +223,7 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
       out = new FileOutputStream(metadataFile);
       storeMetadata(snip, out);
     } catch (IOException e) {
-      Logger.log("TwoFileSnipStorage: unable to store version snip metadata" + snip.getName(), e);
+      LOG.error("unable to store version snip metadata {}", snip.getName(), e);
     } finally {
       close(out);
     }
@@ -231,7 +233,7 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
       out = new FileOutputStream(contentFile);
       storeContent(snip, out);
     } catch (IOException e) {
-      Logger.log("TwoFileSnipStorage: unable to store version snip content" + snip.getName(), e);
+      LOG.error("unable to store version snip content {}", snip.getName(), e);
     } finally {
       close(out);
     }
@@ -253,7 +255,7 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
 
     File metadataFile = new File(snipDir, getMetadataFileName());
     if (metadataFile.exists()) {
-      Logger.log("TwoFileSnipStorage: backing up " + metadataFile.getPath());
+      LOG.debug("backing up {}", metadataFile.getPath());
       File backup = new File(metadataFile.getPath() + ".bck");
       metadataFile.renameTo(backup);
     }
@@ -263,14 +265,14 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
       out = new FileOutputStream(metadataFile);
       storeMetadata(snip, out);
     } catch (IOException e) {
-      Logger.log("TwoFileSnipStorage: unable to store snip metadata" + snip.getName(), e);
+      LOG.error("unable to store snip metadata {}", snip.getName(), e);
     } finally {
       close(out);
     }
 
     File contentFile = new File(snipDir, getContentFileName());
     if (contentFile.exists()) {
-      Logger.log("TwoFileSnipStorage: backing up " + contentFile.getPath());
+      LOG.debug("backing up {}", contentFile.getPath());
       File backup = new File(contentFile.getPath() + ".bck");
       contentFile.renameTo(backup);
     }
@@ -280,7 +282,7 @@ public abstract class TwoFileSnipStorage extends FileSnipStorage {
       storeContent(snip, out);
       out.close();
     } catch (IOException e) {
-      Logger.log("TwoFileSnipStorage: unable to store snip content" + snip.getName(), e);
+      LOG.error("unable to store snip content {}", snip.getName(), e);
     } finally {
       close(out);
     }

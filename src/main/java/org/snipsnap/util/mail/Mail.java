@@ -25,7 +25,8 @@
 
 package org.snipsnap.util.mail;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 
@@ -49,6 +50,8 @@ import java.util.Properties;
  */
 
 public class Mail {
+  private static final Logger LOG = LoggerFactory.getLogger(Mail.class);
+
   public static Mail instance;
 
   public static synchronized Mail getInstance() {
@@ -68,14 +71,14 @@ public class Mail {
     try {
       addr = InetAddress.getByName(mailhost);
     } catch (UnknownHostException e) {
-      Logger.debug("Mail: '" + mailhost + "': unknown host address");
+      LOG.debug("'{}': unknown host address", mailhost);
       try {
         addr = InetAddress.getByName("mailhost");
       } catch (UnknownHostException e1) {
         try {
           addr = InetAddress.getByName("mail");
         } catch (UnknownHostException e2) {
-          Logger.debug("Mail: unable to detect mail host automatically, please configure by hand");
+          LOG.debug("unable to detect mail host automatically, please configure by hand");
         }
       }
     }
@@ -149,10 +152,7 @@ public class Mail {
       Transport.send(mesg);
 
     } catch (MessagingException ex) {
-      Exception e;
-      if ((e = ex.getNextException()) != null) {
-        Logger.warn(ex.getMessage(), e);
-      }
+      LOG.error("unable to send the mail", ex);
     }
     return;
   }

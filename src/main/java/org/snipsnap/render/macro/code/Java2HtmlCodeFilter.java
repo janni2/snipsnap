@@ -25,12 +25,13 @@
 
 package org.snipsnap.render.macro.code;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import de.java2html.converter.JavaSource;
 import de.java2html.converter.JavaSource2HTMLConverter;
 import de.java2html.converter.JavaSourceType;
 import de.java2html.util.HTMLTools;
 import org.radeox.macro.code.SourceCodeFormatter;
-import org.radeox.util.logging.Logger;
 import org.radeox.filter.context.FilterContext;
 
 import java.io.IOException;
@@ -49,6 +50,8 @@ import java.io.Writer;
  */
 
 public class Java2HtmlCodeFilter extends JavaSource2HTMLConverter implements SourceCodeFormatter {
+  private static final Logger LOG = LoggerFactory.getLogger(Java2HtmlCodeFilter.class);
+
   public int getPriority() {
     return 1;
   }
@@ -64,7 +67,7 @@ public class Java2HtmlCodeFilter extends JavaSource2HTMLConverter implements Sou
       source.doParse();
       convert(writer, source);
     } catch (IOException e) {
-      Logger.warn("JavaCodeFilter: unable to convert to html");
+      LOG.warn("unable to convert to html");
     }
     return writer.getBuffer().toString();
   }

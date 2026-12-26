@@ -24,8 +24,9 @@
  */
 package org.snipsnap.render.macro;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.snip.Snip;
-import org.radeox.util.logging.Logger;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.api.snip.SnipSpaceFactory;
@@ -42,6 +43,8 @@ import java.util.List;
  */
 
 public class RecentChangesMacro extends ListOutputMacro {
+  private static final Logger LOG = LoggerFactory.getLogger(RecentChangesMacro.class);
+
   public String getName() {
     return "recent-changes";
   }
@@ -64,7 +67,7 @@ public class RecentChangesMacro extends ListOutputMacro {
       try {
         length = Integer.parseInt(params.get("0"));
       } catch (NumberFormatException e) {
-        Logger.warn("RecentChangesMacro: illegal parameter count='" + params.get("1") + "'");
+        LOG.warn("illegal parameter count='{}'", params.get("1"));
       }
     }
     if (params.getLength() > 1) {

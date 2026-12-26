@@ -24,6 +24,8 @@
  */
 package org.snipsnap.config;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.config.Configuration;
 
 import java.lang.reflect.Field;
@@ -37,6 +39,8 @@ import java.util.StringTokenizer;
 import java.util.Arrays;
 
 public class ConfigurationProxy implements InvocationHandler {
+  private static final Logger LOG = LoggerFactory.getLogger(ConfigurationProxy.class);
+
   private Map<String, Method> methodCache = new HashMap<>();
   private Map<String, Method> propertyMethodCache = new HashMap<>();
 
@@ -60,8 +64,7 @@ public class ConfigurationProxy implements InvocationHandler {
       methodCache.put(getMethod.toString(), getMethod);
       methodCache.put(setMethod.toString(), setMethod);
     } catch (Exception e) {
-      System.err.println("FATAL ERROR: unable to get get/set methods of configuration map");
-      e.printStackTrace();
+      LOG.error("unable to get get/set methods of configuration map", e);
       getMethod = null;
     }
 
@@ -75,8 +78,7 @@ public class ConfigurationProxy implements InvocationHandler {
         propertyMethodCache.put("get" + getCamlCase(value, "app."), getMethod);
         propertyMethodCache.put("set" + getCamlCase(value, "app."), setMethod);
       } catch (Exception e) {
-        System.err.println("ERROR unable to load property names: " + e);
-        e.printStackTrace();
+        LOG.error("unable to load property names", e);
       }
     }
 
@@ -89,8 +91,7 @@ public class ConfigurationProxy implements InvocationHandler {
         propertyMethodCache.put("get" + getCamlCase(value, "app."), staticGetMethod);
         propertyMethodCache.put("set" + getCamlCase(value, "app."), staticSetMethod);
       } catch (Exception e) {
-        System.err.println("ERROR unable to load global property names: " + e);
-        e.printStackTrace();
+        LOG.error("unable to load global property names", e);
       }
     }
   }
@@ -148,13 +149,11 @@ public class ConfigurationProxy implements InvocationHandler {
 //                       ") => ");
       result = targetMethod.invoke(config, invokeArgs);
     } catch (IllegalAccessException e) {
-      System.err.println("ConfigurationProxy: illegal access to method: "+targetMethod);
+      LOG.error("illegal access to method: {}", targetMethod);
     } catch (IllegalArgumentException e) {
-      System.err.println("ConfigurationProxy: illegal arguments: "+Arrays.asList(invokeArgs));
-      e.printStackTrace();
+      LOG.error("illegal arguments for {}", targetMethod, e);
     } catch (InvocationTargetException e) {
-      e.getTargetException().printStackTrace();
-
+      LOG.error("error in {}", targetMethod, e.getTargetException());
     }
 //    System.out.println(result);
     return result;
@@ -172,7 +171,7 @@ public class ConfigurationProxy implements InvocationHandler {
       } catch (NoSuchMethodException e) {
         // ignore non-existing methods
       } catch (SecurityException e) {
-        e.printStackTrace();
+        LOG.error("no access to {}", method, e);
       }
     }
     return null;

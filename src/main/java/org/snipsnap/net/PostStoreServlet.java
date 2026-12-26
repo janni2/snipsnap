@@ -25,6 +25,8 @@ package org.snipsnap.net;
  * --LICENSE NOTICE--
  */
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.snip.Blog;
@@ -36,7 +38,6 @@ import org.snipsnap.user.Roles;
 import org.snipsnap.user.Security;
 import org.snipsnap.api.user.User;
 import org.snipsnap.net.filter.MultipartWrapper;
-import org.radeox.util.logging.Logger;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -52,6 +53,8 @@ import java.io.IOException;
  * @version $Id$
  */
 public class PostStoreServlet extends HttpServlet {
+  private static final Logger LOG = LoggerFactory.getLogger(PostStoreServlet.class);
+
   private static Roles REQUIRED_ROLES;
 
   static {
@@ -69,7 +72,7 @@ public class PostStoreServlet extends HttpServlet {
       try {
         request = new MultipartWrapper(request, config.getEncoding() != null ? config.getEncoding() : "UTF-8");
       } catch (IllegalArgumentException e) {
-        Logger.warn("PostStoreServlet: multipart/form-data wrapper:" + e.getMessage());
+        LOG.warn("multipart/form-data wrapper: {}", e.getMessage());
       }
     }
 

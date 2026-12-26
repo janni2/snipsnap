@@ -24,6 +24,8 @@
  */
 package org.snipsnap.snip;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.versioning.VersionInfo;
 import org.snipsnap.util.SafeXml;
 import org.apache.commons.codec.binary.Base64;
@@ -32,7 +34,6 @@ import org.dom4j.Element;
 import org.dom4j.ElementHandler;
 import org.dom4j.ElementPath;
 import org.dom4j.io.SAXReader;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
@@ -63,6 +64,8 @@ import org.snipsnap.api.snip.SnipSpace;
  * @version $Id$
  */
 public class XMLSnipImport {
+  private static final Logger LOG = LoggerFactory.getLogger(XMLSnipImport.class);
+
   public final static int IMPORT_USERS = 0x01;
   public final static int IMPORT_SNIPS = 0x02;
   public final static int OVERWRITE = 0x04;
@@ -95,7 +98,7 @@ public class XMLSnipImport {
             try {
               XMLSnipImport.loadUser(elementPath.getCurrent(), flags);
             } catch (Exception e) {
-              Logger.fatal("XMLSnipImport: error importing user: " + userElement.elementText("name"));
+              LOG.error("error importing user: {}", userElement.elementText("name"));
             }
             getStatus().inc();
           }
@@ -115,7 +118,7 @@ public class XMLSnipImport {
             try {
               XMLSnipImport.loadSnip(snipElement, flags);
             } catch (Exception e) {
-              Logger.fatal("XMLSnipImport: error importing snip: " + snipElement.elementText("name"));
+              LOG.error("error importing snip: {}", snipElement.elementText("name"));
             }
             getStatus().inc();
           }
@@ -154,10 +157,12 @@ public class XMLSnipImport {
       };
 
       saxReader.read(reader);
-      Logger.warn("XMLSnipImport: corrected " + charErrCount + " characters in input");
-      Logger.log("XMLSnipImport: imported " + getStatus().getValue() + " data records");
+      if (charErrCount > 0) {
+        LOG.warn("corrected {} characters in input", charErrCount);
+      }
+      LOG.info("imported {} data records", getStatus().getValue());
     } catch (DocumentException e) {
-      Logger.warn("XMLSnipImport: unable to parse document", e);
+      LOG.warn("unable to parse document", e);
       throw new IOException("Error parsing document: " + e);
     }
   }
@@ -180,13 +185,13 @@ public class XMLSnipImport {
     User user = null;
     if (userManager.exists(login)) {
       if ((flags & OVERWRITE) == 0) {
-        Logger.log("ignoring to import user '" + login + "'");
+        LOG.debug("ignoring to import user '{}'", login);
         return;
       }
-      Logger.log("loading existing user '" + login + "'");
+      LOG.debug("loading existing user '{}'", login);
       user = userManager.load(login);
     } else {
-      Logger.log("creating user '" + login + "'");
+      LOG.debug("creating user '{}'", login);
       user = userManager.create(login, passwd, email);
     }
 
@@ -204,14 +209,14 @@ public class XMLSnipImport {
     SnipSpace space = Components.getComponent(SnipSpace.class);
     Snip snip = null;
     if (space.exists(name)) {
-      Logger.log("loading existing snip '" + name + "'");
+      LOG.debug("loading existing snip '{}'", name);
       snip = space.load(name);
       if ((flags & OVERWRITE) == 0) {
         snip.setContent(snip.getContent() + content);
         snipMap.remove(SnipSerializer.SNIP_CONTENT);
       }
     } else {
-      Logger.log("creating snip '" + name + "'");
+      LOG.debug("creating snip '{}'", name);
       snip = space.create(name, content);
     }
 
@@ -260,8 +265,7 @@ public class XMLSnipImport {
             os.flush();
             os.close();
           } catch (Exception e) {
-            Logger.fatal("unable to store attachment: " + e);
-            e.printStackTrace();
+            LOG.error("unable to store attachment", e);
           }
           att.element("data").detach();
         }

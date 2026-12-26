@@ -16,6 +16,8 @@ What users and administrators notice. How it was done is told in [docs/migration
 - Needs Java 21 and starts with `java -jar snipsnap.war`; the setup is part of the application
 - The search index of an old installation is built again, passwords are converted at the next login
 - Feeds are at `/exec/rss`, the address every page announces
+- Warnings and errors are in the log of Spring Boot, until now most of them were thrown away. The setting for
+  the logger is gone, use `logging.level.org.snipsnap`
 - `snipsnap.api` is `org.snipsnap.api`: plugins have to be compiled again
 
 ### Fixed
@@ -31,6 +33,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 - Passwords are stored as salted PBKDF2 hashes, login cookies are signed and expire
 - The administration by XML-RPC accepted any password
+- The installation key was printed at every start, although it still works as a password for XML-RPC
 - Requests forged by other sites are refused, nothing is changed by GET requests anymore
 - The mail for a forgotten password could be redirected to somebody else
 - Guessing passwords is slowed down

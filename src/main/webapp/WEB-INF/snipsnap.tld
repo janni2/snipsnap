@@ -5,12 +5,6 @@
   <uri>http://snipsnap.com/snipsnap</uri>
 
    <tag>
-    <name>debug</name>
-    <tag-class>org.snipsnap.jsp.DebugTag</tag-class>
-    <body-content>JSP</body-content>
-   </tag>
-
-   <tag>
     <name>geoUrl</name>
     <tag-class>org.snipsnap.jsp.CoordinatesTag</tag-class>
     <body-content>JSP</body-content>

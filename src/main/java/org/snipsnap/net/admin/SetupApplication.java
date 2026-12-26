@@ -25,6 +25,8 @@
  */
 package org.snipsnap.net.admin;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
@@ -42,6 +44,8 @@ import java.io.InputStream;
 import java.util.Map;
 
 public class SetupApplication implements SetupHandler {
+  private static final Logger LOG = LoggerFactory.getLogger(SetupApplication.class);
+
   private FileUploadServlet uploader = new FileUploadServlet();
 
   public String getName() {
@@ -87,7 +91,7 @@ public class SetupApplication implements SetupHandler {
         }
       } catch (IOException e) {
         errors.put(Configuration.APP_LOGO, Configuration.APP_LOGO);
-        e.printStackTrace();
+        LOG.error("unable to store the logo", e);
       }
     }
 

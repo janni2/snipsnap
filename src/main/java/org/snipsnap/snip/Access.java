@@ -25,7 +25,8 @@
 
 package org.snipsnap.snip;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.util.ApplicationAwareMap;
 import org.snipsnap.api.container.Components;
@@ -52,6 +53,7 @@ import java.util.*;
  */
 
 public class Access {
+  private static final Logger LOG = LoggerFactory.getLogger(Access.class);
 
   private final static String BLACKLIST = "SnipSnap/blacklist/referrer";
 
@@ -93,8 +95,7 @@ public class Access {
             }
           }
         } catch (IOException e) {
-          Logger.warn("Referrer Blacklist Error: " + e.getLocalizedMessage());
-          e.printStackTrace();
+          LOG.warn("Referrer Blacklist Error: {}", e.getLocalizedMessage(), e);
         }
       }
     }
@@ -226,20 +227,20 @@ public class Access {
           if (entry.startsWith("pattern:")) {
             String pattern = entry.substring("pattern:".length()).trim();
             if (url.matches(pattern)) {
-              Logger.warn("invalid referrer url '" + url + "' by pattern '" + pattern + "'");
+              LOG.debug("invalid referrer url '{}' by pattern '{}'", url, pattern);
               return false;
             }
           } else {
             String host = new URL(url).getHost().toLowerCase();
             if (host.endsWith(entry.trim())) {
-              Logger.warn("invalid referrer url '" + url + "' by domain '" + entry + "'");
+              LOG.debug("invalid referrer url '{}' by domain '{}'", url, entry);
               return false;
             }
           }
         }
       }
     } catch (MalformedURLException e) {
-      Logger.warn("invalid referrer url '" + url + "': " + e.getMessage());
+      LOG.debug("invalid referrer url '{}': {}", url, e.getMessage());
       return false;
     }
     return true;

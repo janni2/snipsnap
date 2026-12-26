@@ -1,11 +1,15 @@
 package org.snipsnap.security.acl;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 
 public class FileAclStore implements AclStore {
+  private static final Logger LOG = LoggerFactory.getLogger(FileAclStore.class);
+
   private AclParser parser;
 
   public FileAclStore(AclParser parser) {
@@ -24,9 +28,8 @@ public class FileAclStore implements AclStore {
       acl = parse(owner, name, input);
     }
     catch (Exception e) {
-      System.err.println("Cannot load file: " + getAclName(name));
+      LOG.error("cannot load file: {}", getAclName(name), e);
       acl = new Acl(owner, name);
-      e.printStackTrace();
     }
     return acl;
   }
@@ -45,7 +48,7 @@ public class FileAclStore implements AclStore {
       }
     }
     catch (IOException e) {
-      e.printStackTrace();
+      LOG.error("unable to read the access control list", e);
     }
     String input = buffer.toString();
     return this.parser.parse(owner, name, input);

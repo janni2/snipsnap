@@ -25,7 +25,8 @@
  */
 package org.snipsnap.net.admin;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.snip.Access;
 import org.snipsnap.snip.Links;
 import org.snipsnap.api.app.Application;
@@ -47,6 +48,8 @@ import java.util.Map;
 import java.util.Set;
 
 public class Maintenance implements SetupHandler {
+  private static final Logger LOG = LoggerFactory.getLogger(Maintenance.class);
+
   public String getName() {
     return "maintenance";
   }
@@ -142,7 +145,7 @@ public class Maintenance implements SetupHandler {
         List<Snip> allSnips = Collections.unmodifiableList(space.getAll());
         Set<String> uniqeSnipNames = new HashSet<>();
         snipCount = allSnips.size();
-        Logger.debug("Need to check " + snipCount + " snips.");
+        LOG.debug("Need to check {} snips.", snipCount);
         for (Snip snip : allSnips) {
           check(snip, space);
           if (!uniqeSnipNames.add(snip.getName())) {
@@ -183,12 +186,12 @@ public class Maintenance implements SetupHandler {
             if (entry.startsWith("pattern:")) {
               if (backLinks.removeLinkByPattern(entry.substring("pattern:".length()).trim()) > 0) {
                 storeModifiedSnip = true;
-                Logger.debug("removed link by pattern: '" + entry.substring("pattern:".length()).trim() + "'");
+                LOG.debug("removed link by pattern: '{}'", entry.substring("pattern:".length()).trim());
               }
             } else {
               if (backLinks.removeLink(entry.trim()) > 0) {
                 storeModifiedSnip = true;
-                Logger.debug("removed link by domain: " + entry);
+                LOG.debug("removed link by domain: {}", entry);
               }
             }
           }
@@ -243,10 +246,10 @@ public class Maintenance implements SetupHandler {
         if (null == snip.getCommentedSnip() && (null == snip.getCommentedName() || "".equals(snip.getCommentedName()))) {
           String commentedName = snipName.substring("comment-".length(), snipName.lastIndexOf("-"));
           if (!space.exists(commentedName)) {
-            Logger.warn("non-fixable snip found: '" + snipName + "' (commented snip '" + commentedName + "' missing)");
+            LOG.warn("non-fixable snip found: '{}' (commented snip '{}' missing)", snipName, commentedName);
             noFix.add(snip);
           } else {
-            Logger.warn("snip '" + snipName + "' is missing its commented snip '" + commentedName + "'");
+            LOG.warn("snip '{}' is missing its commented snip '{}'", snipName, commentedName);
             fixComments.add(snip);
           }
         }
@@ -254,7 +257,7 @@ public class Maintenance implements SetupHandler {
 
       if (snipName.matches("\\d\\d\\d\\d-\\d\\d-\\d\\d")) {
         if (null == snip.getParent() && (null == snip.getParentName() || "".equals(snip.getParentName()))) {
-          Logger.warn("snip '" + snipName + "' is missing its parent snip");
+          LOG.warn("snip '{}' is missing its parent snip", snipName);
           fixParents.add(snip);
         }
       }
@@ -268,7 +271,7 @@ public class Maintenance implements SetupHandler {
         }
       }
       if (foundspam) {
-        Logger.debug("Found spam-referrer links at '" + snipName + "'");
+        LOG.debug("found spam-referrer links at '{}'", snipName);
       }
     }
 
@@ -276,7 +279,7 @@ public class Maintenance implements SetupHandler {
       String snipName = snip.getName();
       if (snipName.matches("\\d\\d\\d\\d-\\d\\d-\\d\\d")) {
         if (null == snip.getParent() && (null == snip.getParentName() || "".equals(snip.getParentName()))) {
-          Logger.warn("fixing snip parent of '" + snipName + "'");
+          LOG.warn("fixing snip parent of '{}'", snipName);
           snip.setParentName("start");
         }
       }
@@ -288,9 +291,9 @@ public class Maintenance implements SetupHandler {
         if (null == snip.getCommentedSnip() && (null == snip.getCommentedName() || "".equals(snip.getCommentedName()))) {
           String commentedName = snipName.substring("comment-".length(), snipName.lastIndexOf("-"));
           if (!space.exists(commentedName)) {
-            Logger.warn("commented snip of snip '" + snipName + "' got lost?");
+            LOG.warn("commented snip of snip '{}' got lost?", snipName);
           } else {
-            Logger.warn("fixing commented snip '" + snipName + "' -> '" + commentedName + "'");
+            LOG.warn("fixing commented snip '{}' -> '{}'", snipName, commentedName);
             snip.setCommentedName(commentedName);
           }
         }

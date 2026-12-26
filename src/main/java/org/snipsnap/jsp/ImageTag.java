@@ -24,7 +24,8 @@
  */
 package org.snipsnap.jsp;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.snip.SnipLink;
 
 import jakarta.servlet.jsp.JspException;
@@ -33,6 +34,8 @@ import jakarta.servlet.jsp.tagext.TagSupport;
 import java.io.IOException;
 
 public class ImageTag extends TagSupport {
+  private static final Logger LOG = LoggerFactory.getLogger(ImageTag.class);
+
   private String ext = null;
   private String name = null;
   private String alt = null;
@@ -48,7 +51,7 @@ public class ImageTag extends TagSupport {
         SnipLink.appendImageWithRoot(out, SnipLink.getSpaceRoot()+"/" + root, name, alt, ext, null);
       }
     } catch (IOException e) {
-      Logger.warn("ImageTag: error writing image tag for " + name);
+      LOG.warn("error writing image tag for {}", name);
     }
     return SKIP_BODY;
   }

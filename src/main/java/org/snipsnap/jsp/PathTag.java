@@ -24,7 +24,8 @@
  */
 package org.snipsnap.jsp;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 
@@ -42,6 +43,8 @@ import java.io.IOException;
  */
 
 public class PathTag extends TagSupport {
+  private static final Logger LOG = LoggerFactory.getLogger(PathTag.class);
+
   Snip snip = null;
 
   public int doStartTag() throws JspException {
@@ -50,7 +53,7 @@ public class PathTag extends TagSupport {
         JspWriter out = pageContext.getOut();
         snip.getPath().append(out, SnipSpaceFactory.getInstance());
       } catch (IOException e) {
-        Logger.warn("doStartTag in PathTag", e);
+        LOG.warn("doStartTag in PathTag", e);
       }
     }
     return super.doStartTag();

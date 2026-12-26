@@ -24,8 +24,9 @@
  */
 package org.snipsnap.net;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.util.Encoder;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.security.AccessController;
 import org.snipsnap.snip.label.TypeLabel;
@@ -56,6 +57,7 @@ import java.util.List;
  * @version $Id$
  */
 public class SnipEditServlet extends HttpServlet {
+  private static final Logger LOG = LoggerFactory.getLogger(SnipEditServlet.class);
 
   private final static Roles authRoles = new Roles(Roles.AUTHENTICATED);
 
@@ -91,7 +93,7 @@ public class SnipEditServlet extends HttpServlet {
           if (null != editHandler && !"".equals(editHandler)) {
             if (controller.checkPermission(Application.get().getUser(), AccessController.EDIT_SNIP, snip)
                 && Security.hasRoles(Application.get().getUser(), snip, authRoles)) {
-              Logger.log("SnipEditServlet: using edit handler '" + editHandler + "'");
+              LOG.debug("using edit handler '{}'", editHandler);
               type = typeLabel.getTypeValue();
             } else {
               editHandler = null;

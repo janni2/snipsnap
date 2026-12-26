@@ -24,8 +24,9 @@
  */
 package org.snipsnap.net;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.net.filter.RequestGuard;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
@@ -49,6 +50,8 @@ import java.io.IOException;
  * @version $Id$
  */
 public class LoginServlet extends HttpServlet {
+  private static final Logger LOG = LoggerFactory.getLogger(LoginServlet.class);
+
   private final static String ERR_PASSWORD = "";
   private final static int TOO_MANY_REQUESTS = 429;
 
@@ -62,7 +65,7 @@ public class LoginServlet extends HttpServlet {
       try {
         request = new MultipartWrapper(request, config.getEncoding() != null ? config.getEncoding() : "UTF-8");
       } catch (IllegalArgumentException e) {
-        Logger.warn("FileUploadServlet: multipart/form-data wrapper:" + e.getMessage());
+        LOG.warn("multipart/form-data wrapper: {}", e.getMessage());
       }
     }
 

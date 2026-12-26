@@ -25,8 +25,9 @@
 
 package org.snipsnap.container;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.user.LoginToken;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.snip.HomePage;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.user.Digest;
@@ -56,6 +57,8 @@ import java.util.Iterator;
 import java.util.Map;
 
 public class DefaultSessionService implements SessionService {
+  private static final Logger LOG = LoggerFactory.getLogger(DefaultSessionService.class);
+
   private final static String COOKIE_NAME = "SnipSnapUser";
   private final static String ATT_USER = "user";
   private final static int SECONDS_VALID = 60 * 60 * 24 * 30;
@@ -90,13 +93,13 @@ public class DefaultSessionService implements SessionService {
                 robotIds.put(id, url);
               }
             } catch (Exception e) {
-              Logger.warn("SessionService: " + Configuration.SNIPSNAP_CONFIG_ROBOTS + " line " + ln + ": syntax error", e);
+              LOG.warn("{} line {}: syntax error", Configuration.SNIPSNAP_CONFIG_ROBOTS, ln, e);
             }
           }
         }
       }
     } catch (Exception e) {
-      Logger.warn("SessionService: unable to read " + Configuration.SNIPSNAP_CONFIG_ROBOTS, e);
+      LOG.warn("unable to read {}", Configuration.SNIPSNAP_CONFIG_ROBOTS, e);
     }
   }
 
@@ -132,7 +135,7 @@ public class DefaultSessionService implements SessionService {
               setCookie(request, response, user);
             }
           } else {
-            Logger.warn("SessionService: invalid or expired login cookie");
+            LOG.info("invalid or expired login cookie");
             user = null;
           }
         }
@@ -202,9 +205,9 @@ public class DefaultSessionService implements SessionService {
         }
 
         if (user != null) {
-          Logger.debug("Found robot: " + user);
+          LOG.debug("found robot: {}", user);
         } else {
-          Logger.debug("User agent of unknown user: '" + agent + "'");
+          LOG.debug("User agent of unknown user: '{}'", agent);
           user = new User("Guest", "Guest", "");
           user.setApplication(appOid);
           user.setGuest(true);
@@ -245,7 +248,7 @@ public class DefaultSessionService implements SessionService {
         path = "/";
       }
     } catch (MalformedURLException e) {
-      Logger.warn("Malformed URL: " + Application.get().getConfiguration().getUrl(), e);
+      LOG.warn("Malformed URL: {}", Application.get().getConfiguration().getUrl(), e);
       path = "/";
     }
 //    System.out.println("Cookie path: "+path);

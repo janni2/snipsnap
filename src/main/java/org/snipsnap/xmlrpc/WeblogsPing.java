@@ -25,7 +25,8 @@
 
 package org.snipsnap.xmlrpc;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
@@ -53,6 +54,8 @@ import java.util.Map;
  */
 
 public class WeblogsPing extends Thread implements Consumer {
+  private static final Logger LOG = LoggerFactory.getLogger(WeblogsPing.class);
+
   private final static String WEBLOGSPING = "SnipSnap/config/weblogsping";
 
   private Configuration config;
@@ -74,8 +77,7 @@ public class WeblogsPing extends Thread implements Consumer {
     try {
       updateHandlers(weblogsPingSnip.getContent());
     } catch (IOException e) {
-      Logger.warn("unable to initialize weblogs ping handlers: " + e);
-      e.printStackTrace();
+      LOG.warn("unable to initialize weblogs ping handlers", e);
     }
   }
 
@@ -116,7 +118,7 @@ public class WeblogsPing extends Thread implements Consumer {
           handler.setPingUrl(line.substring(index + 1));
           handlers.add(handler);
         } catch (Exception e) {
-          Logger.warn("WeblogsPing: Unable to add handler for: " + line, e);
+          LOG.warn("unable to add handler for: {}", line, e);
         }
       }
     }
@@ -127,11 +129,10 @@ public class WeblogsPing extends Thread implements Consumer {
       Snip snip = (Snip) message.getValue();
       if (WEBLOGSPING.equals(snip.getName())) {
         try {
-          Logger.log("reloading weblogs ping handler for: " + snip.getApplication());
+          LOG.info("reloading weblogs ping handler for: {}", snip.getApplication());
           updateHandlers(snip.getContent());
         } catch (IOException e) {
-          System.err.println("ConfigurationManager: unable to reload configuration: " + e);
-          e.printStackTrace();
+          LOG.error("unable to reload configuration", e);
         }
       }
     }

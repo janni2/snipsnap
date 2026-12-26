@@ -24,8 +24,9 @@
  */
 package org.snipsnap.net;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.net.filter.RequestGuard;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.net.filter.MultipartWrapper;
@@ -60,6 +61,7 @@ import java.util.Date;
  * @version $Id$
  */
 public class FileUploadServlet extends HttpServlet {
+  private static final Logger LOG = LoggerFactory.getLogger(FileUploadServlet.class);
 
   private Roles roles = new Roles();
 
@@ -84,7 +86,7 @@ public class FileUploadServlet extends HttpServlet {
       try {
         request = new MultipartWrapper(request, config.getEncoding() != null ? config.getEncoding() : "UTF-8");
       } catch (IllegalArgumentException e) {
-        Logger.warn("FileUploadServlet: multipart/form-data wrapper:" + e.getMessage());
+        LOG.warn("multipart/form-data wrapper: {}", e.getMessage());
       }
     }
 
@@ -117,7 +119,7 @@ public class FileUploadServlet extends HttpServlet {
           uploadFile(request, snip);
         } catch (IOException e) {
           request.setAttribute("error", "I/O Error while uploading.");
-          e.printStackTrace();
+          LOG.error("unable to store the uploaded file", e);
         }
       } else if (request.getParameter("delete") != null) {
         String files[] = request.getParameterValues("attfile");
@@ -189,13 +191,13 @@ public class FileUploadServlet extends HttpServlet {
   public static String getCanonicalFileName(String fileName) throws IOException {
     int slashIndex = fileName.lastIndexOf('\\');
     if (slashIndex >= 0) {
-      Logger.log(Logger.WARN, "Windows path detected, cutting off: " + fileName);
+      LOG.warn("Windows path detected, cutting off: {}", fileName);
       fileName = fileName.substring(slashIndex + 1);
     }
 
     slashIndex = fileName.lastIndexOf('/');
     if (slashIndex != -1) {
-      Logger.log(Logger.WARN, "UNIX path detected, cutting off: " + fileName);
+      LOG.warn("UNIX path detected, cutting off: {}", fileName);
       fileName = fileName.substring(slashIndex + 1);
     }
 

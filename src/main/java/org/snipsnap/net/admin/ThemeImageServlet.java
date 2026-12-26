@@ -25,9 +25,10 @@
  */
 package org.snipsnap.net.admin;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.dom4j.Document;
 import org.dom4j.Element;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
@@ -48,6 +49,8 @@ import java.util.Iterator;
 import java.util.Map;
 
 public class ThemeImageServlet extends HttpServlet {
+  private static final Logger LOG = LoggerFactory.getLogger(ThemeImageServlet.class);
+
   protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
     String name = request.getParameter("name");
 
@@ -73,7 +76,7 @@ public class ThemeImageServlet extends HttpServlet {
                       Integer.parseInt(attEl.elementText("size")), attEl.elementText("contentType"));
             return;
           } catch (Exception e) {
-            Logger.warn("unable to read image stream", e);
+            LOG.warn("unable to read image stream", e);
           }
         }
       }

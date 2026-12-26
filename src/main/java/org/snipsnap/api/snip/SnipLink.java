@@ -25,7 +25,8 @@
 
 package org.snipsnap.api.snip;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.util.Encoder;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.app.Application;
@@ -51,6 +52,7 @@ import org.snipsnap.api.snip.Snip;
  */
 
 public class SnipLink {
+  private static final Logger LOG = LoggerFactory.getLogger(SnipLink.class);
 
   public static NameFormatter formatter = new PathRemoveFormatter();
 
@@ -283,7 +285,7 @@ public class SnipLink {
         return URLEncoderDecoder.encode(s, config.getEncoding());
       }
     } catch (UnsupportedEncodingException e) {
-      Logger.log(Logger.FATAL, "unsupported encoding: " + e);
+      LOG.error("unsupported encoding", e);
       return s;
     }
   }
@@ -297,7 +299,7 @@ public class SnipLink {
       }
       return URLEncoderDecoder.decode(s, config.getEncoding());
     } catch (UnsupportedEncodingException e) {
-      Logger.log(Logger.FATAL, "unsupported encoding: " + e);
+      LOG.error("unsupported encoding", e);
       return s;
     }
   }

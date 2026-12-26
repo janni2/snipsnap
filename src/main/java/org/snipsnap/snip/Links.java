@@ -25,8 +25,9 @@
 
 package org.snipsnap.snip;
 
-import org.radeox.util.logging.Logger;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -47,6 +48,8 @@ import java.net.MalformedURLException;
  */
 
 public class Links implements Iterable<String> {
+  private static final Logger LOG = LoggerFactory.getLogger(Links.class);
+
   private Map<String, Integer> linkMap;
   private String cache = null;
   private SortedSet<String> links;
@@ -134,7 +137,7 @@ public class Links implements Iterable<String> {
           removedLinks++;
         }
       } catch (MalformedURLException e) {
-        Logger.warn("illegal referrer url found: '"+url+"' "+e.getLocalizedMessage());
+        LOG.warn("illegal referrer url found: '{}' {}", url, e.getLocalizedMessage());
         linkIt.remove();
         removedLinks++;
       }
@@ -193,14 +196,14 @@ public class Links implements Iterable<String> {
           char ch = urlString.charAt(c);
           if (ch < 0x20 && !(ch == 0x0a || ch == 0x0d || ch == 0x09)) {
             errors = true;
-            Logger.warn("ignoring '" + urlString + "' while deserializing: illegal character");
+            LOG.warn("ignoring '{}' while deserializing: illegal character", urlString);
             break;
           }
         }
         linkcounts.put(url, count);
       } catch (Exception e) {
         errors = true;
-        Logger.warn("ignoring '" + urlString + "' while deserializing, format errors");
+        LOG.warn("ignoring '{}' while deserializing, format errors", urlString);
         break;
       }
     }

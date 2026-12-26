@@ -24,9 +24,10 @@
  */
 package org.snipsnap.net;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.security.AccessController;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.net.filter.MultipartWrapper;
@@ -50,6 +51,7 @@ import java.util.Arrays;
  * @version $Id$
  */
 public class SnipCopyServlet extends HttpServlet {
+  private static final Logger LOG = LoggerFactory.getLogger(SnipCopyServlet.class);
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws IOException, ServletException {
@@ -65,7 +67,7 @@ public class SnipCopyServlet extends HttpServlet {
       try {
         request = new MultipartWrapper(request, config.getEncoding() != null ? config.getEncoding() : "UTF-8");
       } catch (IllegalArgumentException e) {
-        Logger.warn("SnipCopyServlet: multipart/form-data wrapper:" + e.getMessage());
+        LOG.warn("multipart/form-data wrapper: {}", e.getMessage());
       }
     }
 
@@ -96,16 +98,16 @@ public class SnipCopyServlet extends HttpServlet {
         String[] subsnips = request.getParameterValues("subsnips");
 
         Snip newSnip = snip.copy(newName);
-        Logger.log("SnipCopyServlet: copied " + snip.getName() + " to " + newSnip.getName());
+        LOG.info("copied {} to {}", snip.getName(), newSnip.getName());
         for (int s = 0; subsnips != null && s < subsnips.length; s++) {
           String subSnipName = subsnips[s];
           Snip subSnip = space.load(subSnipName);
           if (subSnip != null && subSnipName.startsWith(name)) {
             String newSubSnipName = newName + "/" + subsnips[s].substring(name.length() + 1);
             Snip newSubSnip = subSnip.copy(newSubSnipName);
-            Logger.log("SnipCopyServlet: copied " + subSnip.getName() + " to " + newSubSnip.getName());
+            LOG.info("copied {} to {}", subSnip.getName(), newSubSnip.getName());
           } else {
-            Logger.warn("SnipCopyServlet: snip does not exist: " + subsnips[s]);
+            LOG.warn("snip does not exist: {}", subsnips[s]);
           }
         }
         response.sendRedirect(config.getUrl("/space/" + SnipLink.encode(newName)));

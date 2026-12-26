@@ -25,7 +25,8 @@
 
 package org.snipsnap.util.mail;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.user.User;
 import org.snipsnap.app.ApplicationManager;
@@ -71,6 +72,8 @@ import java.util.Date;
  */
 
 public class PostDaemon extends TimerTask {
+  private static final Logger LOG = LoggerFactory.getLogger(PostDaemon.class);
+
   private final static int INTERVAl = 5;
 
   private static PostDaemon postDaemon;
@@ -99,7 +102,7 @@ public class PostDaemon extends TimerTask {
   public void run() {
     ConfigurationManager configManager = ConfigurationManager.getInstance();
     Iterator<String> oids = configManager.getOids();
-    Logger.debug("PostDaemon: checking for mail-to-blog posts ...");
+    LOG.debug("checking for mail-to-blog posts ...");
 
 
     while (oids.hasNext()) {
@@ -111,7 +114,7 @@ public class PostDaemon extends TimerTask {
       try {
         minutes = Integer.parseInt(config.getMailPop3Interval());
       } catch (NumberFormatException e) {
-        Logger.warn("PostDaemon: interval is not a number: " + config.getMailPop3Interval());
+        LOG.warn("interval is not a number: {}", config.getMailPop3Interval());
       }
       String pop3Host = config.getMailPop3Host();
       String pop3User = config.getMailPop3User();
@@ -122,7 +125,7 @@ public class PostDaemon extends TimerTask {
       Long executionTime = pop3Tasks.get(appOid);
       if (minutes >= 5 && null != pop3Host && null != pop3User && null != mailPass) {
         if (null == executionTime || executionTime.longValue() <= date.getTime()) {
-          Logger.debug("PostDaemon: processing "+pop3Host+":"+pop3User);
+          LOG.debug("processing {}:{}", pop3Host, pop3User);
           // only execute if the settings allow it
           Application.get().storeObject(Application.OID, appOid);
           Application.get().setConfiguration(config);
@@ -164,9 +167,8 @@ public class PostDaemon extends TimerTask {
         
         StringWriter writer = new StringWriter();
 
-        Logger.debug(i + ": " + message[i].getFrom()[0]
-                     + "\t" + message[i].getSubject());
-        Logger.debug(message[i].getContentType());
+        LOG.debug("{}: {}", i, message[i].getFrom()[0]);
+        LOG.debug("{}", message[i].getContentType());
 
         Address sender = message[i].getFrom()[0];
         String title = message[i].getSubject();
@@ -192,32 +194,29 @@ public class PostDaemon extends TimerTask {
             String appOid = appManager.getApplication("/");
             app.storeObject(Application.OID, appOid);
             String user = app.getConfiguration().getAdminLogin();
-            Logger.debug(user);
-            Logger.debug((String) app.getObject(Application.OID));
             User admin = UserManagerFactory.getInstance().load(user);
-            Logger.debug(admin.toString());
             app.setUser(admin);
             Blog blog = SnipSpaceFactory.getInstance().getBlog();
-            Logger.debug("PostDaemon: posting '"+title);
+            LOG.debug("posting '{}'", title);
 
             Snip blogSnip = blog.post(writer.getBuffer().toString(), title);
 
           } catch (Exception e) {
-            Logger.warn("PostDaemon Error:", e);
+            LOG.warn("unable to post the mail", e);
           } finally {
             // Delete message, either because we processed it or we couldn't
             // process it
             message[i].setFlag(Flags.Flag.DELETED, true);
           }
         } else {
-          Logger.warn("PostDaemon: wrong mail blog password: "+title);
+          LOG.warn("mail refused, the subject does not start with the password");
         }
       }
       // Close connection
       folder.close(true);
       store.close();
     } catch (Exception e) {
-      Logger.warn("PostDaemon Error", e);
+      LOG.warn("unable to post the mail", e);
     }
 
   }
@@ -233,10 +232,10 @@ public class PostDaemon extends TimerTask {
     for (int j = 0; j < mp.getCount(); j++) {
       try {
         Part part = mp.getBodyPart(j);
-        Logger.debug("Disposition=" + part.getDisposition());
+        LOG.debug("Disposition={}", part.getDisposition());
         String contentType = part.getContentType();
-        Logger.debug("content-type=" + contentType);
-        Logger.debug("Object=" + part);
+        LOG.debug("content-type={}", contentType);
+        LOG.debug("Object={}", part);
         if (contentType.startsWith("text/plain")) {
           writer.write((String) part.getContent());
         } else if (contentType.startsWith("image/")) {
@@ -245,7 +244,7 @@ public class PostDaemon extends TimerTask {
           processMultipart(writer, (Multipart) part.getContent(), name);
         }
       } catch (Exception e) {
-        Logger.warn("PostDaemon: Error reading message", e);
+        LOG.warn("error reading message", e);
       }
     }
   }
@@ -256,7 +255,7 @@ public class PostDaemon extends TimerTask {
         Configuration config = Application.get().getConfiguration();
         File imageDir = new File(config.getFilePath(), "images");
         File file = new File(imageDir, "image-" + name + "-" + part.getFileName());
-        Logger.debug("Uploading '" + part.getFileName() + "' to '" + file.getAbsolutePath() + "'");
+        LOG.debug("Uploading '{}' to '{}'", part.getFileName(), file.getAbsolutePath());
         FileOutputStream out = new FileOutputStream(file);
         InputStream in = part.getInputStream();
         byte[] buf = new byte[4096];
@@ -267,12 +266,12 @@ public class PostDaemon extends TimerTask {
         out.close();
         in.close();
       } else {
-        Logger.warn("PostDaemon: Error processing mail");
+        LOG.warn("error processing mail");
       }
     } catch (IOException e) {
-      Logger.warn("PostDaemon: Error processing mail", e);
+      LOG.warn("error processing mail", e);
     } catch (MessagingException e) {
-      Logger.warn("PostDaemon: Error processing mail", e);
+      LOG.warn("error processing mail", e);
     }
 
   }

@@ -25,9 +25,10 @@
 
 package org.snipsnap.render.filter.links;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.radeox.util.Encoder;
 import org.radeox.util.i18n.ResourceManager;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.snip.Links;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.util.URLEncoderDecoder;
@@ -48,6 +49,8 @@ import java.net.UnknownHostException;
  */
 
 public class BackLinks {
+  private static final Logger LOG = LoggerFactory.getLogger(BackLinks.class);
+
   private static UrlFormatter formatter = new CutLengthFormatter();
   private static InetAddress googleHost;
 
@@ -55,7 +58,7 @@ public class BackLinks {
     try {
       googleHost = InetAddress.getByName("www.google.com");
     } catch (UnknownHostException e) {
-      Logger.warn("unable to resolve google.com: ", e);
+      LOG.warn("unable to resolve google.com", e);
     }
   }
 
@@ -83,7 +86,7 @@ public class BackLinks {
         writer.write("</ul>");
       }
     } catch (IOException e) {
-      Logger.warn("unable write to writer", e);
+      LOG.warn("unable write to writer", e);
     }
 
   }

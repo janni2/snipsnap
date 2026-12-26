@@ -24,8 +24,9 @@
  */
 package org.snipsnap.net;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.label.Label;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
@@ -53,6 +54,8 @@ import java.util.Map;
  * @version $Id$
  */
 public class SnipViewServlet extends HttpServlet {
+  private static final Logger LOG = LoggerFactory.getLogger(SnipViewServlet.class);
+
   private final static Roles authRoles = new Roles(Roles.AUTHENTICATED);
 
   protected void doHead(HttpServletRequest request, HttpServletResponse response)
@@ -95,7 +98,7 @@ public class SnipViewServlet extends HttpServlet {
       if (slashIndex != -1) {
         subname = name.substring(slashIndex + 1);
         name = name.substring(0, slashIndex);
-        Logger.log(Logger.DEBUG, name + ": attachment: " + subname);
+        LOG.debug("{}: attachment: {}", name, subname);
       }
       snip = space.load(name);
     }

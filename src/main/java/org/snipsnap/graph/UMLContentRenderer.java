@@ -24,6 +24,8 @@
  */
 package org.snipsnap.graph;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.graph.builder.StringUMLBuilder;
 import org.snipsnap.graph.builder.UMLBuilder;
 import org.snipsnap.graph.context.UMLRendererContext;
@@ -36,6 +38,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 public class UMLContentRenderer implements ContentRenderer {
+  private static final Logger LOG = LoggerFactory.getLogger(UMLContentRenderer.class);
+
   private UMLGraphRenderer renderer = new UMLGraphRenderer();
 
   public String getName() {
@@ -54,7 +58,7 @@ public class UMLContentRenderer implements ContentRenderer {
     try {
       renderer.render(builder.build(), out, new UMLRendererContext());
     } catch (Exception e) {
-      e.printStackTrace();
+      LOG.error("unable to draw the diagram", e);
     }
   }
 }

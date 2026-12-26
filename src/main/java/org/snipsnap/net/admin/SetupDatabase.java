@@ -25,6 +25,8 @@
  */
 package org.snipsnap.net.admin;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.config.Globals;
 import org.snipsnap.jdbc.ConnectionManager;
@@ -40,6 +42,8 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 public class SetupDatabase implements SetupHandler {
+  private static final Logger LOG = LoggerFactory.getLogger(SetupDatabase.class);
+
   public String getName() {
     return "database";
   }
@@ -101,7 +105,7 @@ public class SetupDatabase implements SetupHandler {
         } else {
           errors.put("fatal", "fatal");
         }
-        e.printStackTrace();
+        LOG.error("unable to prepare the database", e);
         return errors;
       }
     }
@@ -112,21 +116,21 @@ public class SetupDatabase implements SetupHandler {
       config.storeGlobals(new FileOutputStream(configFile));
     } catch (IOException e) {
       errors.put("fatal", "fatal");
-      e.printStackTrace();
+      LOG.error("unable to store the configuration", e);
     }
 
     return errors;
   }
 
   private static void createInternalDatabase(Globals config) throws IOException, SQLException {
-    System.err.println("creating internal database");
+    LOG.info("creating internal database");
 // create directories
     File dbDir = new File(config.getWebInfDir(), "mckoidb");
     dbDir.mkdir();
 // store default configurationn file
     File dbConfFile = new File(config.getWebInfDir(), "mckoidb.conf");
     Properties dbConf = new Properties();
-    System.err.println("Creating internal database config file: " + dbConfFile.toString());
+    LOG.info("creating internal database config file: {}", dbConfFile.toString());
     dbConf.load(ConfigureServlet.class.getResourceAsStream("/defaults/mckoidb.conf"));
     dbConf.store(new FileOutputStream(dbConfFile), "SnipSnap Database configuration");
   }

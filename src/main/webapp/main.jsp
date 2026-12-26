@@ -67,7 +67,6 @@
   <div id="page-wrapper">
    <div id="page-content">
     <c:import url="${page}"/>
-    <s:debug/>
    </div>
    <%
      SnipSpace space = Components.getComponent(SnipSpace.class);

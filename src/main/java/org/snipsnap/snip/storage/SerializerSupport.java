@@ -24,8 +24,9 @@
  */
 package org.snipsnap.snip.storage;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.dom4j.Element;
-import org.radeox.util.logging.Logger;
 
 import java.sql.Timestamp;
 import java.util.HashMap;
@@ -33,6 +34,7 @@ import java.util.Iterator;
 import java.util.Map;
 
 public class SerializerSupport {
+  private static final Logger LOG = LoggerFactory.getLogger(SerializerSupport.class);
 
   /**
    * Produce a map with all elements and its values found below the top element.
@@ -63,7 +65,7 @@ public class SerializerSupport {
       try {
         return new Timestamp(Long.parseLong(value));
       } catch (NumberFormatException e) {
-        Logger.warn("SerializerSupport: timestamp value invalid: "+value);
+        LOG.warn("timestamp value invalid: {}", value);
       }
     }
     return null;

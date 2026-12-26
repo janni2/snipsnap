@@ -87,9 +87,6 @@ public interface Globals {
   public final static String APP_JDBC_USER = "app.jdbc.user";
   public String getJdbcUser();
   public String setJdbcUser(String value);
-  public final static String APP_LOGGER = "app.logger";
-  public String getLogger();
-  public String setLogger(String value);
   public final static String APP_PATH = "app.path";
   public String getPath();
   public String setPath(String value);

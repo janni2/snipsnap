@@ -25,8 +25,9 @@
 
 package org.snipsnap.snip.storage;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.util.SafeFile;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.interceptor.Aspects;
@@ -61,6 +62,8 @@ import java.util.*;
  */
 
 public abstract class FileSnipStorage implements CacheableStorage, VersionStorage, SnipStorage {
+  private static final Logger LOG = LoggerFactory.getLogger(FileSnipStorage.class);
+
   public static final String NOT_SUPPORTED_EXCEPTION_MSG =
       "Method not supported, do not call FileSnipStorage directly";
 
@@ -124,7 +127,7 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
       File snipDir = SafeFile.resolve(getWorkingDir(), name);
       snip = parseSnip(createSnipFromFile(snipDir));
     } catch (IOException | IllegalArgumentException e) {
-      Logger.log("unable to load snip", e);
+      LOG.error("unable to load snip", e);
     }
     return snip;
   }
@@ -209,7 +212,7 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
         versions.add(info);
       }
     } catch (Exception e) {
-      Logger.log("TwoFileSnipStorage: unable read version history of snip" + snip.getName(), e);
+      LOG.error("unable to read version history of snip {}", snip.getName(), e);
     }
     versions.sort(Comparator.comparingInt(VersionInfo::getVersion).reversed());
 
@@ -241,7 +244,7 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
       Snip newSnip = SnipFactory.createSnip(name, "");
       return serializer.deserialize(loadVersion(snip, versionDir, version), newSnip);
     } catch (IOException e) {
-      Logger.log("FileSnipStorage: Unable to load version snip " + snip.getName() + " " + version);
+      LOG.error("unable to load version snip {} {}", snip.getName(), version, e);
     }
     return null;
   }

@@ -23,6 +23,8 @@
  * --LICENSE NOTICE--
  */
 package org.snipsnap.net;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
@@ -41,6 +43,7 @@ import java.util.Map;
  * @version $Id$
  */
 public class CommentViewServlet extends HttpServlet {
+  private static final Logger LOG = LoggerFactory.getLogger(CommentViewServlet.class);
 
   public void doGet(HttpServletRequest request, HttpServletResponse response)
       throws IOException, ServletException {
@@ -58,7 +61,7 @@ public class CommentViewServlet extends HttpServlet {
     Snip snip = SnipSpaceFactory.getInstance().load(name.replace('+', ' '));
     // Snip does not exist
     if (null == snip) {
-      System.err.println("Snip does not exist: name=" + name);
+      LOG.warn("Snip does not exist: name={}", name);
       snip = SnipSpaceFactory.getInstance().load("snipsnap-notfound");
     }
 

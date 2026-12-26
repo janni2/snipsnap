@@ -25,8 +25,9 @@
 
 package org.snipsnap.render.macro;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.util.Services;
-import org.radeox.util.logging.Logger;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.render.macro.list.ListFormatter;
 import org.snipsnap.render.macro.list.SimpleList;
@@ -47,6 +48,7 @@ import java.util.Map;
  */
 
 public abstract class ListOutputMacro extends SnipMacro {
+  private static final Logger LOG = LoggerFactory.getLogger(ListOutputMacro.class);
 
   private static Map<String, ListFormatter> formatterMap = new HashMap<>();
 
@@ -57,9 +59,9 @@ public abstract class ListOutputMacro extends SnipMacro {
       try {
         ListFormatter formatter = macroIt.next();
         formatterMap.put(formatter.getName().toLowerCase(), formatter);
-        Logger.debug("Loaded list formatter: " + formatter.getName());
+        LOG.debug("loaded list formatter: {}", formatter.getName());
       } catch (Exception e) {
-        Logger.warn("ListOutputMacro: unable to load list formatter", e);
+        LOG.warn("unable to load list formatter", e);
       }
     }
 

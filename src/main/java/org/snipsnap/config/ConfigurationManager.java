@@ -24,7 +24,8 @@
  */
 package org.snipsnap.config;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.notification.Consumer;
 import org.snipsnap.notification.Message;
 import org.snipsnap.notification.MessageService;
@@ -45,6 +46,8 @@ import java.util.Map;
  * @version $Id$
  */
 public class ConfigurationManager implements Consumer {
+  private static final Logger LOG = LoggerFactory.getLogger(ConfigurationManager.class);
+
   private static ConfigurationManager configManager = null;
 
   // local configuration map
@@ -65,9 +68,8 @@ public class ConfigurationManager implements Consumer {
 
   public Configuration addConfiguration(String oid, Configuration config) {
     if (config.isInstalled()) {
-      System.err.println("Registering configuration manager at message service ...");
+      LOG.debug("Registering configuration manager at message service ...");
       MessageService service = Components.getComponent(MessageService.class);
-      System.err.println("MessageService: "+service);
       service.register(this);
     }
     configMap.put(oid, config);
@@ -102,11 +104,10 @@ public class ConfigurationManager implements Consumer {
         String appOid = snip.getApplication();
         Configuration config = getConfiguration(appOid);
         try {
-          Logger.log("reloading config for: " + appOid);
+          LOG.info("reloading config for: {}", appOid);
           config.load(new ByteArrayInputStream(snip.getContent().getBytes()));
         } catch (IOException e) {
-          System.err.println("ConfigurationManager: unable to reload configuration: " + e);
-          e.printStackTrace();
+          LOG.error("unable to reload configuration", e);
         }
       }
     }

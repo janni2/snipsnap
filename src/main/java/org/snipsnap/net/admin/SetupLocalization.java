@@ -87,7 +87,6 @@ public class SetupLocalization implements SetupHandler {
             }
           } catch (NumberFormatException e) {
             errors.put(Configuration.APP_GEOCOORDINATES, Configuration.APP_GEOCOORDINATES + ".format");
-            e.printStackTrace();
           }
         }
       } else {

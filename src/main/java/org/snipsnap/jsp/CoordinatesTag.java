@@ -24,7 +24,8 @@
  */
 package org.snipsnap.jsp;
 
-import org.radeox.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
 
@@ -34,6 +35,8 @@ import jakarta.servlet.jsp.tagext.TagSupport;
 import java.io.IOException;
 
 public class CoordinatesTag extends TagSupport {
+  private static final Logger LOG = LoggerFactory.getLogger(CoordinatesTag.class);
+
   Snip snip = null;
 
   public int doStartTag() throws JspException {
@@ -53,7 +56,7 @@ public class CoordinatesTag extends TagSupport {
 //        out.println("<META NAME=\"geo.region\" CONTENT=\"CA-ON\">");
       }
     } catch (IOException e) {
-      Logger.warn("CoordinatesTag: unable print to JSP writer", e);
+      LOG.warn("unable print to JSP writer", e);
     }
     return super.doStartTag();
   }

@@ -24,6 +24,8 @@
  */
 package org.snipsnap.config;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 
@@ -44,6 +46,7 @@ import java.util.Properties;
  * @version $Id$
  */
 public class ConfigurationMap {
+  private static final Logger LOG = LoggerFactory.getLogger(ConfigurationMap.class);
 
   private final static String SERVER_VERSION = "snipsnap.server.version";
   private final static String GLOBALS_CONF = "/org/snipsnap/config/globals.conf";
@@ -69,7 +72,7 @@ public class ConfigurationMap {
     try {
       globalDefaults.load(ConfigurationMap.class.getResourceAsStream(GLOBALS_CONF));
     } catch (IOException e) {
-      System.err.println("Configuration: unable to load global defaults: " + e.getMessage());
+      LOG.error("unable to load global defaults: {}", e.getMessage());
     }
     globals = new Properties(globalDefaults);
   }
@@ -157,7 +160,7 @@ public class ConfigurationMap {
     try {
       defaults.load(Configuration.class.getResourceAsStream(DEFAULTS_CONF));
     } catch (Exception e) {
-      System.err.println("Configuration: unable to load defaults: " + e.getMessage());
+      LOG.error("unable to load defaults: {}", e.getMessage());
     }
   }
 
@@ -168,7 +171,7 @@ public class ConfigurationMap {
       transposeMap = new Properties();
       transposeMap.load(Configuration.class.getResourceAsStream(TRANSPOSE_MAP));
     } catch (Exception e) {
-      System.err.println("Configuration: unable to load transposition map: " + e.getMessage());
+      LOG.error("unable to load transposition map: {}", e.getMessage());
     }
   }
 
@@ -207,9 +210,9 @@ public class ConfigurationMap {
               properties.remove(oldProperty);
               hasChanged = true;
             } else {
-              System.out.println("INFO: Configuration option '" + oldProperty + "' is deprecated:");
-              System.out.println("INFO: " + newProperty.substring("@DEPRECATED".length()));
-              System.out.println("INFO: Please edit configuration file manually.");
+              LOG.info("Configuration option '{}' is deprecated", oldProperty);
+              LOG.info("{}", newProperty.substring("@DEPRECATED".length()));
+              LOG.info("Please edit configuration file manually.");
             }
           }
           if (newProperty.startsWith("@DUPLICATE")) {
@@ -217,12 +220,12 @@ public class ConfigurationMap {
             String newValue = properties.getProperty(newProperty);
             //System.out.println("INFO: "+newProperty+"="+newValue);
             if (null == newValue || "".equals(newValue)) {
-              System.out.println("INFO: duplicating value of '" + oldProperty + "' to '" + newProperty + "'");
+              LOG.info("duplicating value of '{}' to '{}'", oldProperty, newProperty);
               properties.setProperty(newProperty, value);
               hasChanged = true;
             }
           } else {
-            System.out.println("INFO: converting '" + oldProperty + "' to '" + newProperty + "'");
+            LOG.info("converting '{}' to '{}'", oldProperty, newProperty);
             properties.remove(oldProperty);
             properties.setProperty(newProperty, value);
             hasChanged = true;
@@ -238,14 +241,14 @@ public class ConfigurationMap {
       if (value != null && value.length() > 0) {
         try {
           URL url = new URL(value);
-          System.out.println("INFO: converting '" + oldProperty + "' to 'app.real.*'");
+          LOG.info("converting '{}' to 'app.real.*'", oldProperty);
           properties.setProperty(Configuration.APP_REAL_HOST, url.getHost());
           if (url.getPort() >= 0 && url.getPort() != 80) {
             properties.setProperty(Configuration.APP_REAL_PORT, "" + url.getPort());
           }
           properties.setProperty(Configuration.APP_REAL_PATH, url.getPath());
         } catch (MalformedURLException e) {
-          System.out.println("WARNING: unable to convert '" + oldProperty + "': malformed URL: '" + value + "'");
+          LOG.warn("unable to convert '{}': malformed URL: '{}'", oldProperty, value);
           return false;
         }
       }

@@ -25,6 +25,8 @@
 
 package org.snipsnap.container;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.notification.MessageService;
 import org.snipsnap.api.notification.Consumer;
 import org.snipsnap.notification.Message;
@@ -39,6 +41,8 @@ import org.snipsnap.notification.Message;
  */
 
 public class MessageLogService implements Consumer, Component {
+  private static final Logger LOG = LoggerFactory.getLogger(MessageLogService.class);
+
   private MessageService messageService;
 
   public MessageLogService(MessageService messageService) {
@@ -47,6 +51,6 @@ public class MessageLogService implements Consumer, Component {
   }
 
   public void consume(Message message) {
-    System.out.println("Message: "+message.toString());
+    LOG.info("{}", message);
   }
 }

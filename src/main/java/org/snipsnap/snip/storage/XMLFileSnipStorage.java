@@ -24,6 +24,8 @@
  */
 
 package org.snipsnap.snip.storage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.util.SafeXml;
 import org.dom4j.Document;
@@ -32,7 +34,6 @@ import org.dom4j.DocumentHelper;
 import org.dom4j.io.OutputFormat;
 import org.dom4j.io.SAXReader;
 import org.dom4j.io.XMLWriter;
-import org.radeox.util.logging.Logger;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -49,6 +50,8 @@ import java.util.Map;
  */
 
 public class XMLFileSnipStorage extends OneFileSnipStorage {
+  private static final Logger LOG = LoggerFactory.getLogger(XMLFileSnipStorage.class);
+
   public final static String SNIP_XML = "snip.xml";
 
   private SnipSerializer serializer = SnipSerializer.getInstance();
@@ -70,7 +73,7 @@ public class XMLFileSnipStorage extends OneFileSnipStorage {
       Document snipDocument = saxReader.read(in);
       return serializer.getElementMap(snipDocument.getRootElement());
     } catch (DocumentException e) {
-      Logger.log("XMLFileSnipStorage: unable to parse snip", e);
+      LOG.error("unable to parse snip", e);
     }
 
     return null;
@@ -87,7 +90,7 @@ public class XMLFileSnipStorage extends OneFileSnipStorage {
       xmlWriter.write(snipDocument);
       xmlWriter.flush();
     } catch (Exception e) {
-      e.printStackTrace();
+      LOG.error("unable to store snip", e);
     }
   }
 }
