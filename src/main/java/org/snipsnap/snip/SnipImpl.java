@@ -24,10 +24,7 @@
  */
 package org.snipsnap.snip;
 
-import dynaop.Proxy;
-import dynaop.ProxyAware;
 import gabriel.Principal;
-import org.picocontainer.PicoContainer;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.RenderContext;
 import org.radeox.util.logging.Logger;
@@ -64,7 +61,7 @@ import snipsnap.api.snip.SnipSpaceFactory;
  * @author Stephan J. Schmidt
  * @version $Id$
  */
-public class SnipImpl implements Snip, ProxyAware {
+public class SnipImpl implements Snip {
   private Snip proxy;
   private Content content;
 
@@ -91,8 +88,8 @@ public class SnipImpl implements Snip, ProxyAware {
   private String commentedName;
   private String parentName;
 
-  public void setProxy(Proxy proxy) {
-    this.proxy = (Snip) proxy;
+  public void setProxy(Snip proxy) {
+    this.proxy = proxy;
   }
 
   private void init() {

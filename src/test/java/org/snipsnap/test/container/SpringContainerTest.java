@@ -1,0 +1,43 @@
+package org.snipsnap.test.container;
+
+import junit.framework.TestCase;
+import org.aopalliance.intercept.MethodInterceptor;
+import org.snipsnap.interceptor.Aspects;
+import org.snipsnap.interceptor.custom.MissingInterceptor;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class SpringContainerTest extends TestCase {
+
+  public interface Service {
+    String call(String argument) throws Exception;
+  }
+
+  public void testInterceptorsAreCalledInOrder() throws Exception {
+    final List<String> calls = new ArrayList<>();
+    MethodInterceptor first = invocation -> {
+      calls.add("first");
+      return invocation.proceed();
+    };
+    MethodInterceptor second = invocation -> {
+      calls.add("second");
+      return invocation.proceed();
+    };
+    Service service = (Service) Aspects.wrap((Service) argument -> argument + "!", first, second);
+    assertEquals("a!", service.call("a"));
+    assertEquals(List.of("first", "second"), calls);
+  }
+
+  public void testExceptionsAreNotWrapped() {
+    Service service = (Service) Aspects.wrap((Service) argument -> {
+      throw new java.io.IOException(argument);
+    }, new MissingInterceptor());
+    try {
+      service.call("broken");
+      fail("exception expected");
+    } catch (Exception e) {
+      assertEquals(java.io.IOException.class, e.getClass());
+    }
+  }
+}

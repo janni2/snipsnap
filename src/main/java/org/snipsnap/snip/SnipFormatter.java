@@ -25,7 +25,6 @@
 package org.snipsnap.snip;
 
 
-import org.picocontainer.PicoContainer;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.RenderContext;
 import snipsnap.api.app.Application;

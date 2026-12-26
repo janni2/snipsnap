@@ -25,43 +25,44 @@
 
 package org.snipsnap.interceptor;
 
-import dynaop.Pointcuts;
-import dynaop.ProxyFactory;
-import dynaop.ProxyAware;
-import dynaop.Proxy;
+import org.aopalliance.intercept.MethodInterceptor;
 import org.snipsnap.interceptor.custom.ACLInterceptor;
 import org.snipsnap.interceptor.custom.BlogACLInterceptor;
 import org.snipsnap.snip.BlogImpl;
 import org.snipsnap.snip.SnipImpl;
+import org.springframework.aop.framework.ProxyFactory;
 
+/**
+ * Wraps objects into proxies that check permissions before each call.
+ */
 public class Aspects {
-  /** Neat trick, done with some thinking and help from Jon (Nanning) and
-   *  Rickard. Thanks.
-      static ThreadLocal currentThis = new ThreadLocal();
-
-      Neat it was indeed :-)
-   */
-
-  public static dynaop.Aspects aspects;
-  public static ProxyFactory proxyFactory;
-
-  // move this to a component
-  public static synchronized Object wrap(Object object) {
-    if (null == aspects) {
-      aspects = new dynaop.Aspects();
-      aspects.interceptor(Pointcuts.instancesOf(BlogImpl.class),
-          Pointcuts.ALL_METHODS, new BlogACLInterceptor());
-
-      aspects.interceptor(Pointcuts.instancesOf(SnipImpl.class),
-          Pointcuts.ALL_METHODS, new ACLInterceptor());
-
-      proxyFactory = ProxyFactory.getInstance(aspects);
-    }
-    Proxy proxy = (Proxy) proxyFactory.wrap(object);
-    if (object instanceof ProxyAware) {
-      ((ProxyAware) object).setProxy(proxy);
-    }
-    return proxy;
+  // created on first use, the interceptors need the components
+  private static class Interceptors {
+    private static final MethodInterceptor SNIP = new ACLInterceptor();
+    private static final MethodInterceptor BLOG = new BlogACLInterceptor();
   }
 
+  public static Object wrap(Object object) {
+    if (object instanceof SnipImpl) {
+      Object proxy = wrap(object, Interceptors.SNIP);
+      ((SnipImpl) object).setProxy((snipsnap.api.snip.Snip) proxy);
+      return proxy;
+    } else if (object instanceof BlogImpl) {
+      return wrap(object, Interceptors.BLOG);
+    }
+    // already wrapped
+    return object;
+  }
+
+  /**
+   * @param interceptors called in the given order, the first one is the outermost
+   */
+  public static Object wrap(Object object, MethodInterceptor... interceptors) {
+    ProxyFactory factory = new ProxyFactory(object);
+    factory.setOpaque(true);
+    for (MethodInterceptor interceptor : interceptors) {
+      factory.addAdvice(interceptor);
+    }
+    return factory.getProxy(Aspects.class.getClassLoader());
+  }
 }

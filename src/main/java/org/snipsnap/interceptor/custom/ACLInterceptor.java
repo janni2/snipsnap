@@ -25,57 +25,41 @@
 
 package org.snipsnap.interceptor.custom;
 
-import snipsnap.api.app.Application;
-
-import snipsnap.api.snip.Snip;
-import org.snipsnap.user.Roles;
-import snipsnap.api.user.User;
+import org.aopalliance.intercept.MethodInterceptor;
+import org.aopalliance.intercept.MethodInvocation;
 import org.snipsnap.security.AccessController;
+import snipsnap.api.app.Application;
 import snipsnap.api.container.Components;
+import snipsnap.api.snip.Snip;
+import snipsnap.api.user.User;
 
 import java.security.GeneralSecurityException;
 
-import dynaop.Interceptor;
-import dynaop.Invocation;
-
-
 /**
- * Access Control Interceptor for checking permissions of set operations on objects.
+ * Checks if the current user may change a snip and hides the configuration
+ * from everybody except administrators.
  *
- * @author Stephan J. Schmidt
- * @version $Id$
+ * @author stephan
  */
-public class ACLInterceptor implements Interceptor {
-  private Roles roles;
-  private AccessController controller;
+public class ACLInterceptor implements MethodInterceptor {
+  private final AccessController controller =
+    (AccessController) Components.getComponent(AccessController.class);
 
-  public ACLInterceptor() {
-
-    super();
-    roles = new Roles();
-    roles.add("Editor");
-    controller = (AccessController) Components.getComponent(AccessController.class);
-  }
-
-  public Object intercept(Invocation invocation) throws Throwable {
+  public Object invoke(MethodInvocation invocation) throws Throwable {
     // hack should a.) also check other methods b.) declare security for every method
     String name = invocation.getMethod().getName();
-    User user = Application.get().getUser();
-    Snip snip = (snipsnap.api.snip.Snip) invocation.getProxy().getProxyContext().unwrap();
-    if (invocation.getMethod().getName().startsWith("set")) {
-       // if (controller.checkPermission(user, new Permission("CHANGE_SNIP"), new OwnerAccessContext(snip))) {
-      //Logger.debug("ACLInterceptor: Method="+invocation.getMethod().getName());
-      //Logger.debug("ACLInterceptor: User = "+user);
-      //Logger.debug("ACLInterceptor: Snip = "+snip);
-      if (user != null && !user.isAdmin()) {// TODO: checking for the admin is a hack
-        if (!( controller.checkPermission(user, AccessController.EDIT_SNIP, snip))) {
-          throw new GeneralSecurityException(snip.getName() + ": " + user + " is not allowed to modify object");
+    boolean changes = name.startsWith("set");
+    if (changes || "getContent".equals(name) || "getXMLContent".equals(name)) {
+      User user = Application.get().getUser();
+      Snip snip = (Snip) invocation.getThis();
+      if (user != null && !user.isAdmin()) { // TODO: checking for the admin is a hack
+        if (changes) {
+          if (!controller.checkPermission(user, AccessController.EDIT_SNIP, snip)) {
+            throw new GeneralSecurityException(snip.getName() + ": " + user + " is not allowed to modify object");
+          }
+        } else if ("SnipSnap/config".equals(snip.getName()) || snip.getName().startsWith("SnipSnap/blacklist")) {
+          return "content protected";
         }
-      }
-    } else if ("getContent".equals(name) || "getXMLContent".equals(name)) {
-      String snipName = snip.getName();
-      if (user != null && ("SnipSnap/config".equals(snipName) || snipName.startsWith("SnipSnap/blacklist")) && !user.isAdmin()) {
-        return "content protected";
       }
     }
     return invocation.proceed();

@@ -25,8 +25,6 @@
 
 package org.snipsnap.snip;
 
-import dynaop.Proxy;
-import dynaop.ProxyAware;
 import snipsnap.api.app.Application;
 import org.snipsnap.date.Month;
 import org.snipsnap.semanticweb.rss.Rssify;
@@ -50,8 +48,7 @@ import snipsnap.api.snip.Snip;
  * @version $Id$
  */
 
-public class BlogImpl implements Blog, ProxyAware {
-  private Blog proxy;
+public class BlogImpl implements Blog {
   private String startName;
   private String name;
   private Snip blog;
@@ -66,10 +63,6 @@ public class BlogImpl implements Blog, ProxyAware {
     }
     this.name = blogName;
     this.blog = space.load(name);
-  }
-
-  public void setProxy(Proxy proxy) {
-    this.proxy = (Blog) proxy;
   }
 
   public String getName() {

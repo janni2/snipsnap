@@ -30,7 +30,7 @@ import org.snipsnap.container.Container;
 import java.util.Collection;
 
 public class Components {
-  private static final String DEFAULT_CONTAINER_SERVICE = "org.snipsnap.container.PicoContainer";
+  private static final String DEFAULT_CONTAINER_SERVICE = "org.snipsnap.container.SpringContainer";
   public final static String DEFAULT_ENGINE = "defaultRenderEngine";
 
   private static Container container;

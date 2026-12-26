@@ -24,10 +24,6 @@
  */
 package org.snipsnap.snip;
 
-import dynaop.Proxy;
-import dynaop.ProxyAware;
-import gabriel.Principal;
-import org.picocontainer.PicoContainer;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.RenderContext;
 import org.radeox.util.logging.Logger;

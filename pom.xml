@@ -10,8 +10,7 @@
   <name>SnipSnap</name>
 
   <properties>
-    <maven.compiler.source>1.8</maven.compiler.source>
-    <maven.compiler.target>1.8</maven.compiler.target>
+    <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <!-- replaces @VERSION@ in web.xml and *.conf -->
     <VERSION>1.0</VERSION>
@@ -26,29 +25,17 @@
   </repositories>
 
   <dependencies>
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-context</artifactId>
+      <version>7.1.1</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.groovy</groupId>
+      <artifactId>groovy-templates</artifactId>
+      <version>5.1.5</version>
+    </dependency>
     <!-- on Maven Central, identical to the jars formerly in lib/; transitive dependencies are listed explicitly -->
-    <dependency>
-      <groupId>asm</groupId>
-      <artifactId>asm</artifactId>
-      <version>1.4.1</version>
-      <exclusions>
-        <exclusion>
-          <groupId>*</groupId>
-          <artifactId>*</artifactId>
-        </exclusion>
-      </exclusions>
-    </dependency>
-    <dependency>
-      <groupId>cglib</groupId>
-      <artifactId>cglib-asm</artifactId>
-      <version>1.0</version>
-      <exclusions>
-        <exclusion>
-          <groupId>*</groupId>
-          <artifactId>*</artifactId>
-        </exclusion>
-      </exclusions>
-    </dependency>
     <dependency>
       <groupId>commons-codec</groupId>
       <artifactId>commons-codec</artifactId>
@@ -75,17 +62,6 @@
       <groupId>commons-dbcp</groupId>
       <artifactId>commons-dbcp</artifactId>
       <version>1.1</version>
-      <exclusions>
-        <exclusion>
-          <groupId>*</groupId>
-          <artifactId>*</artifactId>
-        </exclusion>
-      </exclusions>
-    </dependency>
-    <dependency>
-      <groupId>commons-httpclient</groupId>
-      <artifactId>commons-httpclient</artifactId>
-      <version>3.0-rc3</version>
       <exclusions>
         <exclusion>
           <groupId>*</groupId>
@@ -127,28 +103,6 @@
       </exclusions>
     </dependency>
     <dependency>
-      <groupId>dynaop</groupId>
-      <artifactId>dynaop</artifactId>
-      <version>1.0-beta</version>
-      <exclusions>
-        <exclusion>
-          <groupId>*</groupId>
-          <artifactId>*</artifactId>
-        </exclusion>
-      </exclusions>
-    </dependency>
-    <dependency>
-      <groupId>groovy</groupId>
-      <artifactId>groovy</artifactId>
-      <version>1.0-beta-6</version>
-      <exclusions>
-        <exclusion>
-          <groupId>*</groupId>
-          <artifactId>*</artifactId>
-        </exclusion>
-      </exclusions>
-    </dependency>
-    <dependency>
       <groupId>javax.servlet</groupId>
       <artifactId>jstl</artifactId>
       <version>1.0.1</version>
@@ -182,17 +136,6 @@
       </exclusions>
     </dependency>
     <dependency>
-      <groupId>picocontainer</groupId>
-      <artifactId>picocontainer</artifactId>
-      <version>1.0</version>
-      <exclusions>
-        <exclusion>
-          <groupId>*</groupId>
-          <artifactId>*</artifactId>
-        </exclusion>
-      </exclusions>
-    </dependency>
-    <dependency>
       <groupId>rome</groupId>
       <artifactId>rome</artifactId>
       <version>0.5</version>
@@ -208,11 +151,6 @@
     <dependency>
       <groupId>snipsnap.bundled</groupId>
       <artifactId>activation</artifactId>
-      <version>2006</version>
-    </dependency>
-    <dependency>
-      <groupId>snipsnap.bundled</groupId>
-      <artifactId>gabriel</artifactId>
       <version>2006</version>
     </dependency>
     <dependency>
@@ -238,16 +176,6 @@
     <dependency>
       <groupId>snipsnap.bundled</groupId>
       <artifactId>mail</artifactId>
-      <version>2006</version>
-    </dependency>
-    <dependency>
-      <groupId>snipsnap.bundled</groupId>
-      <artifactId>nanocontainer</artifactId>
-      <version>2006</version>
-    </dependency>
-    <dependency>
-      <groupId>snipsnap.bundled</groupId>
-      <artifactId>nanocontainer-dynaop</artifactId>
       <version>2006</version>
     </dependency>
     <dependency>

@@ -25,74 +25,47 @@
 
 package org.snipsnap.interceptor.custom;
 
-import dynaop.DispatchInterceptor;
-import snipsnap.api.snip.Snip;
+import org.aopalliance.intercept.MethodInterceptor;
+import org.aopalliance.intercept.MethodInvocation;
 import org.snipsnap.util.ApplicationAwareMap;
+import snipsnap.api.snip.Snip;
 
 import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Interceptor for caching SnipSpace misses. SnipSnap
- * often calls exists() to detect if a snip exists.
- * This operation can be costly so we keep the results
- * to exists() cached.
+ * Remembers which snips exist, as every link on every page asks for it.
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
-public class MissingInterceptor extends DispatchInterceptor {
-  // @TODO we use map instead of set to increment the
-  // missing counter each time a snip could not be found
-  private ApplicationAwareMap missing;
-  private ApplicationAwareMap existing;
+public class MissingInterceptor implements MethodInterceptor {
+  // snip name in upper case -> Boolean
+  private final ApplicationAwareMap known = new ApplicationAwareMap(HashMap.class, ConcurrentHashMap.class);
 
-
-  public MissingInterceptor() {
-    super();
-    this.missing = new ApplicationAwareMap(HashMap.class, HashMap.class);
-    this.existing = new ApplicationAwareMap(HashMap.class, HashMap.class);
-  }
-
-
-  public boolean exists(String name) throws Throwable {
-      // Snip is in the missing list
-      if (missing.getMap().containsKey(name)) {
-        //System.out.println("Hit=" + name);
-        return false;
-      } else if (existing.getMap().containsKey(name)) {
-        return true;
+  public Object invoke(MethodInvocation invocation) throws Throwable {
+    String method = invocation.getMethod().getName();
+    if ("exists".equals(method)) {
+      Map existing = known.getMap();
+      String key = key((String) invocation.getArguments()[0]);
+      Object result = existing.get(key);
+      if (null == result) {
+        result = invocation.proceed();
+        existing.put(key, result);
       }
-
-      //System.out.println("Miss=" + name);
-      Boolean result = (Boolean) proceed();
-      // System.out.println("Result=" + name + " exists?=" + result);
-      // The snip does not exist so put it in the missing list
-      if (result.equals(Boolean.FALSE)) {
-        missing.getMap().put(name, new Integer(0));
-      } else {
-        existing.getMap().put(name, new Integer(0));
-      }
-      return result.booleanValue();
-  }
-
-  public snipsnap.api.snip.Snip create(String name, String content) throws Throwable {
-    Object result = proceed();
-
-    if (missing.getMap().containsKey(name)) {
-      missing.getMap().remove(name);
+      return result;
     }
-    return (Snip) result;
-  }
 
-  public void remove(snipsnap.api.snip.Snip snip) throws Throwable {
-    String name = snip.getName().toUpperCase();
-
-    Object result = proceed();
-
-    if (existing.getMap().containsKey(name)) {
-      existing.getMap().remove(name);
+    Object result = invocation.proceed();
+    if ("create".equals(method)) {
+      known.getMap().remove(key((String) invocation.getArguments()[0]));
+    } else if ("remove".equals(method)) {
+      known.getMap().remove(key(((Snip) invocation.getArguments()[0]).getName()));
     }
-    return;
+    return result;
   }
 
+  private static String key(String name) {
+    return name.toUpperCase();
+  }
 }

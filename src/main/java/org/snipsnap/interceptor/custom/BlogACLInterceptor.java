@@ -25,32 +25,27 @@
 
 package org.snipsnap.interceptor.custom;
 
-import snipsnap.api.app.Application;
-
-import snipsnap.api.user.User;
-import snipsnap.api.container.Components;
+import gabriel.Permission;
+import gabriel.components.context.OwnerAccessContext;
+import org.aopalliance.intercept.MethodInterceptor;
+import org.aopalliance.intercept.MethodInvocation;
 import org.snipsnap.security.AccessController;
+import snipsnap.api.app.Application;
+import snipsnap.api.container.Components;
 
 import java.security.GeneralSecurityException;
 
-import dynaop.Interceptor;
-import dynaop.Invocation;
-import gabriel.components.context.OwnerAccessContext;
-import gabriel.Permission;
+/**
+ * Checks if the current user may post to a weblog.
+ */
+public class BlogACLInterceptor implements MethodInterceptor {
+  private final AccessController access =
+    (AccessController) Components.getComponent(AccessController.class);
 
-public class BlogACLInterceptor implements Interceptor {
-  private AccessController access;
-
-  public BlogACLInterceptor() {
-    access = (AccessController) Components.getComponent(AccessController.class);
-  }
-
-  public Object intercept(Invocation invocation) throws Throwable {
-    if (invocation.getMethod().getName().startsWith("post")) {
-      snipsnap.api.user.User user = Application.get().getUser();
-      if (! access.checkPermission(user, new Permission("POST_BLOG"), new OwnerAccessContext(null))) {
-        throw new GeneralSecurityException("Not allowed to post.");
-      }
+  public Object invoke(MethodInvocation invocation) throws Throwable {
+    if (invocation.getMethod().getName().startsWith("post")
+        && !access.checkPermission(Application.get().getUser(), new Permission("POST_BLOG"), new OwnerAccessContext(null))) {
+      throw new GeneralSecurityException("Not allowed to post.");
     }
     return invocation.proceed();
   }

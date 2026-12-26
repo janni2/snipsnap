@@ -217,4 +217,9 @@ public interface Snip extends Linkable, gabriel.components.context.Ownable, Name
   public String getTitle();
 
   public Snip copy(String newName);
+
+  // declared here to compare the snips and not the proxies around them
+  public boolean equals(Object object);
+
+  public int hashCode();
 }

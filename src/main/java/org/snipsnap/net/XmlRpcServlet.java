@@ -26,7 +26,6 @@ package org.snipsnap.net;
 
 import org.apache.xmlrpc.XmlRpcServer;
 import org.apache.xmlrpc.XmlRpc;
-import org.picocontainer.PicoContainer;
 import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.config.Globals;
 import snipsnap.api.container.Components;

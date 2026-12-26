@@ -19,7 +19,7 @@
         <webapp basedir="@{source}"/>
       </jspc>
       <javac srcdir="${out}/jsp/@{app}/source" destdir="${out}/jsp/@{app}/classes"
-             source="1.8" target="1.8" encoding="UTF-8" includeantruntime="false" debug="true">
+             release="21" encoding="UTF-8" includeantruntime="false" debug="true">
         <classpath>
           <pathelement location="${classes}"/>
           <path refid="maven.compile.classpath"/>

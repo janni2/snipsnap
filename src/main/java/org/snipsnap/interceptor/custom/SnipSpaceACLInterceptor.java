@@ -25,33 +25,25 @@
 
 package org.snipsnap.interceptor.custom;
 
-import dynaop.DispatchInterceptor;
-import org.radeox.util.logging.Logger;
-import snipsnap.api.app.Application;
+import org.aopalliance.intercept.MethodInterceptor;
+import org.aopalliance.intercept.MethodInvocation;
 import org.snipsnap.user.Roles;
 import org.snipsnap.user.Security;
-import snipsnap.api.user.User;
-import snipsnap.api.snip.Snip;
+import snipsnap.api.app.Application;
 
 import java.security.GeneralSecurityException;
 
-public class SnipSpaceACLInterceptor extends DispatchInterceptor {
-  private Roles roles;
+/**
+ * Only administrators may remove snips.
+ */
+public class SnipSpaceACLInterceptor implements MethodInterceptor {
+  private final Roles roles = new Roles(Roles.ADMIN);
 
-  public SnipSpaceACLInterceptor() {
-    super();
-    roles = new Roles();
-    //roles.add("Editor");
-    roles.add("Admin");
-  }
-
-  public void remove(snipsnap.api.snip.Snip snip) throws Throwable {
-    snipsnap.api.user.User user = snipsnap.api.app.Application.get().getUser();
-    if (!Security.hasRoles(user, null, roles)) {
-      Logger.debug("SECURITY EXCEPTION");
+  public Object invoke(MethodInvocation invocation) throws Throwable {
+    if ("remove".equals(invocation.getMethod().getName())
+        && !Security.hasRoles(Application.get().getUser(), null, roles)) {
       throw new GeneralSecurityException("Not allowed to remove.");
     }
-   proceed();
-    return;
+    return invocation.proceed();
   }
 }

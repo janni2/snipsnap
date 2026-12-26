@@ -22,21 +22,28 @@
  * Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  * --LICENSE NOTICE--
  */
-package org.snipsnap.test.dynaop;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
-import org.snipsnap.test.dynaop.DynaopTest;
+package org.snipsnap.container;
 
-public class AllDynaopTests extends TestCase {
-  public AllDynaopTests(String name) {
-    super(name);
-  }
+import org.snipsnap.app.JDBCApplicationStorage;
+import org.snipsnap.jdbc.LazyDataSource;
+import org.snipsnap.snip.storage.JDBCSnipStorage;
+import org.snipsnap.snip.storage.JDBCUserStorage;
+import org.snipsnap.versioning.JDBCVersionStorage;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 
-  public static Test suite() {
-    TestSuite s = new TestSuite();
-    s.addTest(DynaopTest.suite());
-    return s;
+import javax.sql.DataSource;
+
+/**
+ * Keeps everything except attachments in a database.
+ */
+@Configuration(proxyBeanMethods = false)
+@Import({JDBCUserStorage.class, JDBCSnipStorage.class, JDBCVersionStorage.class, JDBCApplicationStorage.class})
+class DatabaseStorageConfiguration {
+  @Bean
+  DataSource dataSource() {
+    return new LazyDataSource();
   }
 }
