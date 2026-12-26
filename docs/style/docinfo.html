@@ -1,0 +1,44 @@
+<style>
+/* the documents in the colours of the theme Clear Blue */
+:root {
+  color-scheme: light dark;
+  --back: light-dark(#ffffff, #11161d);
+  --text: light-dark(#1b2430, #dfe5ec);
+  --soft: light-dark(#5a6675, #98a5b4);
+  --line: light-dark(#dbe1e8, #2a333f);
+  --panel: light-dark(#f3f6f9, #19202a);
+  --brand: light-dark(#003366, #0b2745);
+  --link: light-dark(#0a55a8, #7db8f5);
+}
+body { background: var(--back); color: var(--text); font: 17px/1.6 system-ui, "Segoe UI", Roboto, sans-serif; }
+#header, #content, #footer { max-width: 860px; padding-inline: 20px; }
+#header { max-width: none; margin-bottom: 24px; padding: 0; }
+#header > h1:first-child { margin: 0; padding: 28px max(20px, (100vw - 820px) / 2); border: 0; background: var(--brand); color: #fff; }
+#header .details { max-width: 860px; margin: 0 auto; padding: 14px 20px; border: 0; color: var(--soft); }
+#header .details span.email, #header .details span.author { color: inherit; }
+h1, h2, h3, h4, #toctitle { color: var(--text) !important; font-family: Georgia, "Times New Roman", serif !important; font-weight: 400 !important; }
+#header > h1:first-child { color: #fff !important; }
+.sect1 + .sect1 { border-color: var(--line); }
+p, li, dt, dd, td, th, blockquote, .paragraph.lead > p, #preamble > .sectionbody > .paragraph:first-of-type p { color: inherit; font-size: 1rem; line-height: 1.6; }
+a, a:hover, a:focus { color: var(--link); text-underline-offset: 3px; }
+a code { color: inherit; }
+#header > #toc.toc { max-width: 820px; margin: 24px auto 0; padding: 14px 20px; border: 0; border-radius: 6px; background: var(--panel); }
+#toc ul { font-family: inherit; }
+#toc a { text-decoration: none; }
+#toc a:hover { text-decoration: underline; }
+code, pre, :not(pre):not([class^=L]) > code { font-family: ui-monospace, Consolas, Menlo, monospace; }
+:not(pre):not([class^=L]) > code, .literalblock > .content > pre, .listingblock > .content > pre, .listingblock > .content > pre:not(.highlight) { background: var(--panel); color: inherit; }
+/* the colours of the source code are made for a light background */
+.listingblock > .content > pre.rouge { background: #f3f6f9; color: #1b2430; }
+table.tableblock, table.tableblock th, table.tableblock td { border-color: var(--line); background: none; }
+table.tableblock { width: 100%; }
+table thead, table tfoot, table.tableblock > thead > tr > th { background: var(--panel); color: inherit; }
+table tr.even, table tr:nth-of-type(even) { background: none; }
+.imageblock img { border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.imageblock > .title, .listingblock > .title, .tableblock > caption.title { color: var(--soft); font-family: inherit; font-style: normal; }
+.admonitionblock td.content { border-color: var(--line); color: inherit; }
+.colist td, .hdlist td { color: inherit; }
+#footer { max-width: none; background: none; }
+#footer-text { max-width: 820px; margin: 0 auto; color: var(--soft); }
+@media print { :root { color-scheme: light; } #header > h1:first-child { padding: 0; background: none; color: inherit !important; } }
+</style>

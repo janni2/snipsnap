@@ -89,6 +89,11 @@
               <outputDirectory>${project.build.directory}/docs</outputDirectory>
               <attributes>
                 <data-uri/>
+                <!-- the look of the theme Clear Blue -->
+                <docinfo>shared</docinfo>
+                <docinfodir>${project.basedir}/docs/style</docinfodir>
+                <pdf-themesdir>${project.basedir}/docs/style</pdf-themesdir>
+                <pdf-theme>clear</pdf-theme>
               </attributes>
               <logHandler>
                 <failIf>

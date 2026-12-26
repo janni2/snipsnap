@@ -1,6 +1,6 @@
 = From 2006 to Spring Boot
 :toc:
-:icons: font
+:webfonts!:
 :source-highlighter: rouge
 
 How SnipSnap got from Ant, Jetty 4 and PicoContainer to Maven, Java 21 and Spring

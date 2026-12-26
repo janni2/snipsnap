@@ -5,7 +5,7 @@ Stephan J. Schmidt; Matthias L. Jugel
 :title-page:
 :autofit-option:
 :sectnums:
-:icons: font
+:webfonts!:
 :source-highlighter: rouge
 :imagesdir: images
 :main: ../snipsnap/src/main/java/org/snipsnap

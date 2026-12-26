@@ -1,6 +1,6 @@
 = Getting started as a developer
 :toc:
-:icons: font
+:webfonts!:
 :source-highlighter: rouge
 
 What SnipSnap is and where it is going is described in the https://github.com/janni2/snipsnap#readme[README].
@@ -123,6 +123,25 @@ Add the line `org.snipsnap.render.macro.GreetMacro` to
 `snipsnap/src/main/resources/META-INF/services/org.radeox.macro.Macro`, restart and write
 `+{greet}+` in a snip. The output of a macro is HTML, so escape everything that
 comes from users.
+
+== Change the look
+
+A theme is a set of snips, so you can change it in the browser:
+
+. Log in as administrator and open the snip `SnipSnap/themes/Clear Blue/css`
+. Edit the stylesheet and load any page again. The colours are variables at the top, `light-dark(...)` holds the ones for
+light and dark
+. Choose "Export Theme" under Setup, Theme Selection. To make it part of SnipSnap, put the file into
+`snipsnap/src/main/resources/themes`
+
+A new installation imports the theme. An existing one keeps its own copies, in `themes` in the data directory and as snips.
+
+The frame of all pages is `main.jsp`. Its areas have fixed names like `page-header`, `page-content` and
+`page-portlet-1-wrapper`. All themes rely on them, so keep the names. The setup has a stylesheet of its own,
+`webapp/admin/css/config.css`. Only use ASCII characters in a theme: the length of the stylesheet is sent as the number of
+characters, not bytes.
+
+The look of these documents is in `docs/style`.
 
 == Tests
 
