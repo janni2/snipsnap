@@ -59,14 +59,12 @@ SnipSnap relies on a robust set of open-source libraries. Here is a detailed bre
 
 ### Frameworks & Dependency Injection
 *   **PicoContainer (`org.picocontainer`):** Used for lightweight dependency injection, managing component lifecycles and wiring together core services.
-*   **Spring Framework (`org.springframework`):** Present in the codebase for dependency injection and application context management, co-existing with PicoContainer.
 
 ### Networking & Integration
-*   **Smack (`org.jivesoftware.smack`):** Implements the XMPP (Jabber) bot functionality (`JabberBot`), allowing the wiki to interact with IM networks.
-*   **JavaMail (`javax.mail`):** Handles email notifications and fetching content via email (`PostDaemon`, `ReadMail`).
+*   **JavaMail (`javax.mail`):** Handles email notifications and fetching content via email (`PostDaemon`).
 *   **Commons HttpClient:** Included for making outbound HTTP requests, likely for features like pinging other services or fetching remote feeds.
 
 ### Utilities
 *   **Rome:** Handles RSS and Atom syndication feeds.
 *   **Jena:** Semantic Web framework used for RDF/DAML serialization.
-*   **Groovy:** Integrated for scripting support, allowing dynamic macro loading and execution.
+*   **Groovy:** Renders `.gsp` templates of plugins (`PluginServlet`).
