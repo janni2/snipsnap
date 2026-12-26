@@ -28,6 +28,9 @@ What users and administrators notice. How it was done is told in [docs/migration
 - Pages could be shown with incomplete formatting right after the start
 - Nothing worked if the path of `snipsnap.war` contained a space
 - Posts were formatted twice in a weblog, so they could look different from the page of the post
+- UML diagrams with more than 9 classes were not drawn and could keep the server busy forever. With 9 classes and more
+  the classes are drawn in the order of the text now
+- `snipSnap.restoreXml` with flags could not be called by XML-RPC
 - SnipSnap did not start with a database and the caching strategy "Least Used Caching". It can be chosen in the setup now
 
 ### Security

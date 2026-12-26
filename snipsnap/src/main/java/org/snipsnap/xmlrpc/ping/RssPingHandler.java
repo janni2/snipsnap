@@ -27,7 +27,7 @@ package org.snipsnap.xmlrpc.ping;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.apache.xmlrpc.XmlRpcClient;
+import org.snipsnap.xmlrpc.XmlRpcClient;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;

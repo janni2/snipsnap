@@ -39,7 +39,6 @@ import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.user.UserManager;
 import org.dom4j.io.XMLWriter;
 import org.dom4j.io.OutputFormat;
-import org.apache.xmlrpc.XmlRpcException;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -63,7 +62,7 @@ import org.snipsnap.api.container.Components;
  * @version $Id$
  */
 
-public class SnipSnapHandler extends AuthXmlRpcHandler implements XmlRpcHandler {
+public class SnipSnapHandler extends AuthXmlRpcHandler {
   private static final Logger LOG = LoggerFactory.getLogger(SnipSnapHandler.class);
 
   private final static List<String> FREE_METHODS = Arrays.asList(new String[]{
@@ -113,8 +112,7 @@ public class SnipSnapHandler extends AuthXmlRpcHandler implements XmlRpcHandler 
     return false;
   }
 
-  @SuppressWarnings("rawtypes")
-  public Object execute(String method, Vector vector, String user, String password) throws Exception {
+  protected Object execute(String method, Vector<Object> vector, String user, String password) throws Exception {
     if(method.startsWith(API_PREFIX)) {
         method = method.substring(API_PREFIX.length()+1);
     }

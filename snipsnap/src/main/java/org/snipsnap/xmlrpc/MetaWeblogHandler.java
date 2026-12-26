@@ -27,7 +27,6 @@ package org.snipsnap.xmlrpc;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.apache.xmlrpc.XmlRpcException;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.net.FileUploadServlet;
 import org.snipsnap.feeder.custom.BlogFeeder;

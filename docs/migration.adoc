@@ -16,7 +16,7 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |===
 | |Before |After
 
-|Build |Ant, 49 JAR files in the repository |Maven, 3 of them left
+|Build |Ant, 49 JAR files in the repository |Maven, none of them left
 |Java |7 |21
 |Server |Jetty 4, separate installer |Spring Boot 4 with embedded Tomcat, one file to start
 |Components |PicoContainer, nanocontainer, dynaop |Spring, Spring AOP
@@ -24,8 +24,8 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Feeds, RDF |Rome 0.5, Jena |Rome 2, written directly
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
-|Unit tests |never started, `junit.jar` was missing |207
-|Tests over HTTP |none |162 checks, with files and with a database
+|Unit tests |never started, `junit.jar` was missing |226
+|Tests over HTTP |none |166 checks, with files and with a database
 |===
 
 == The rule: every step works
@@ -60,6 +60,11 @@ update was possible, so they are part of the project again
 * *Radeox is a module of its own.* The engine that turns wiki markup into HTML is the heart of SnipSnap, but it was a
 JAR as well. Its original sources are still on GitHub. The latest ones have another syntax, so comparing the bytecode
 showed the version that fits. Texts and help pages gave exactly the same HTML before and after
+* *Look for sources in old archives.* The library that draws the diagrams was a JAR without sources as well. They turned up
+in the Subversion archive of SnipSnap at SourceForge, which nobody had touched since 2006. Up to 8 classes
+the diagrams are the same pixel by pixel, except for the paragraph sign, which the JAR had in a wrong encoding
+* *A few lines instead of a library.* Of the XML-RPC library SnipSnap used a server and a client, of J2H the colours for Java
+code. There is no current version of either that fits, and what is needed fits into a few small classes
 * *Simplify only what a test holds in place.* Radeox brought its own regular expressions, a layer from the time
 before Java had any, and its own way to load classes for every kind of plugin. Both are gone. Almost 200 texts were
 rendered with the old and the new code, the HTML is the same
@@ -93,6 +98,8 @@ failed, because Tomcat encodes the path of a war twice. Such a war is unpacked a
 check a permission, and the comparison for the most viewed pages contradicted itself for equal numbers
 * *Errors were thrown away.* The default logger of Radeox does nothing, so nearly all warnings of SnipSnap were
 never seen. The program uses SLF4J now
+* *A diagram could stop the server.* To avoid crossing lines in UML diagrams all orders of the classes were tried. With 10
+classes and more that failed or never ended
 * *Tests depended on the language* of the computer they ran on
 
 == Left behind

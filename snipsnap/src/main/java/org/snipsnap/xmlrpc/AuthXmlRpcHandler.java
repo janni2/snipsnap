@@ -24,63 +24,23 @@
  */
 package org.snipsnap.xmlrpc;
 
-import org.apache.xmlrpc.AuthenticatedXmlRpcHandler;
-import org.apache.xmlrpc.XmlRpcException;
-
-import java.lang.reflect.Method;
-import java.lang.reflect.InvocationTargetException;
 import java.util.Vector;
 
 /**
- * Authenticated XML-RPC Handler that overcomes the limits of the original
- * implementation by handling authentication and calling methods in a selected
- * target or a sub class.
- *
- * @author Matthias L. Jugel
- * @version $Id$
+ * A handler that needs the login of the HTTP request.
  */
-public abstract class AuthXmlRpcHandler implements AuthenticatedXmlRpcHandler {
-
-  protected Object target = null;
-
-  public AuthXmlRpcHandler() {
-    target = this;
-  }
-
-  public AuthXmlRpcHandler(Object target) {
-    this.target = target;
-  }
-
+public abstract class AuthXmlRpcHandler implements XmlRpcHandler {
   protected abstract boolean authenticate(String user, String password);
 
-  // the types of the library are raw
-  @SuppressWarnings("rawtypes")
-  public Object execute(String method, Vector vector, String user, String password) throws Exception {
-    //System.out.println("execute("+method+","+vector+")");
+  protected Object execute(String method, Vector<Object> params, String user, String password) throws Exception {
     if (authenticate(user, password)) {
-      return execute(method, vector);
+      return execute(method, params);
     } else {
       throw new XmlRpcException(0, "Username or password does not match");
     }
   }
 
-  public Object execute(String methodName, Vector<?> args) throws Exception {
-    Class<?>[] argClasses = null;
-    if(args.size() > 0) {
-      argClasses = new Class<?>[args.size()];
-      for (int argNum = 0; argNum < args.size(); argNum++) {
-        argClasses[argNum] = args.get(argNum).getClass();
-      }
-    }
-    if(methodName.indexOf('.') != -1) {
-      methodName = methodName.substring(methodName.indexOf(".")+1);
-    }
-
-    Method method = target.getClass().getMethod(methodName, argClasses);
-    try {
-      return method.invoke(target, (args.size() > 0 ? args.toArray() : null));
-    } catch (InvocationTargetException e) {
-      throw (Exception)e.getTargetException();
-    }
+  protected Object execute(String method, Vector<Object> params) throws Exception {
+    return XmlRpcServer.invoke(this, method.substring(method.indexOf('.') + 1), params);
   }
 }
