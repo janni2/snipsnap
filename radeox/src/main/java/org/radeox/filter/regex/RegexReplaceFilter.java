@@ -19,55 +19,33 @@
 
 package org.radeox.filter.regex;
 
+import org.radeox.filter.context.FilterContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.radeox.filter.context.FilterContext;
-import org.radeox.regex.Pattern;
-import org.radeox.regex.Matcher;
 
-
-/*
- * Class that applies a RegexFilter, can be subclassed
- * for special Filters. Regular expressions in the input
- * are replaced with strings.
+/**
+ * Replaces every match of a regular expression with a text, which can contain groups like $1.
  *
  * @author stephan
- * @team sonicteam
- * @version $Id: RegexReplaceFilter.java,v 1.8 2004/04/15 13:56:14 stephan Exp $
  */
-
 public class RegexReplaceFilter extends RegexFilter {
   private static final Logger LOG = LoggerFactory.getLogger(RegexReplaceFilter.class);
 
   public RegexReplaceFilter() {
-    super();
   }
 
   public RegexReplaceFilter(String regex, String substitute) {
-    super(regex, substitute);
-  }
-
-  public RegexReplaceFilter(String regex, String substitute, boolean multiline) {
-    super(regex, substitute, multiline);
+    addRegex(regex, substitute);
   }
 
   public String filter(String input, FilterContext context) {
     String result = input;
-    int size = pattern.size();
-    Pattern p;
-    String s;
-    for (int i = 0; i < size; i++) {
-      p = (Pattern) pattern.get(i);
-      s = (String) substitute.get(i);
+    for (Rule rule : rules) {
       try {
-        Matcher matcher = Matcher.create(result, p);
-        result = matcher.substitute(s);
-
-        // Util.substitute(matcher, p, new Perl5Substitution(s, interps), result, limit);
-      } catch (Exception e) {
-        LOG.warn("Exception for: {}", this, e);
-     } catch (Error err) {
-        LOG.warn("Error for: {}", this, err);
+        result = rule.pattern().matcher(result).replaceAll(rule.substitute());
+      } catch (RuntimeException | StackOverflowError e) {
+        // large texts can be too much for a regular expression
+        LOG.warn("unable to apply {}", this, e);
       }
     }
     return result;

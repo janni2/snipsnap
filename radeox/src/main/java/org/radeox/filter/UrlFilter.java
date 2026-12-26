@@ -24,7 +24,7 @@ import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.InitialRenderContext;
 import org.radeox.filter.context.FilterContext;
 import org.radeox.filter.regex.LocaleRegexTokenFilter;
-import org.radeox.regex.MatchResult;
+import java.util.regex.MatchResult;
 import org.radeox.util.Encoder;
 
 import java.text.MessageFormat;

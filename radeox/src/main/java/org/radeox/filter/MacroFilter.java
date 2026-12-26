@@ -26,7 +26,7 @@ import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.InitialRenderContext;
 import org.radeox.filter.context.FilterContext;
 import org.radeox.filter.regex.RegexTokenFilter;
-import org.radeox.regex.MatchResult;
+import java.util.regex.MatchResult;
 import org.radeox.macro.Macro;
 import org.radeox.macro.MacroRepository;
 import org.radeox.macro.Repository;
@@ -83,21 +83,21 @@ public class MacroFilter extends RegexTokenFilter {
       // {$peng} are variables not macros.
       if (!command.startsWith("$")) {
         MacroParameter mParams = context.getMacroParameter();
-//        System.err.println("count="+result.groups());
+//        System.err.println("count="+result.groupCount());
 //        System.err.println("1: "+result.group(1));
 //        System.err.println("2: "+result.group(2));
-        switch(result.groups()) {
+        switch(result.groupCount()) {
           case 3:
             mParams.setContent(result.group(3));
-            mParams.setContentStart(result.beginOffset(3));
-            mParams.setContentEnd(result.endOffset(3));
+            mParams.setContentStart(result.start(3));
+            mParams.setContentEnd(result.end(3));
           case 2: mParams.setParams(result.group(2));
             // Still left from ORO
 //          case 2: System.out.println(result.group(1));
 //          case 1: System.out.println(result.group(0));
         }
-        mParams.setStart(result.beginOffset(0));
-        mParams.setEnd(result.endOffset(0));
+        mParams.setStart(result.start(0));
+        mParams.setEnd(result.end(0));
 
         // @DANGER: recursive calls may replace macros in included source code
         try {

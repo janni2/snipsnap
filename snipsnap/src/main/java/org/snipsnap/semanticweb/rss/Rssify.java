@@ -27,7 +27,6 @@ package org.snipsnap.semanticweb.rss;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.radeox.filter.regex.MatchResult;
 import org.snipsnap.api.snip.Snip;
 
 import java.util.ArrayList;
@@ -54,7 +53,6 @@ public class Rssify {
   public static List<Snip> rssify(List<Snip> snips) {
     List<Snip> result = new ArrayList<>();
     Pattern pattern = null;
-    MatchResult matchResult;
 
     try {
       pattern = Pattern.compile("^[\\p{Space}]*(1(\\.1)*)[\\p{Space}]+(.*?)$", Pattern.DOTALL | Pattern.MULTILINE);
@@ -72,13 +70,12 @@ public class Rssify {
       int start = 0;
       String title = "";
       while (matcher.find()) {
-        matchResult = new MatchResult(matcher);
-        String post = content.substring(start, matchResult.beginOffset(0)).trim();
+        String post = content.substring(start, matcher.start()).trim();
         if (!("".equals(title) && "".equals(post))) {
            add(result, snip, post, title);
         }
-        start = matchResult.endOffset(0);
-        title = matchResult.group(3).trim();
+        start = matcher.end();
+        title = matcher.group(3).trim();
       }
 
       add(result, snip, content.substring(start).trim(), title);

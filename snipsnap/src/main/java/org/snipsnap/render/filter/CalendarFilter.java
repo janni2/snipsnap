@@ -26,7 +26,7 @@
 package org.snipsnap.render.filter;
 
 import org.radeox.filter.regex.RegexTokenFilter;
-import org.radeox.regex.MatchResult;
+import java.util.regex.MatchResult;
 import org.radeox.filter.context.FilterContext;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.app.Application;

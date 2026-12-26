@@ -77,8 +77,7 @@ public class BaseRenderEngine implements RenderEngine {
   }
 
   /**
-   * Name of the RenderEngine. This is used to get a RenderEngine instance
-   * with EngineManager.getInstance(name);
+   * Name of the RenderEngine.
    *
    * @return name Name of the engine
    */

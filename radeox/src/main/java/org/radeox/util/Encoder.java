@@ -19,14 +19,12 @@
 
 package org.radeox.util;
 
-import org.radeox.regex.Pattern;
-import org.radeox.regex.Matcher;
-import org.radeox.regex.Substitution;
-import org.radeox.regex.MatchResult;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.StringTokenizer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /*
  * Escapes and encodes Strings for web usage
@@ -37,12 +35,12 @@ import java.util.StringTokenizer;
 
 public class Encoder {
   private final static String DELIMITER = "&\"'<>[]";
-  private final static java.util.regex.Pattern SAFE_PROTOCOL = java.util.regex.Pattern.compile(
-    "\\s*(https?|ftps?|sftp|mailto|news|nntp|ircs?|file|tel):", java.util.regex.Pattern.CASE_INSENSITIVE);
-  private final static java.util.regex.Pattern RELATIVE_URL = java.util.regex.Pattern.compile(
-    "[^:&/?#]*([/?#].*)?", java.util.regex.Pattern.DOTALL);
+  private final static Pattern SAFE_PROTOCOL = Pattern.compile(
+    "\\s*(https?|ftps?|sftp|mailto|news|nntp|ircs?|file|tel):", Pattern.CASE_INSENSITIVE);
+  private final static Pattern RELATIVE_URL = Pattern.compile(
+    "[^:&/?#]*([/?#].*)?", Pattern.DOTALL);
+  private final static Pattern ENTITY = Pattern.compile("&(#?[0-9a-fA-F]+);");
   private final static Map ESCAPED_CHARS = new HashMap();
-  // private final static Pattern entityPattern = Pattern.compile("&(#?[0-9a-fA-F]+);");
 
   static {
     ESCAPED_CHARS.put("&", toEntity('&'));
@@ -107,18 +105,7 @@ public class Encoder {
   }
 
   public static String unescape(String str) {
-    StringBuffer result = new StringBuffer();
-
-    org.radeox.regex.Compiler compiler = org.radeox.regex.Compiler.create();
-    Pattern entityPattern = compiler.compile("&(#?[0-9a-fA-F]+);");
-
-    Matcher matcher = Matcher.create(str, entityPattern);
-    result.append(matcher.substitute(new Substitution() {
-      public void handleMatch(StringBuffer buffer, MatchResult result) {
-        buffer.append(toChar(result.group(1)));
-      }
-    }));
-    return result.toString();
+    return ENTITY.matcher(str).replaceAll(match -> Matcher.quoteReplacement(String.valueOf(toChar(match.group(1)))));
   }
 
   public static String toEntity(int c) {

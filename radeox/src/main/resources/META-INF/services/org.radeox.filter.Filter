@@ -16,6 +16,5 @@ org.radeox.filter.KeyFilter
 #org.snipsnap.render.filter.LateMacroFilter
 org.radeox.filter.TypographyFilter
 org.radeox.filter.LinkTestFilter
-#org.radeox.filter.WikiLinkFilter
 #Should be called first, done with before()
 org.radeox.filter.EscapeFilter
