@@ -19,6 +19,7 @@ package org.radeox.macro;
  */
 
 
+import org.radeox.util.Encoder;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.radeox.macro.parameter.MacroParameter;
@@ -46,7 +47,7 @@ public class MailToMacro extends LocalePreserved {
 
     if (params.getLength() == 1) {
       String mail = params.get("0");
-      writer.write("<a href=\"mailto:"+mail+"\">"+mail+"</a>");
+      writer.write("<a href=\"mailto:"+Encoder.escapeAttribute(mail)+"\">"+mail+"</a>");
     }
     return;
   }

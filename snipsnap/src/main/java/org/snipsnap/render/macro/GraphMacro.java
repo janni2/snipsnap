@@ -76,7 +76,7 @@ public class GraphMacro extends SnipMacro {
     writer.write("src=\"exec/render?name=");
     writer.write(SnipLink.encode(name));
     writer.write("&amp;handler=");
-    writer.write(handler);
+    writer.write(Encoder.escapeAttribute(handler));
     String content = Encoder.unescape(params.getContent());
     String renderId = RenderServlet.addContent(name, content);
     writer.write("&amp;id=");

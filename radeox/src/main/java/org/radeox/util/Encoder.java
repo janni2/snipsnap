@@ -37,6 +37,10 @@ import java.util.StringTokenizer;
 
 public class Encoder {
   private final static String DELIMITER = "&\"'<>[]";
+  private final static java.util.regex.Pattern SAFE_PROTOCOL = java.util.regex.Pattern.compile(
+    "\\s*(https?|ftps?|sftp|mailto|news|nntp|ircs?|file|tel):", java.util.regex.Pattern.CASE_INSENSITIVE);
+  private final static java.util.regex.Pattern RELATIVE_URL = java.util.regex.Pattern.compile(
+    "[^:&/?#]*([/?#].*)?", java.util.regex.Pattern.DOTALL);
   private final static Map ESCAPED_CHARS = new HashMap();
   // private final static Pattern entityPattern = Pattern.compile("&(#?[0-9a-fA-F]+);");
 
@@ -68,6 +72,38 @@ public class Encoder {
       }
     }
     return result.toString();
+  }
+
+  /**
+   * Makes text from a page safe for an attribute. Entities the author wrote are kept.
+   *
+   * @param str the text, may be null
+   * @return the text without characters that end the attribute
+   */
+  public static String escapeAttribute(String str) {
+    if (null == str) {
+      return "";
+    }
+    return str.replace("\"", "&#34;").replace("'", "&#39;").replace("<", "&#60;").replace(">", "&#62;");
+  }
+
+  /**
+   * Makes the address of a link safe. Addresses like javascript:... run code in the browser
+   * of everybody who follows the link, so only known protocols and relative addresses are allowed.
+   *
+   * @param url the address as written in the page
+   * @return the address for the attribute href
+   * @throws IllegalArgumentException if the address is not allowed
+   */
+  public static String escapeUrl(String url) {
+    if (null == url) {
+      return "";
+    }
+    // an entity in front of the path could hide a colon, for example javascript&#58;
+    if (!SAFE_PROTOCOL.matcher(url).lookingAt() && !RELATIVE_URL.matcher(url).matches()) {
+      throw new IllegalArgumentException("address is not allowed: " + escapeAttribute(url));
+    }
+    return escapeAttribute(url);
   }
 
   public static String unescape(String str) {

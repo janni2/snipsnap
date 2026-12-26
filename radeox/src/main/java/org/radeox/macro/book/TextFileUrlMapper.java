@@ -114,7 +114,7 @@ public abstract class TextFileUrlMapper implements UrlMapper {
         Map.Entry entry = (Map.Entry) iterator.next();
         writer.write("<a href=\"");
         writer.write((String) entry.getValue());
-        writer.write(key);
+        writer.write(Encoder.escapeAttribute(key));
         writer.write("\">");
         writer.write((String) entry.getKey());
         writer.write("</a>");

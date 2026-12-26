@@ -25,6 +25,7 @@
 
 package org.snipsnap.render.macro;
 
+import org.radeox.util.Encoder;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
@@ -63,7 +64,7 @@ public class AnchorMacro extends SnipMacro {
       throws IllegalArgumentException, IOException {
 
     if (params.getLength() == 1) {
-      String anchor = params.get("0").replace(' ', '_');
+      String anchor = Encoder.escapeAttribute(params.get("0")).replace(' ', '_');
       writer.write("<a name=\"");
       writer.write(anchor);
       writer.write("\"/>");

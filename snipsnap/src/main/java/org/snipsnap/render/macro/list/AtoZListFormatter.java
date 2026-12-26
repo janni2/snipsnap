@@ -24,6 +24,7 @@
  */
 package org.snipsnap.render.macro.list;
 
+import org.radeox.util.Encoder;
 import java.util.Collections;
 import java.io.IOException;
 import java.io.Writer;
@@ -76,6 +77,8 @@ public class AtoZListFormatter implements ListFormatter {
         indexChar = finalName.substring(0, 1).toUpperCase();
         if (object instanceof Linkable linkable) {
           name = linkable.getLink();
+        } else {
+          name = Encoder.escape(name);
         }
 
         if (indexChar.charAt(0) >= 'A' && indexChar.charAt(0) <= 'Z') {

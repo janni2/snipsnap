@@ -13,6 +13,7 @@ under the [Apache License 2.0](LICENSE). SnipSnap used a JAR built shortly befor
 - An `&` in the text is not escaped, so entities like `&auml;` can be used
 - Left out: examples, performance tests and the connection to Jakarta ORO, which was replaced by the
   regular expressions of Java
+- Text from a page cannot leave an attribute, and links like `javascript:` are refused
 - Two tests called the wrong class and never ran, one expected the order of a table in Java 1.4
 
 `RenderExamplesTest` compares the output with that of the JAR.

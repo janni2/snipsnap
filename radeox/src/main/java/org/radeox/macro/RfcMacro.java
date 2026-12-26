@@ -19,6 +19,7 @@
 
 package org.radeox.macro;
 
+import org.radeox.util.Encoder;
 import org.radeox.macro.parameter.MacroParameter;
 
 import java.io.IOException;
@@ -67,7 +68,7 @@ public class RfcMacro extends BaseLocaleMacro {
       throw new IllegalArgumentException();
     }
     writer.write("<a href=\"http://zvon.org/tmRFC/RFC");
-    writer.write(number);
+    writer.write(Encoder.escapeAttribute(number));
     writer.write("/Output/index.html\">");
     writer.write(view);
     writer.write("</a>");

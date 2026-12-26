@@ -25,6 +25,7 @@
 
 package org.snipsnap.util;
 
+import org.radeox.util.Encoder;
 import org.snipsnap.render.macro.list.Linkable;
 
 import java.sql.Timestamp;
@@ -47,13 +48,12 @@ public class Weblog implements Linkable {
     this.name = name;
     this.url = url;
     this.update = new Timestamp(new Date().getTime());
-    StringBuilder tmp = new StringBuilder();
-    tmp.append("<a href=\"");
-    tmp.append(url);
-    tmp.append("\">");
-    tmp.append(name);
-    tmp.append("</a>");
-    link = tmp.toString();
+    // anybody can announce a weblog, so do not trust the name and the address
+    if (url.matches("(?i)https?://.*")) {
+      link = "<a href=\"" + Encoder.escape(url) + "\">" + Encoder.escape(name) + "</a>";
+    } else {
+      link = Encoder.escape(name);
+    }
   }
 
   public String getLink() {

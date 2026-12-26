@@ -19,6 +19,7 @@
 
 package org.radeox.macro;
 
+import org.radeox.util.Encoder;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.radeox.macro.parameter.MacroParameter;
@@ -48,6 +49,7 @@ public class QuoteMacro extends LocalePreserved {
   public void execute(Writer writer, MacroParameter params)
     throws IllegalArgumentException, IOException {
 
+    String url = params.getLength() > 0 ? Encoder.escapeUrl(params.get(0)) : null;
     writer.write("<blockquote class=\"quote\">");
     writer.write(params.getContent());
     String source;
@@ -64,8 +66,8 @@ public class QuoteMacro extends LocalePreserved {
     }
     // if more than one was present, we
     // should show a description for the link
-    if (params.getLength() > 0) {
-      writer.write("<a href=\"" + params.get(0) + "\">");
+    if (url != null) {
+      writer.write("<a href=\"" + url + "\">");
       writer.write(source);
       writer.write("</a>");
     }

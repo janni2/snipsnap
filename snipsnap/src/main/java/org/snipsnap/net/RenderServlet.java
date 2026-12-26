@@ -26,12 +26,15 @@ package org.snipsnap.net;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.radeox.util.Encoder;
 import org.snipsnap.util.Services;
 import org.snipsnap.graph.ContentRenderer;
 import org.snipsnap.graph.HorizontalContentRenderer;
 import org.snipsnap.graph.builder.StringTreeBuilder;
 import org.snipsnap.graph.builder.TreeBuilder;
 import org.snipsnap.graph.context.UrlContext;
+import org.snipsnap.graph.graph.Node;
+import org.snipsnap.graph.graph.Tree;
 import org.snipsnap.graph.renderer.HtmlMapRenderer;
 import org.snipsnap.graph.renderer.Renderer;
 import org.snipsnap.api.app.Application;
@@ -43,6 +46,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -110,6 +114,25 @@ public class RenderServlet extends HttpServlet {
     return renderId;
   }
 
+  /** The library writes names and addresses into the map as they are. */
+  static void escapeLinks(Node node) {
+    String url = node.getAttribute("url");
+    if (url != null) {
+      ArrayList<?> attributes = node.getAttributeList();
+      attributes.removeIf(attribute -> String.valueOf(attribute).startsWith(":url"));
+      try {
+        node.addAttribute(":url=" + Encoder.escapeUrl(url));
+      } catch (IllegalArgumentException e) {
+        LOG.debug("link in a diagram ignored: {}", e.getMessage());
+      }
+      // an entity would change the size of the box
+      node.setName(node.getName().replace('"', '\''));
+    }
+    for (Object child : node.getChildrenList()) {
+      escapeLinks((Node) child);
+    }
+  }
+
   public static String getImageMap(String renderId, String handler) {
     HtmlMapRenderer mapRenderer = new HtmlMapRenderer();
     TreeBuilder builder = new StringTreeBuilder((String) contentMap.get(renderId));
@@ -118,7 +141,9 @@ public class RenderServlet extends HttpServlet {
     Renderer renderer = handlers.get(handler).getRenderer();
     if (null != renderer) {
       UrlContext context = new UrlContext(renderId, renderer);
-      mapRenderer.render(builder.build(), out, context);
+      Tree tree = (Tree) builder.build();
+      escapeLinks(tree.getRoot());
+      mapRenderer.render(tree, out, context);
       try {
         out.flush();
         out.close();

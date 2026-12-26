@@ -25,6 +25,7 @@
 
 package org.snipsnap.render.macro;
 
+import org.radeox.util.Encoder;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.api.snip.SnipLink;
 import org.radeox.util.i18n.ResourceManager;
@@ -68,17 +69,17 @@ public class FieldMacro extends SnipMacro {
       }
       writer.write("\" method=\"get\">");
       writer.write("<input size=\"18\" name=\"");
-      writer.write(params.get("0"));
+      writer.write(Encoder.escapeAttribute(params.get("0")));
       writer.write("\"");
       if (params.getLength() >= 2) {
         writer.write(" value=\"");
-        writer.write(params.get("1"));
+        writer.write(Encoder.escapeAttribute(params.get("1")));
         writer.write("\"");
       }
       writer.write("/>");
       if (params.getLength() >= 4) {
         writer.write(" <input type=\"submit\" name=\"submit\" value=\"");
-        writer.write(params.get("3"));
+        writer.write(Encoder.escapeAttribute(params.get("3")));
         writer.write("\"/>");
       }
       writer.write("</form>");

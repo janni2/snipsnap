@@ -19,6 +19,7 @@
 
 package org.radeox.macro.xref;
 
+import org.radeox.util.Encoder;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -101,7 +102,7 @@ public class XrefMapper {
       writer.write("<a href=\"");
       writer.write((String) xrefMap.get(site));
       writer.write("/");
-      writer.write(className.replace('.', '/'));
+      writer.write(Encoder.escapeAttribute(className.replace('.', '/')));
       writer.write(".html");
       if (lineNumber > 0) {
         writer.write("#");

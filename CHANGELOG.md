@@ -38,6 +38,9 @@ What users and administrators notice. How it was done is told in [docs/migration
 - The mail for a forgotten password could be redirected to somebody else
 - Guessing passwords is slowed down
 - Labels, search words and error messages were shown as HTML
+- Links, images, forms, diagrams and announced weblogs could contain scripts that ran in the browser of the readers.
+  Links accept `http`, `https`, `ftp`, `ftps`, `sftp`, `mailto`, `news`, `nntp`, `irc`, `ircs`, `file`, `tel` and
+  relative addresses
 - XML with a document type is refused, names cannot leave the storage directory
 
 ### Removed

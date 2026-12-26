@@ -157,7 +157,7 @@ public class LinkTestFilter extends LocaleRegexTokenFilter {
             context.getRenderContext().setCacheable(false);
           } else {
             // cannot display/create wiki, so just display the text
-            buffer.append(name);
+            buffer.append(Encoder.escape(name));
           }
         }
       } else {

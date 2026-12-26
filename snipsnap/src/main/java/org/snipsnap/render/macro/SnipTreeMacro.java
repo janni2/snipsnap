@@ -26,6 +26,7 @@
 
 package org.snipsnap.render.macro;
 
+import org.radeox.util.Encoder;
 import org.radeox.macro.BaseMacro;
 import org.radeox.macro.parameter.MacroParameter;
 import org.radeox.util.i18n.ResourceManager;
@@ -171,7 +172,7 @@ public class SnipTreeMacro extends BaseMacro {
       writeTree(writer, root, 1, maxDepth);
       writer.write("</div>");
     } else if (params.getLength() == 3) {
-      writer.write("<img src=\"/exec/namespace?name=" + params.get(0) + "\"/>");
+      writer.write("<img src=\"/exec/namespace?name=" + Encoder.escapeAttribute(params.get(0)) + "\"/>");
     } else {
       throw new IllegalArgumentException("Number of arguments does not match");
     }
@@ -184,7 +185,7 @@ public class SnipTreeMacro extends BaseMacro {
       if (child.isSnip()) {
         SnipLink.appendLink(writer, child.getSnipName(), child.getName());
       } else {
-        writer.write(child.getName());
+        writer.write(Encoder.escape(child.getName()));
       }
       writer.write("</li>");
       if (child.hasChildren() && (maxDepth == -1 || currentDepth < maxDepth)) {

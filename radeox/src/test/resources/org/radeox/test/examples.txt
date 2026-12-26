@@ -88,8 +88,6 @@ max|=MAX(B2:B3)
 ====
 {link:SnipSnap|http://snipsnap.org} {link:http://snipsnap.org} {link:Name|http://a.b/c?d=e&f=g} {link:Name|http://a.b|img=none} {link:text=T|url=http://a.b}
 ====
-{link:evil|javascript:alert(1)} {link:x|http://a.b/"onclick="alert(1)} {quote:x|javascript:alert(1)}q{quote}
-====
 {quote}a quote{quote} {quote:http://a.b}q{quote} {quote:http://a.b|source}q __b__{quote}
 ====
 {mailto:a@b.de} {api:java.util.List} {api:java.util.List@Java131} {api-docs} {rfc:2616} {rfc:2616|HTTP} {isbn:0201616416} {asin:B00005} {file-path:/usr/local/bin} {xref:org.radeox.Foo@Radeox} {hello:World} {inter-wiki}

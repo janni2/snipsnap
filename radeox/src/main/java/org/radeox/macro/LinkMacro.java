@@ -59,6 +59,7 @@ public class LinkMacro extends BaseLocaleMacro {
     }
 
     if (url != null && text != null) {
+      url = Encoder.escapeUrl(url);
       writer.write("<span class=\"nobr\">");
       if (!"none".equals(img) && engine instanceof ImageRenderEngine) {
         writer.write(((ImageRenderEngine) engine).getExternalImageLink());

@@ -152,7 +152,7 @@ public class SnipLink {
   }
 
   public static StringBuffer appendLink(StringBuffer buffer, String name, String view, String target) {
-    return appendLinkWithRoot(buffer, getSpaceRoot(), encode(name) + "#" + target, view);
+    return appendLinkWithRoot(buffer, getSpaceRoot(), encode(name) + "#" + Encoder.escapeAttribute(target), view);
   }
 
   public static StringBuffer appendLink(StringBuffer buffer, String name, String view) {
@@ -252,22 +252,22 @@ public class SnipLink {
     writer.write("<img src=\"");
     writer.write(root);
     writer.write("/");
-    writer.write(name);
+    writer.write(Encoder.escapeAttribute(name));
     writer.write(".");
-    writer.write(ext);
+    writer.write(Encoder.escapeAttribute(ext));
     writer.write("\"");
     if (alt != null) {
       writer.write(" alt=\"");
-      writer.write(alt);
+      writer.write(Encoder.escapeAttribute(alt));
       writer.write("\"");
     } else {
       writer.write(" alt=\"");
-      writer.write(name);
+      writer.write(Encoder.escapeAttribute(name));
       writer.write("\"");
     }
     if (position != null) {
       writer.write(" class=\"");
-      writer.write(position);
+      writer.write(Encoder.escapeAttribute(position));
       writer.write("\"");
     }
     writer.write(" border=\"0\"/>");

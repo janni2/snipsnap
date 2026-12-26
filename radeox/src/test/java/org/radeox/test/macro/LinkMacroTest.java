@@ -70,4 +70,25 @@ public class LinkMacroTest extends MacroTestSupport {
     assertEquals("<span class=\"nobr\"><a href=\"http://foo.com/foo.cgi?test=aaa&test1=bbb\">test</a></span>,", result);
   }
 
+  public void testAddressCannotAddAttributes() {
+    String result = engine.render("{link:x|http://foo.com/\"onclick=\"alert(1)}", context);
+    assertEquals("<span class=\"nobr\"><a href=\"http://foo.com/&#34;onclick=&#34;alert(1)\">x</a></span>", result);
+  }
+
+  public void testScriptsAreNoAddress() {
+    String[] scripts = {"javascript:alert(1)", " JavaScript:alert(1)", "javascript&#58;alert(1)",
+      "javascript&colon;alert(1)", "java&Tab;script:alert(1)", "data:text/html,x", "vbscript:x"};
+    for (String script : scripts) {
+      assertFalse(script, engine.render("{link:x|" + script + "}", context).contains("<a "));
+      assertFalse(script, engine.render("{quote:" + script + "}y{quote}", context).contains("<a "));
+    }
+  }
+
+  public void testAllowedAddresses() {
+    String[] addresses = {"https://foo.com/a?b=c&d=e#f", "mailto:me@foo.com", "file://server/share", "space/start",
+      "/start", "?a=b:c", "#top", "HTTP://foo.com"};
+    for (String address : addresses) {
+      assertTrue(address, engine.render("{link:x|" + address + "}", context).contains("<a href=\"" + address + "\">x</a>"));
+    }
+  }
 }

@@ -91,9 +91,9 @@ public class ImageMacro extends SnipMacro {
 
         String link = params.get("link");
         if (link != null) {
-          writer.write("<a href=\"" + Encoder.escape(link) + "\"");
+          writer.write("<a href=\"" + Encoder.escapeUrl(link) + "\"");
           if (target != null) {
-            writer.write("target=\"" + Encoder.escape(target) + "\"");
+            writer.write(" target=\"" + Encoder.escape(target) + "\"");
           }
           writer.write(">");
         }
@@ -123,7 +123,7 @@ public class ImageMacro extends SnipMacro {
           if ("svg".equals(ext)) {
             // SVG cannot be used with <image>
             writer.write("<object data=\"");
-            writer.write(snip.getNameEncoded() + "/" + imageName);
+            writer.write(snip.getNameEncoded() + "/" + Encoder.escapeAttribute(imageName));
             writer.write(".");
             writer.write(ext);
             writer.write("\" type=\"image/svg+xml\" width=\"400\" height=\"400\"></object>");
@@ -145,11 +145,11 @@ public class ImageMacro extends SnipMacro {
 
   public static Writer appendExternalImage(Writer writer, String url, String position) throws IOException {
     writer.write("<img src=\"");
-    writer.write(url);
+    writer.write(Encoder.escapeAttribute(url));
     writer.write("\" ");
     if (position != null) {
       writer.write("class=\"");
-      writer.write(position);
+      writer.write(Encoder.escapeAttribute(position));
       writer.write("\" ");
     }
     writer.write("border=\"0\"/>");

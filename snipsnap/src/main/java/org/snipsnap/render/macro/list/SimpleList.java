@@ -24,6 +24,7 @@
  */
 package org.snipsnap.render.macro.list;
 
+import org.radeox.util.Encoder;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.Collection;
@@ -59,7 +60,7 @@ public class SimpleList implements ListFormatter {
         if (object instanceof Linkable linkable) {
           writer.write(linkable.getLink());
         } else if (object instanceof Nameable nameable) {
-          writer.write(nameable.getName());
+          writer.write(Encoder.escape(nameable.getName()));
         } else {
           writer.write(object.toString());
         }

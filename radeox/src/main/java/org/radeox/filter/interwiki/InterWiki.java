@@ -99,13 +99,13 @@ public class InterWiki {
   public Writer expand(Writer writer, String wiki, String name, String view, String anchor) throws IOException  {
     writer.write("<a href=\"");
     writer.write((String) interWiki.get(wiki));
-    writer.write(name);
+    writer.write(Encoder.escapeAttribute(name));
     if (!"".equals(anchor)) {
        writer.write("#");
-       writer.write(anchor);
+       writer.write(Encoder.escapeAttribute(anchor));
     }
     writer.write("\">");
-    writer.write(view);
+    writer.write(Encoder.escapeAttribute(view));
     writer.write("</a>");
     return writer;
   }

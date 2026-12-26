@@ -25,6 +25,7 @@
 
 package org.snipsnap.render.macro;
 
+import org.radeox.util.Encoder;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
@@ -143,7 +144,7 @@ public class WeblogMacro extends SnipMacro {
       SnipLink.appendUrl(writer, entry.getName());
       writer.write("\" title=\"");
       MessageFormat mf = new MessageFormat(ResourceManager.getString("i18n.messages", "macro.anchor.permalink"));
-      writer.write(mf.format(new Object[]{entry.getName()}));
+      writer.write(mf.format(new Object[]{Encoder.escape(entry.getName())}));
       writer.write("\">");
       SnipLink.appendImage(writer, "Icon-Permalink", "PermaLink");
       writer.write("</a>");

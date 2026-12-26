@@ -19,6 +19,7 @@
 
 package org.radeox.macro.api;
 
+import org.radeox.util.Encoder;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -104,7 +105,7 @@ public class ApiDoc {
     mode = mode.toLowerCase();
     if (apiDocs.containsKey(mode)) {
       writer.write("<a href=\"");
-      ((ApiConverter) apiDocs.get(mode)).appendUrl(writer, className);
+      ((ApiConverter) apiDocs.get(mode)).appendUrl(writer, Encoder.escapeAttribute(className));
       writer.write("\">");
       writer.write(className);
       writer.write("</a>");
