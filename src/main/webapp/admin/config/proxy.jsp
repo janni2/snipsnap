@@ -1,5 +1,5 @@
 <%@ page import="java.util.*,
-                 snipsnap.api.config.Configuration"%>
+                 org.snipsnap.api.config.Configuration"%>
  <%--
   ** Proxy Settings
   ** @author Matthias L. Jugel

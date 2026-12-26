@@ -26,7 +26,7 @@
 package org.snipsnap.util.log;
 
 import org.radeox.util.logging.LogHandler;
-import snipsnap.api.app.Application;
+import org.snipsnap.api.app.Application;
 
 /**
  * Concrete Logger that logs to Application
@@ -37,10 +37,10 @@ import snipsnap.api.app.Application;
 
 public abstract class ApplicationLogger implements LogHandler {
   public void log(String output) {
-    snipsnap.api.app.Application.get().log(output);
+    org.snipsnap.api.app.Application.get().log(output);
   }
 
   public void log(String output, Throwable e) {
-    snipsnap.api.app.Application.get().log(output+": "+e.getMessage());
+    org.snipsnap.api.app.Application.get().log(output+": "+e.getMessage());
   }
 }

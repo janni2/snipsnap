@@ -25,13 +25,13 @@
  */
 package org.snipsnap.net.admin;
 
-import snipsnap.api.config.Configuration;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.config.InitializeDatabase;
 import org.snipsnap.net.FileUploadServlet;
 import org.snipsnap.net.filter.MultipartWrapper;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipSpace;
-import snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.snip.SnipSpaceFactory;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -50,12 +50,12 @@ public class SetupApplication implements SetupHandler {
 
   public Map setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map errors) {
     config.setName(request.getParameter(Configuration.APP_NAME));
-    config.setTagline(request.getParameter(snipsnap.api.config.Configuration.APP_TAGLINE));
+    config.setTagline(request.getParameter(org.snipsnap.api.config.Configuration.APP_TAGLINE));
     if (request instanceof MultipartWrapper) {
       try {
         if (config.isConfigured()) {
-          snipsnap.api.snip.SnipSpace space = snipsnap.api.snip.SnipSpaceFactory.getInstance();
-          snipsnap.api.snip.Snip snip = space.load(Configuration.SNIPSNAP_CONFIG);
+          org.snipsnap.api.snip.SnipSpace space = org.snipsnap.api.snip.SnipSpaceFactory.getInstance();
+          org.snipsnap.api.snip.Snip snip = space.load(Configuration.SNIPSNAP_CONFIG);
           String logoName = uploader.uploadFile(request, snip);
           if (logoName != null && !"".equals(logoName)) {
             config.setLogo(logoName);

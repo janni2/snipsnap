@@ -24,7 +24,7 @@
  */
 package org.snipsnap.net;
 
-import snipsnap.api.config.Configuration;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.config.ConfigurationProxy;
 
 import jakarta.servlet.RequestDispatcher;

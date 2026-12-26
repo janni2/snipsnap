@@ -25,13 +25,13 @@
  */
 package org.snipsnap.net.admin;
 
-import snipsnap.api.config.Configuration;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.user.UserManager;
-import snipsnap.api.user.User;
+import org.snipsnap.api.user.User;
 import org.snipsnap.user.Roles;
-import snipsnap.api.container.Components;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.snip.HomePage;
-import snipsnap.api.app.Application;
+import org.snipsnap.api.app.Application;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -45,7 +45,7 @@ public class ManageUsers implements SetupHandler {
   }
 
   public Map setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map errors) {
-    UserManager um = (UserManager) snipsnap.api.container.Components.getComponent(UserManager.class);
+    UserManager um = (UserManager) org.snipsnap.api.container.Components.getComponent(UserManager.class);
     if (request.getParameter("remove") != null) {
       User user = um.load(request.getParameter("remove"));
       if(user != null) {
@@ -53,17 +53,17 @@ public class ManageUsers implements SetupHandler {
       }
       return errors;
     } else if (request.getParameter("edit") != null) {
-      snipsnap.api.user.User user = um.load(request.getParameter("login"));
+      org.snipsnap.api.user.User user = um.load(request.getParameter("login"));
       request.setAttribute("editUser", user);
       request.setAttribute("edit", "true");
       if(null == user) {
-        request.setAttribute("editUser", new snipsnap.api.user.User());
+        request.setAttribute("editUser", new org.snipsnap.api.user.User());
         request.setAttribute("create", "true");
       }
     } else if (request.getParameter("save") != null || request.getParameter("create") != null) {
       request.setAttribute("edit", "true");
       String login = request.getParameter("config.users.login");
-      snipsnap.api.user.User user = um.load(login);
+      org.snipsnap.api.user.User user = um.load(login);
       if(request.getParameter("create") != null) {
         request.setAttribute("create", request.getParameter("create"));
 
@@ -75,10 +75,10 @@ public class ManageUsers implements SetupHandler {
             user = um.create(login, nPassOrEmpty(request), tmp.getEmail());
             update(request, errors, user);
             if(errors.size() == 0) {
-              User currUser = snipsnap.api.app.Application.get().getUser();
+              User currUser = org.snipsnap.api.app.Application.get().getUser();
               Application.get().setUser(user);
               HomePage.create(user.getLogin());
-              snipsnap.api.app.Application.get().setUser(currUser);
+              org.snipsnap.api.app.Application.get().setUser(currUser);
             }
           }
         }
@@ -107,7 +107,7 @@ public class ManageUsers implements SetupHandler {
   /**
    * Update a user, check validity and equality of the input.
    */
-  private boolean update(HttpServletRequest request, Map errors, snipsnap.api.user.User user) {
+  private boolean update(HttpServletRequest request, Map errors, org.snipsnap.api.user.User user) {
 
     String email = request.getParameter("config.users.email");
     String nPass = request.getParameter("config.users.password");

@@ -25,8 +25,8 @@
 
 package org.snipsnap.snip;
 
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipLink;
 
 import java.io.IOException;
 import java.io.StringWriter;
@@ -44,10 +44,10 @@ public class PermalinkTest extends SnipTestSupport {
   }
 
   public void testUrl() {
-    snipsnap.api.snip.Snip snip = new SnipImpl("test", "test");
+    org.snipsnap.api.snip.Snip snip = new SnipImpl("test", "test");
     String anchor = "anchor";
     try {
-      snipsnap.api.snip.SnipLink.appendUrl(writer, snip.getName(), anchor);
+      org.snipsnap.api.snip.SnipLink.appendUrl(writer, snip.getName(), anchor);
     } catch (IOException e) {
       // Ignore
     }

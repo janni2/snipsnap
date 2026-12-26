@@ -24,9 +24,9 @@
  */
 package org.snipsnap.net;
 
-import snipsnap.api.app.Application;
-import snipsnap.api.config.Configuration;
-import snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.snip.SnipLink;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletConfig;
@@ -57,7 +57,7 @@ public class Layouter extends HttpServlet {
     if (null == layout) {
       layout = SnipLink.decode(request.getPathInfo());
     }
-    Configuration config = snipsnap.api.app.Application.get().getConfiguration();
+    Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
 
     if (null == layout || "/".equals(layout)) {
       response.sendRedirect(config.getUrl("/space/" + config.getStartSnip()));

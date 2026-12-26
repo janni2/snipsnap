@@ -1,7 +1,7 @@
 package org.snipsnap.user;
 
 import junit.framework.TestCase;
-import snipsnap.api.user.User;
+import org.snipsnap.api.user.User;
 
 public class LoginTokenTest extends TestCase {
   private User user;

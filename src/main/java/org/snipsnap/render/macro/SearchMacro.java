@@ -31,8 +31,8 @@ import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.components.SearchResult;
 import org.snipsnap.components.SearchService;
 import org.snipsnap.render.PageParameters;
-import snipsnap.api.container.Components;
-import snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.SnipLink;
 
 import java.io.IOException;
 import java.io.Writer;

@@ -27,9 +27,9 @@ package org.snipsnap.snip.storage;
 
 import org.snipsnap.util.SafeFile;
 import org.radeox.util.logging.Logger;
-import snipsnap.api.app.Application;
-import snipsnap.api.user.User;
-import snipsnap.api.storage.UserStorage;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.user.User;
+import org.snipsnap.api.storage.UserStorage;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -140,7 +140,7 @@ public abstract class FileUserStorage implements UserStorage {
     }
     File userFile = SafeFile.resolve(userDir, getFileName(login));
 
-    User user = new snipsnap.api.user.User(login, passwd, email);
+    User user = new org.snipsnap.api.user.User(login, passwd, email);
     String applicationOid = (String) Application.get().getObject(Application.OID);
     Timestamp cTime = new Timestamp(new java.util.Date().getTime());
     user.setCTime(cTime);
@@ -162,7 +162,7 @@ public abstract class FileUserStorage implements UserStorage {
    *
    * @param user User to remove
    */
-  public void storageRemove(snipsnap.api.user.User user) {
+  public void storageRemove(org.snipsnap.api.user.User user) {
     removeUser(user, getWorkingDir());
   }
 
@@ -172,7 +172,7 @@ public abstract class FileUserStorage implements UserStorage {
    * @param user User to remove
    * @param userDir Directory which contains the user data
    */
-  protected void removeUser(snipsnap.api.user.User user, File userDir) {
+  protected void removeUser(org.snipsnap.api.user.User user, File userDir) {
     File userFile = SafeFile.resolve(userDir, getFileName(user.getLogin()));
     if (userFile.exists()) {
       File backup = new File(userFile.getPath() + ".removed");

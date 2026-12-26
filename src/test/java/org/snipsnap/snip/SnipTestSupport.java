@@ -27,8 +27,8 @@ package org.snipsnap.snip;
 
 import org.jmock.core.MockObjectSupportTestCase;
 import org.jmock.MockObjectTestCase;
-import snipsnap.api.app.Application;
-import snipsnap.api.config.Configuration;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.config.ConfigurationProxy;
 
 public class SnipTestSupport extends MockObjectTestCase {
@@ -40,10 +40,10 @@ public class SnipTestSupport extends MockObjectTestCase {
 
   protected void setUp() throws Exception {
     // set some basic properties
-    snipsnap.api.config.Configuration config = ConfigurationProxy.newInstance();
-    config.set(snipsnap.api.config.Configuration.APP_NAME, "SnipSnap");
-    config.set(snipsnap.api.config.Configuration.APP_HOST, "snipsnap.org");
-    config.set(snipsnap.api.config.Configuration.APP_PATH, "");
+    org.snipsnap.api.config.Configuration config = ConfigurationProxy.newInstance();
+    config.set(org.snipsnap.api.config.Configuration.APP_NAME, "SnipSnap");
+    config.set(org.snipsnap.api.config.Configuration.APP_HOST, "snipsnap.org");
+    config.set(org.snipsnap.api.config.Configuration.APP_PATH, "");
     Application.get().setConfiguration(config);
     super.setUp();
   }

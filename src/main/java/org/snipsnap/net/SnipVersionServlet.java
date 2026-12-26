@@ -24,11 +24,11 @@
  */
 package org.snipsnap.net;
 
-import snipsnap.api.app.Application;
-import snipsnap.api.config.Configuration;
-import snipsnap.api.container.Components;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.versioning.VersionManager;
 
 import jakarta.servlet.RequestDispatcher;

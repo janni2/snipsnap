@@ -25,7 +25,7 @@
 
 package org.snipsnap.feeder;
 
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.Snip;
 
 import java.util.List;
 

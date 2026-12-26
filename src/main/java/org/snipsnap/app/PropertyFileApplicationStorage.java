@@ -39,8 +39,8 @@ import java.util.UUID;
 import java.util.HashMap;
 import java.util.Iterator;
 
-import snipsnap.api.app.Application;
-import snipsnap.api.storage.ApplicationStorage;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.storage.ApplicationStorage;
 
 public class PropertyFileApplicationStorage implements ApplicationStorage {
   private final static String PREFIX_FILE = "prefix.properties";
@@ -50,7 +50,7 @@ public class PropertyFileApplicationStorage implements ApplicationStorage {
 
   public PropertyFileApplicationStorage() {
     applications = new HashMap();
-    snipsnap.api.config.Configuration config = snipsnap.api.app.Application.get().getConfiguration();
+    org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
     File fileStore = new File(config.getGlobal(Globals.APP_FILE_STORE));
     File[] instances = fileStore.listFiles(new FileFilter() {
       public boolean accept(File file) {

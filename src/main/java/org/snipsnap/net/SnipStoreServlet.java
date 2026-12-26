@@ -30,10 +30,10 @@ import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.security.AccessController;
 import org.snipsnap.snip.SnipFormatter;
 import org.snipsnap.user.AuthenticationService;
-import snipsnap.api.snip.SnipLink;
-import snipsnap.api.snip.SnipSpace;
-import snipsnap.api.snip.SnipSpaceFactory;
-import snipsnap.api.user.User;
+import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.user.User;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -51,12 +51,12 @@ import java.io.IOException;
  */
 public class SnipStoreServlet extends HttpServlet {
   protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-    response.sendRedirect(snipsnap.api.app.Application.get().getConfiguration().getUrl());
+    response.sendRedirect(org.snipsnap.api.app.Application.get().getConfiguration().getUrl());
   }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
-    snipsnap.api.config.Configuration config = snipsnap.api.app.Application.get().getConfiguration();
+    org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
     // If this is not a multipart/form-data request continue
     String type = request.getHeader("Content-Type");
     if (type != null && type.startsWith("multipart/form-data")) {
@@ -94,7 +94,7 @@ public class SnipStoreServlet extends HttpServlet {
     }
 
     SnipSpace space = SnipSpaceFactory.getInstance();
-    snipsnap.api.snip.Snip snip = space.load(name);
+    org.snipsnap.api.snip.Snip snip = space.load(name);
 
     RequestDispatcher dispatcher;
 
@@ -116,12 +116,12 @@ public class SnipStoreServlet extends HttpServlet {
     // handle requests that store using their own handler and forward (plugin)
     HttpSession session = request.getSession();
     if (session != null) {
-      User user = snipsnap.api.app.Application.get().getUser();
-      AuthenticationService service = (AuthenticationService) snipsnap.api.container.Components.getComponent(AuthenticationService.class);
-      AccessController accessController = (AccessController) snipsnap.api.container.Components.getComponent(AccessController.class);
+      User user = org.snipsnap.api.app.Application.get().getUser();
+      AuthenticationService service = (AuthenticationService) org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
+      AccessController accessController = (AccessController) org.snipsnap.api.container.Components.getComponent(AccessController.class);
       String storeHandler = request.getParameter("store_handler");
       if (service.isAuthenticated(user) && (null == snip
-                                            || accessController.checkPermission(snipsnap.api.app.Application.get().getUser(), AccessController.EDIT_SNIP, snip))) {
+                                            || accessController.checkPermission(org.snipsnap.api.app.Application.get().getUser(), AccessController.EDIT_SNIP, snip))) {
         if (null != storeHandler) {
           dispatcher = request.getRequestDispatcher("/plugin/" + storeHandler);
           try {

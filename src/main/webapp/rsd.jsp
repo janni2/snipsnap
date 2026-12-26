@@ -1,6 +1,6 @@
 <%@ page pageEncoding="iso-8859-1" %><%--
 --%><%@ page contentType="text/xml; charset=UTF-8"%><%--
---%><%@ page import="snipsnap.api.snip.SnipSpace"%><%--
+--%><%@ page import="org.snipsnap.api.snip.SnipSpace"%><%--
 --%><?xml version="1.0" encoding="utf-8"?>
 <%@ taglib uri="jakarta.tags.core" prefix="c" %><%-- hack to remove linefeed
 --%><%@ taglib uri="http://snipsnap.com/snipsnap" prefix="s" %><%--

@@ -25,7 +25,7 @@
  */
 package org.snipsnap.net.admin;
 
-import snipsnap.api.config.Configuration;
+import org.snipsnap.api.config.Configuration;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -45,27 +45,27 @@ public class SetupLocalization implements SetupHandler {
   private final static List countries = Arrays.asList(Locale.getISOCountries());
   private final static List languages = Arrays.asList(Locale.getISOLanguages());
 
-  public Map setup(HttpServletRequest request, HttpServletResponse response, snipsnap.api.config.Configuration config, Map errors) {
+  public Map setup(HttpServletRequest request, HttpServletResponse response, org.snipsnap.api.config.Configuration config, Map errors) {
     String country = request.getParameter(Configuration.APP_COUNTRY);
     if (countries.contains(country)) {
       config.setCountry(country);
     } else {
-      errors.put(snipsnap.api.config.Configuration.APP_COUNTRY, Configuration.APP_COUNTRY);
+      errors.put(org.snipsnap.api.config.Configuration.APP_COUNTRY, Configuration.APP_COUNTRY);
     }
 
     String language = request.getParameter(Configuration.APP_LANGUAGE);
     if (languages.contains(language)) {
       config.setLanguage(language);
     } else {
-      errors.put(snipsnap.api.config.Configuration.APP_LANGUAGE, Configuration.APP_LANGUAGE);
+      errors.put(org.snipsnap.api.config.Configuration.APP_LANGUAGE, Configuration.APP_LANGUAGE);
     }
-    config.setTimezone(request.getParameter(snipsnap.api.config.Configuration.APP_TIMEZONE));
-    config.setWeblogDateFormat(request.getParameter(snipsnap.api.config.Configuration.APP_WEBLOGDATEFORMAT));
+    config.setTimezone(request.getParameter(org.snipsnap.api.config.Configuration.APP_TIMEZONE));
+    config.setWeblogDateFormat(request.getParameter(org.snipsnap.api.config.Configuration.APP_WEBLOGDATEFORMAT));
     try {
       DateFormat df = new SimpleDateFormat(config.getWeblogDateFormat());
       df.format(new Date());
     } catch (Exception e) {
-      errors.put(snipsnap.api.config.Configuration.APP_WEBLOGDATEFORMAT, snipsnap.api.config.Configuration.APP_WEBLOGDATEFORMAT);
+      errors.put(org.snipsnap.api.config.Configuration.APP_WEBLOGDATEFORMAT, org.snipsnap.api.config.Configuration.APP_WEBLOGDATEFORMAT);
     }
     String geoCoordinates = request.getParameter(Configuration.APP_GEOCOORDINATES);
     if (null != geoCoordinates && !"".equals(geoCoordinates)) {
@@ -75,7 +75,7 @@ public class SetupLocalization implements SetupHandler {
         String latStr = geoCoordinates.substring(0, commaIdx).trim();
         String lonStr = geoCoordinates.substring(commaIdx + 1).trim();
         if (latStr.length() == 0 || lonStr.length() == 0) {
-          errors.put(snipsnap.api.config.Configuration.APP_GEOCOORDINATES, Configuration.APP_GEOCOORDINATES);
+          errors.put(org.snipsnap.api.config.Configuration.APP_GEOCOORDINATES, Configuration.APP_GEOCOORDINATES);
         } else {
           try {
             double latitude = Double.parseDouble(latStr);
@@ -83,15 +83,15 @@ public class SetupLocalization implements SetupHandler {
             if (latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180) {
               config.setGeoCoordinates(geoCoordinates);
             } else {
-              errors.put(snipsnap.api.config.Configuration.APP_GEOCOORDINATES, snipsnap.api.config.Configuration.APP_GEOCOORDINATES + ".range");
+              errors.put(org.snipsnap.api.config.Configuration.APP_GEOCOORDINATES, org.snipsnap.api.config.Configuration.APP_GEOCOORDINATES + ".range");
             }
           } catch (NumberFormatException e) {
-            errors.put(Configuration.APP_GEOCOORDINATES, snipsnap.api.config.Configuration.APP_GEOCOORDINATES + ".format");
+            errors.put(Configuration.APP_GEOCOORDINATES, org.snipsnap.api.config.Configuration.APP_GEOCOORDINATES + ".format");
             e.printStackTrace();
           }
         }
       } else {
-        errors.put(Configuration.APP_GEOCOORDINATES, snipsnap.api.config.Configuration.APP_GEOCOORDINATES);
+        errors.put(Configuration.APP_GEOCOORDINATES, org.snipsnap.api.config.Configuration.APP_GEOCOORDINATES);
       }
     }
     return errors;

@@ -25,7 +25,7 @@
 
 package org.snipsnap.xmlrpc.ping;
 
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.Snip;
 
 /**
  * Interface for all Weblogs.com style ping handlers

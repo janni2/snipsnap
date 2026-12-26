@@ -1,5 +1,5 @@
 <%@ page import="java.util.*,
-                 snipsnap.api.config.Configuration"%>
+                 org.snipsnap.api.config.Configuration"%>
  <%--
   ** Mobile Blogging Settings
   ** @author Matthias L. Jugel

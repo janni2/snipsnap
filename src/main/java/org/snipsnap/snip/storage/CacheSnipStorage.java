@@ -25,8 +25,8 @@
 
 package org.snipsnap.snip.storage;
 
-import snipsnap.api.snip.Snip;
-import snipsnap.api.storage.SnipStorage;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.storage.SnipStorage;
 import org.snipsnap.util.ApplicationAwareMap;
 
 import java.sql.Timestamp;
@@ -59,10 +59,10 @@ public class CacheSnipStorage implements SnipStorage, CacheStorage {
   }
 
   // Basic manipulation methods Load,Store,Create,Remove
-  public snipsnap.api.snip.Snip storageLoad(String name) {
+  public org.snipsnap.api.snip.Snip storageLoad(String name) {
     Snip snip;
     if (cache.getMap().containsKey(name)) {
-      snip = (snipsnap.api.snip.Snip) cache.getMap().get(name);
+      snip = (org.snipsnap.api.snip.Snip) cache.getMap().get(name);
     } else {
       snip = storage.storageLoad(name);
       cache.getMap().put(snip.getName(), snip);
@@ -134,11 +134,11 @@ public class CacheSnipStorage implements SnipStorage, CacheStorage {
     return storage.storageByParent(parent);
   }
 
-  public List storageByParentNameOrder(snipsnap.api.snip.Snip parent, int count) {
+  public List storageByParentNameOrder(org.snipsnap.api.snip.Snip parent, int count) {
     return storage.storageByParentNameOrder(parent, count);
   }
 
-  public List storageByParentModifiedOrder(snipsnap.api.snip.Snip parent, int count) {
+  public List storageByParentModifiedOrder(org.snipsnap.api.snip.Snip parent, int count) {
     return storage.storageByParentModifiedOrder(parent, count);
   }
 

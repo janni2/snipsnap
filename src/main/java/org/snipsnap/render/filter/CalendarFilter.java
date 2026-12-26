@@ -29,10 +29,10 @@ import org.radeox.filter.regex.RegexTokenFilter;
 import org.radeox.regex.MatchResult;
 import org.radeox.filter.context.FilterContext;
 import org.radeox.util.i18n.ResourceManager;
-import snipsnap.api.app.Application;
-import snipsnap.api.config.Configuration;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.render.filter.context.SnipFilterContext;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.Snip;
 
 import java.text.MessageFormat;
 import java.text.FieldPosition;
@@ -55,10 +55,10 @@ public class CalendarFilter extends RegexTokenFilter {
   private final static int CALENDAR_PREFIX_LENGTH = "calendar-".length();
 
   public void handleMatch(StringBuffer buffer, MatchResult result, FilterContext context) {
-    snipsnap.api.snip.Snip snip = ((SnipFilterContext) context).getSnip();
-    snipsnap.api.app.Application app = snipsnap.api.app.Application.get();
-    snipsnap.api.config.Configuration config = app.getConfiguration();
-    snipsnap.api.snip.Snip parent = snip.getParent();
+    org.snipsnap.api.snip.Snip snip = ((SnipFilterContext) context).getSnip();
+    org.snipsnap.api.app.Application app = org.snipsnap.api.app.Application.get();
+    org.snipsnap.api.config.Configuration config = app.getConfiguration();
+    org.snipsnap.api.snip.Snip parent = snip.getParent();
 
     StringBuffer linkBuffer = new StringBuffer();
     linkBuffer.append("<a href=\"");

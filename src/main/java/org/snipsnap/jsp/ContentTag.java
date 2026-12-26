@@ -27,7 +27,7 @@ package org.snipsnap.jsp;
 import org.radeox.filter.Filter;
 import org.radeox.filter.HtmlRemoveFilter;
 import org.radeox.util.logging.Logger;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.Snip;
 import org.dom4j.io.XMLWriter;
 import org.dom4j.io.OutputFormat;
 
@@ -47,7 +47,7 @@ import java.io.StringWriter;
  */
 
 public class ContentTag extends TagSupport {
-  snipsnap.api.snip.Snip snip = null;
+  org.snipsnap.api.snip.Snip snip = null;
   boolean extract = false;
   boolean removeHtml = false;
   boolean encodeHtml = false;

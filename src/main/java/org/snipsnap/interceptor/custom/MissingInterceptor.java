@@ -28,7 +28,7 @@ package org.snipsnap.interceptor.custom;
 import org.aopalliance.intercept.MethodInterceptor;
 import org.aopalliance.intercept.MethodInvocation;
 import org.snipsnap.util.ApplicationAwareMap;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.Snip;
 
 import java.util.HashMap;
 import java.util.Map;

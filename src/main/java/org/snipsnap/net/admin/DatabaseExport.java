@@ -25,12 +25,12 @@
  */
 package org.snipsnap.net.admin;
 
-import snipsnap.api.config.Configuration;
-import snipsnap.api.container.Components;
-import snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.snip.XMLSnipExport;
 import org.snipsnap.user.UserManager;
-import snipsnap.api.app.Application;
+import org.snipsnap.api.app.Application;
 import org.snipsnap.util.IntHolder;
 import org.radeox.util.logging.Logger;
 
@@ -57,7 +57,7 @@ public class DatabaseExport implements SetupHandler {
   }
 
   public Map setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map errors) {
-    String appOid = (String) snipsnap.api.app.Application.get().getObject(snipsnap.api.app.Application.OID);
+    String appOid = (String) org.snipsnap.api.app.Application.get().getObject(org.snipsnap.api.app.Application.OID);
     ExportThread workerThread = (ExportThread) workerThreads.get(appOid);
     if (workerThread != null && workerThread.isAlive()) {
       setRunning(workerThread, request.getSession());
@@ -74,8 +74,8 @@ public class DatabaseExport implements SetupHandler {
     String exportTypes[] = request.getParameterValues("export.types");
     request.setAttribute("exportTypes", exportTypes);
 
-    UserManager um = (UserManager) snipsnap.api.container.Components.getComponent(UserManager.class);
-    snipsnap.api.snip.SnipSpace space = (SnipSpace) Components.getComponent(snipsnap.api.snip.SnipSpace.class);
+    UserManager um = (UserManager) org.snipsnap.api.container.Components.getComponent(UserManager.class);
+    org.snipsnap.api.snip.SnipSpace space = (SnipSpace) Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
 
     List users = null;
     List snips = null;

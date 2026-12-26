@@ -40,7 +40,7 @@
       <description>snip to get path for</description>
       <name>snip</name>
       <rtexprvalue>true</rtexprvalue>
-      <type>snipsnap.api.snip.Snip</type>
+      <type>org.snipsnap.api.snip.Snip</type>
     </attribute>
    </tag>
 
@@ -52,7 +52,7 @@
       <description>snip to get content for</description>
       <name>snip</name>
       <rtexprvalue>true</rtexprvalue>
-      <type>snipsnap.api.snip.Snip</type>
+      <type>org.snipsnap.api.snip.Snip</type>
     </attribute>
     <attribute>
       <description>true if HTML code should be encoded</description>
@@ -79,7 +79,7 @@
       <description>snip to get backlinks for</description>
       <name>snip</name>
       <rtexprvalue>true</rtexprvalue>
-      <type>snipsnap.api.snip.Snip</type>
+      <type>org.snipsnap.api.snip.Snip</type>
     </attribute>
     <attribute>
       <description>number of backlinks to show</description>
@@ -97,7 +97,7 @@
       <description>snip to check roles against</description>
       <name>snip</name>
       <rtexprvalue>true</rtexprvalue>
-      <type>snipsnap.api.snip.Snip</type>
+      <type>org.snipsnap.api.snip.Snip</type>
     </attribute>
     <attribute>
       <description>start color</description>
@@ -130,7 +130,7 @@
       <description>snip to check roles against</description>
       <name>context</name>
       <rtexprvalue>true</rtexprvalue>
-      <type>snipsnap.api.snip.Snip</type>
+      <type>org.snipsnap.api.snip.Snip</type>
     </attribute>
     <attribute>
       <description>name of snip to check roles against</description>
@@ -158,7 +158,7 @@
       <description>snip for output</description>
       <name>snip</name>
       <rtexprvalue>true</rtexprvalue>
-      <type>snipsnap.api.snip.Snip</type>
+      <type>org.snipsnap.api.snip.Snip</type>
     </attribute>
   </tag>
 

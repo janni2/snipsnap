@@ -29,11 +29,11 @@ import org.dom4j.Element;
 import org.dom4j.io.OutputFormat;
 import org.dom4j.io.XMLWriter;
 import org.radeox.util.logging.Logger;
-import snipsnap.api.container.Components;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.util.IntHolder;
 import org.snipsnap.snip.storage.SnipSerializer;
 import org.snipsnap.snip.storage.UserSerializer;
-import snipsnap.api.user.User;
+import org.snipsnap.api.user.User;
 import org.snipsnap.versioning.VersionInfo;
 import org.snipsnap.versioning.VersionManager;
 import org.apache.commons.codec.binary.Base64;
@@ -47,8 +47,8 @@ import java.io.OutputStream;
 import java.util.Iterator;
 import java.util.List;
 
-import snipsnap.api.snip.*;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.*;
+import org.snipsnap.api.snip.Snip;
 
 /**
  * Helper class for exporting Snips and users as XML document.
@@ -103,7 +103,7 @@ public class XMLSnipExport {
 
       Iterator snipListIterator = snips.iterator();
       while (snipListIterator.hasNext()) {
-        snipsnap.api.snip.Snip snip = (Snip) snipListIterator.next();
+        org.snipsnap.api.snip.Snip snip = (Snip) snipListIterator.next();
         if (filter == null || !snip.getName().matches(filter)) {
           Element snipEl = snipSerializer.serialize(snip);
           if (null != ignoreElements) {

@@ -24,11 +24,11 @@
  */
 package org.snipsnap.net;
 
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipLink;
-import snipsnap.api.snip.SnipSpaceFactory;
-import snipsnap.api.app.Application;
-import snipsnap.api.config.Configuration;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -50,22 +50,22 @@ public class CommentViewServlet extends HttpServlet {
 
     String name = request.getPathInfo();
     if (null == name) {
-      snipsnap.api.config.Configuration config = snipsnap.api.app.Application.get().getConfiguration();
+      org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
 
-      response.sendRedirect(config.getUrl("/space/"+snipsnap.api.app.Application.get().getConfiguration().getStartSnip()));
+      response.sendRedirect(config.getUrl("/space/"+org.snipsnap.api.app.Application.get().getConfiguration().getStartSnip()));
       return;
     } else {
       name = name.substring(1);
     }
 
-    Snip snip = snipsnap.api.snip.SnipSpaceFactory.getInstance().load(name.replace('+', ' '));
+    Snip snip = org.snipsnap.api.snip.SnipSpaceFactory.getInstance().load(name.replace('+', ' '));
     // Snip does not exist
     if (null == snip) {
       System.err.println("Snip does not exist: name=" + name);
-      snip = snipsnap.api.snip.SnipSpaceFactory.getInstance().load("snipsnap-notfound");
+      snip = org.snipsnap.api.snip.SnipSpaceFactory.getInstance().load("snipsnap-notfound");
     }
 
-    snipsnap.api.app.Application app = snipsnap.api.app.Application.get();
+    org.snipsnap.api.app.Application app = org.snipsnap.api.app.Application.get();
     Map params = app.getParameters();
     params.put("viewed", snip);
     params.put("RSS", params.get("RSS") + "?snip=" + snip.getNameEncoded());

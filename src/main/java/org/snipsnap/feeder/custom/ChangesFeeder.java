@@ -26,9 +26,9 @@
 package org.snipsnap.feeder.custom;
 
 import org.snipsnap.feeder.Feeder;
-import snipsnap.api.app.Application;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpaceFactory;
 
 import java.util.ArrayList;
 import java.util.List;

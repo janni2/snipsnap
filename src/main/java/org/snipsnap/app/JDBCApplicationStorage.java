@@ -26,7 +26,7 @@
 package org.snipsnap.app;
 
 import org.springframework.jdbc.core.JdbcTemplate;
-import snipsnap.api.storage.ApplicationStorage;
+import org.snipsnap.api.storage.ApplicationStorage;
 
 import javax.sql.DataSource;
 import java.util.HashMap;

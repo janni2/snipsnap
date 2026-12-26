@@ -25,15 +25,15 @@
 
 package org.snipsnap.security;
 
-import gabriel.Permission;
-import gabriel.Subject;
-import gabriel.components.AccessManager;
-import gabriel.components.AccessManagerImpl;
-import gabriel.components.context.AccessContext;
-import gabriel.components.io.FileAclStore;
-import gabriel.components.parser.AclParser;
-import snipsnap.api.user.User;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.security.acl.Permission;
+import org.snipsnap.security.acl.Subject;
+import org.snipsnap.security.acl.AccessManager;
+import org.snipsnap.security.acl.AccessManagerImpl;
+import org.snipsnap.security.acl.AccessContext;
+import org.snipsnap.security.acl.FileAclStore;
+import org.snipsnap.security.acl.AclParser;
+import org.snipsnap.api.user.User;
+import org.snipsnap.api.snip.Snip;
 
 /**
  * Check for access to resources and operations
@@ -47,6 +47,6 @@ public interface AccessController {
   public static Permission COPY_SNIP = new Permission("COPY_SNIP");
   public static Permission ADD_ATTACHMENT = new Permission("ADD_ATTACHMENT");
 
-  boolean checkPermission(snipsnap.api.user.User user, Permission permission, AccessContext context);
-  boolean checkPermission(snipsnap.api.user.User user, Permission permission, snipsnap.api.snip.Snip snip);
+  boolean checkPermission(org.snipsnap.api.user.User user, Permission permission, AccessContext context);
+  boolean checkPermission(org.snipsnap.api.user.User user, Permission permission, org.snipsnap.api.snip.Snip snip);
 }

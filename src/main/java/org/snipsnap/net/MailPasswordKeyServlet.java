@@ -24,15 +24,15 @@
  */
 package org.snipsnap.net;
 
-import snipsnap.api.app.Application;
-import snipsnap.api.config.Configuration;
-import snipsnap.api.snip.SnipLink;
-import snipsnap.api.user.User;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.user.User;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.user.PasswordService;
 import org.snipsnap.user.UserManagerFactory;
 import org.snipsnap.util.mail.Mail;
-import snipsnap.api.container.Components;
+import org.snipsnap.api.container.Components;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -59,7 +59,7 @@ public class MailPasswordKeyServlet extends HttpServlet {
 
     if (request.getParameter("cancel") == null) {
       UserManager um = UserManagerFactory.getInstance();
-      snipsnap.api.user.User user = um.load(login);
+      org.snipsnap.api.user.User user = um.load(login);
 
       if (user == null) {
         // same answer as for existing users, to not reveal who is registered
@@ -87,7 +87,7 @@ public class MailPasswordKeyServlet extends HttpServlet {
         return;
       }
     } else {
-      snipsnap.api.config.Configuration config = snipsnap.api.app.Application.get().getConfiguration();
+      org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
       response.sendRedirect(config.getUrl("/space/"+config.getStartSnip()));
       return;
     }

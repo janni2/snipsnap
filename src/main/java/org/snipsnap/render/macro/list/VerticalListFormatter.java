@@ -24,10 +24,10 @@
  */
 package org.snipsnap.render.macro.list;
 
-import snipsnap.api.container.Components;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipLink;
-import snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.user.UserManagerFactory;
 
 import java.io.IOException;
@@ -72,12 +72,12 @@ public class VerticalListFormatter implements ListFormatter {
       while (nameIterator.hasNext()) {
         Object object = nameIterator.next();
         writer.write("<li>");
-        if (object instanceof snipsnap.api.snip.Snip) {
+        if (object instanceof org.snipsnap.api.snip.Snip) {
           formatSnipName(object, writer);
         } else if (object instanceof Linkable) {
           writer.write(((Linkable) object).getLink());
         } else if (object instanceof Nameable) {
-          snipsnap.api.snip.SnipLink.appendLink(writer, ((Nameable) object).getName());
+          org.snipsnap.api.snip.SnipLink.appendLink(writer, ((Nameable) object).getName());
         } else {
           writer.write(object.toString());
         }
@@ -92,21 +92,21 @@ public class VerticalListFormatter implements ListFormatter {
   }
 
   private void formatSnipName(Object object, Writer writer) throws IOException {
-    Snip snip = (snipsnap.api.snip.Snip) object;
+    Snip snip = (org.snipsnap.api.snip.Snip) object;
     String name = snip.getName();
     String realName = snip.getTitle();
     Snip commentedSnip = null;
     if (name.startsWith("comment-")) {
       int lastIndex = name.lastIndexOf("-");
-      SnipSpace space = (SnipSpace) snipsnap.api.container.Components.getComponent(snipsnap.api.snip.SnipSpace.class);
+      SnipSpace space = (SnipSpace) org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
       // null if the page was removed but its comments were not
       commentedSnip = space.load(name.substring(name.indexOf("-") + 1, lastIndex));
     }
     if (commentedSnip != null) {
       realName = commentedSnip.getTitle();
-      snipsnap.api.snip.SnipLink.appendImage(writer, "Icon-Comment", "");
+      org.snipsnap.api.snip.SnipLink.appendImage(writer, "Icon-Comment", "");
       writer.write(" ");
-      snipsnap.api.snip.SnipLink.appendLinkWithRoot(writer, snipsnap.api.snip.SnipLink.getCommentsRoot(),
+      org.snipsnap.api.snip.SnipLink.appendLinkWithRoot(writer, org.snipsnap.api.snip.SnipLink.getCommentsRoot(),
                                   SnipLink.encode(commentedSnip.getName()) + "#" + name, realName);
       //SnipLink.appendLink(writer, name, realName);
       writer.write(" (");
@@ -114,7 +114,7 @@ public class VerticalListFormatter implements ListFormatter {
       writer.write(")");
       // @TODO replace with Type Snip check
     } else if (UserManagerFactory.getInstance().exists(name)) {
-      snipsnap.api.snip.SnipLink.appendImage(writer, "Icon-Person", "");
+      org.snipsnap.api.snip.SnipLink.appendImage(writer, "Icon-Person", "");
       writer.write(" ");
       SnipLink.appendLink(writer, ((Nameable) object).getName());
       //SnipLink.appendLinkWithRoot(writer, SnipLink.getCommentsRoot(), SnipLink.encode(realName) + "#" + name, realName);

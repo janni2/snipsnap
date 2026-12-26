@@ -27,11 +27,11 @@ package org.snipsnap.snip;
 
 import org.radeox.util.logging.Logger;
 import org.snipsnap.util.ApplicationAwareMap;
-import snipsnap.api.container.Components;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipLink;
-import snipsnap.api.snip.SnipSpace;
-import snipsnap.api.user.User;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.user.User;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.BufferedReader;
@@ -66,11 +66,11 @@ public class Access {
   public static List getReferrerBlackList() {
     List cachedBlackList = (List) blackListCache.getObject();
 
-    SnipSpace space = (SnipSpace) Components.getComponent(snipsnap.api.snip.SnipSpace.class);
+    SnipSpace space = (SnipSpace) Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
     if (space.exists(BLACKLIST)) {
       Snip blackListSnip = space.load(BLACKLIST);
       Timestamp mTime = blackListSnip.getMTime();
-      String appOid = (String) snipsnap.api.app.Application.get().getObject(snipsnap.api.app.Application.OID);
+      String appOid = (String) org.snipsnap.api.app.Application.get().getObject(org.snipsnap.api.app.Application.OID);
       Timestamp cachedMTime = (Timestamp) lastModified.get(appOid);
 
       // update blacklist from snip if it does not exist or is new
@@ -115,7 +115,7 @@ public class Access {
 
   // DO NOT store snip in Acess this creates problems with Aspects
   public void handle(String snipName, HttpServletRequest request) {
-    User user = snipsnap.api.app.Application.get().getUser();
+    User user = org.snipsnap.api.app.Application.get().getUser();
     if (!user.isNonUser()) {
       incViewCount();
 //      preparation for better link statistics
@@ -129,7 +129,7 @@ public class Access {
       if (null != referrer) {
         // Decode URL to remove jsessionid for example
         // referrer =
-        String domain = snipsnap.api.app.Application.get().getConfiguration().getUrl();
+        String domain = org.snipsnap.api.app.Application.get().getConfiguration().getUrl();
         if (referrer.startsWith(domain)) {
           int index = referrer.indexOf("/space/");
           // Does the referrer point to a snip ?
@@ -153,7 +153,7 @@ public class Access {
 
             String name = SnipLink.decode(url);
 
-            if (!snipsnap.api.app.Application.get().getConfiguration().getStartSnip().equals(name)
+            if (!org.snipsnap.api.app.Application.get().getConfiguration().getStartSnip().equals(name)
                     && !snipName.equals(name)) {
               snipLinks.addLink(name);
             }

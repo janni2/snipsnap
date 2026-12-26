@@ -4,10 +4,10 @@
   ** @version $Id$
   --%>
 
-<%@ page import="snipsnap.api.snip.SnipSpace,
-                 snipsnap.api.app.Application,
-                 snipsnap.api.container.Components,
-                 snipsnap.api.snip.Snip,
+<%@ page import="org.snipsnap.api.snip.SnipSpace,
+                 org.snipsnap.api.app.Application,
+                 org.snipsnap.api.container.Components,
+                 org.snipsnap.api.snip.Snip,
                  java.util.Collection,
                  java.util.Iterator,
                  org.snipsnap.net.filter.ReadGuard,

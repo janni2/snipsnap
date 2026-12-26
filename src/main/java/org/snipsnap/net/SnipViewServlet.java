@@ -25,15 +25,15 @@
 package org.snipsnap.net;
 
 import org.radeox.util.logging.Logger;
-import snipsnap.api.app.Application;
-import snipsnap.api.config.Configuration;
-import snipsnap.api.container.Components;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.snip.label.TypeLabel;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.user.Roles;
-import snipsnap.api.user.User;
+import org.snipsnap.api.user.User;
 import org.snipsnap.util.URLEncoderDecoder;
 
 import jakarta.servlet.RequestDispatcher;
@@ -64,8 +64,8 @@ public class SnipViewServlet extends HttpServlet {
           throws IOException, ServletException {
 
     Configuration config = Application.get().getConfiguration();
-    snipsnap.api.user.User user = snipsnap.api.app.Application.get().getUser();
-    AuthenticationService service = (AuthenticationService) snipsnap.api.container.Components.getComponent(AuthenticationService.class);
+    org.snipsnap.api.user.User user = org.snipsnap.api.app.Application.get().getUser();
+    AuthenticationService service = (AuthenticationService) org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
 
     if (service.isAuthenticated(user)) {
       user.lastAccess();
@@ -85,8 +85,8 @@ public class SnipViewServlet extends HttpServlet {
 //    System.out.println("name='"+name+"'");
 
     // load snip and set attributes for request
-    SnipSpace space = (snipsnap.api.snip.SnipSpace) Components.getComponent(snipsnap.api.snip.SnipSpace.class);
-    snipsnap.api.snip.Snip snip = space.load(name);
+    SnipSpace space = (org.snipsnap.api.snip.SnipSpace) Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
+    org.snipsnap.api.snip.Snip snip = space.load(name);
 
     String subname = null;
     if (null == snip) {

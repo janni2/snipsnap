@@ -32,13 +32,13 @@ import org.dom4j.ElementHandler;
 import org.dom4j.ElementPath;
 import org.dom4j.io.SAXReader;
 import org.radeox.util.logging.Logger;
-import snipsnap.api.app.Application;
-import snipsnap.api.config.Configuration;
-import snipsnap.api.container.Components;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.util.IntHolder;
 import org.snipsnap.snip.storage.SnipSerializer;
 import org.snipsnap.snip.storage.UserSerializer;
-import snipsnap.api.user.User;
+import org.snipsnap.api.user.User;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.versioning.VersionManager;
 
@@ -53,9 +53,9 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import snipsnap.api.snip.*;
-import snipsnap.api.snip.SnipSpace;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.*;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.snip.Snip;
 
 /**
  * Helper class for importing serialized database backups.
@@ -187,7 +187,7 @@ public class XMLSnipImport {
     String email = (String) userMap.get(UserSerializer.USER_EMAIL);
 
     UserManager userManager = (UserManager) Components.getComponent(UserManager.class);
-    snipsnap.api.user.User user = null;
+    org.snipsnap.api.user.User user = null;
     if (userManager.exists(login)) {
       if ((flags & OVERWRITE) == 0) {
         Logger.log("ignoring to import user '" + login + "'");
@@ -211,7 +211,7 @@ public class XMLSnipImport {
     String name = (String) snipMap.get(SnipSerializer.SNIP_NAME);
     String content = (String) snipMap.get(SnipSerializer.SNIP_CONTENT);
 
-    SnipSpace space = (snipsnap.api.snip.SnipSpace) snipsnap.api.container.Components.getComponent(SnipSpace.class);
+    SnipSpace space = (org.snipsnap.api.snip.SnipSpace) org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
     Snip snip = null;
     if (space.exists(name)) {
       Logger.log("loading existing snip '" + name + "'");
@@ -225,8 +225,8 @@ public class XMLSnipImport {
       snip = space.create(name, content);
     }
 
-    UserManager um = (UserManager) snipsnap.api.container.Components.getComponent(UserManager.class);
-    snipsnap.api.user.User importUser = snipsnap.api.app.Application.get().getUser();
+    UserManager um = (UserManager) org.snipsnap.api.container.Components.getComponent(UserManager.class);
+    org.snipsnap.api.user.User importUser = org.snipsnap.api.app.Application.get().getUser();
 
     // check existing users
     if (!um.exists((String) snipMap.get(SnipSerializer.SNIP_CUSER))) {
@@ -246,7 +246,7 @@ public class XMLSnipImport {
     snip.getBackLinks().getSize();
     // ensure that the configuration snip is stored normally
     // so the configuration is updated
-    if (snipsnap.api.config.Configuration.SNIPSNAP_CONFIG.equals(snip.getName())) {
+    if (org.snipsnap.api.config.Configuration.SNIPSNAP_CONFIG.equals(snip.getName())) {
       space.store(snip);
     } else {
       space.systemStore(snip);
@@ -254,7 +254,7 @@ public class XMLSnipImport {
   }
 
   private static void restoreAttachments(Element snipEl) {
-    Configuration config = snipsnap.api.app.Application.get().getConfiguration();
+    Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
     File attRoot = config.getFilePath();
     Element attachmentsEl = snipEl.element("attachments");
     if (null != attachmentsEl) {

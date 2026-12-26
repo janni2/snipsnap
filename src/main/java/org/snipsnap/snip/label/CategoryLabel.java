@@ -29,15 +29,15 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 
-import snipsnap.api.app.Application;
-import snipsnap.api.container.Components;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipLink;
-import snipsnap.api.snip.SnipSpace;
-import snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.snip.label.BaseLabel;
-import snipsnap.api.label.Label;
-import snipsnap.api.label.Labels;
+import org.snipsnap.api.label.Label;
+import org.snipsnap.api.label.Labels;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.util.URLEncoderDecoder;
 
@@ -77,7 +77,7 @@ public class CategoryLabel extends BaseLabel {
    */
   public String getInputProxy() {
     StringBuffer buffer = new StringBuffer();
-    snipsnap.api.snip.SnipSpace snipspace = (SnipSpace) snipsnap.api.container.Components.getComponent(SnipSpace.class);
+    org.snipsnap.api.snip.SnipSpace snipspace = (SnipSpace) org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
     List snipList = snipspace.getAll();
 
     buffer.append("Category: ");
@@ -96,7 +96,7 @@ public class CategoryLabel extends BaseLabel {
           Iterator iter = LabelsCat.iterator();
           while (iter.hasNext()) {
 // We only want snips with a label Type:Category
-            Label label = (snipsnap.api.label.Label) iter.next();
+            Label label = (org.snipsnap.api.label.Label) iter.next();
             if (label.getValue().equals("Category")) {
               String category = snip.getName();
               buffer.append("<option>");
@@ -126,13 +126,13 @@ public class CategoryLabel extends BaseLabel {
    * Create s snipLink, should probably moved around
    */
   private StringBuffer getSnipLink(StringBuffer buffer, String name) {
-    AuthenticationService service = (AuthenticationService) snipsnap.api.container.Components.getComponent(AuthenticationService.class);
+    AuthenticationService service = (AuthenticationService) org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
 
     if (SnipSpaceFactory.getInstance().exists(name)) {
       String[] strings = name.split("/");
       String string = strings[strings.length - 1];
       SnipLink.appendLink(buffer, name, string);
-    } else if (!service.isAuthenticated(snipsnap.api.app.Application.get().getUser())) {
+    } else if (!service.isAuthenticated(org.snipsnap.api.app.Application.get().getUser())) {
       buffer.append(html(name));
     } else {
       SnipLink.appendCreateLink(buffer, name);

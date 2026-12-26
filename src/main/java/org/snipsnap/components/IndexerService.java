@@ -25,7 +25,7 @@
 
 package org.snipsnap.components;
 
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.Snip;
 
 import java.io.IOException;
 import java.util.Collection;

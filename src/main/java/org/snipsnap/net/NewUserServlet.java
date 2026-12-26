@@ -31,10 +31,10 @@ import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.snip.HomePage;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.user.UserManagerFactory;
-import snipsnap.api.app.Application;
-import snipsnap.api.container.Components;
-import snipsnap.api.snip.SnipLink;
-import snipsnap.api.user.User;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.user.User;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -62,7 +62,7 @@ public class NewUserServlet extends HttpServlet {
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
-    snipsnap.api.config.Configuration config = snipsnap.api.app.Application.get().getConfiguration();
+    org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
 
     // If this is not a multipart/form-data request continue
     String type = request.getHeader("Content-Type");
@@ -78,7 +78,7 @@ public class NewUserServlet extends HttpServlet {
     session.removeAttribute("errors");
     Map errors = new HashMap();
 
-    if (!config.deny(snipsnap.api.config.Configuration.APP_PERM_REGISTER)) {
+    if (!config.deny(org.snipsnap.api.config.Configuration.APP_PERM_REGISTER)) {
       String login = request.getParameter("login");
       String email = request.getParameter("email");
       String password = request.getParameter("password");

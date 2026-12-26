@@ -27,9 +27,9 @@ package org.snipsnap.snip.label;
 
 import org.apache.lucene.document.Document;
 import org.snipsnap.lucene.SnipDocument;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.label.*;
-import snipsnap.api.label.LabelContext;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.label.*;
+import org.snipsnap.api.label.LabelContext;
 
 import java.util.Map;
 
@@ -40,7 +40,7 @@ import java.util.Map;
  * @version $Id$
  */
 
-public class BooleanLabel implements snipsnap.api.label.Label {
+public class BooleanLabel implements org.snipsnap.api.label.Label {
   protected String name;
   protected String value;
   protected Snip snip;
@@ -69,11 +69,11 @@ public class BooleanLabel implements snipsnap.api.label.Label {
     return new LabelContext(snip, this);
   }
 
-  public void setSnip(snipsnap.api.snip.Snip snip) {
+  public void setSnip(org.snipsnap.api.snip.Snip snip) {
     this.snip = snip;
   }
 
-  public snipsnap.api.snip.Snip getSnip() {
+  public org.snipsnap.api.snip.Snip getSnip() {
     return snip;
   }
 

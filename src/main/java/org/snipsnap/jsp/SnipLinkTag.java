@@ -27,7 +27,7 @@ package org.snipsnap.jsp;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.render.filter.links.SnipLinks;
 import org.snipsnap.snip.Links;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.Snip;
 
 import jakarta.servlet.jsp.JspException;
 import jakarta.servlet.jsp.JspWriter;

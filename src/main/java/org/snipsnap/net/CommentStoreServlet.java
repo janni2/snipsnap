@@ -26,16 +26,16 @@ package org.snipsnap.net;
 
 import org.snipsnap.net.filter.RequestGuard;
 import org.radeox.util.logging.Logger;
-import snipsnap.api.app.Application;
-import snipsnap.api.config.Configuration;
-import snipsnap.api.container.Components;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.net.filter.MultipartWrapper;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.Snip;
 import org.snipsnap.snip.SnipFormatter;
-import snipsnap.api.snip.SnipLink;
-import snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.user.AuthenticationService;
-import snipsnap.api.user.User;
+import org.snipsnap.api.user.User;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -54,7 +54,7 @@ import java.io.IOException;
 public class CommentStoreServlet extends HttpServlet {
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
-    snipsnap.api.config.Configuration config = snipsnap.api.app.Application.get().getConfiguration();
+    org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
     // If this is not a multipart/form-data request continue
     String type = request.getHeader("Content-Type");
     if (type != null && type.startsWith("multipart/form-data")) {
@@ -67,7 +67,7 @@ public class CommentStoreServlet extends HttpServlet {
 
     String name = request.getParameter("comment");
     String content = request.getParameter("content");
-    snipsnap.api.snip.Snip snip = SnipSpaceFactory.getInstance().load(name);
+    org.snipsnap.api.snip.Snip snip = SnipSpaceFactory.getInstance().load(name);
 
     if (request.getParameter("preview") != null) {
       request.setAttribute("snip", snip);
@@ -81,8 +81,8 @@ public class CommentStoreServlet extends HttpServlet {
 
       HttpSession session = request.getSession();
       if (session != null) {
-        snipsnap.api.user.User user = snipsnap.api.app.Application.get().getUser();
-        AuthenticationService service = (AuthenticationService) snipsnap.api.container.Components.getComponent(AuthenticationService.class);
+        org.snipsnap.api.user.User user = org.snipsnap.api.app.Application.get().getUser();
+        AuthenticationService service = (AuthenticationService) org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
 
         if (snip != null && service.isAuthenticated(user)) {
           snip.getComments().postComment(content);
@@ -97,7 +97,7 @@ public class CommentStoreServlet extends HttpServlet {
       return;
     }
 
-    response.sendRedirect(config.getUrl("/comments/" + snipsnap.api.snip.SnipLink.encode(name)));
+    response.sendRedirect(config.getUrl("/comments/" + org.snipsnap.api.snip.SnipLink.encode(name)));
   }
 
   private String sanitize(String parameter) {

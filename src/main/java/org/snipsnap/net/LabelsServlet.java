@@ -26,15 +26,15 @@
 package org.snipsnap.net;
 
 import org.snipsnap.net.filter.RequestGuard;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipLink;
-import snipsnap.api.snip.SnipSpaceFactory;
-import snipsnap.api.label.Label;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.label.Label;
 import org.snipsnap.snip.label.LabelManager;
-import snipsnap.api.label.Labels;
-import snipsnap.api.app.Application;
-import snipsnap.api.config.Configuration;
-import snipsnap.api.container.Components;
+import org.snipsnap.api.label.Labels;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.radeox.util.logging.Logger;
 
@@ -54,7 +54,7 @@ import java.util.Iterator;
 public class LabelsServlet extends HttpServlet {
   protected void doPost(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
-    Configuration config = snipsnap.api.app.Application.get().getConfiguration();
+    Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
     // If this is not a multipart/form-data request continue
     String type = request.getHeader("Content-Type");
     if (type != null && type.startsWith("multipart/form-data")) {
@@ -69,7 +69,7 @@ public class LabelsServlet extends HttpServlet {
   }
 
   public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
-    snipsnap.api.config.Configuration config = snipsnap.api.app.Application.get().getConfiguration();
+    org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
 
     String snipName = request.getParameter("snipname");
     if (null == snipName) {
@@ -83,7 +83,7 @@ public class LabelsServlet extends HttpServlet {
       return;
     }
 
-    snipsnap.api.snip.Snip snip = SnipSpaceFactory.getInstance().load(snipName);
+    org.snipsnap.api.snip.Snip snip = SnipSpaceFactory.getInstance().load(snipName);
     request.setAttribute("snip", snip);
 
     LabelManager manager = (LabelManager) Components.getComponent(LabelManager.class);

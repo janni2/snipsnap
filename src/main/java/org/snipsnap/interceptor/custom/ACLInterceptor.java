@@ -28,10 +28,10 @@ package org.snipsnap.interceptor.custom;
 import org.aopalliance.intercept.MethodInterceptor;
 import org.aopalliance.intercept.MethodInvocation;
 import org.snipsnap.security.AccessController;
-import snipsnap.api.app.Application;
-import snipsnap.api.container.Components;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.user.User;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.user.User;
 
 import java.security.GeneralSecurityException;
 

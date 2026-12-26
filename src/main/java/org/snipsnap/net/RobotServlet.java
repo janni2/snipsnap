@@ -24,10 +24,10 @@
  */
 package org.snipsnap.net;
 
-import snipsnap.api.snip.SnipSpace;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.container.Components;
-import snipsnap.api.config.Configuration;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.config.Configuration;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -49,9 +49,9 @@ public class RobotServlet extends HttpServlet {
     String name = request.getHeader("User-Agent");
     String host = request.getRemoteHost();
 
-    SnipSpace space = (SnipSpace) snipsnap.api.container.Components.getComponent(SnipSpace.class);
+    SnipSpace space = (SnipSpace) org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
     if(space.exists(Configuration.SNIPSNAP_CONFIG_ROBOTS_TXT)) {
-      snipsnap.api.snip.Snip robotstxt = space.load(Configuration.SNIPSNAP_CONFIG_ROBOTS_TXT);
+      org.snipsnap.api.snip.Snip robotstxt = space.load(Configuration.SNIPSNAP_CONFIG_ROBOTS_TXT);
       PrintWriter writer = new PrintWriter(response.getOutputStream());
       writer.println(robotstxt.getContent());
       writer.flush();

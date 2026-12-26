@@ -26,7 +26,7 @@
 package org.snipsnap.container;
 
 import org.snipsnap.notification.MessageService;
-import snipsnap.api.notification.Consumer;
+import org.snipsnap.api.notification.Consumer;
 import org.snipsnap.notification.Message;
 
 

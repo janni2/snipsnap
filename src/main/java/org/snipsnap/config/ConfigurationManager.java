@@ -25,12 +25,12 @@
 package org.snipsnap.config;
 
 import org.radeox.util.logging.Logger;
-import snipsnap.api.notification.Consumer;
+import org.snipsnap.api.notification.Consumer;
 import org.snipsnap.notification.Message;
 import org.snipsnap.notification.MessageService;
-import snipsnap.api.config.Configuration;
-import snipsnap.api.container.Components;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.Snip;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -97,7 +97,7 @@ public class ConfigurationManager implements Consumer {
 
   public void consume(Message messsage) {
     if (Message.SNIP_MODIFIED.equals(messsage.getType())) {
-      Snip snip = (snipsnap.api.snip.Snip) messsage.getValue();
+      Snip snip = (org.snipsnap.api.snip.Snip) messsage.getValue();
       if ("SnipSnap/config".equals(snip.getName())) {
         String appOid = snip.getApplication();
         Configuration config = getConfiguration(appOid);

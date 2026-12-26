@@ -29,7 +29,7 @@ import org.aopalliance.intercept.MethodInterceptor;
 import org.aopalliance.intercept.MethodInvocation;
 import org.snipsnap.user.Roles;
 import org.snipsnap.user.Security;
-import snipsnap.api.app.Application;
+import org.snipsnap.api.app.Application;
 
 import java.security.GeneralSecurityException;
 

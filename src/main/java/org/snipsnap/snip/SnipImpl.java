@@ -24,21 +24,21 @@
  */
 package org.snipsnap.snip;
 
-import gabriel.Principal;
+import org.snipsnap.security.acl.Principal;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.RenderContext;
 import org.radeox.util.logging.Logger;
-import snipsnap.api.app.Application;
-import snipsnap.api.container.Components;
-import snipsnap.api.render.context.SnipRenderContext;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.render.context.SnipRenderContext;
 import org.snipsnap.snip.attachment.Attachments;
-import snipsnap.api.label.Labels;
+import org.snipsnap.api.label.Labels;
 import org.snipsnap.snip.label.RenderEngineLabel;
 import org.snipsnap.snip.name.NameFormatter;
 import org.snipsnap.snip.name.PathRemoveFormatter;
 import org.snipsnap.snip.name.WeblogNameFormatter;
 import org.snipsnap.user.Permissions;
-import snipsnap.api.user.User;
+import org.snipsnap.api.user.User;
 
 import jakarta.servlet.http.HttpServletRequest;
 // import java.io.File;
@@ -47,11 +47,11 @@ import java.io.Writer;
 import java.sql.Timestamp;
 import java.util.List;
 
-import snipsnap.api.snip.*;
-import snipsnap.api.snip.SnipSpace;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipLink;
-import snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.snip.*;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpaceFactory;
 
 /**
  * Central class for snips.
@@ -79,7 +79,7 @@ public class SnipImpl implements Snip {
   // @TODO: Composite Object
   private Permissions permissions;
   private Access access;
-  private snipsnap.api.label.Labels labels;
+  private org.snipsnap.api.label.Labels labels;
   private Attachments attachments;
   private Modified modified;
   private int version = 1;
@@ -199,11 +199,11 @@ public class SnipImpl implements Snip {
     this.attachments = attachments;
   }
 
-  public snipsnap.api.label.Labels getLabels() {
+  public org.snipsnap.api.label.Labels getLabels() {
     return labels;
   }
 
-  public void setLabels(snipsnap.api.label.Labels labels) {
+  public void setLabels(org.snipsnap.api.label.Labels labels) {
     this.labels = labels;
   }
 
@@ -267,7 +267,7 @@ public class SnipImpl implements Snip {
     return modified.getmUser();
   }
 
-  public void setMUser(snipsnap.api.user.User mUser) {
+  public void setMUser(org.snipsnap.api.user.User mUser) {
     this.modified.setmUser(mUser.getLogin());
   }
 
@@ -521,7 +521,7 @@ public class SnipImpl implements Snip {
   }
 
   public Snip copy(String newName) {
-    snipsnap.api.snip.SnipSpace space = (SnipSpace) Components.getComponent(SnipSpace.class);
+    org.snipsnap.api.snip.SnipSpace space = (SnipSpace) Components.getComponent(SnipSpace.class);
     Snip newSnip = space.create(newName, getContent());
     newSnip.setLabels(new Labels(newSnip, getLabels().toString()));
     newSnip.setPermissions(new Permissions(getPermissions().toString()));

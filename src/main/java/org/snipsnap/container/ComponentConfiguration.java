@@ -61,9 +61,9 @@ import org.snipsnap.xmlrpc.WeblogsPingHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
-import snipsnap.api.container.Components;
-import snipsnap.api.snip.SnipSpace;
-import snipsnap.api.storage.SnipStorage;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.storage.SnipStorage;
 
 /**
  * The components SnipSnap consists of. Needs one of the storages below.

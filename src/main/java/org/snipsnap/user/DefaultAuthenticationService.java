@@ -1,7 +1,7 @@
 package org.snipsnap.user;
 
-import snipsnap.api.storage.UserStorage;
-import snipsnap.api.user.User;
+import org.snipsnap.api.storage.UserStorage;
+import org.snipsnap.api.user.User;
 
 /*
  * This file is part of "SnipSnap Wiki/Weblog".
@@ -35,7 +35,7 @@ public class DefaultAuthenticationService implements AuthenticationService {
     this.storage = storage;
   }
 
-  public snipsnap.api.user.User authenticate(String login, String passwd) {
+  public org.snipsnap.api.user.User authenticate(String login, String passwd) {
     if (login == null || login.length() == 0) {
       return null;
     }

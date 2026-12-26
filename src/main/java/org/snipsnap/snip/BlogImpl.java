@@ -25,7 +25,7 @@
 
 package org.snipsnap.snip;
 
-import snipsnap.api.app.Application;
+import org.snipsnap.api.app.Application;
 import org.snipsnap.date.Month;
 import org.snipsnap.semanticweb.rss.Rssify;
 import org.snipsnap.user.Permissions;
@@ -37,9 +37,9 @@ import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.List;
 
-import snipsnap.api.snip.*;
-import snipsnap.api.snip.SnipSpace;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.*;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.snip.Snip;
 
 /**
  * BlogImpl for Blog.
@@ -52,7 +52,7 @@ public class BlogImpl implements Blog {
   private String startName;
   private String name;
   private Snip blog;
-  private snipsnap.api.snip.SnipSpace space;
+  private org.snipsnap.api.snip.SnipSpace space;
 
   public BlogImpl(SnipSpace space, String blogName) {
     this.space = space;

@@ -25,13 +25,13 @@
 
 package org.snipsnap.interceptor.custom;
 
-import gabriel.Permission;
-import gabriel.components.context.OwnerAccessContext;
+import org.snipsnap.security.acl.Permission;
+import org.snipsnap.security.acl.OwnerAccessContext;
 import org.aopalliance.intercept.MethodInterceptor;
 import org.aopalliance.intercept.MethodInvocation;
 import org.snipsnap.security.AccessController;
-import snipsnap.api.app.Application;
-import snipsnap.api.container.Components;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.container.Components;
 
 import java.security.GeneralSecurityException;
 

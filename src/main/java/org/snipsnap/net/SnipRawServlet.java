@@ -24,13 +24,13 @@
  */
 package org.snipsnap.net;
 
-import snipsnap.api.app.Application;
-import snipsnap.api.config.Configuration;
-import snipsnap.api.container.Components;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.user.AuthenticationService;
-import snipsnap.api.user.User;
+import org.snipsnap.api.user.User;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -49,8 +49,8 @@ public class SnipRawServlet extends HttpServlet {
   public void doGet(HttpServletRequest request, HttpServletResponse response)
       throws IOException, ServletException {
 
-    User user = snipsnap.api.app.Application.get().getUser();
-    AuthenticationService service = (AuthenticationService) snipsnap.api.container.Components.getComponent(AuthenticationService.class);
+    User user = org.snipsnap.api.app.Application.get().getUser();
+    AuthenticationService service = (AuthenticationService) org.snipsnap.api.container.Components.getComponent(AuthenticationService.class);
 
     if (service.isAuthenticated(user)) {
       user.lastAccess();
@@ -58,17 +58,17 @@ public class SnipRawServlet extends HttpServlet {
 
     String name = request.getPathInfo();
     if (null == name || "/".equals(name)) {
-      name = snipsnap.api.app.Application.get().getConfiguration().getStartSnip();
+      name = org.snipsnap.api.app.Application.get().getConfiguration().getStartSnip();
     } else {
       name = name.substring(1);
     }
 
-    snipsnap.api.config.Configuration config = Application.get().getConfiguration();
+    org.snipsnap.api.config.Configuration config = Application.get().getConfiguration();
     String encodedSpace = config.getEncodedSpace();
     if (encodedSpace != null && encodedSpace.length() > 0) {
       name = name.replace(encodedSpace.charAt(0), ' ');
     }
-    snipsnap.api.snip.Snip snip = SnipSpaceFactory.getInstance().load(name);
+    org.snipsnap.api.snip.Snip snip = SnipSpaceFactory.getInstance().load(name);
 
     response.setContentType("text/plain; charset="+Application.get().getConfiguration().getEncoding());
     PrintWriter out = response.getWriter();

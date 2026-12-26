@@ -33,12 +33,12 @@ import org.snipsnap.user.Digest;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.util.Base64;
 import org.snipsnap.util.X509NameTokenizer;
-import snipsnap.api.app.Application;
-import snipsnap.api.config.Configuration;
-import snipsnap.api.container.Components;
-import snipsnap.api.snip.SnipSpace;
-import snipsnap.api.storage.UserStorage;
-import snipsnap.api.user.User;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.storage.UserStorage;
+import org.snipsnap.api.user.User;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -71,7 +71,7 @@ public class DefaultSessionService implements SessionService {
     this.authService = authService;
 
     try {
-      snipsnap.api.snip.Snip robots = space.load(snipsnap.api.config.Configuration.SNIPSNAP_CONFIG_ROBOTS);
+      org.snipsnap.api.snip.Snip robots = space.load(org.snipsnap.api.config.Configuration.SNIPSNAP_CONFIG_ROBOTS);
       if (robots != null) {
         BufferedReader crawler = new BufferedReader(new StringReader(robots.getContent()));
         String line;
@@ -236,7 +236,7 @@ public class DefaultSessionService implements SessionService {
 
   private String getCookiePath() {
     String path;
-    snipsnap.api.config.Configuration config = snipsnap.api.app.Application.get().getConfiguration();
+    org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
     try {
       path = new URL(config.getUrl()).getPath();
       if (path == null || path.length() == 0) {

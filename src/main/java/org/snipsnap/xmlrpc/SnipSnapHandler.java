@@ -50,12 +50,12 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Vector;
 
-import snipsnap.api.snip.SnipSpace;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.app.Application;
-import snipsnap.api.user.User;
-import snipsnap.api.config.Configuration;
-import snipsnap.api.container.Components;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.user.User;
+import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.container.Components;
 
 /**
  * Handles XML-RPC calls for the SnipSnap API

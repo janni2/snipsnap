@@ -24,7 +24,7 @@
  */
 package org.snipsnap.user;
 
-import snipsnap.api.user.User;
+import org.snipsnap.api.user.User;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;

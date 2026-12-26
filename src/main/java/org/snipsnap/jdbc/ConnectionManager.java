@@ -26,8 +26,8 @@
 package org.snipsnap.jdbc;
 
 import com.zaxxer.hikari.HikariDataSource;
-import snipsnap.api.app.Application;
-import snipsnap.api.config.Configuration;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 
 import javax.sql.DataSource;
 

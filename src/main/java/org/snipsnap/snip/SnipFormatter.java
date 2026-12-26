@@ -27,15 +27,15 @@ package org.snipsnap.snip;
 
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.RenderContext;
-import snipsnap.api.app.Application;
-import snipsnap.api.container.Components;
-import snipsnap.api.render.context.SnipRenderContext;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.render.context.SnipRenderContext;
 
 import java.util.Collection;
 
-import snipsnap.api.snip.*;
-import snipsnap.api.snip.SnipSpace;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.*;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.snip.Snip;
 
 /**
  * SnipFormatter supplies some methods for handling Snip Content.
@@ -48,8 +48,8 @@ public class SnipFormatter
 	public static String toXML(Snip snip, String content)
 	{
     //@FIXME: This duplicates SnipImpl.toXML()
-    RenderEngine engine = (RenderEngine) snipsnap.api.container.Components.getComponent(snipsnap.api.container.Components.DEFAULT_ENGINE);
-    RenderContext context = new snipsnap.api.render.context.SnipRenderContext(snip, (snipsnap.api.snip.SnipSpace) Components.getComponent(SnipSpace.class));
+    RenderEngine engine = (RenderEngine) org.snipsnap.api.container.Components.getComponent(org.snipsnap.api.container.Components.DEFAULT_ENGINE);
+    RenderContext context = new org.snipsnap.api.render.context.SnipRenderContext(snip, (org.snipsnap.api.snip.SnipSpace) Components.getComponent(SnipSpace.class));
     context.setParameters(org.snipsnap.render.PageParameters.get());
     return engine.render(content, context);
   }

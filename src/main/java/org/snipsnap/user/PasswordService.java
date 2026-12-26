@@ -1,11 +1,11 @@
 package org.snipsnap.user;
 
-import snipsnap.api.storage.UserStorage;
+import org.snipsnap.api.storage.UserStorage;
 
 import java.util.Map;
 import java.util.HashMap;
 
-import snipsnap.api.user.User;
+import org.snipsnap.api.user.User;
 
 /*
  * This file is part of "SnipSnap Wiki/Weblog".

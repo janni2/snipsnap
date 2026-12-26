@@ -27,9 +27,9 @@ package org.snipsnap.snip.storage;
 
 import org.snipsnap.user.Roles;
 import org.springframework.jdbc.core.JdbcTemplate;
-import snipsnap.api.app.Application;
-import snipsnap.api.storage.UserStorage;
-import snipsnap.api.user.User;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.storage.UserStorage;
+import org.snipsnap.api.user.User;
 
 import javax.sql.DataSource;
 import java.sql.ResultSet;

@@ -1,8 +1,8 @@
 package org.snipsnap.user;
 
 import junit.framework.TestCase;
-import snipsnap.api.storage.UserStorage;
-import snipsnap.api.user.User;
+import org.snipsnap.api.storage.UserStorage;
+import org.snipsnap.api.user.User;
 
 import java.lang.reflect.Proxy;
 

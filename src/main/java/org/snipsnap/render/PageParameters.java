@@ -26,7 +26,7 @@
 package org.snipsnap.render;
 
 import org.radeox.util.Encoder;
-import snipsnap.api.app.Application;
+import org.snipsnap.api.app.Application;
 
 import java.util.HashMap;
 import java.util.Map;

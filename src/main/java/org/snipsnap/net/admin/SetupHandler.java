@@ -26,7 +26,7 @@
 
 package org.snipsnap.net.admin;
 
-import snipsnap.api.config.Configuration;
+import org.snipsnap.api.config.Configuration;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

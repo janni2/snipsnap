@@ -26,14 +26,14 @@
 package org.snipsnap.snip;
 
 import org.radeox.util.i18n.ResourceManager;
-import snipsnap.api.container.Components;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.user.UserManager;
 
 import java.sql.Timestamp;
 import java.text.MessageFormat;
 
-import snipsnap.api.snip.*;
-import snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.*;
+import org.snipsnap.api.snip.SnipLink;
 
 /**
  *  Object with modified information, e.g. for snips
@@ -102,7 +102,7 @@ public class Modified {
     UserManager um = (UserManager) Components.getComponent(UserManager.class);
     return mf.format(new Object[]{
       um.exists(cUser) ? SnipLink.createLink(cUser) : cUser,
-      um.exists(mUser) ? snipsnap.api.snip.SnipLink.createLink(mUser) : mUser,
+      um.exists(mUser) ? org.snipsnap.api.snip.SnipLink.createLink(mUser) : mUser,
       getNiceTime(mTime)
     });
   }

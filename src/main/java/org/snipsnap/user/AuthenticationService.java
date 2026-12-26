@@ -1,7 +1,7 @@
 package org.snipsnap.user;
 
-import snipsnap.api.user.*;
-import snipsnap.api.user.User;
+import org.snipsnap.api.user.*;
+import org.snipsnap.api.user.User;
 
 /*
  * This file is part of "SnipSnap Wiki/Weblog".
@@ -33,5 +33,5 @@ public interface AuthenticationService {
 
   public User authenticate(String login, String passwd);
   public User authenticate(String login);
-  public boolean isAuthenticated(snipsnap.api.user.User user);
+  public boolean isAuthenticated(org.snipsnap.api.user.User user);
 }

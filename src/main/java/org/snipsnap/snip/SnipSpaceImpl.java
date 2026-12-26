@@ -26,18 +26,18 @@
 package org.snipsnap.snip;
 
 import org.radeox.util.logging.Logger;
-import snipsnap.api.app.Application;
+import org.snipsnap.api.app.Application;
 import org.snipsnap.app.ApplicationManager;
-import snipsnap.api.storage.ApplicationStorage;
-import snipsnap.api.container.Components;
+import org.snipsnap.api.storage.ApplicationStorage;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.notification.Message;
 import org.snipsnap.notification.MessageService;
 import org.snipsnap.snip.storage.CacheSnipStorage;
 import org.snipsnap.snip.storage.CacheStorage;
-import snipsnap.api.storage.CacheableStorage;
+import org.snipsnap.api.storage.CacheableStorage;
 import org.snipsnap.snip.storage.MemorySnipStorage;
 import org.snipsnap.snip.storage.QuerySnipStorage;
-import snipsnap.api.storage.SnipStorage;
+import org.snipsnap.api.storage.SnipStorage;
 import org.snipsnap.user.Digest;
 import org.snipsnap.util.ApplicationAwareMap;
 import org.snipsnap.util.Queue;
@@ -56,7 +56,7 @@ import java.util.Map;
 import java.util.Timer;
 import java.util.TimerTask;
 
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.Snip;
 
 /**
  * SnipSpace implementation handles all the operations with snips like
@@ -70,7 +70,7 @@ import snipsnap.api.snip.Snip;
  * @version $Id$
  */
 
-public class SnipSpaceImpl implements snipsnap.api.snip.SnipSpace {
+public class SnipSpaceImpl implements org.snipsnap.api.snip.SnipSpace {
   private ApplicationAwareMap changed;
     // List of snips that are scheduled for storage
   private List delayed;
@@ -167,7 +167,7 @@ public class SnipSpaceImpl implements snipsnap.api.snip.SnipSpace {
   }
 
   public Blog getBlog() {
-    return getBlog(snipsnap.api.app.Application.get().getConfiguration().getStartSnip());
+    return getBlog(org.snipsnap.api.app.Application.get().getConfiguration().getStartSnip());
   }
 
   // Perhaps add getBlog(Snip)

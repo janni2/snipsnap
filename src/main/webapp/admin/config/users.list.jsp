@@ -1,5 +1,5 @@
 <%@ page import="org.snipsnap.user.UserManager,
-                 snipsnap.api.container.Components,
+                 org.snipsnap.api.container.Components,
                  java.util.List"
  %>
 <%--

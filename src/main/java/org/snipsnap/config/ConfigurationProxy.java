@@ -24,8 +24,8 @@
  */
 package org.snipsnap.config;
 
-import snipsnap.api.config.*;
-import snipsnap.api.config.Configuration;
+import org.snipsnap.api.config.*;
+import org.snipsnap.api.config.Configuration;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationHandler;
@@ -182,7 +182,7 @@ public class ConfigurationProxy implements InvocationHandler {
   // PROXY FACTORY HANDLING
   public static Configuration proxy = null;
 
-  public static snipsnap.api.config.Configuration getInstance() {
+  public static org.snipsnap.api.config.Configuration getInstance() {
     if (proxy == null) {
       newInstance();
     }

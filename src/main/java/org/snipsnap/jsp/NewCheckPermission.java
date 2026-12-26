@@ -24,22 +24,22 @@
  */
 package org.snipsnap.jsp;
 
-import gabriel.Permission;
-import gabriel.components.context.OwnerAccessContext;
+import org.snipsnap.security.acl.Permission;
+import org.snipsnap.security.acl.OwnerAccessContext;
 import org.radeox.util.logging.Logger;
-import snipsnap.api.app.Application;
-import snipsnap.api.container.Components;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.security.AccessController;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipSpaceFactory;
-import snipsnap.api.user.User;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.user.User;
 
 import jakarta.servlet.jsp.JspException;
 import jakarta.servlet.jsp.JspTagException;
 import jakarta.servlet.jsp.jstl.core.ConditionalTagSupport;
 
 public class NewCheckPermission extends ConditionalTagSupport {
-  protected snipsnap.api.snip.Snip snip;
+  protected org.snipsnap.api.snip.Snip snip;
   protected Permission permission;
   protected boolean invertCheck = false;
 
@@ -49,7 +49,7 @@ public class NewCheckPermission extends ConditionalTagSupport {
    * @param snip String with the name of the snip
    */
   public void setName(String snip) {
-    this.snip = snipsnap.api.snip.SnipSpaceFactory.getInstance().load(snip);
+    this.snip = org.snipsnap.api.snip.SnipSpaceFactory.getInstance().load(snip);
   }
 
   /**
@@ -71,9 +71,9 @@ public class NewCheckPermission extends ConditionalTagSupport {
   }
 
   protected boolean condition() throws JspTagException {
-    AccessController controller = (AccessController) snipsnap.api.container.Components.getComponent(AccessController.class);
+    AccessController controller = (AccessController) org.snipsnap.api.container.Components.getComponent(AccessController.class);
 
-    Application app = snipsnap.api.app.Application.get();
+    Application app = org.snipsnap.api.app.Application.get();
     User user = app.getUser();
     boolean isTrue = false;
     isTrue = controller.checkPermission(user, permission, new OwnerAccessContext(snip));

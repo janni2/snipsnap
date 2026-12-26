@@ -26,7 +26,7 @@
 package org.snipsnap.snip;
 
 import org.snipsnap.interceptor.Aspects;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.Snip;
 
 
 /**

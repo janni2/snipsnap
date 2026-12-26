@@ -24,10 +24,10 @@
  */
 package org.snipsnap.net;
 
-import snipsnap.api.config.Configuration;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.config.ConfigurationProxy;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpaceFactory;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletConfig;

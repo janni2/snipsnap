@@ -50,7 +50,7 @@ In `src/main/java`:
 
 | Package | Content |
 |---|---|
-| `snipsnap.api` | Interfaces and classes for plugins: `Snip`, `SnipSpace`, `User`, `Application`, `Configuration` |
+| `org.snipsnap.api` | Interfaces and classes for plugins: `Snip`, `SnipSpace`, `User`, `Application`, `Configuration` |
 | `org.snipsnap.net` | Servlets; `filter` guards the requests, `admin` is the installation and setup |
 | `org.snipsnap.snip` | Snips, their labels, attachments and storage |
 | `org.snipsnap.render` | Filters and macros |
@@ -77,8 +77,8 @@ package org.snipsnap.render.macro;
 
 import org.radeox.util.Encoder;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
-import snipsnap.api.app.Application;
-import snipsnap.api.user.User;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.user.User;
 
 import java.io.IOException;
 import java.io.Writer;

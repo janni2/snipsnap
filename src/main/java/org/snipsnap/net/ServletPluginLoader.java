@@ -25,9 +25,9 @@
  */
 package org.snipsnap.net;
 
-import snipsnap.api.container.Components;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.plugin.ServletPlugin;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.plugin.ServletPlugin;
 import org.snipsnap.snip.label.TypeLabel;
 import org.radeox.util.Service;
 import org.radeox.util.logging.Logger;
@@ -61,15 +61,15 @@ public class ServletPluginLoader {
    */
   private static Map getSnipPlugins() {
     Map snipPlugins = new HashMap();
-    snipsnap.api.snip.SnipSpace snipspace = (snipsnap.api.snip.SnipSpace) Components.getComponent(snipsnap.api.snip.SnipSpace.class);
+    org.snipsnap.api.snip.SnipSpace snipspace = (org.snipsnap.api.snip.SnipSpace) Components.getComponent(org.snipsnap.api.snip.SnipSpace.class);
     Iterator iterator = snipspace.getAll().iterator();
     while (iterator.hasNext()) {
       Snip snip = (Snip) iterator.next();
-      snipsnap.api.label.Labels labels = snip.getLabels();
+      org.snipsnap.api.label.Labels labels = snip.getLabels();
       boolean noLabelsAll = labels.getAll().isEmpty();
 
       if (!noLabelsAll) {
-        snipsnap.api.label.Label label = labels.getLabel("Type");
+        org.snipsnap.api.label.Label label = labels.getLabel("Type");
         if (null != label && label instanceof TypeLabel) {
           // only add labels that have the type text/gsp
           String type = ((TypeLabel) label).getTypeValue();

@@ -27,11 +27,11 @@ package org.snipsnap.snip;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.user.Permissions;
 import org.snipsnap.user.Roles;
-import snipsnap.api.app.Application;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipLink;
-import snipsnap.api.snip.SnipSpaceFactory;
-import snipsnap.api.config.Configuration;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.config.Configuration;
 
 import java.io.IOException;
 import java.text.MessageFormat;
@@ -49,7 +49,7 @@ import java.util.Set;
 public class Comments {
   private Snip snip;
   private List comments;
-  private snipsnap.api.snip.SnipSpace space;
+  private org.snipsnap.api.snip.SnipSpace space;
   private Set users;
 
   public Comments(Snip snip) {

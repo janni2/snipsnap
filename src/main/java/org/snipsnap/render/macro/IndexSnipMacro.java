@@ -28,9 +28,9 @@ package org.snipsnap.render.macro;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.render.macro.list.Linkable;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipSpaceFactory;
-import snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.util.collection.Collections;
 import org.snipsnap.util.collection.Filterator;
 

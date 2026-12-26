@@ -24,7 +24,7 @@
  */
 package org.snipsnap.user;
 
-import snipsnap.api.storage.UserStorage;
+import org.snipsnap.api.storage.UserStorage;
 import org.snipsnap.util.ApplicationAwareMap;
 import org.snipsnap.util.ApplicationAwareIntegerMap;
 import org.snipsnap.util.IntHolder;
@@ -32,7 +32,7 @@ import org.snipsnap.util.IntHolder;
 import java.sql.Timestamp;
 import java.util.*;
 
-import snipsnap.api.user.User;
+import org.snipsnap.api.user.User;
 
 /**
  * User manager handles all register, creation and authentication of users.
@@ -139,7 +139,7 @@ public class DefaultUserManager implements UserManager {
    *
    * @param user User to store
    */
-  public void delayedStore(snipsnap.api.user.User user) {
+  public void delayedStore(org.snipsnap.api.user.User user) {
     synchronized (delayed) {
       if (!delayed.contains(user)) {
         delayed.add(user);

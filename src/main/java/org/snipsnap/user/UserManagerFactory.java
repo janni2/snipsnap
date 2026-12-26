@@ -24,7 +24,7 @@
  */
 package org.snipsnap.user;
 
-import snipsnap.api.container.Components;
+import org.snipsnap.api.container.Components;
 
 /**
  * User manager factory handles access to UserManager implementations and

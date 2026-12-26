@@ -27,15 +27,15 @@ package org.snipsnap.semanticweb.rss;
 
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.RenderContext;
-import snipsnap.api.app.Application;
-import snipsnap.api.container.Components;
-import snipsnap.api.render.context.SnipRenderContext;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.render.context.SnipRenderContext;
 import org.snipsnap.snip.*;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.Snip;
 import org.snipsnap.snip.attachment.Attachments;
-import snipsnap.api.label.Labels;
+import org.snipsnap.api.label.Labels;
 import org.snipsnap.user.Permissions;
-import snipsnap.api.user.User;
+import org.snipsnap.api.user.User;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
@@ -43,9 +43,9 @@ import java.io.Writer;
 import java.sql.Timestamp;
 import java.util.List;
 
-import gabriel.Principal;
-import snipsnap.api.snip.*;
-import snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.security.acl.Principal;
+import org.snipsnap.api.snip.*;
+import org.snipsnap.api.snip.SnipSpaceFactory;
 
 /**
  * Encapsulates a Snip for RSS as RSS channels are more fine granular
@@ -55,30 +55,30 @@ import snipsnap.api.snip.SnipSpaceFactory;
  * @version $Id$
  */
 
-public class RssSnip implements snipsnap.api.snip.Snip {
-  private snipsnap.api.snip.Snip snip;
+public class RssSnip implements org.snipsnap.api.snip.Snip {
+  private org.snipsnap.api.snip.Snip snip;
   private String url;
   private String title;
   private String content;
 
-  public RssSnip(snipsnap.api.snip.Snip snip) {
+  public RssSnip(org.snipsnap.api.snip.Snip snip) {
     this.title = snip.getName();
     this.content = snip.getContent();
     this.snip = snip;
     this.url = "";
   }
 
-  public RssSnip(snipsnap.api.snip.Snip snip, String content) {
+  public RssSnip(org.snipsnap.api.snip.Snip snip, String content) {
     this(snip);
     this.content = content;
   }
 
-  public RssSnip(snipsnap.api.snip.Snip snip, String content, String title) {
+  public RssSnip(org.snipsnap.api.snip.Snip snip, String content, String title) {
     this(snip, content);
     this.title = title;
   }
 
-  public RssSnip(snipsnap.api.snip.Snip snip, String content, String title, String url) {
+  public RssSnip(org.snipsnap.api.snip.Snip snip, String content, String title, String url) {
     this(snip, content, title);
     this.url = "#" + url.replace(' ', '_');
   }
@@ -143,7 +143,7 @@ public class RssSnip implements snipsnap.api.snip.Snip {
   }
 
   public String getXMLContent() {
-    RenderEngine engine = (RenderEngine) Components.getComponent(snipsnap.api.container.Components.DEFAULT_ENGINE);
+    RenderEngine engine = (RenderEngine) Components.getComponent(org.snipsnap.api.container.Components.DEFAULT_ENGINE);
     RenderContext context = new SnipRenderContext(snip, SnipSpaceFactory.getInstance());
     context.setParameters(org.snipsnap.render.PageParameters.get());
     return engine.render(content, context);
@@ -198,7 +198,7 @@ public class RssSnip implements snipsnap.api.snip.Snip {
     return snip.getOUser();
   }
 
-  public void setOUser(snipsnap.api.user.User oUser) {
+  public void setOUser(org.snipsnap.api.user.User oUser) {
     return;
   }
 
@@ -270,7 +270,7 @@ public class RssSnip implements snipsnap.api.snip.Snip {
     return snip.getCUser();
   }
 
-  public void setCUser(snipsnap.api.user.User cUser) {
+  public void setCUser(org.snipsnap.api.user.User cUser) {
     return;
   }
 
@@ -282,7 +282,7 @@ public class RssSnip implements snipsnap.api.snip.Snip {
     return snip.getMUser();
   }
 
-  public void setMUser(snipsnap.api.user.User mUser) {
+  public void setMUser(org.snipsnap.api.user.User mUser) {
     return;
   }
 
@@ -294,11 +294,11 @@ public class RssSnip implements snipsnap.api.snip.Snip {
     return snip.getChildren();
   }
 
-  public void setCommentedSnip(snipsnap.api.snip.Snip comment) {
+  public void setCommentedSnip(org.snipsnap.api.snip.Snip comment) {
     return;
   }
 
-  public snipsnap.api.snip.Snip getCommentedSnip() {
+  public org.snipsnap.api.snip.Snip getCommentedSnip() {
     return snip.getCommentedSnip();
   }
 
@@ -318,23 +318,23 @@ public class RssSnip implements snipsnap.api.snip.Snip {
     return snip.getChildrenModifiedOrder();
   }
 
-  public void addSnip(snipsnap.api.snip.Snip snip) {
+  public void addSnip(org.snipsnap.api.snip.Snip snip) {
     return;
   }
 
-  public void removeSnip(snipsnap.api.snip.Snip snip) {
+  public void removeSnip(org.snipsnap.api.snip.Snip snip) {
     return;
   }
 
-  public snipsnap.api.snip.Snip getParent() {
+  public org.snipsnap.api.snip.Snip getParent() {
     return snip.getParent();
   }
 
-  public void setDirectParent(snipsnap.api.snip.Snip parentSnip) {
+  public void setDirectParent(org.snipsnap.api.snip.Snip parentSnip) {
     return;
   }
 
-  public void setParent(snipsnap.api.snip.Snip parentSnip) {
+  public void setParent(org.snipsnap.api.snip.Snip parentSnip) {
     return;
   }
 
@@ -354,7 +354,7 @@ public class RssSnip implements snipsnap.api.snip.Snip {
     return snip.getAttachmentString();
   }
 
-  public snipsnap.api.snip.Snip copy(String newName) {
+  public org.snipsnap.api.snip.Snip copy(String newName) {
     return new RssSnip(snip, content, title, url);
   }
 }

@@ -25,7 +25,7 @@
 
 package org.snipsnap.snip.attachment;
 
-import snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipLink;
 
 import java.util.Date;
 

@@ -32,7 +32,7 @@ import org.snipsnap.graph.builder.TreeBuilder;
 import org.snipsnap.graph.context.UrlContext;
 import org.snipsnap.graph.renderer.HtmlMapRenderer;
 import org.snipsnap.graph.renderer.Renderer;
-import snipsnap.api.app.Application;
+import org.snipsnap.api.app.Application;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;

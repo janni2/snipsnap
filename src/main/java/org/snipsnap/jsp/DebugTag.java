@@ -25,8 +25,8 @@
 package org.snipsnap.jsp;
 
 import org.radeox.util.logging.Logger;
-import snipsnap.api.app.Application;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.snip.Snip;
 
 import jakarta.servlet.jsp.JspException;
 import jakarta.servlet.jsp.JspWriter;
@@ -40,7 +40,7 @@ public class DebugTag extends TagSupport {
 
   public int doStartTag() throws JspException {
     JspWriter out = pageContext.getOut();
-    snipsnap.api.app.Application app = snipsnap.api.app.Application.get();
+    org.snipsnap.api.app.Application app = org.snipsnap.api.app.Application.get();
     List debug = app.getLog();
     app.clearLog();
     if (!debug.isEmpty()) {

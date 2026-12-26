@@ -1,7 +1,7 @@
 <%@ page import="java.util.*,
-                 snipsnap.api.config.Configuration,
-                 snipsnap.api.app.Application,
-                 snipsnap.api.container.Components,
+                 org.snipsnap.api.config.Configuration,
+                 org.snipsnap.api.app.Application,
+                 org.snipsnap.api.container.Components,
                  org.snipsnap.user.UserManager"%>
  <%--
   ** User management

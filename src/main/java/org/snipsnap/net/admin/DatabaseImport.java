@@ -25,12 +25,12 @@
  */
 package org.snipsnap.net.admin;
 
-import snipsnap.api.app.Application;
-import snipsnap.api.config.Configuration;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.util.IntHolder;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.snip.XMLSnipImport;
-import snipsnap.api.user.User;
+import org.snipsnap.api.user.User;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -48,8 +48,8 @@ public class DatabaseImport implements SetupHandler {
     return "import";
   }
 
-  public Map setup(HttpServletRequest request, HttpServletResponse response, snipsnap.api.config.Configuration config, Map errors) {
-    String appOid = (String) snipsnap.api.app.Application.get().getObject(snipsnap.api.app.Application.OID);
+  public Map setup(HttpServletRequest request, HttpServletResponse response, org.snipsnap.api.config.Configuration config, Map errors) {
+    String appOid = (String) org.snipsnap.api.app.Application.get().getObject(org.snipsnap.api.app.Application.OID);
     ImportThread workerThread = (ImportThread) workerThreads.get(appOid);
     if (workerThread != null && workerThread.isAlive()) {
       setRunning(workerThread, request.getSession());
@@ -138,20 +138,20 @@ public class DatabaseImport implements SetupHandler {
     public ImportThread(InputStream file, int mask) {
       this.file = file;
       this.mask = mask;
-      this.appOid = (String)snipsnap.api.app.Application.get().getObject(snipsnap.api.app.Application.OID);
-      this.user = snipsnap.api.app.Application.get().getUser();
+      this.appOid = (String)org.snipsnap.api.app.Application.get().getObject(org.snipsnap.api.app.Application.OID);
+      this.user = org.snipsnap.api.app.Application.get().getUser();
     }
 
     public void run() {
-      snipsnap.api.app.Application.get().storeObject(snipsnap.api.app.Application.OID, appOid);
-      snipsnap.api.app.Application.get().setUser(user);
+      org.snipsnap.api.app.Application.get().storeObject(org.snipsnap.api.app.Application.OID, appOid);
+      org.snipsnap.api.app.Application.get().setUser(user);
 
-      snipsnap.api.config.Configuration config = snipsnap.api.app.Application.get().getConfiguration();
+      org.snipsnap.api.config.Configuration config = org.snipsnap.api.app.Application.get().getConfiguration();
 
       System.err.println("ConfigureServlet: Disabling weblogs ping and jabber notification ...");
       String ping = config.get(Configuration.APP_PERM_WEBLOGSPING);
       String noty = config.get(Configuration.APP_PERM_NOTIFICATION);
-      config.set(snipsnap.api.config.Configuration.APP_PERM_WEBLOGSPING, "deny");
+      config.set(org.snipsnap.api.config.Configuration.APP_PERM_WEBLOGSPING, "deny");
       config.set(Configuration.APP_PERM_NOTIFICATION, "deny");
 
       status = XMLSnipImport.getStatus();
@@ -166,7 +166,7 @@ public class DatabaseImport implements SetupHandler {
       }
 
       System.err.println("ConfigureServlet: Resetting weblogs ping and jabber notification to config settings ...");
-      config.set(snipsnap.api.config.Configuration.APP_PERM_WEBLOGSPING, ping);
+      config.set(org.snipsnap.api.config.Configuration.APP_PERM_WEBLOGSPING, ping);
       config.set(Configuration.APP_PERM_NOTIFICATION, noty);
     }
   }

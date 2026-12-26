@@ -25,8 +25,8 @@
 package org.snipsnap.jsp;
 
 import org.radeox.util.logging.Logger;
-import snipsnap.api.app.Application;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.snip.Snip;
 
 import jakarta.servlet.jsp.JspException;
 import jakarta.servlet.jsp.JspWriter;
@@ -34,7 +34,7 @@ import jakarta.servlet.jsp.tagext.TagSupport;
 import java.io.IOException;
 
 public class CoordinatesTag extends TagSupport {
-  snipsnap.api.snip.Snip snip = null;
+  org.snipsnap.api.snip.Snip snip = null;
 
   public int doStartTag() throws JspException {
     try {

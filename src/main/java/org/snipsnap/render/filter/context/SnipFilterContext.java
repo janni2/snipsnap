@@ -28,8 +28,8 @@ package org.snipsnap.render.filter.context;
 import org.radeox.macro.parameter.MacroParameter;
 import org.radeox.filter.context.BaseFilterContext;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
-import snipsnap.api.render.context.SnipRenderContext;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.render.context.SnipRenderContext;
+import org.snipsnap.api.snip.Snip;
 
 /**
  * Special implementation of FilterContext to execute
@@ -41,13 +41,13 @@ import snipsnap.api.snip.Snip;
  */
 
 public class SnipFilterContext extends BaseFilterContext {
-  private snipsnap.api.snip.Snip snip;
+  private org.snipsnap.api.snip.Snip snip;
 
-  public SnipFilterContext(snipsnap.api.snip.Snip snip) {
+  public SnipFilterContext(org.snipsnap.api.snip.Snip snip) {
     this.snip = snip;
   }
 
-  public snipsnap.api.snip.Snip getSnip() {
+  public org.snipsnap.api.snip.Snip getSnip() {
     return snip;
   }
 

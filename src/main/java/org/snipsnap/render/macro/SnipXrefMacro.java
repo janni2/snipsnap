@@ -30,11 +30,11 @@ import org.radeox.macro.BaseMacro;
 import org.radeox.macro.parameter.MacroParameter;
 import org.radeox.util.logging.Logger;
 import org.radeox.util.i18n.ResourceManager;
-import snipsnap.api.app.Application;
-import snipsnap.api.container.Components;
-import snipsnap.api.snip.SnipLink;
-import snipsnap.api.snip.SnipSpace;
-import snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.components.SearchResult;
 import org.snipsnap.components.SearchService;
@@ -85,7 +85,7 @@ public class SnipXrefMacro extends BaseMacro {
       AuthenticationService service = (AuthenticationService) Components.getComponent(AuthenticationService.class);
 
       if (searchString != null && searchString.length() > 0 &&
-        !snipsnap.api.snip.SnipSpaceFactory.getInstance().exists(searchString) &&
+        !org.snipsnap.api.snip.SnipSpaceFactory.getInstance().exists(searchString) &&
         service.isAuthenticated(Application.get().getUser())) {
         MessageFormat mf = new MessageFormat(ResourceManager.getString("i18n.messages", "macro.snipxref.norefs"));
         writer.write("<p>");

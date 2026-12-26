@@ -25,19 +25,19 @@
 
 package org.snipsnap.security;
 
-import gabriel.Permission;
-import gabriel.Subject;
-import gabriel.Principal;
-import gabriel.acl.Acl;
-import gabriel.components.AccessManager;
-import gabriel.components.AccessManagerImpl;
-import gabriel.components.AclStore;
-import gabriel.components.context.AccessContext;
-import gabriel.components.context.OwnerAccessContext;
-import gabriel.components.io.FileAclStore;
-import gabriel.components.parser.AclParser;
-import snipsnap.api.user.User;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.security.acl.Permission;
+import org.snipsnap.security.acl.Subject;
+import org.snipsnap.security.acl.Principal;
+import org.snipsnap.security.acl.Acl;
+import org.snipsnap.security.acl.AccessManager;
+import org.snipsnap.security.acl.AccessManagerImpl;
+import org.snipsnap.security.acl.AclStore;
+import org.snipsnap.security.acl.AccessContext;
+import org.snipsnap.security.acl.OwnerAccessContext;
+import org.snipsnap.security.acl.FileAclStore;
+import org.snipsnap.security.acl.AclParser;
+import org.snipsnap.api.user.User;
+import org.snipsnap.api.snip.Snip;
 
 /**
  * Check for access to resources and operations
@@ -55,7 +55,7 @@ public class DefaultAccessController implements AccessController {
     manager = new AccessManagerImpl(store);
   }
 
-  public boolean checkPermission(User user, Permission permission, snipsnap.api.snip.Snip snip) {
+  public boolean checkPermission(User user, Permission permission, org.snipsnap.api.snip.Snip snip) {
     return checkPermission(user, permission, new OwnerAccessContext(snip));
   }
 

@@ -27,8 +27,8 @@ package org.snipsnap.graph;
 import org.snipsnap.graph.builder.TreeBuilder;
 import org.snipsnap.graph.graph.Tree;
 import org.snipsnap.graph.graph.TreeNode;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpace;
 
 public class NameSpaceTreeBuilder implements TreeBuilder {
   private String root;
@@ -38,9 +38,9 @@ public class NameSpaceTreeBuilder implements TreeBuilder {
   }
 
   public Tree build() {
-    SnipSpace space = (snipsnap.api.snip.SnipSpace) snipsnap.api.container.Components.getComponent(SnipSpace.class);
+    SnipSpace space = (org.snipsnap.api.snip.SnipSpace) org.snipsnap.api.container.Components.getComponent(SnipSpace.class);
 
-    snipsnap.api.snip.Snip[] snips = space.match(root);
+    org.snipsnap.api.snip.Snip[] snips = space.match(root);
 
     if (root.endsWith("/")) {
       root = root.substring(0, root.length() - 1);

@@ -37,7 +37,7 @@ import org.radeox.engine.context.BaseRenderContext;
 import org.radeox.filter.LinkTestFilter;
 import org.radeox.filter.context.BaseFilterContext;
 import org.snipsnap.snip.label.Indexable;
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.Snip;
 
 import java.io.Reader;
 import java.io.Writer;

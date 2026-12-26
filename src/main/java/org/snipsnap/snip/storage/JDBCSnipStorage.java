@@ -32,11 +32,11 @@ import org.snipsnap.snip.attachment.Attachments;
 import org.snipsnap.user.Permissions;
 import org.snipsnap.util.ApplicationAwareMap;
 import org.springframework.jdbc.core.JdbcTemplate;
-import snipsnap.api.app.Application;
-import snipsnap.api.label.Labels;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.storage.CacheableStorage;
-import snipsnap.api.storage.SnipStorage;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.label.Labels;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.storage.CacheableStorage;
+import org.snipsnap.api.storage.SnipStorage;
 
 import javax.sql.DataSource;
 import java.sql.ResultSet;

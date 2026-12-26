@@ -42,9 +42,9 @@ import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
 import org.radeox.util.logging.Logger;
 import org.snipsnap.lucene.SnipDocument;
-import snipsnap.api.app.Application;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpaceFactory;
 
 import java.io.IOException;
 import java.util.ArrayList;

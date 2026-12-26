@@ -24,16 +24,16 @@
  */
 package org.snipsnap.net;
 
-import snipsnap.api.app.Application;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipSpace;
-import snipsnap.api.snip.SnipSpaceFactory;
-import snipsnap.api.user.User;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.user.User;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.user.UserManagerFactory;
 import org.snipsnap.util.Base64;
-import snipsnap.api.container.Components;
+import org.snipsnap.api.container.Components;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -116,12 +116,12 @@ public class iCalServlet extends HttpServlet {
   }
 
   protected void delete(String name, String file) {
-    snipsnap.api.snip.SnipSpace space = snipsnap.api.snip.SnipSpaceFactory.getInstance();
+    org.snipsnap.api.snip.SnipSpace space = org.snipsnap.api.snip.SnipSpaceFactory.getInstance();
     if (space.exists(name)) {
-      snipsnap.api.snip.Snip userSnip = space.load(name);
+      org.snipsnap.api.snip.Snip userSnip = space.load(name);
       Iterator it = userSnip.getChildren().iterator();
       while (it.hasNext()) {
-        snipsnap.api.snip.Snip snip = (snipsnap.api.snip.Snip) it.next();
+        org.snipsnap.api.snip.Snip snip = (org.snipsnap.api.snip.Snip) it.next();
         if (snip.getName().equals("calendar-" + name + "-" + file)) {
           space.remove(snip);
         }
@@ -133,9 +133,9 @@ public class iCalServlet extends HttpServlet {
 
   protected void put(String name, String file,
                      HttpServletRequest request, HttpServletResponse response) throws IOException {
-    snipsnap.api.snip.SnipSpace space = snipsnap.api.snip.SnipSpaceFactory.getInstance();
+    org.snipsnap.api.snip.SnipSpace space = org.snipsnap.api.snip.SnipSpaceFactory.getInstance();
     if (space.exists(name)) {
-      snipsnap.api.snip.Snip userSnip = space.load(name);
+      org.snipsnap.api.snip.Snip userSnip = space.load(name);
 
       BufferedReader r = request.getReader();
       content.setLength(0);
@@ -151,13 +151,13 @@ public class iCalServlet extends HttpServlet {
 
   protected void get(String name, String file,
                      HttpServletRequest request, HttpServletResponse response) throws IOException {
-    snipsnap.api.snip.SnipSpace space = snipsnap.api.snip.SnipSpaceFactory.getInstance();
+    org.snipsnap.api.snip.SnipSpace space = org.snipsnap.api.snip.SnipSpaceFactory.getInstance();
     if (space.exists(name)) {
       PrintWriter w = response.getWriter();
-      snipsnap.api.snip.Snip userSnip = space.load(name);
+      org.snipsnap.api.snip.Snip userSnip = space.load(name);
       Iterator it = userSnip.getChildren().iterator();
       while (it.hasNext()) {
-        snipsnap.api.snip.Snip snip = (snipsnap.api.snip.Snip) it.next();
+        org.snipsnap.api.snip.Snip snip = (org.snipsnap.api.snip.Snip) it.next();
         if (snip.getName().equals("calendar-" + name + "-" + file)) {
           String content = snip.getContent();
           response.setContentLength(content.length());

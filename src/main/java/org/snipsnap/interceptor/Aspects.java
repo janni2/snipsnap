@@ -45,7 +45,7 @@ public class Aspects {
   public static Object wrap(Object object) {
     if (object instanceof SnipImpl) {
       Object proxy = wrap(object, Interceptors.SNIP);
-      ((SnipImpl) object).setProxy((snipsnap.api.snip.Snip) proxy);
+      ((SnipImpl) object).setProxy((org.snipsnap.api.snip.Snip) proxy);
       return proxy;
     } else if (object instanceof BlogImpl) {
       return wrap(object, Interceptors.BLOG);

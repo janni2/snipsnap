@@ -49,11 +49,11 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-import snipsnap.api.snip.SnipSpace;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.plugin.ServletPlugin;
-import snipsnap.api.app.Application;
-import snipsnap.api.container.Components;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.plugin.ServletPlugin;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.container.Components;
 
 public class PluginServlet extends HttpServlet {
   private Map extTypeMap = new HashMap();

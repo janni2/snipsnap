@@ -24,8 +24,8 @@
  */
 package org.snipsnap.user;
 
-import snipsnap.api.snip.Snip;
-import snipsnap.api.user.*;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.user.*;
 
 /**
  * Manages security and checks if a role has a permission.
@@ -35,6 +35,6 @@ import snipsnap.api.user.*;
  */
 
 public interface PermissionManager {
-  public boolean check(Permission permission, snipsnap.api.user.User user, Snip snip);
+  public boolean check(Permission permission, org.snipsnap.api.user.User user, Snip snip);
 }
 

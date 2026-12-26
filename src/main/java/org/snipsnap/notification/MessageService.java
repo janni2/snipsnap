@@ -25,7 +25,7 @@
 
 package org.snipsnap.notification;
 
-import snipsnap.api.notification.Consumer;
+import org.snipsnap.api.notification.Consumer;
 
 import java.util.ArrayList;
 import java.util.Iterator;

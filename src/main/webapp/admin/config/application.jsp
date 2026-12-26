@@ -1,4 +1,4 @@
-<%@ page import="snipsnap.api.config.Configuration"%>
+<%@ page import="org.snipsnap.api.config.Configuration"%>
  <%--
   ** Basic Settings of the Application
   ** @author Matthias L. Jugel

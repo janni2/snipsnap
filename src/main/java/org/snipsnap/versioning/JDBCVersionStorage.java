@@ -27,9 +27,9 @@ package org.snipsnap.versioning;
 
 import org.snipsnap.snip.SnipImpl;
 import org.springframework.jdbc.core.JdbcTemplate;
-import snipsnap.api.label.Labels;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.storage.VersionStorage;
+import org.snipsnap.api.label.Labels;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.storage.VersionStorage;
 
 import javax.sql.DataSource;
 import java.util.List;

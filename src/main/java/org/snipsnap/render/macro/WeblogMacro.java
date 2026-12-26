@@ -26,15 +26,15 @@
 package org.snipsnap.render.macro;
 
 import org.radeox.util.i18n.ResourceManager;
-import snipsnap.api.app.Application;
-import snipsnap.api.config.Configuration;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.render.filter.links.BackLinks;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.snip.Blog;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipLink;
-import snipsnap.api.snip.SnipSpace;
-import snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.snip.SnipUtil;
 import org.snipsnap.util.StringUtil;
 
@@ -53,10 +53,10 @@ import java.util.List;
  */
 
 public class WeblogMacro extends SnipMacro {
-  private snipsnap.api.snip.SnipSpace space;
+  private org.snipsnap.api.snip.SnipSpace space;
 
   public WeblogMacro() {
-    space = snipsnap.api.snip.SnipSpaceFactory.getInstance();
+    space = org.snipsnap.api.snip.SnipSpaceFactory.getInstance();
   }
 
   public String getName() {
@@ -122,7 +122,7 @@ public class WeblogMacro extends SnipMacro {
     while (iterator.hasNext()) {
       Object object = iterator.next();
       // System.err.println("Class="+object.getClass());
-      snipsnap.api.snip.Snip entry = (snipsnap.api.snip.Snip) object;
+      org.snipsnap.api.snip.Snip entry = (org.snipsnap.api.snip.Snip) object;
 
       String[] entryName = StringUtil.split(entry.getName(), "/");
       int slashOffset = entryName.length - 3;
@@ -136,7 +136,7 @@ public class WeblogMacro extends SnipMacro {
         writer.write("</div>");
       }
 
-      snipsnap.api.config.Configuration conf = Application.get().getConfiguration();
+      org.snipsnap.api.config.Configuration conf = Application.get().getConfiguration();
 
       writer.write(entry.getXMLContent());
       writer.write(" <a href=\"");

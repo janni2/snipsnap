@@ -27,15 +27,15 @@ package org.snipsnap.snip.label;
 
 import org.radeox.util.logging.Logger;
 import org.radeox.util.Service;
-import snipsnap.api.container.Components;
+import org.snipsnap.api.container.Components;
 
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 
-import snipsnap.api.label.*;
-import snipsnap.api.label.Label;
+import org.snipsnap.api.label.*;
+import org.snipsnap.api.label.Label;
 
 /**
  * Manages the creation and finding of labels, e.g. by type.
@@ -47,7 +47,7 @@ public class LabelManager {
   private Map typeMap;
   private String defaultName;
   private static LabelManager instance = null;
-  private static String labelClassName = "snipsnap.api.label.Label";
+  private static String labelClassName = "org.snipsnap.api.label.Label";
 
   public LabelManager() {
     typeMap = new HashMap();
@@ -100,7 +100,7 @@ public class LabelManager {
     return label;
   }
 
-  public snipsnap.api.label.Label getDefaultLabel() {
+  public org.snipsnap.api.label.Label getDefaultLabel() {
     return getLabel(defaultName);
   }
 

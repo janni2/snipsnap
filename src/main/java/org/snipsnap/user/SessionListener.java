@@ -25,7 +25,7 @@
 
 package org.snipsnap.user;
 
-import snipsnap.api.app.Application;
+import org.snipsnap.api.app.Application;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpSessionEvent;

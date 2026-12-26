@@ -25,7 +25,7 @@
 
 package org.snipsnap.feeder.custom;
 
-import snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.Snip;
 
 /**
  * The latest comments.

@@ -7,9 +7,9 @@ import org.snipsnap.jdbc.Tables;
 import org.snipsnap.user.Roles;
 import org.snipsnap.versioning.JDBCVersionStorage;
 import org.snipsnap.versioning.VersionInfo;
-import snipsnap.api.app.Application;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.user.User;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.user.User;
 
 import javax.sql.DataSource;
 import java.sql.Timestamp;

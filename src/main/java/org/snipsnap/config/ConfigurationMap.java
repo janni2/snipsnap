@@ -24,9 +24,9 @@
  */
 package org.snipsnap.config;
 
-import snipsnap.api.app.Application;
-import snipsnap.api.config.*;
-import snipsnap.api.config.Configuration;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.*;
+import org.snipsnap.api.config.Configuration;
 
 import java.io.File;
 import java.io.IOException;
@@ -123,7 +123,7 @@ public class ConfigurationMap {
   }
 
   public String getFileStore() {
-    return getFileStore((String)snipsnap.api.app.Application.get().getObject(snipsnap.api.app.Application.OID)).getPath();
+    return getFileStore((String)org.snipsnap.api.app.Application.get().getObject(org.snipsnap.api.app.Application.OID)).getPath();
   }
 
   public File getFileStore(String applicationOid) {
@@ -142,7 +142,7 @@ public class ConfigurationMap {
    * Initialize new configuration map
    * @param init
    */
-  public ConfigurationMap(snipsnap.api.config.Configuration init) {
+  public ConfigurationMap(org.snipsnap.api.config.Configuration init) {
     initDefaults();
     webInfDir = init.getWebInfDir();
     initialize((Properties) init.getProperties().clone());
@@ -323,7 +323,7 @@ public class ConfigurationMap {
   }
 
   public File getFilePath() {
-    return getFilePath((String) snipsnap.api.app.Application.get().getObject(Application.OID));
+    return getFilePath((String) org.snipsnap.api.app.Application.get().getObject(Application.OID));
   }
 
   public File getIndexPath() {
@@ -358,7 +358,7 @@ public class ConfigurationMap {
    * Return base url to Snipsnap instance
    */
   public String getUrl() {
-    URL url = (URL)Application.get().getObject(snipsnap.api.app.Application.URL);
+    URL url = (URL)Application.get().getObject(org.snipsnap.api.app.Application.URL);
     if(null != url) {
       return url.toExternalForm();
     }

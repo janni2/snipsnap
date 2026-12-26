@@ -25,7 +25,7 @@
 
 package org.snipsnap.util;
 
-import snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.snip.SnipTestSupport;
 import org.radeox.util.Encoder;
 
@@ -74,13 +74,13 @@ public class EncoderTest extends SnipTestSupport {
   }
 
   public void testCutLength() throws UnsupportedEncodingException {
-    assertEquals(unencodedString.substring(0, 7) + "...", snipsnap.api.snip.SnipLink.cutLength(unencodedString, 10));
+    assertEquals(unencodedString.substring(0, 7) + "...", org.snipsnap.api.snip.SnipLink.cutLength(unencodedString, 10));
   }
 
   public void testCutLengthLink() throws UnsupportedEncodingException {
     assertEquals("Cutting link text is broken",
                  "<a href=\"space/" + encodedString + "\">" + unencodedString.substring(0, 22) + "...</a>",
-                 snipsnap.api.snip.SnipLink.createLink(unencodedString, snipsnap.api.snip.SnipLink.cutLength(unencodedString, 25)));
+                 org.snipsnap.api.snip.SnipLink.createLink(unencodedString, org.snipsnap.api.snip.SnipLink.cutLength(unencodedString, 25)));
   }
 
 }

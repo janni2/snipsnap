@@ -33,10 +33,10 @@ import org.dom4j.io.OutputFormat;
 import org.dom4j.io.SAXReader;
 import org.dom4j.io.XMLWriter;
 import org.radeox.util.logging.Logger;
-import snipsnap.api.app.Application;
-import snipsnap.api.container.Components;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
-import snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipLink;
 
 import java.io.*;
 import java.util.ArrayList;
@@ -216,14 +216,14 @@ public class Attachments {
   }
 
   public String getLinks(String name) {
-    AttachmentStorage storage = (AttachmentStorage) snipsnap.api.container.Components.getComponent(AttachmentStorage.class);
+    AttachmentStorage storage = (AttachmentStorage) org.snipsnap.api.container.Components.getComponent(AttachmentStorage.class);
 
     StringBuffer tmp = new StringBuffer();
     Iterator it = iterator();
     while (it.hasNext()) {
       Attachment att = (Attachment) it.next();
       if (storage.exists(att)) {
-        tmp.append(snipsnap.api.snip.SnipLink.createLink(SnipLink.getSpaceRoot() + "/" + snipsnap.api.snip.SnipLink.encode(name), att.getName(), att.getName()));
+        tmp.append(org.snipsnap.api.snip.SnipLink.createLink(SnipLink.getSpaceRoot() + "/" + org.snipsnap.api.snip.SnipLink.encode(name), att.getName(), att.getName()));
         tmp.append(" (").append(att.getSize()).append(")");
         if (it.hasNext()) {
           tmp.append("<br/> ");
@@ -236,7 +236,7 @@ public class Attachments {
   }
 
   public Attachments copy(String name) {
-    AttachmentStorage storage = (AttachmentStorage) snipsnap.api.container.Components.getComponent(AttachmentStorage.class);
+    AttachmentStorage storage = (AttachmentStorage) org.snipsnap.api.container.Components.getComponent(AttachmentStorage.class);
     Attachments copy = new Attachments();
     List atts = getAll();
     Iterator attsIt = atts.iterator();

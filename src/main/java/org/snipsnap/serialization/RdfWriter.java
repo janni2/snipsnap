@@ -26,9 +26,9 @@
 package org.snipsnap.serialization;
 
 import org.snipsnap.snip.attachment.Attachment;
-import snipsnap.api.label.Label;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.label.Label;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipLink;
 
 import javax.xml.stream.XMLOutputFactory;
 import javax.xml.stream.XMLStreamException;

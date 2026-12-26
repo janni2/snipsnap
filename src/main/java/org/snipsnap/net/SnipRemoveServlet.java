@@ -24,14 +24,14 @@
  */
 package org.snipsnap.net;
 
-import snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.net.filter.MultipartWrapper;
-import snipsnap.api.app.Application;
-import snipsnap.api.config.Configuration;
-import snipsnap.api.container.Components;
-import snipsnap.api.snip.Snip;
-import snipsnap.api.snip.SnipSpace;
-import snipsnap.api.user.User;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.container.Components;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.user.User;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -49,7 +49,7 @@ public class SnipRemoveServlet extends HttpServlet {
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
     Application app = Application.get();
-    snipsnap.api.user.User user = app.getUser();
+    org.snipsnap.api.user.User user = app.getUser();
     Configuration config = app.getConfiguration();
 
     String type = request.getHeader("Content-Type");
@@ -60,7 +60,7 @@ public class SnipRemoveServlet extends HttpServlet {
     String name = request.getParameter("name");
     // TODO include check for current snip (see Access)
     if (user != null && user.isAdmin()) {
-      snipsnap.api.snip.SnipSpace space = (SnipSpace) Components.getComponent(SnipSpace.class);
+      org.snipsnap.api.snip.SnipSpace space = (SnipSpace) Components.getComponent(SnipSpace.class);
       Snip snip = space.load(name);
       if (snip == null) {
         response.sendError(HttpServletResponse.SC_NOT_FOUND);
