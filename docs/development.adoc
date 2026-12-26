@@ -16,12 +16,12 @@ You need a JDK (21 or later). Maven is downloaded when it is needed, on Windows 
 ----
 
 starts SnipSnap at http://localhost:8668. In an IDE, import `pom.xml` and run
-`org.snipsnap.SnipSnapApplication` with the project as working directory. The
+`org.snipsnap.SnipSnapApplication` with the directory `snipsnap` as working directory. The
 log shows the address for the installation. Choose "File System Storage" and
 "Intranet" as usage, a public site tells weblog services on the internet about
 new posts.
 
-Content and settings are in `data`. Delete this directory to start again.
+Content and settings are in `snipsnap/data`. Delete this directory to start again.
 
 With `./mvnw spring-boot:run` a changed JSP shows up when you load the page again,
 changed Java code needs a restart. Warnings about missing files like
@@ -50,13 +50,18 @@ which belongs to the current thread; `ReadGuard` shows the login if the user may
 
 == Where to find what
 
-The directories are those of every Maven project. In addition there are:
+There are two Maven modules with the usual directories:
+
+* `radeox`: turns wiki markup into HTML and knows nothing about SnipSnap
+* `snipsnap`: the application
+
+In addition there are:
 
 * `docs`: documents. `./mvnw -Pdocs generate-resources` writes them as HTML and PDF to `target/docs`
 * `repo`: Maven repository with the libraries of 2006 that are not on Maven Central
 * `contrib`: extras that are not part of the application
 
-In `src/main/java`:
+In `snipsnap/src/main/java`:
 
 [cols="1,2",options="header"]
 |===
@@ -74,7 +79,7 @@ In `src/main/java`:
 |`org.snipsnap.feeder` |Feeds
 |===
 
-In `src/main`: `webapp` holds the pages (JSP), `resources/i18n` the texts and the
+In `snipsnap/src/main`: `webapp` holds the pages (JSP), `resources/i18n` the texts and the
 first snips of a new installation, `resources/META-INF/services` the list of
 macros, filters, labels and other plugins.
 
@@ -84,7 +89,7 @@ known after the installation. Get them with `+Components.getComponent(...)+`.
 
 == Your first macro
 
-Create `src/main/java/org/snipsnap/render/macro/GreetMacro.java`:
+Create `snipsnap/src/main/java/org/snipsnap/render/macro/GreetMacro.java`:
 
 [source,java]
 ----
@@ -115,7 +120,7 @@ public class GreetMacro extends SnipMacro {
 ----
 
 Add the line `org.snipsnap.render.macro.GreetMacro` to
-`src/main/resources/META-INF/services/org.radeox.macro.Macro`, restart and write
+`snipsnap/src/main/resources/META-INF/services/org.radeox.macro.Macro`, restart and write
 `+{greet}+` in a snip. The output of a macro is HTML, so escape everything that
 comes from users.
 
@@ -132,10 +137,12 @@ comes from users.
 * Log with SLF4J: `private static final Logger LOG = LoggerFactory.getLogger(MyClass.class)`. Hand over an
 exception as the last argument, and never log passwords. `./mvnw spring-boot:run -Dspring-boot.run.arguments=--logging.level.org.snipsnap=debug`
 shows the details
-* Raw types like `List` instead of `List<Snip>` and unchecked casts do not compile
+* Raw types like `List` instead of `List<Snip>` and unchecked casts do not compile in `snipsnap`
 * The test of a class is in the same package below `src/test/java` and its name ends in `Test`
+* `RenderExamplesTest` in `radeox` compares HTML with what SnipSnap made of the same text in 2006. If you change the
+output on purpose, change `examples.html` as well
 * `JspTest` compiles all pages, so it finds mistakes in a JSP without a browser
-* `src/test/smoke/smoke.sh` installs SnipSnap and uses it like a browser. Set
+* `snipsnap/src/test/smoke/smoke.sh` installs SnipSnap and uses it like a browser. Set
 `DATABASE=jdbc.mckoi` to run it with the bundled database instead of files, and also `CACHE=cache` to not
 keep all snips in memory
 
@@ -146,7 +153,6 @@ keep all snips in memory
 Only what is needed to log in belongs on the list in `ReadGuard`
 * A new setting needs a constant with getter and setter in `Configuration`, a default in
 `org/snipsnap/config/defaults.conf` and its texts in `i18n/setup.properties` (English) and the translations
-* Radeox, J2H, graph-snipsnap, XML-RPC and Mckoi are libraries of 2006 without a
-current version, they come from `repo`
+* J2H, graph-snipsnap and XML-RPC are libraries of 2006 without a current version, they come from `repo`
 * The xref:developer-guide.adoc[developer guide] explains rendering, attachments, labels and storages.
-Its examples are in `src/test/java/org/snipsnap/examples`
+Its examples are in `snipsnap/src/test/java/org/snipsnap/examples`

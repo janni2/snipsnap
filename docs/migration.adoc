@@ -16,7 +16,7 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |===
 | |Before |After
 
-|Build |Ant, 49 JAR files in the repository |Maven, 4 of them left
+|Build |Ant, 49 JAR files in the repository |Maven, 3 of them left
 |Java |7 |21
 |Server |Jetty 4, separate installer |Spring Boot 4 with embedded Tomcat, one file to start
 |Components |PicoContainer, nanocontainer, dynaop |Spring, Spring AOP
@@ -24,8 +24,8 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Feeds, RDF |Rome 0.5, Jena |Rome 2, written directly
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
-|Unit tests |never started, `junit.jar` was missing |89
-|Tests over HTTP |none |155 checks, with files and with a database
+|Unit tests |never started, `junit.jar` was missing |207
+|Tests over HTTP |none |159 checks, with files and with a database
 |===
 
 == The rule: every step works
@@ -57,6 +57,9 @@ that are looked up at runtime. That fits Spring, and it could be done in small s
 * *Bring back lost sources.* The search, the feeds, the database storage and the access
 control only existed as JAR files bound to libraries of 2004. Without their sources no
 update was possible, so they are part of the project again
+* *Radeox is a module of its own.* The engine that turns wiki markup into HTML is the heart of SnipSnap, but it was a
+JAR as well. Its original sources are still on GitHub. The latest ones have another syntax, so comparing the bytecode
+showed the version that fits. Texts and help pages gave exactly the same HTML before and after
 * *Keep the pages.* Servlets and JSPs were moved to the current APIs, not rewritten.
 A new user interface would have been a different project
 * *Two Spring contexts.* The storage is chosen during the installation, when the web

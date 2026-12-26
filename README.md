@@ -76,8 +76,8 @@ To change the code, read [Getting started as a developer](docs/development.adoc)
 
 With a JDK (21 or later); on Windows use `.\mvnw` instead of `./mvnw`:
 
-- `./mvnw package` builds `target/snipsnap.war` and runs the unit tests
-- `java -jar target/snipsnap.war` starts it at http://localhost:8668
+- `./mvnw package` builds `snipsnap/target/snipsnap.war` and runs the unit tests
+- `java -jar snipsnap/target/snipsnap.war` starts it at http://localhost:8668
 
 The first start prints an address with an installation key. Open it to choose
 the storage and to create the administrator.
@@ -121,7 +121,8 @@ for each application instead.
 ## Libraries
 
 - **Spring Boot** with embedded Tomcat: web server; Spring also creates the components and intercepts access to snips
-- **Radeox** (from `repo`): renders the wiki syntax; **J2H** and **graph-snipsnap** draw code and graphs
+- **Radeox** (in [`radeox`](radeox/README.md)): renders the wiki syntax; **J2H** and **graph-snipsnap** (from `repo`)
+  draw code and graphs
 - **Lucene**: full-text search
 - **Spring JDBC** and **HikariCP**: storage in a database; drivers for MySQL, PostgreSQL and the embedded Mckoi are included
 - **dom4j**: import and export; **Rome**: RSS and Atom feeds
