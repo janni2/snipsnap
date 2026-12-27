@@ -111,7 +111,7 @@ Everything after this filter also works on the HTML of the macros. `{code}` ther
 <div class="code"><pre>list&#91;0&#93; = 1 &#42; 2;</pre></div>
 ----
 
-And that is why it is in the list twice: some macros write a macro. `{api-docs}` writes a `{table}`, the second run makes a table of it.
+And that is why it is in the list twice: some macros write a macro. `{inter-wiki}` writes a `{table}`, the second run makes a table of it.
 Tables can calculate:
 
 [source]
@@ -365,12 +365,11 @@ See <a href="/space/Recipes">Recipes</a>.
 </ul>
 ----
 
-== The filters of SnipSnap
+== The filter of SnipSnap
 
 `CalendarFilter`:: shows a link to subscribe instead of the data of a calendar.
-`PgpFilter`:: puts a picture of a key next to `--PGP SIGNED--`.
 
-They need a running SnipSnap, so there are no checked examples here.
+It needs a running SnipSnap, so there are no checked examples here.
 
 == Where the idea reaches its limits
 

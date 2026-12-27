@@ -254,18 +254,6 @@ public class ConfigureServlet extends HttpServlet {
     Application.get().setConfiguration(config);
     session.setAttribute(ATT_CONFIG, config);
 
-//    if (config.allow(Configuration.APP_PERM_REGISTER) &&
-//      config.allow(Configuration.APP_PERM_WEBLOGSPING)) {
-//      session.setAttribute(ATT_USAGE, "public");
-//    } else if (!config.allow(Configuration.APP_PERM_REGISTER) &&
-//      !config.allow(Configuration.APP_PERM_WEBLOGSPING)) {
-//      session.setAttribute(ATT_USAGE, "closed");
-//    } else if (!config.allow(Configuration.APP_PERM_WEBLOGSPING)) {
-//      session.setAttribute(ATT_USAGE, "intranet");
-//    } else {
-//      session.setAttribute(ATT_USAGE, "custom");
-//    }
-
     User user = Application.get().getUser();
     if (!config.isInstalled() || !config.isConfigured() || user.isAdmin()) {
       @SuppressWarnings("unchecked")

@@ -30,7 +30,6 @@ import org.snipsnap.date.Month;
 import org.snipsnap.semanticweb.rss.Rssify;
 import org.snipsnap.user.Permissions;
 import org.snipsnap.user.Roles;
-import org.snipsnap.xmlrpc.WeblogsPing;
 
 import java.sql.Date;
 import java.util.Calendar;
@@ -85,9 +84,6 @@ public class BlogImpl implements Blog {
     //snip.setParent(weblog);
     snip.addPermission(Permissions.EDIT_SNIP, Roles.OWNER);
     space.systemStore(snip);
-
-    // Ping weblogs.com that we changed our site
-    WeblogsPing.ping(blog);
     return snip;
   }
 

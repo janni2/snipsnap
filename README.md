@@ -51,11 +51,20 @@ experiment, not a product. For now it is only about modernization and fixing bug
 new functions come later. Every step has to leave a version that works. The
 [roadmap](docs/roadmap.adoc) has the details.
 
-One question is open: how does the idea change with AI? Condensing notes into
-linked pages is the work teams never found time for, and a machine could now
-help with it. What matters more then is what is true, what is still valid and
-why something was decided. Pages with an author and a history are a good start
-for that.
+The aim is a knowledge base that grows organically and is useful for people and
+for AI agents alike: an agent can look up facts in it, for example the current
+state of things in a company, instead of guessing. The two halves of SnipSnap fit
+that well:
+
+- the weblog says what happened, with a date and an author
+- the wiki says what holds now, on pages with links, types and labels
+
+Whoever relies on a fact wants to know who wrote it, when, and whether it still
+holds. Author, date, history and backlinks are there. Marking what still holds and
+an interface made for agents are [ideas for later](docs/roadmap.adoc).
+
+This is also the measure for what stays in the code: it has to help to write
+knowledge down, to condense it, to find it again or to look it up.
 
 ## Quickstart with Docker
 
@@ -64,7 +73,7 @@ For trying it out on your own computer:
 1. `docker compose up --build`
 2. Open http://localhost:8668/admin/configure?key=local
 3. Choose "File System Storage", create your administrator and choose "Intranet" as
-   usage. A public site tells weblog services on the internet about new posts
+   usage
 4. Finish the installation, log in and write your first post
 
 Only your own computer can reach it. The content survives a restart.

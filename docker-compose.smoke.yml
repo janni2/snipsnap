@@ -4,8 +4,7 @@
 # COMPOSE_PROFILES=mysql DATABASE=jdbc.mysql and COMPOSE_PROFILES=postgresql
 # DATABASE=jdbc.postgresql start a database server and use that,
 # CACHE=cache does not keep all snips in memory.
-# The network is internal: SnipSnap must not reach the internet, it would ping
-# weblog services by default.
+# The network is internal: a test must not depend on the internet.
 name: snipsnap-smoke
 
 services:

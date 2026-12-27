@@ -2,11 +2,8 @@ package org.snipsnap.xmlrpc;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import com.sun.net.httpserver.HttpServer;
 
 import java.io.ByteArrayInputStream;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.Hashtable;
@@ -91,30 +88,6 @@ public class XmlRpcTest {
     byte[] request = XmlRpcCodec.writeCall("secret.twice", List.of(21));
     byte[] answer = server.execute(new ByteArrayInputStream(request), "admin", "right");
     assertEquals(42, XmlRpcCodec.readResponse(new ByteArrayInputStream(answer)));
-  }
-
-  @Test
-  public void testClient() throws Exception {
-    HttpServer http = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
-    http.createContext("/RPC2", exchange -> {
-      byte[] answer = server.execute(exchange.getRequestBody(), "", "");
-      exchange.sendResponseHeaders(200, answer.length);
-      exchange.getResponseBody().write(answer);
-      exchange.close();
-    });
-    http.start();
-    try {
-      XmlRpcClient client = new XmlRpcClient("http://127.0.0.1:" + http.getAddress().getPort() + "/RPC2");
-      assertEquals("4 false", client.execute("test.add", List.of(4, false)));
-      try {
-        client.execute("test.fail", List.of());
-        fail("an error is expected");
-      } catch (XmlRpcException e) {
-        assertEquals(7, e.getCode());
-      }
-    } finally {
-      http.stop(0);
-    }
   }
 
   private Object call(String method, Object... params) throws XmlRpcException {

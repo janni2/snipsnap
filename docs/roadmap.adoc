@@ -8,8 +8,14 @@
 SnipSnap should do what it always did, on a current technical basis. New
 functions have to wait. What is done is described in xref:migration.adoc[From 2006 to Spring Boot].
 
+The code is also reduced to its core: what does not help to write knowledge down, to condense
+it, to find it again or to look it up can go.
+
 Still to do:
 
+* Replace the own drawing code of `{graph}`, a fifth of all code, by a diagram language of today like Mermaid
+* Decide about several wikis in one server, each with its own prefix like `/second`. It works, but makes much of the code harder to read
+* Split large classes like `SnipImpl` and `ConfigureServlet`, clear up old TODO comments
 * Replace `Components.getComponent` in macros, labels, snips and pages too
 * Small mistakes of the filters, see the xref:rendering.adoc[limits of the rendering]
 
@@ -25,6 +31,8 @@ technologies, processes and people. Today a type is only a label
 * *Markdown* instead of the syntax of 2002, rendered by a library like commonmark-java that builds a tree first. Links
 like `[page]` and the macros need extensions, the pages of a new installation and the help have to be rewritten.
 Most filters of Radeox could go then. This breaks existing pages, so it needs a decision first
+* *A fact store for AI agents*: a small MCP server to search and read pages, with the rights of the user it works for
+* *What still holds*: mark a page as checked or outdated, so that people and agents can rely on it
 * *AI*: help with condensing notes into linked pages, and answers based on them
 
 From the todo list of the original authors:

@@ -17,38 +17,44 @@
  */
 
 
-package org.radeox.macro;
+package org.radeox.test.macro;
 
-import org.radeox.macro.book.BookServices;
+import org.radeox.macro.BaseMacro;
 import org.radeox.macro.parameter.MacroParameter;
 
 import java.io.IOException;
 import java.io.Writer;
 
 /*
- * Macro for displaying links to external book services, book dealers or
- * intranet libraries. IsbnMacro reads the mapping from names to
- * urls from a configuration file and then maps an ISBN number
- * like {isbn:1234} to the book e.g. on Amazon.
+ * Hello world example macro. This Macro displays a hello world string.
  *
  * @author stephan
- * @team sonicteam
- * @version $Id: IsbnMacro.java,v 1.7 2004/04/27 19:30:38 leo Exp $
+ * @version $Id: HelloWorldMacro.java,v 1.4 2003/10/07 08:05:33 stephan Exp $
  */
 
-public class IsbnMacro extends BaseLocaleMacro {
-  public String getLocaleKey() {
-    return "macro.isbn";
+public class HelloWorldMacro extends BaseMacro {
+  private String[] paramDescription = {"1: name to print"};
+
+  public String getName() {
+    return "hello";
+  }
+
+  public String getDescription() {
+    return "Say hello example macro.";
+  }
+
+  public String[] getParamDescription() {
+    return paramDescription;
   }
 
   public void execute(Writer writer, MacroParameter params)
       throws IllegalArgumentException, IOException {
-
     if (params.getLength() == 1) {
-      BookServices.getInstance().appendUrl(writer, params.get("0"));
-      return;
+      writer.write("Hello <b>");
+      writer.write(params.get("0"));
+      writer.write("</b>");
     } else {
-      throw new IllegalArgumentException("needs an ISBN number as argument");
+      throw new IllegalArgumentException("Number of arguments does not match");
     }
   }
 }

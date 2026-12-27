@@ -118,6 +118,8 @@ create such a page could have run code on the server
 * DAML export
 * The way to the PDF of the developer guide: a Ruby script copied the examples into XML, XSLT made LaTeX of it.
 The guide is written in AsciiDoc now and its examples are unit tests
+* Pings to weblogs.com and blo.gs, and macros for links to Amazon, to API documentation of 2004 and for login
+statistics. The links had stopped working unnoticed, their lists of addresses were not part of the program
 * Jabber and jmDNS notifications, Python macros: never connected to the rest
 
 Everything can still be found in the Git history.

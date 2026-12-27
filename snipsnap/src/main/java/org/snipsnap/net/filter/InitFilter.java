@@ -174,7 +174,6 @@ public class InitFilter implements Filter {
     Collection<String> prefixes = appManager.getPrefixes();
     Application app = Application.get();
     int okCount = 0;
-    boolean weblogsPing = false;
     for (String prefix : prefixes) {
       String appOid = appManager.getApplication(prefix);
       app.storeObject(Application.OID, appOid);
@@ -196,10 +195,6 @@ public class InitFilter implements Filter {
       } else {
         LOG.warn("{} is not configured", prefix);
       }
-      weblogsPing = appConfig.allow(Configuration.APP_PERM_WEBLOGSPING);
-    }
-    if (weblogsPing) {
-      LOG.warn("Weblogs ping is enabled, services on the internet are told when a weblog changes. Turn it off in the settings");
     }
     LOG.info("loaded {} instances, {} not configured", okCount, prefixes.size() - okCount);
   }

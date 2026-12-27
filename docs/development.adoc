@@ -18,8 +18,7 @@ You need a JDK (21 or later). Maven is downloaded when it is needed, on Windows 
 starts SnipSnap at http://localhost:8668. In an IDE, import `pom.xml` and run
 `org.snipsnap.SnipSnapApplication` with the directory `snipsnap` as working directory. The
 log shows the address for the installation. Choose "File System Storage" and
-"Intranet" as usage, a public site tells weblog services on the internet about
-new posts.
+"Intranet" as usage.
 
 Content and settings are in `snipsnap/data`. Delete this directory to start again.
 
