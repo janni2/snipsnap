@@ -112,7 +112,13 @@ public class SnipDataSerializer extends SerializerSupport {
     if (null == content || "".equals(content)) {
       return element;
     }
-    element.addCDATA(content);
+    // ]]> would end the section too early, so it is divided between two of them
+    int start = 0;
+    for (int end = content.indexOf("]]>"); end != -1; end = content.indexOf("]]>", start)) {
+      element.addCDATA(content.substring(start, end + 2));
+      start = end + 2;
+    }
+    element.addCDATA(content.substring(start));
     return element;
   }
 

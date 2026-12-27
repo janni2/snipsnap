@@ -187,6 +187,11 @@ public class JDBCStorageTest {
     assertEquals(2, history.size());
     assertEquals(2, history.get(0).getVersion());
     assertEquals("one", versions.loadVersion(snip, 1).getContent());
+
+    snip.setContent("replaced");
+    versions.storeVersion(snip);
+    assertEquals(2, versions.getVersionHistory(snip).size());
+    assertEquals("replaced", versions.loadVersion(snip, 2).getContent());
     assertNull(versions.loadVersion(snip, 3));
   }
 

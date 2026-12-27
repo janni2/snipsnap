@@ -34,6 +34,7 @@ import org.snipsnap.config.Globals;
 import org.snipsnap.config.InitializeDatabase;
 import org.snipsnap.snip.XMLSnipExport;
 import org.snipsnap.snip.XMLSnipImport;
+import org.snipsnap.util.SafeXml;
 import org.snipsnap.snip.storage.SnipSerializer;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.user.UserManager;
@@ -152,7 +153,7 @@ public class SnipSnapHandler extends AuthXmlRpcHandler {
     OutputFormat outputFormat = OutputFormat.createCompactFormat();
     outputFormat.setEncoding("UTF-8");
     try {
-      XMLWriter writer = new XMLWriter(out, outputFormat);
+      XMLWriter writer = SafeXml.createWriter(out, outputFormat);
       writer.write(SnipSerializer.getInstance().serialize(snip));
       writer.flush();
     } catch (IOException e) {

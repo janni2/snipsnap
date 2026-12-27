@@ -27,6 +27,7 @@ package org.snipsnap.snip;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.versioning.VersionInfo;
+import org.snipsnap.util.SafeFile;
 import org.snipsnap.util.SafeXml;
 import org.apache.commons.codec.binary.Base64;
 import org.dom4j.DocumentException;
@@ -37,6 +38,7 @@ import org.dom4j.io.SAXReader;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.container.Components;
+import org.snipsnap.components.IndexerService;
 import org.snipsnap.util.IntHolder;
 import org.snipsnap.api.user.User;
 import org.snipsnap.snip.storage.SnipSerializer;
@@ -44,15 +46,19 @@ import org.snipsnap.snip.storage.UserSerializer;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.versioning.VersionManager;
 
-import java.io.BufferedOutputStream;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.util.Iterator;
+import java.nio.file.Files;
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
@@ -76,8 +82,6 @@ public class XMLSnipImport {
     return instance.get();
   }
 
-  private static long charErrCount = 0;
-
   /**
    * Load snips and users into the SnipSpace from an xml document out of a stream.
    *
@@ -98,7 +102,7 @@ public class XMLSnipImport {
             try {
               XMLSnipImport.loadUser(elementPath.getCurrent(), flags);
             } catch (Exception e) {
-              LOG.error("error importing user: {}", userElement.elementText("name"));
+              LOG.error("error importing user: {}", userElement.elementText("login"), e);
             }
             getStatus().inc();
           }
@@ -118,7 +122,7 @@ public class XMLSnipImport {
             try {
               XMLSnipImport.loadSnip(snipElement, flags);
             } catch (Exception e) {
-              LOG.error("error importing snip: {}", snipElement.elementText("name"));
+              LOG.error("error importing snip: {}", snipElement.elementText("name"), e);
             }
             getStatus().inc();
           }
@@ -131,35 +135,16 @@ public class XMLSnipImport {
       // add a reader wrapper to remove illegal characters from input stream
       // it looks like the database export (XMLWriter) allows these to get through
       InputStreamReader reader = new InputStreamReader(in, "UTF-8") {
-        public int read(char[] chars) throws IOException {
-          int n = super.read(chars);
-          for (int i = 0; i < n; i++) {
-            chars[i] = replaceIfIllegal(chars[i]);
-          }
-          return n;
-        }
-
         public int read(char[] chars, int start, int length) throws IOException {
           int n = super.read(chars, start, length);
-          for (int i = 0; i < n; i++) {
-            chars[i] = replaceIfIllegal(chars[i]);
+          for (int i = start; i < start + n; i++) {
+            chars[i] = SafeXml.legal(chars[i]);
           }
           return n;
-        }
-
-        private char replaceIfIllegal(char c) {
-          if (c < 0x20 && !(c == 0x09 || c == 0x0a || c == 0x0d)) {
-            charErrCount++;
-            return (char) 0x20;
-          }
-          return c;
         }
       };
 
       saxReader.read(reader);
-      if (charErrCount > 0) {
-        LOG.warn("corrected {} characters in input", charErrCount);
-      }
       LOG.info("imported {} data records", getStatus().getValue());
     } catch (DocumentException e) {
       LOG.warn("unable to parse document", e);
@@ -206,9 +191,13 @@ public class XMLSnipImport {
     String name = (String) snipMap.get(SnipSerializer.SNIP_NAME);
     String content = (String) snipMap.get(SnipSerializer.SNIP_CONTENT);
 
+    // refuse a snip with a wrong place for an attachment before anything is changed
+    attachmentFiles(snipElement);
+
     SnipSpace space = Components.getComponent(SnipSpace.class);
     Snip snip = null;
-    if (space.exists(name)) {
+    boolean known = space.exists(name);
+    if (known) {
       LOG.debug("loading existing snip '{}'", name);
       snip = space.load(name);
       if ((flags & OVERWRITE) == 0) {
@@ -219,6 +208,7 @@ public class XMLSnipImport {
       LOG.debug("creating snip '{}'", name);
       snip = space.create(name, content);
     }
+    snipMap.put(SnipSerializer.SNIP_NAME, snip.getName());
 
     UserManager um = Components.getComponent(UserManager.class);
     User importUser = Application.get().getUser();
@@ -237,7 +227,7 @@ public class XMLSnipImport {
     // first restore attached files, then remove the data element
     restoreAttachments(snipElement);
     snip = SnipSerializer.getInstance().deserialize(snipMap, snip);
-    restoreVersions(snipElement, snip, (flags & OVERWRITE) != 0);
+    restoreVersions(snipElement, snip, known);
     snip.getBackLinks().getSize();
     // ensure that the configuration snip is stored normally
     // so the configuration is updated
@@ -246,56 +236,93 @@ public class XMLSnipImport {
     } else {
       space.systemStore(snip);
     }
+    // the search and the browsers would still have the old text
+    if (known) {
+      Components.getComponent(IndexerService.class).index(snip);
+    }
+    space.setETag();
   }
 
-  private static void restoreAttachments(Element snipEl) {
-    Configuration config = Application.get().getConfiguration();
-    File attRoot = config.getFilePath();
+  /** Where the attached files belong, a place outside of the directory for attachments is refused. */
+  private static Map<Element, File> attachmentFiles(Element snipEl) {
+    File attRoot = Application.get().getConfiguration().getFilePath();
+    Map<Element, File> files = new LinkedHashMap<>();
     Element attachmentsEl = snipEl.element("attachments");
     if (null != attachmentsEl) {
       for (Element att : attachmentsEl.elements("attachment")) {
-        if (att.element("data") != null) {
-          File attFile = new File(attRoot, att.elementText("location"));
-          try {
-            // make sure the directory hierarchy exists
-            attFile.getParentFile().mkdirs();
-            byte buffer[] = Base64.decodeBase64(att.elementText("data").getBytes("UTF-8"));
-            BufferedOutputStream os = new BufferedOutputStream(new FileOutputStream(attFile));
-            os.write(buffer);
-            os.flush();
-            os.close();
-          } catch (Exception e) {
-            LOG.error("unable to store attachment", e);
-          }
-          att.element("data").detach();
-        }
+        files.put(att, SafeFile.resolve(attRoot, att.elementTextTrim("location")));
       }
+    }
+    return files;
+  }
+
+  private static void restoreAttachments(Element snipEl) {
+    attachmentFiles(snipEl).forEach((att, attFile) -> {
+      Element data = att.element("data");
+      if (data != null) {
+        // make sure the directory hierarchy exists
+        attFile.getParentFile().mkdirs();
+        try {
+          Files.write(attFile.toPath(), Base64.decodeBase64(data.getText()));
+        } catch (IOException e) {
+          LOG.error("unable to store attachment", e);
+        }
+        data.detach();
+      }
+    });
+  }
+
+  /**
+   * A new snip gets the versions with their numbers. If the snip was there before, its own versions are kept and
+   * only those are added which it does not have yet.
+   */
+  private static void restoreVersions(Element snipEl, Snip snip, boolean known) {
+    VersionManager versionManager = Components.getComponent(VersionManager.class);
+    List<Snip> versions = new ArrayList<>();
+    Element versionsEl = snipEl.element("versions");
+    if (versionsEl != null) {
+      for (Element versionEl : versionsEl.elements("snip")) {
+        Snip version = SnipSerializer.getInstance().deserialize(versionEl, SnipFactory.createSnip("", ""));
+        version.setName(snip.getName());
+        // not the one of the installation it comes from
+        version.setApplication(snip.getApplication());
+        versions.add(version);
+      }
+    }
+    versions.sort(Comparator.comparingInt(Snip::getVersion));
+
+    if (!known) {
+      versions.forEach(versionManager::storeVersion);
+      return;
+    }
+
+    List<VersionInfo> history = versionManager.getHistory(snip);
+    Set<Timestamp> times = new HashSet<>();
+    int last = 0;
+    for (VersionInfo info : history) {
+      times.add(info.getMTime());
+      last = Math.max(last, info.getVersion());
+    }
+    Snip newest = last > 0 ? versionManager.loadVersion(snip, last) : null;
+    for (Snip version : versions) {
+      if (!times.contains(version.getMTime()) && !sameText(newest, version)) {
+        version.setVersion(++last);
+        versionManager.storeVersion(version);
+        newest = version;
+      }
+    }
+
+    // the last version has to be what the page shows, and the next change must not replace a version
+    snip.setVersion(last);
+    if (!sameText(newest, snip)) {
+      snip.setVersion(last + 1);
+      versionManager.storeVersion(snip);
     }
   }
 
-  private static void restoreVersions(Element snipEl, Snip snip, boolean overwrite) {
-    VersionManager versionManager = Components.getComponent(VersionManager.class);
-    List<VersionInfo> currentVersions = versionManager.getHistory(snip);
-    if (currentVersions.size() > 0 && overwrite) {
-      // TODO missing in version manager
-      // versionManager.removeHistory();
-    }
-
-    currentVersions = versionManager.getHistory(snip);
-    int versionNo = currentVersions.size();
-
-    SnipSerializer serializer = SnipSerializer.getInstance();
-    Element versionsEl = snipEl.element("versions");
-    if (versionsEl != null) {
-      Iterator<Element> versionsElIt = versionsEl.elementIterator("snip");
-      while (versionsElIt.hasNext()) {
-        Element versionSnipEl = versionsElIt.next();
-        Snip versionSnip = serializer.deserialize(versionSnipEl, SnipFactory.createSnip("", ""));
-        if (versionNo > 0) {
-          versionSnip.setVersion(versionNo++);
-        }
-        versionManager.storeVersion(versionSnip);
-      }
-    }
+  private static boolean sameText(Snip one, Snip other) {
+    // XML does not keep the line ends of Windows
+    return null != one &&
+      one.getContent().replace("\r\n", "\n").equals(other.getContent().replace("\r\n", "\n"));
   }
 }

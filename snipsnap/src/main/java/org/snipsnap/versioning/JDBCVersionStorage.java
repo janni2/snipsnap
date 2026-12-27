@@ -65,6 +65,9 @@ public class JDBCVersionStorage implements VersionStorage {
 
   public void storeVersion(Snip snip) {
     synchronized (snip) {
+      // an import can bring its own first version, files are replaced as well
+      template.update("DELETE FROM SnipVersion WHERE name=? AND applicationOid=? AND version=?",
+                      snip.getName(), snip.getApplication(), snip.getVersion());
       template.update(
         "INSERT INTO SnipVersion (applicationOid, name, version, content, mTime, mUser, labels, viewCount) " +
         "VALUES (?,?,?,?,?,?,?,?)",
