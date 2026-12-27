@@ -42,7 +42,6 @@ import java.util.*;
  */
 public class Month {
 
-  // @TODO Use locale
   private String[] months;
   private String[] weekDaysShort;
   private String[] weekDaysLong;

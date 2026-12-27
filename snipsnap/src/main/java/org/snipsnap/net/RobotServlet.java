@@ -49,15 +49,11 @@ public class RobotServlet extends HttpServlet {
 
   protected void doGet(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
-    String name = request.getHeader("User-Agent");
-    String host = request.getRemoteHost();
-
     if(space.exists(Configuration.SNIPSNAP_CONFIG_ROBOTS_TXT)) {
       Snip robotstxt = space.load(Configuration.SNIPSNAP_CONFIG_ROBOTS_TXT);
       PrintWriter writer = new PrintWriter(response.getOutputStream());
       writer.println(robotstxt.getContent());
       writer.flush();
-      // TODO add denied robots from SNIPSNAP_CONFIG_ROBOTS
     } else {
       response.sendError(HttpServletResponse.SC_NOT_FOUND);
     }

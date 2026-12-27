@@ -43,7 +43,6 @@ import java.util.Map;
 public class ServletPluginLoader {
   private static final Logger LOG = LoggerFactory.getLogger(ServletPluginLoader.class);
 
-  // TODO make selectable via application OID
   private static Map<String, String> pluginServlets;
 
   /**

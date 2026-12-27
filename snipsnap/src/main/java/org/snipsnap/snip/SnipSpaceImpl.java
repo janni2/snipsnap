@@ -62,10 +62,6 @@ import org.snipsnap.api.snip.Snip;
  * SnipSpace implementation handles all the operations with snips like
  * loading, storing, searching etc.
  *
- * TODO move indexing to Interceptor
- * TODO move ETag / changed handling to Interceptor
- * TODO move changed to Interceptor
- *
  * @author Stephan J. Schmidt  F
  * @version $Id$
  */

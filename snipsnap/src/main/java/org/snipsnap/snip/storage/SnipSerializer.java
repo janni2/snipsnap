@@ -163,7 +163,6 @@ public class SnipSerializer extends SnipDataSerializer {
     snipMap.put(SNIP_VERSION, "" + snip.getVersion());
     snipMap.put(SNIP_APPLICATION, notNull(snip.getApplication()));
 
-    // TODO deprecated
     Snip parent = snip.getParent();
     snipMap.put(SNIP_PARENT, null == parent ? "" : parent.getName());
     Snip comment = snip.getCommentedSnip();

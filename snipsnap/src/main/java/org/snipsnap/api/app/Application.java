@@ -62,7 +62,6 @@ public class Application {
     }
   };
 
-  // TODO make this an application-aware map to get old functionality
   private Map<String, Object> objectStore = new HashMap<>();
   private User user;
   private Configuration config;

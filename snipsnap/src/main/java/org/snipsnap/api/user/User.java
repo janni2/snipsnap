@@ -57,9 +57,7 @@ public class User implements Linkable {
   private Roles roles;
   private Principal user;
 
-  // @TODO: composite object
   private Timestamp lastLogin, lastAccess, lastLogout;
-  // @TODO: -> Modified composite object
   private Timestamp cTime, mTime;
 
   private boolean guest = false;

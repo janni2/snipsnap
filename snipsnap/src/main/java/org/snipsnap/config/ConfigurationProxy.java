@@ -130,7 +130,7 @@ public class ConfigurationProxy implements InvocationHandler {
       String methodName = method.getName();
       targetMethod = propertyMethodCache.get(methodName);
       // extend arguments by one and insert property name in front (works for
-      // set(property, value) and get(property), TODO may be optimized
+      // set(property, value) and get(property))
       if(args != null) {
         invokeArgs = new Object[args.length + 1];
         System.arraycopy(args, 0, invokeArgs, 1, args.length);

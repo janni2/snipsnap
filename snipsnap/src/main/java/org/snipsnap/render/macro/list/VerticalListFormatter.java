@@ -108,7 +108,6 @@ public class VerticalListFormatter implements ListFormatter {
       writer.write(" (");
       SnipLink.appendLink(writer, snip.getCUser());
       writer.write(")");
-      // @TODO replace with Type Snip check
     } else if (UserManagerFactory.getInstance().exists(name)) {
       SnipLink.appendImage(writer, "Icon-Person", "");
       writer.write(" ");

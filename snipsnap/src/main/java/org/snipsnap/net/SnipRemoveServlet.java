@@ -63,7 +63,6 @@ public class SnipRemoveServlet extends HttpServlet {
     }
 
     String name = request.getParameter("name");
-    // TODO include check for current snip (see Access)
     if (user != null && user.isAdmin()) {
       Snip snip = space.load(name);
       if (snip == null) {

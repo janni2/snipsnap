@@ -100,7 +100,6 @@ public class Mail {
   public void sendMail(String recipient, String subject, String content) {
     Collection<String> recipientList = new ArrayList<>();
     recipientList.add(recipient);
-    //@TODO get admin mail / host
     Configuration configuration = Application.get().getConfiguration();
     sendMail("do-not-reply@" + getSenderDomain(configuration), recipientList, subject, content);
   }

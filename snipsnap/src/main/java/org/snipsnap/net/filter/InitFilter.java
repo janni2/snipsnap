@@ -259,7 +259,7 @@ public class InitFilter implements Filter {
     // configure the url (base context path) for the current request
     if (appConfig != null && "true".equals(appConfig.getRealAutodetect())) {
       // apache proxies provide the host and port of the original request
-      // however, they do not provide the context path, TODO maybe Apache 2
+      // however, they do not provide the context path
       String xForwardedHost = request.getHeader("X-Forwarded-Host");
       if (xForwardedHost != null) {
         String protocol = appConfig.get(Configuration.APP_REAL_PROTOCOL, "http");

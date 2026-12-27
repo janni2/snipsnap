@@ -56,7 +56,6 @@ public class QuerySnipStorage implements SnipStorage {
   private static final Comparator<Snip> hotnessComparator =
     Comparator.comparingInt((Snip snip) -> snip.getAccess().getViewCount()).reversed();
 
-  //@TODO replace with dynamic proxy.
   private SnipStorage storage;
 
   public QuerySnipStorage(SnipStorage storage) {

@@ -57,9 +57,6 @@ public class Labels {
   }
 
   public void addLabel(Label label) {
-    // TODO: check if label with same name exists
-    // additional parameter 'overwrite' or exception or return value?
-    // (decision should to be made by user)
     cache = null;
     Map<String, Label> map = this.labels.get(label.getName());
     if (map == null) {
@@ -70,9 +67,6 @@ public class Labels {
   }
 
   public void addLabel(String name, String value) {
-    // TODO: check if label with same name exists
-    // additional parameter 'overwrite' or exception or return value?
-    // (decision should to be made by user)
     cache = null;
     Label label = createDefaultLabel(name, value);
     addLabel(label);
@@ -134,7 +128,6 @@ public class Labels {
   }
 
   private Label createLabel(String type, String name, String value) {
-    // TODO: ? throw an exception (e.g. LabelTypeUnkownException ) ?
     Label label = (Components.getComponent(LabelManager.class)).getLabel(type);
     if (label != null) {
       label.setName(name);

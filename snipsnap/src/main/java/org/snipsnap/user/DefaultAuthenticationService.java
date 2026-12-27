@@ -51,7 +51,6 @@ public class DefaultAuthenticationService implements AuthenticationService {
       return null;
     }
 
-    //@TODO split authenticate and lastLogin
     if (null != user && PasswordHash.matches(passwd, user.getPasswd())) {
       if (PasswordHash.needsUpgrade(user.getPasswd())) {
         user.setPasswd(passwd);
@@ -84,7 +83,6 @@ public class DefaultAuthenticationService implements AuthenticationService {
   public User authenticate(String login) {
     User user = storage.storageLoad(login);
 
-    //@TODO split authenticate and lastLogin
     if (null != user) {
       user.lastLogin();
       storage.storageStore(user);

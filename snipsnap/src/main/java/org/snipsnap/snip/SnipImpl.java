@@ -54,8 +54,6 @@ import org.snipsnap.api.snip.SnipSpaceFactory;
 /**
  * Central class for snips.
  * <p/>
- * TODO: cUser, mUser, cTime, ... -> modified to composite object
- *
  * @author Stephan J. Schmidt
  * @version $Id$
  */
@@ -68,7 +66,6 @@ public class SnipImpl implements Snip {
   private NameFormatter nameFormatter;
   private String applicationOid;
 
-  //@TODO think about that
   public Snip parent;
   private List<Snip> children;
   private Snip comment;
@@ -76,7 +73,6 @@ public class SnipImpl implements Snip {
   private String name;
   private String oUser;
 
-  // @TODO: Composite Object
   private Permissions permissions;
   private Access access;
   private Labels labels;
@@ -84,7 +80,6 @@ public class SnipImpl implements Snip {
   private Modified modified;
   private int version = 1;
 
-  // @TODO: Remove
   private String commentedName;
   private String parentName;
 

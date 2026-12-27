@@ -262,7 +262,6 @@ public class SnipLink {
     return writer;
   }
 
-  // TODO 1.4 buffer.append(URLEncoder.encode(key, "iso-8859-1"));
   public static String encode(String s) {
     try {
       Configuration config = Application.get().getConfiguration();

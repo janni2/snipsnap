@@ -113,7 +113,6 @@ public class Comments {
     StringBuffer buffer = new StringBuffer();
     if (getCount() > 0) {
       MessageFormat mf = new MessageFormat(ResourceManager.getString("i18n.messages", "comments.count"));
-      // @TODO do not link to comments if snip is a comment, but link to parent comments object
       SnipLink.appendLinkWithRoot(buffer, SnipLink.getCommentsRoot(),
               SnipLink.encode(snip.getName()),
               mf.format(new Object[]{Integer.valueOf(getCount())}));
