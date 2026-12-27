@@ -25,7 +25,6 @@
 package org.snipsnap.jsp;
 
 import org.snipsnap.security.acl.Permission;
-import org.snipsnap.security.acl.OwnerAccessContext;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.security.AccessController;
@@ -74,7 +73,7 @@ public class NewCheckPermission extends ConditionalTagSupport {
     Application app = Application.get();
     User user = app.getUser();
     boolean isTrue = false;
-    isTrue = controller.checkPermission(user, permission, new OwnerAccessContext(snip));
+    isTrue = controller.checkPermission(user, permission, snip);
     // invert result if necessary
     return (invertCheck ? !isTrue : isTrue);
   }
