@@ -172,22 +172,23 @@ public class FileUploadServlet extends HttpServlet {
 
     if (fileInputStream != null && fileName != null && fileName.length() > 0 && contentType != null) {
 
-      // Logger.log(Logger.DEBUG, "Uploading '" + relativeFileLocation.getName() + "' to '" + file.getCanonicalPath() + "'");
-      File relativeFileLocation = new File(snip.getName(), fileName);
-      Attachment attachment = new Attachment(relativeFileLocation.getName(), contentType, 0,  new Date(), relativeFileLocation.getPath());
-
-      OutputStream out = attachmentStorage.getOutputStream(attachment);
-      int size = storeAttachment(out, fileInputStream);
-      attachment.setSize(size);
-      out.close();
-      fileInputStream.close();
-
-      snip.getAttachments().addAttachment(attachment);
-
+      attach(snip, fileName, contentType, fileInputStream, attachmentStorage);
       space.store(snip);
       return fileName;
     }
     return null;
+  }
+
+  /** Stores the file and adds it to the snip, which has to be stored afterwards. */
+  public static Attachment attach(Snip snip, String fileName, String contentType, InputStream file,
+                                  AttachmentStorage storage) throws IOException {
+    File location = new File(snip.getName(), getCanonicalFileName(fileName));
+    Attachment attachment = new Attachment(location.getName(), contentType, 0, new Date(), location.getPath());
+    try (InputStream in = file; OutputStream out = storage.getOutputStream(attachment)) {
+      attachment.setSize(storeAttachment(out, in));
+    }
+    snip.getAttachments().addAttachment(attachment);
+    return attachment;
   }
 
   // make file name pure without the path

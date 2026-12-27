@@ -29,7 +29,6 @@ import org.snipsnap.user.AuthenticationService;
 
 import java.util.Hashtable;
 import java.util.Vector;
-import org.snipsnap.api.snip.SnipSpace;
 
 /**
  * Handles XML-RPC calls for the Blogger API
@@ -43,12 +42,9 @@ import org.snipsnap.api.snip.SnipSpace;
 public class BloggerHandler extends XmlRpcSupport implements BloggerAPI {
   public static final String API_PREFIX = "blogger";
   private MetaWeblogHandler metaHandler;
-  private final SnipSpace space;
 
-  public BloggerHandler(AuthenticationService authenticationService, MetaWeblogHandler metaHandler,
-                        SnipSpace space) {
+  public BloggerHandler(AuthenticationService authenticationService, MetaWeblogHandler metaHandler) {
     this.metaHandler = metaHandler;
-    this.space = space;
   }
 
   public String getName() {
@@ -121,25 +117,6 @@ public class BloggerHandler extends XmlRpcSupport implements BloggerAPI {
               username,
               password,
               numberOfPosts);
-/*
-    User user = authenticate(username, password);
-    Snip snip = space.getBlog().getSnip();
-
-    List<Snip> children =
-        space.getChildrenDateOrder(snip, numberOfPosts);
-
-    Vector<Object> posts = new Vector<>(children.size());
-    for (Iterator<Snip> i = children.iterator(); i.hasNext();) {
-      Snip each = i.next();
-      Hashtable<String, Object> data = new Hashtable<>();
-      data.put("userid", each.getOUser() == null ? "" : each.getOUser());
-      data.put("dateCreated", each.getCTime());
-      data.put("content", each.getContent());
-      data.put("postid", each.getName());
-      posts.add(data);
-    }
-    return posts;
- */
   }
 
 
@@ -152,16 +129,6 @@ public class BloggerHandler extends XmlRpcSupport implements BloggerAPI {
               postId,
               username,
               password);
-    /*
-    User user = authenticate(username, password);
-    Snip snip = space.load(postId);
-    Hashtable<String, Object> post = new Hashtable<>();
-    post.put("content", snip.getXMLContent());
-    post.put("userid", snip.getOUser());
-    post.put("postid", snip.getName());
-    post.put("dateCreated", snip.getCTime());
-    return post;
-    */
   }
 
     /**

@@ -257,17 +257,6 @@ public class InitFilter implements Filter {
       app.storeObject(Application.OID, appOid);
     }
 
-    // make sure XML-RPC is handled directly after determining the instance
-    if (path.startsWith("/RPC2")) {
-      if (globals.isInstalled()) {
-        chain.doFilter(request, response);
-      } else {
-        ((HttpServletResponse) response).sendError(HttpServletResponse.SC_PRECONDITION_FAILED,
-                "Please finish database installation first.");
-      }
-      return;
-    }
-
     // configure the url (base context path) for the current request
     if (appConfig != null && "true".equals(appConfig.getRealAutodetect())) {
       // apache proxies provide the host and port of the original request
@@ -298,7 +287,17 @@ public class InitFilter implements Filter {
           app.storeObject(Application.URL, new URL(protocol, host, contextPath));
         }
       }
-//      System.out.println("autoconfigured url: " + appConfig.getUrl());
+    }
+
+    // make sure XML-RPC is handled directly after determining the instance and its address
+    if (path.startsWith("/RPC2")) {
+      if (globals.isInstalled()) {
+        chain.doFilter(request, response);
+      } else {
+        ((HttpServletResponse) response).sendError(HttpServletResponse.SC_PRECONDITION_FAILED,
+                "Please finish database installation first.");
+      }
+      return;
     }
 
     //System.out.println("appManager: "+appManager+", appConfig="+appConfig+", "+(appConfig != null ? ""+appConfig.isConfigured() : "not configured"));
