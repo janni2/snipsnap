@@ -26,7 +26,6 @@ package org.snipsnap.snip;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.security.acl.Principal;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.snip.attachment.Attachments;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.snip.name.NameFormatter;
@@ -34,15 +33,12 @@ import org.snipsnap.snip.name.PathRemoveFormatter;
 import org.snipsnap.snip.name.WeblogNameFormatter;
 import org.snipsnap.user.Permissions;
 
-import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.io.Writer;
 import java.sql.Timestamp;
-import java.util.List;
 
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
-import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 
 /**
@@ -53,16 +49,13 @@ import org.snipsnap.api.snip.SnipSpaceFactory;
  */
 public class SnipImpl implements Snip {
   private static final Logger LOG = LoggerFactory.getLogger(SnipImpl.class);
+  private static final NameFormatter TITLE = titleFormatter();
 
   private Snip proxy;
-  private Content content;
+  private String content;
 
-  private NameFormatter nameFormatter;
   private String applicationOid;
 
-  public Snip parent;
-  private List<Snip> children;
-  private Snip comment;
   private Comments comments;
   private String name;
   private String oUser;
@@ -81,23 +74,11 @@ public class SnipImpl implements Snip {
     this.proxy = proxy;
   }
 
-  private void init() {
-    if (null == children) {
-      children = SnipSpaceFactory.getInstance().getChildren(proxy);
-    }
-  }
-
   public SnipImpl(String name, String content) {
     this.name = name;
     this.modified = new Modified();
     this.access = new Access();
-    this.content = new Content();
-    this.content.setText(content);
-  }
-
-  public void handle(HttpServletRequest request) {
-    access.handle(name, request);
-    SnipSpaceFactory.getInstance().delayedStore(proxy);
+    this.content = content;
   }
 
   public int getVersion() {
@@ -135,25 +116,8 @@ public class SnipImpl implements Snip {
     return getContent().indexOf("{weblog") != -1;
   }
 
-  /**
-   * Conveniance function for JSP
-   *
-   * @return true, if snip is not a weblog
-   */
-  public boolean isNotWeblog() {
-    return !isWeblog();
-  }
-
   public Principal getOwner() {
     return new Principal(getCUser());
-  }
-
-  public void setOwner(Principal principal) {
-    // do nothing for now
-  }
-
-  public boolean isOwner(Principal principal) {
-    return principal.equals(getOwner());
   }
 
   public void addPermission(String permission, String role) {
@@ -216,10 +180,6 @@ public class SnipImpl implements Snip {
     access.setViewCount(count);
   }
 
-  public int incViewCount() {
-    return access.incViewCount();
-  }
-
   public Timestamp getCTime() {
     return modified.getcTime();
   }
@@ -252,24 +212,12 @@ public class SnipImpl implements Snip {
     this.modified.setmUser(mUser);
   }
 
-  public List<Snip> getChildren() {
-    init();
-    return children;
-  }
-
-  public void setCommentedSnip(Snip comment) {
-    this.comment = comment;
-  }
-
   public Snip getCommentedSnip() {
-    if (null != commentedName && !"".equals(commentedName) && null == comment) {
-      comment = SnipSpaceFactory.getInstance().load(commentedName);
-    }
-    return comment;
+    return load(commentedName);
   }
 
   public boolean isComment() {
-    return !(null == getCommentedSnip());
+    return null != getCommentedSnip();
   }
 
   public Comments getComments() {
@@ -279,49 +227,12 @@ public class SnipImpl implements Snip {
     return comments;
   }
 
-  /**
-   * Get a list of child snips, ordered by date with
-   * the newest one first
-   *
-   * @return List of child snips
-   */
-  public List<Snip> getChildrenDateOrder() {
-    return SnipSpaceFactory.getInstance().getChildrenDateOrder(proxy, 10);
-  }
-
-  /**
-   * Add a child snip. Sets the parent of
-   * the child to this snip and <b>stores</b> the
-   * child because of the new parent.
-   *
-   * @param snip Snip to add as child
-   */
-  public void addSnip(Snip snip) {
-    init();
-    if (!children.contains(snip)) {
-      snip.setParent(proxy);
-      children.add(snip);
-      SnipSpaceFactory.getInstance().systemStore(snip);
-    }
-  }
-
-  /**
-   * Removes child snip from this nsip
-   *
-   * @param snip Child to remove
-   */
-  public void removeSnip(Snip snip) {
-    init();
-    if (children.contains(snip)) {
-      children.remove(snip);
-    }
-  }
-
   public Snip getParent() {
-    if (null != parentName && !"".equals(parentName) && null == parent) {
-      parent = SnipSpaceFactory.getInstance().load(parentName);
-    }
-    return parent;
+    return load(parentName);
+  }
+
+  private static Snip load(String name) {
+    return null == name || name.isEmpty() ? null : SnipSpaceFactory.getInstance().load(name);
   }
 
   public void setParentName(String name) {
@@ -329,7 +240,7 @@ public class SnipImpl implements Snip {
   }
 
   public String getParentName() {
-    return this.parent == null ? parentName : this.parent.getName();
+    return parentName;
   }
 
   public void setCommentedName(String name) {
@@ -337,20 +248,7 @@ public class SnipImpl implements Snip {
   }
 
   public String getCommentedName() {
-    return this.comment == null ? commentedName : this.comment.getName();
-  }
-
-  // REMOVE!
-  public void setParent(Snip parentSnip) {
-    if (parentSnip == this.parent) {
-      return;
-    }
-
-    if (null != this.parent) {
-      this.parent.removeSnip(proxy);
-    }
-    this.parent = parentSnip;
-    parentSnip.addSnip(proxy);
+    return commentedName;
   }
 
   public String getName() {
@@ -376,11 +274,11 @@ public class SnipImpl implements Snip {
   }
 
   public String getContent() {
-    return content.getText();
+    return content;
   }
 
   public void setContent(String content) {
-    this.content.setText(content);
+    this.content = content;
   }
 
   public String getLink() {
@@ -423,11 +321,13 @@ public class SnipImpl implements Snip {
   }
 
   public String getTitle() {
-    if (null == nameFormatter) {
-      nameFormatter = new PathRemoveFormatter();
-      nameFormatter.setParent(new WeblogNameFormatter());
-    }
-    return nameFormatter.format(name);
+    return TITLE.format(name);
+  }
+
+  private static NameFormatter titleFormatter() {
+    PathRemoveFormatter formatter = new PathRemoveFormatter();
+    formatter.setParent(new WeblogNameFormatter());
+    return formatter;
   }
 
   public int hashCode() {
@@ -444,18 +344,5 @@ public class SnipImpl implements Snip {
 
   public String toString() {
     return getName();
-  }
-
-  public Snip copy(String newName) {
-    SnipSpace space = Components.getComponent(SnipSpace.class);
-    Snip newSnip = space.create(newName, getContent());
-    newSnip.setLabels(new Labels(newSnip, getLabels().toString()));
-    Attachments copy = getAttachments().copy(newSnip.getName());
-    newSnip.setAttachments(copy);
-    space.store(newSnip);
-    // last, because the copy may be locked for the user from here on
-    newSnip.setPermissions(new Permissions(getPermissions().toString()));
-    space.systemStore(newSnip);
-    return newSnip;
   }
 }

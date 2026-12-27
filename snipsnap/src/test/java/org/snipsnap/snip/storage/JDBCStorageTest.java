@@ -250,17 +250,29 @@ public class JDBCStorageTest {
     assertEquals(time, storage.storageLoad("Page").getMTime());
   }
 
+  /** For example if a page was imported before its parent. */
+  @Test
+  public void testMissingParentIsKept() {
+    JDBCSnipStorage storage = new JDBCSnipStorage(dataSource);
+    Snip snip = storage.storageCreate("comment-Missing-1", "content");
+    snip.setParentName("Missing");
+    snip.setCommentedName("Missing");
+    storage.storageStore(snip);
+    snip = new JDBCSnipStorage(dataSource).storageLoad("comment-Missing-1");
+    assertEquals("Missing", snip.getParentName());
+    assertEquals("Missing", snip.getCommentedName());
+  }
+
   @Test
   public void testOrder() {
     JDBCSnipStorage storage = new JDBCSnipStorage(dataSource);
-    Snip parent = storage.storageCreate("blog", "");
+    storage.storageCreate("blog", "");
     for (String name : List.of("blog-b", "blog/2004-08-01/1", "blog/a", "blogs", "Blog/B", "blog a")) {
       storage.storageCreate(name, "");
     }
-    new JdbcTemplate(dataSource).update("UPDATE Snip SET parentSnip='blog' WHERE name<>'blog'");
     storage = new JDBCSnipStorage(dataSource);
-    assertEquals(List.of("blogs", "blog/a", "blog/2004-08-01/1", "blog-b", "blog a", "Blog/B"),
-      names(storage.storageByParentNameOrder(parent, 10)));
+    assertEquals(List.of("Blog/B", "blog", "blog a", "blog-b", "blog/2004-08-01/1", "blog/a", "blogs"),
+      names(storage.storageAll()));
     assertEquals(List.of("Blog/B", "blog/2004-08-01/1", "blog/a"), names(List.of(storage.match("blog/"))));
     assertEquals(List.of("blog/2004-08-01/1"), names(List.of(storage.match("blog/2004-", "blog/2005-"))));
   }

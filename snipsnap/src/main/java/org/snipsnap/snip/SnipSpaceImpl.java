@@ -29,6 +29,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.util.Properties;
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.label.Labels;
+import org.snipsnap.user.Permissions;
 import org.snipsnap.app.ApplicationManager;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.storage.ApplicationStorage;
@@ -221,10 +223,6 @@ public class SnipSpaceImpl implements SnipSpace {
     return storage.storageByParent(snip);
   }
 
-  public List<Snip> getChildrenDateOrder(Snip snip, int count) {
-    return storage.storageByParentNameOrder(snip, count);
-  }
-
   public void reIndex() {
     try {
       indexer.rebuild(getAll());
@@ -314,6 +312,17 @@ public class SnipSpaceImpl implements SnipSpace {
     indexer.index(snip);
     messages.send(new Message(Message.SNIP_CREATE, snip));
     return snip;
+  }
+
+  public Snip copy(Snip snip, String newName) {
+    Snip copy = create(newName, snip.getContent());
+    copy.setLabels(new Labels(copy, snip.getLabels().toString()));
+    copy.setAttachments(snip.getAttachments().copy(copy.getName()));
+    store(copy);
+    // last, because the copy may be locked for the user from here on
+    copy.setPermissions(new Permissions(snip.getPermissions().toString()));
+    systemStore(copy);
+    return copy;
   }
 
   public void remove(Snip snip) {

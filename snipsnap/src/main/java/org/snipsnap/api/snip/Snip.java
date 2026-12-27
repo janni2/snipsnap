@@ -38,10 +38,8 @@ import org.snipsnap.snip.attachment.Attachments;
 import org.snipsnap.user.Permissions;
 import org.snipsnap.api.label.Labels;
 
-import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.sql.Timestamp;
-import java.util.List;
 
 /**
  * Interface for snips
@@ -51,7 +49,6 @@ import java.util.List;
  */
 
 public interface Snip extends Linkable, Ownable, Nameable, Appendable {
-  public void handle(HttpServletRequest request);
 
   // HACK: looks like java beans framework does not find Nameable
   public String getName();
@@ -68,13 +65,6 @@ public interface Snip extends Linkable, Ownable, Nameable, Appendable {
    * @return true, if the snip is a weblog
    */
   public boolean isWeblog();
-
-  /**
-   * Conveniance function for JSP
-   *
-   * @return true, if snip is not a weblog
-   */
-  public boolean isNotWeblog();
 
   public int getVersion();
 
@@ -114,8 +104,6 @@ public interface Snip extends Linkable, Ownable, Nameable, Appendable {
 
   public void setViewCount(int count);
 
-  public int incViewCount();
-
   public Timestamp getCTime();
 
   public void setCTime(Timestamp cTime);
@@ -132,33 +120,11 @@ public interface Snip extends Linkable, Ownable, Nameable, Appendable {
 
   public void setMUser(String mUser);
 
-  public List<Snip> getChildren();
-
-  public void setCommentedSnip(Snip comment);
-
   public Snip getCommentedSnip();
 
   public boolean isComment();
 
   public Comments getComments();
-
-  public List<Snip> getChildrenDateOrder();
-
-  /**
-   * Add a child snip. Sets the parent of
-   * the child to this snip and <b>stores</b> the
-   * child because of the new parent.
-   *
-   * @param snip Snip to add as child
-   */
-  public void addSnip(Snip snip);
-
-  /**
-   * Removes child snip from this nsip
-   *
-   * @param snip Child to remove
-   */
-  public void removeSnip(Snip snip);
 
   public void setParentName(String name);
 
@@ -169,8 +135,6 @@ public interface Snip extends Linkable, Ownable, Nameable, Appendable {
   public String getCommentedName();
 
   public Snip getParent();
-
-  public void setParent(Snip parentSnip);
 
   /**
    * Return an encoded version of the name,
@@ -195,8 +159,6 @@ public interface Snip extends Linkable, Ownable, Nameable, Appendable {
   public SnipPath getPath() throws IOException;
 
   public String getTitle();
-
-  public Snip copy(String newName);
 
   // declared here to compare the snips and not the proxies around them
   public boolean equals(Object object);

@@ -122,12 +122,6 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
     return find("AND parentSnip=?", parent.getName());
   }
 
-  public List<Snip> storageByParentNameOrder(Snip parent, int count) {
-    List<Snip> snips = find("AND parentSnip=?", parent.getName());
-    snips.sort(BY_NAME.reversed());
-    return first(count, snips);
-  }
-
   public List<Snip> storageByDateInName(String nameSpace, String start, String end) {
     // start/2004-08-01/1
     List<Snip> posts = new ArrayList<>(List.of(match(nameSpace + "/" + start + "/", nameSpace + "/" + end + "/")));
@@ -208,11 +202,9 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
 
   /** The values for INSERT and UPDATE. */
   private static Object[] values(Snip snip) {
-    Snip parent = snip.getParent();
-    Snip commented = snip.getCommentedSnip();
     return new Object[]{
       snip.getContent(), snip.getCTime(), snip.getMTime(), snip.getCUser(), snip.getMUser(),
-      null == parent ? null : parent.getName(), null == commented ? null : commented.getName(),
+      snip.getParentName(), snip.getCommentedName(),
       snip.getPermissions().toString(), snip.getOUser(),
       snip.getBackLinks().toString(), snip.getSnipLinks().toString(),
       snip.getLabels().toString(), snip.getAttachments().toString(),

@@ -79,7 +79,8 @@ public class SnipRawServlet extends HttpServlet {
     PrintWriter out = response.getWriter();
     // Snip does not exist
     if (null != snip) {
-      snip.handle(request);
+      snip.getAccess().handle(snip.getName(), request);
+      space.delayedStore(snip);
       out.println(snip.getContent());
     } else {
       out.println("Snip not found.");

@@ -126,7 +126,7 @@ public class iCalServlet extends HttpServlet {
   protected void delete(String name, String file) {
     if (space.exists(name)) {
       Snip userSnip = space.load(name);
-      for (Snip snip : userSnip.getChildren()) {
+      for (Snip snip : space.getChildren(userSnip)) {
         if (snip.getName().equals("calendar-" + name + "-" + file)) {
           space.remove(snip);
         }
@@ -149,7 +149,8 @@ public class iCalServlet extends HttpServlet {
         content.append(buffer, 0, l);
       }
       Snip snip = space.create("calendar-" + name + "-" + file, content.toString());
-      userSnip.addSnip(snip);
+      snip.setParentName(userSnip.getName());
+      space.systemStore(snip);
     }
   }
 
@@ -158,7 +159,7 @@ public class iCalServlet extends HttpServlet {
     if (space.exists(name)) {
       PrintWriter w = response.getWriter();
       Snip userSnip = space.load(name);
-      for (Snip snip : userSnip.getChildren()) {
+      for (Snip snip : space.getChildren(userSnip)) {
         if (snip.getName().equals("calendar-" + name + "-" + file)) {
           String content = snip.getContent();
           response.setContentLength(content.length());

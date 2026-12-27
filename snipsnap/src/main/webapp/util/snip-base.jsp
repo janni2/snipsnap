@@ -13,9 +13,9 @@
 
 
 <c:choose>
-  <c:when test="${snip.notWeblog}">
+  <c:when test="${not snip.weblog}">
    <div class="snip-title">
-    <c:if test="${snip.notWeblog}">
+    <c:if test="${not snip.weblog}">
       <h1 class="snip-name"><c:out value="${snip.title}"/>
         <c:if test="${snip.comment}">
          <span class="snip-commented-snip"><s:image name="commented"/> <a href="comments/<c:out value='${snip.commentedSnip.nameEncoded}'/>"><c:out value='${snip.commentedSnip.name}'/></a></span>
@@ -43,7 +43,7 @@
 </c:choose>
 <%-- Snip content --%>
 <div class="snip-content">
-  <c:if test="${snip.notWeblog}">
+  <c:if test="${not snip.weblog}">
    <div class="snip-meta">
      <div class="snip-label">
        <div>

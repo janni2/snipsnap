@@ -128,17 +128,11 @@ public class QuerySnipStorage implements SnipStorage {
   }
 
   public List<Snip> storageByComments(final Snip parent) {
-    return QueryKit.querySorted(storage.storageAll(), snip -> parent == snip.getCommentedSnip(), cTimeComparator);
+    return QueryKit.querySorted(storage.storageAll(), snip -> parent.getName().equalsIgnoreCase(snip.getCommentedName()), cTimeComparator);
   }
 
   public List<Snip> storageByParent(final Snip parent) {
-    return QueryKit.query(storage.storageAll(), snip -> parent == snip.getParent());
-  }
-
-  public List<Snip> storageByParentNameOrder(final Snip parent, int count) {
-
-    List<Snip> list = QueryKit.querySorted(storage.storageAll(), snip -> parent == snip.getParent(), nameComparatorDesc, count);
-    return list;
+    return QueryKit.query(storage.storageAll(), snip -> parent.getName().equalsIgnoreCase(snip.getParentName()));
   }
 
   public List<Snip> storageByDateInName(final String nameSpace, final String start, final String end) {
@@ -148,9 +142,7 @@ public class QuerySnipStorage implements SnipStorage {
       // Return all Snips with the parent matching like
       // 2001-01-12 ... and parent "start"
       String name = snip.getName();
-      Snip parent = snip.getParent();
-      return (start.compareTo(name) <= 0 && end.compareTo(name) >= 0 &&
-          null != parent && nameSpace.equals(parent.getName()));
+      return (start.compareTo(name) <= 0 && end.compareTo(name) >= 0 && nameSpace.equals(snip.getParentName()));
     }, nameComparatorDesc);
 
     List<Snip> blogWithNameSpace = new ArrayList<>(Arrays.asList(match(queryStart, queryEnd)));
