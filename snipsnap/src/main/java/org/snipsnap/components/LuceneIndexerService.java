@@ -36,6 +36,7 @@ import org.apache.lucene.index.IndexWriterConfig;
 import org.apache.lucene.index.Term;
 import org.apache.lucene.queryparser.classic.MultiFieldQueryParser;
 import org.apache.lucene.queryparser.classic.ParseException;
+import org.apache.lucene.queryparser.classic.QueryParser;
 import org.apache.lucene.search.IndexSearcher;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.search.ScoreDoc;
@@ -121,7 +122,7 @@ public class LuceneIndexerService implements IndexerService {
 
   public SearchResult search(String queryString, int maxHits) {
     try (StandardAnalyzer analyzer = new StandardAnalyzer()) {
-      Query query = new MultiFieldQueryParser(SEARCH_FIELDS, analyzer).parse(queryString);
+      Query query = parse(queryString, new MultiFieldQueryParser(SEARCH_FIELDS, analyzer));
       try {
         return search(query, maxHits);
       } catch (IndexNotFoundException | IndexFormatTooOldException e) {
@@ -135,6 +136,15 @@ public class LuceneIndexerService implements IndexerService {
       LOG.warn("unable to search the index", e);
     }
     return SearchResult.EMPTY;
+  }
+
+  /** Not everybody knows the syntax, "What is C++?" is meant as words. */
+  private static Query parse(String query, QueryParser parser) throws ParseException {
+    try {
+      return parser.parse(query);
+    } catch (ParseException e) {
+      return parser.parse(QueryParser.escape(query));
+    }
   }
 
   private SearchResult search(Query query, int maxHits) throws IOException {
