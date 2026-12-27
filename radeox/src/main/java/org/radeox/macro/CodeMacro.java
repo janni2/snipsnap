@@ -85,11 +85,18 @@ public class CodeMacro extends Preserved implements VerbatimMacro {
     addSpecial('-');
     addSpecial('#');
     addSpecial('\\');
+    addSpecial('_');
+    addSpecial('~');
+    addSpecial('.');
+    addSpecial(':');
   }
 
   public void execute(Writer writer, MacroParameter params)
       throws IllegalArgumentException, IOException {
 
+    if (params.getContent() == null) {
+      throw new IllegalArgumentException("the end of the text is missing");
+    }
     SourceCodeFormatter formatter = null;
 
     if (params.getLength() == 0 || !formatters.containsKey(params.get("0"))) {

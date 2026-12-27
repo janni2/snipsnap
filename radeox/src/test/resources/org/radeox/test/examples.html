@@ -80,12 +80,12 @@ two empty lines
 after rule
 ====
 <div class="code"><pre><span class="java&#45;keyword">public</span> class A &#123; // comment
-  <span class="java&#45;object">String</span> s = <span class="java&#45;quote">"x"</span>; /&#42; c &#42;/ <span class="java&#45;object">int</span> i = 1 &#60; 2 ? 1 : 0;
+  <span class="java&#45;object">String</span> s = <span class="java&#45;quote">"x"</span>; /&#42; c &#42;/ <span class="java&#45;object">int</span> i = 1 &#60; 2 ? 1 &#58; 0;
 &#125;</pre></div>
 ====
 <div class="code"><pre><span class="xml&#45;tag">&#60;a href=<span class="xml&#45;quote">"x"</span>&#62;</span>text<span class="xml&#45;tag">&#60;/a&#62;</span><span class="xml&#45;tag">&#60;!&#45;&#45; c &#45;&#45;&#62;</span></pre></div>
 <div class="code"><pre><span class="sql&#45;keyword">SELECT</span> &#42; <span class="sql&#45;keyword">FROM</span> t <span class="sql&#45;keyword">WHERE</span> a = 'x' &#45;&#45; c</pre></div>
-<div class="code"><pre>&#60;x&#62; <b class="bold">y</b> &#91;z&#93; &#123;w&#125;</pre></div>
+<div class="code"><pre>&#60;x&#62; &#95;&#95;y&#95;&#95; &#91;z&#93; &#123;w&#125;</pre></div>
 ====
 <table class="wiki-table" cellpadding="0" cellspacing="0" border="0"><tr><th>Name</th><th>Value</th></tr><tr class="table-odd"><td>a</td><td>1</td></tr><tr class="table-even"><td><b class="bold">b</b></td><td><LINK Page|Page></td></tr><tr class="table-odd"><td>c</td><td><br/></td></tr></table>
 ====
@@ -111,7 +111,7 @@ after rule
 <tr><td>table</td><td><i>No Parameters.</i></td><td>Displays a table.</td>
 </table>
 ====
-{unknown} {unknown:a|b} {unknown}body{unknown} <div class="code"><pre><div class="error">code: Cannot invoke "String.trim()" because "result" is null</div> unclosed <div class="error">link: link needs a name and a url as argument: txt=null url=null</div> <span class="nobr"><EXT><a href="b">a</a></span> <div class="error">rfc: needs an RFC numer as argument</div>
+{unknown} {unknown:a|b} {unknown}body{unknown} <div class="error">code: the end of the text is missing</div> unclosed <div class="error">link: link needs a name and a url as argument: txt=null url=null</div> <span class="nobr"><EXT><a href="b">a</a></span> <div class="error">rfc: needs an RFC numer as argument</div>
 ====
 Hello <b>Hello <b>x</b></b> <blockquote class="quote"><span class="nobr"><EXT><a href="http://b.c">a</a></span></blockquote> <blockquote class="quote"><div class="code"><pre>x</pre></div></blockquote>
 ====
@@ -125,7 +125,7 @@ Hello <b>Hello <b>x</b></b> <blockquote class="quote"><span class="nobr"><EXT><a
 ====
 <b class="bold">bold <LINK Link|Link> <span class="nobr"><EXT><a href="http://b.c">a</a></span></b> <i class="italic">it <b class="bold">bold</b> it</i> __un closed ~~un closed
 ====
-a__b__c a_b_c <b class="bold">a__b </b> a __ <b class="bold"></b> <i class="italic"></i> <hr class="line"/> <strike class="strike"> -</strike>
+a__b__c a_b_c <b class="bold">a__b </b> a <b class="bold"> </b>__ <i class="italic"></i> <hr class="line"/> <strike class="strike"> -</strike>
 ====
 <h3 class="heading-1">Heading.with.dots and "quotes" <LINK Link|Link></h3>
 <h3 class="heading-1-1">1.1.1.1 Fourth</h3>
@@ -144,4 +144,4 @@ text <div class="code"><pre>a</pre></div> text <table class="wiki-table" cellpad
 ====
 <h3 class="heading-1">$1 &#49; costs</h3>
 ====
-<div class="code"><pre>&#123;quote&#125;a&#123;quote&#125; &#123;hello:x&#125;</pre></div>
+<div class="code"><pre>&#123;quote&#125;a&#123;quote&#125; &#123;hello&#58;x&#125;</pre></div>

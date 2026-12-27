@@ -16,7 +16,6 @@ Still to do:
 * Decide about several wikis in one server, each with its own prefix like `/second`. It works, but makes much of the code harder to read
 * Split large classes like `SnipImpl`
 * Labels, snips and pages still use `Components.getComponent`, they are data or created by the server
-* A diagram can show pictures of other sites, even if the setup does not allow external images
 * Small mistakes of the filters, see the xref:rendering.adoc[limits of the rendering]
 
 == Later: ideas

@@ -99,7 +99,7 @@ so the `MacroFilter` has it escaped.
 <span class="nobr"><a href="http://shop.example">Shop</a></span> {nobody}
 ----
 
-Everything after this filter also works on the HTML of the macros. `{code}` therefore covers `+[ ] { } * - # \+`:
+Everything after this filter also works on the HTML of the macros. `{code}` therefore covers `+[ ] { } * - # \ _ ~ . :+`:
 
 [source]
 ----
@@ -375,9 +375,6 @@ It needs a running SnipSnap, so there are no checked examples here.
 
 These follow from the way it works, and all of them are in the code today:
 
-* *`{code}` does not cover everything.* `+__bold__+`, `+~~italic~~+`, addresses and three dots are still replaced
-* *Two bold words in a row.* The match includes the space after the word. Then it is missing in front of the next one, so only the
-first word in `+__a__ __b__+` becomes bold
 * *Nested lists are not valid HTML.* The inner list is next to the `li`, not in it. Browsers show it correctly nevertheless
 * *Nobody uses the cache.* The filters tell the `RenderContext` whether the result can be cached, but SnipSnap does not
 ask. Every view renders the text again

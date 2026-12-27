@@ -62,6 +62,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.URI;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -154,6 +155,12 @@ public class InitFilter implements Filter {
       loadApplicationContexts();
     }
     startUpDone = true;
+  }
+
+  /** Not every image is in the HTML, a diagram can load some of its own. */
+  static String ownImagesOnly(String url) {
+    // pages use the configured address, that may be another one than the browser uses
+    return "img-src 'self' data: " + URI.create(url).resolve("/");
   }
 
   /** Nobody else asks for the components of plugins. */
@@ -285,6 +292,9 @@ public class InitFilter implements Filter {
       }
 
       request.setAttribute(Configuration.APP_PREFIX, prefix);
+      if (!appConfig.allow(Configuration.APP_PERM_EXTERNALIMAGES)) {
+        ((HttpServletResponse) response).setHeader("Content-Security-Policy", ownImagesOnly(appConfig.getUrl()));
+      }
 
       session.setAttribute("app", app);
       session.setAttribute("space", space.getObject());

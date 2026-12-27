@@ -43,6 +43,12 @@ public class BoldFilterTest extends FilterTestSupport {
   }
 
   @Test
+  public void testSeveralBoldWords() {
+    assertEquals("<b class=\"bold\">a</b> <b class=\"bold\">b</b>", filter.filter("__a__ __b__", context));
+    assertEquals("<b class=\"bold\">a</b>\n<b class=\"bold\">b</b>", filter.filter("__a__\n__b__", context));
+  }
+
+  @Test
   public void testBoldWithPunctuation() {
     assertEquals("<b class=\"bold\">Text</b>:", filter.filter("__Text__:", context));
   }
