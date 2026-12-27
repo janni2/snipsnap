@@ -112,9 +112,6 @@ public interface Configuration extends Globals {
   public final static String APP_LOGO = "app.logo";
   public String getLogo();
   public String setLogo(String value);
-  public final static String APP_MAIL_BLOG_PASSWORD = "app.mail.blog.password";
-  public String getMailBlogPassword();
-  public String setMailBlogPassword(String value);
   public final static String APP_MAIL_DOMAIN = "app.mail.domain";
   public String getMailDomain();
   public String setMailDomain(String value);
@@ -127,9 +124,6 @@ public interface Configuration extends Globals {
   public final static String APP_MAIL_POP3_INTERVAL = "app.mail.pop3.interval";
   public String getMailPop3Interval();
   public String setMailPop3Interval(String value);
-  public final static String APP_MAIL_POP3_PASSWORD = "app.mail.pop3.password";
-  public String getMailPop3Password();
-  public String setMailPop3Password(String value);
   public final static String APP_MAIL_POP3_USER = "app.mail.pop3.user";
   public String getMailPop3User();
   public String setMailPop3User(String value);

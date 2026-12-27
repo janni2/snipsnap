@@ -260,6 +260,14 @@ has "a file gets an address" "$(call newMediaObject admin smoke123 start "$FILE"
 has "the file is there" "$(admin "$BASE/space/start/folder-client.txt")" "clientfile"
 has "a post is deleted" "$(rpc -d "<methodCall><methodName>blogger.deletePost</methodName><params><param><value>key</value></param><param><value>$POST</value></param><param><value>admin</value></param><param><value>smoke123</value></param><param><value>$YES</value></param></params></methodCall>")" "$YES"
 
+# --- passwords of the setup --------------------------------------------------
+admin -o /dev/null -F step=moblog -F save=1 -F app.mail.pop3.host= -F app.mail.pop3.user=robot -F app.mail.pop3.interval=15 \
+  -F app.mail.pop3.password=mailboxsecret -F app.mail.blog.password=subjectsecret "$CONF"
+CONFIG=$(admin "$BASE/raw/SnipSnap/config")
+has "the setup is stored in a page" "$CONFIG" "app.mail.pop3.user=robot"
+hasnt "the page has no passwords" "$CONFIG" "secret"
+hasnt "the page has no password of the administrator" "$CONFIG" "pbkdf2"
+
 # --- locked pages -----------------------------------------------------------
 READER=/tmp/reader.cookies
 reader() { curl -s -m 30 -b $READER -c $READER "$@"; }
@@ -377,6 +385,7 @@ if [ -d /ctl ]; then
   PAGE=$(admin "$BASE/space/SmokeTest")
   has "page survives a restart" "$PAGE" "giraffeword"
   has "login survives a restart" "$PAGE" "logoff=true"
+  has "passwords of the setup survive a restart" "$(admin "$CONF?step=moblog")" "subjectsecret"
   has "attachment survives a restart" "$(anon "$BASE/space/SmokeTest/note.txt")" "attachmentword"
 fi
 

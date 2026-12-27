@@ -273,6 +273,7 @@ public class ConfigureServlet extends HttpServlet {
         errors.put("exists", "exists");
       } else {
         try {
+          storeGlobals(config);
           initializeDatabase.getObject().init(config);
           response.sendRedirect(config.getUrl());
           return null;
@@ -316,7 +317,10 @@ public class ConfigureServlet extends HttpServlet {
     Snip snip = space.load(Configuration.SNIPSNAP_CONFIG);
     snip.setContent(content.toString("UTF-8"));
     space.store(snip);
+    storeGlobals(config);
+  }
 
+  private static void storeGlobals(Configuration config) throws IOException {
     try (OutputStream globals = new FileOutputStream(new File(config.getWebInfDir(), "application.conf"))) {
       config.storeGlobals(globals);
     }
