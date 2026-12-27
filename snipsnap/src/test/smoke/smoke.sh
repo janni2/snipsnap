@@ -392,7 +392,7 @@ if [ -d /ctl ]; then
   PAGE=$(admin "$BASE/space/SmokeTest")
   has "page survives a restart" "$PAGE" "giraffeword"
   has "login survives a restart" "$PAGE" "logoff=true"
-  has "passwords of the setup survive a restart" "$(admin "$CONF?step=moblog")" "subjectsecret"
+  has "passwords of the setup survive a restart" "$(admin "$CONF?select=moblog")" "subjectsecret"
   has "attachment survives a restart" "$(anon "$BASE/space/SmokeTest/note.txt")" "attachmentword"
 fi
 
