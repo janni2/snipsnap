@@ -119,6 +119,14 @@ for each application instead.
   address, so anybody can block the login of a user for that time. With
   `server.forward-headers-strategy=native` SnipSnap uses the address the proxy reports
 
+### Writing from elsewhere
+
+- **Weblog clients** use the MetaWeblog API at `/RPC2`, with the login of an editor or administrator.
+  Texts are in the syntax of SnipSnap, and drafts are published at once
+- **Mail**: enter a POP3 mailbox and a password in the setup. Mails with a subject that starts with the
+  password are posted to the weblog in the name of the administrator and deleted, all others are left alone. SnipSnap fetches mails
+  without encryption, so use a mailbox of its own on a server in your network
+
 ## Libraries
 
 - **Spring Boot** with embedded Tomcat: web server; Spring also creates the components and intercepts access to snips

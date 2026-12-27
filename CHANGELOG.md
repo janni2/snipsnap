@@ -50,9 +50,17 @@ What users and administrators notice. How it was done is told in [docs/migration
   had no old versions if pages are stored in files, and failed if the name of the wiki contained a slash
 - Import: old versions came in reverse order and again with every import, with a database they were lost. Versions which
   are only in the new installation are kept now, and the search finds the imported text
+- Weblog clients (MetaWeblog and Blogger API): posts went to a page called `0`, listed posts had no id, changing a post
+  doubled or lost its heading and left no old version, and files could not be sent. The interface is announced with the
+  address of the request
+- Posts by mail: images were not shown, a mail without sender stopped all others, mails with only HTML became empty posts
+  and with an unreachable server the check could hang forever. A mail that cannot be posted is kept now
 
 ### Security
 
+- Pages with permissions of their own, for example `Edit:Admin`, could be changed by every user. This includes the
+  configuration and the themes, which are pages too. Posts and comments can be changed by their author, editors and
+  administrators now
 - Passwords are stored as salted PBKDF2 hashes, login cookies are signed and expire
 - The administration by XML-RPC accepted any password
 - The installation key was printed at every start, although it still works as a password for XML-RPC

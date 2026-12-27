@@ -102,6 +102,10 @@ check a permission, and the comparison for the most viewed pages contradicted it
 never seen. The program uses SLF4J now
 * *A diagram could stop the server.* To avoid crossing lines in UML diagrams all orders of the classes were tried. With 10
 classes and more that failed or never ended
+* *Locked pages were not locked.* Pages say who may change them, but nobody asked: every user could write the
+configuration and the posts of others. A weblog client that tried it in a test showed it
+* *Weblog clients never saw their posts.* They were told that the weblog is called `0`, and their posts went to a page
+of that name. The page of files they sent would have been a directory and a file at the same time
 * *Tests depended on the language* of the computer they ran on
 
 == Left behind
