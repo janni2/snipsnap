@@ -27,7 +27,7 @@ package org.snipsnap.net;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.snip.SnipSpace;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletConfig;
@@ -49,6 +49,11 @@ import java.io.IOException;
 public class RsdServlet extends HttpServlet {
   private Configuration config;
   private String startName;
+  private final SnipSpace space;
+
+  public RsdServlet(SnipSpace space) {
+    this.space = space;
+  }
 
   public void init(ServletConfig servletConfig) throws ServletException {
     config = ConfigurationProxy.getInstance();
@@ -57,10 +62,10 @@ public class RsdServlet extends HttpServlet {
   public void doGet(HttpServletRequest request, HttpServletResponse response)
       throws IOException, ServletException {
 
-    Snip snip = SnipSpaceFactory.getInstance().getBlog().getSnip();
+    Snip snip = space.getBlog().getSnip();
 
     request.setAttribute("snip", snip);
-    request.setAttribute("space", SnipSpaceFactory.getInstance());
+    request.setAttribute("space", space);
     request.setAttribute("config", config);
 
     request.setAttribute("url", config.getUrl("/space"));

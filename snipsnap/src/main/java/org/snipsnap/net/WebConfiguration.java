@@ -29,6 +29,7 @@ import jakarta.servlet.Filter;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletRegistration;
 import jakarta.servlet.http.HttpServlet;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.jdbc.ConnectionManager;
 import org.snipsnap.net.admin.ConfigureServlet;
 import org.snipsnap.net.filter.InitFilter;
@@ -36,6 +37,8 @@ import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.user.SessionListener;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
+import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
 import org.springframework.boot.web.error.ErrorPage;
 import org.springframework.boot.web.server.WebServerFactoryCustomizer;
@@ -58,64 +61,71 @@ public class WebConfiguration {
   @Bean
   public ServletContextInitializer web(@Value("${snipsnap.home}") File home,
                                        @Value("${snipsnap.install-key}") String installKey,
-                                       @Value("${server.port}") String port) {
+                                       @Value("${server.port}") String port,
+                                       ConfigurableListableBeanFactory components) {
+    Components.setFactory(components);
     return context -> {
       context.setRequestCharacterEncoding("UTF-8");
       context.setResponseCharacterEncoding("UTF-8");
       context.addListener(new SessionListener());
       context.addListener(new BeanProperties());
       add(context, new RequestGuard());
-      add(context, new InitFilter(home.getAbsoluteFile(), installKey, port));
-      addServlets(context);
+      add(context, new InitFilter(home.getAbsoluteFile(), installKey, port, components));
+      addServlets((servlet, patterns) -> add(context, components, servlet, patterns));
     };
   }
 
-  private static void addServlets(ServletContext context) {
-    add(context, Layouter.class, "/exec/*");
-    add(context, PluginServlet.class, "/plugin/*");
-    add(context, CssHandlerServlet.class, "/theme/*");
-    add(context, ThemeImageServlet.class, "/theme/images/*");
-    add(context, FileUploadServlet.class, "/exec/upload");
-    add(context, FileDownloadServlet.class);
-    add(context, StoreLabelServlet.class, "/exec/storelabel");
-    add(context, LabelsServlet.class, "/exec/labels");
-    add(context, SnipViewServlet.class, "/space/*");
-    add(context, HistoryServlet.class, "/exec/history");
-    add(context, SnipVersionServlet.class, "/exec/version");
-    add(context, DiffServlet.class, "/exec/diff");
-    add(context, RenderServlet.class, "/exec/render");
-    add(context, NameSpaceServlet.class, "/exec/namespace");
-    add(context, RdfServlet.class, "/rdf/*");
-    add(context, SnipRawServlet.class, "/raw/*");
-    add(context, VersionServlet.class, "/rest/version");
-    add(context, RssServlet.class, "/exec/rss");
-    add(context, RsdServlet.class, "/exec/rsd");
-    add(context, XmlRpcServlet.class, "/RPC2");
-    add(context, SnipCopyServlet.class, "/exec/copy");
-    add(context, SnipEditServlet.class, "/exec/new", "/exec/edit");
-    add(context, SnipLockServlet.class, "/exec/lock");
-    add(context, SnipStoreServlet.class, "/exec/store");
-    add(context, SnipRemoveServlet.class, "/exec/remove");
-    add(context, PostStoreServlet.class, "/exec/storepost");
-    add(context, CommentViewServlet.class, "/comments/*");
-    add(context, CommentStoreServlet.class, "/exec/storecomment");
-    add(context, ChangePasswordServlet.class, "/exec/changepass");
-    add(context, MailPasswordKeyServlet.class, "/exec/mailkey");
-    add(context, LoginServlet.class, "/exec/authenticate");
-    add(context, NewUserServlet.class, "/exec/newuser");
-    add(context, iCalServlet.class, "/exec/ical/*");
-    add(context, RobotServlet.class, "/robots.txt");
-    add(context, ConfigureServlet.class, "/admin/configure");
-    add(context, org.snipsnap.net.admin.ThemeImageServlet.class, "/admin/themeimage");
+  static void addServlets(Servlets servlets) {
+    servlets.add(Layouter.class, "/exec/*");
+    servlets.add(PluginServlet.class, "/plugin/*");
+    servlets.add(CssHandlerServlet.class, "/theme/*");
+    servlets.add(ThemeImageServlet.class, "/theme/images/*");
+    servlets.add(FileUploadServlet.class, "/exec/upload");
+    servlets.add(FileDownloadServlet.class);
+    servlets.add(StoreLabelServlet.class, "/exec/storelabel");
+    servlets.add(LabelsServlet.class, "/exec/labels");
+    servlets.add(SnipViewServlet.class, "/space/*");
+    servlets.add(HistoryServlet.class, "/exec/history");
+    servlets.add(SnipVersionServlet.class, "/exec/version");
+    servlets.add(DiffServlet.class, "/exec/diff");
+    servlets.add(RenderServlet.class, "/exec/render");
+    servlets.add(NameSpaceServlet.class, "/exec/namespace");
+    servlets.add(RdfServlet.class, "/rdf/*");
+    servlets.add(SnipRawServlet.class, "/raw/*");
+    servlets.add(VersionServlet.class, "/rest/version");
+    servlets.add(RssServlet.class, "/exec/rss");
+    servlets.add(RsdServlet.class, "/exec/rsd");
+    servlets.add(XmlRpcServlet.class, "/RPC2");
+    servlets.add(SnipCopyServlet.class, "/exec/copy");
+    servlets.add(SnipEditServlet.class, "/exec/new", "/exec/edit");
+    servlets.add(SnipLockServlet.class, "/exec/lock");
+    servlets.add(SnipStoreServlet.class, "/exec/store");
+    servlets.add(SnipRemoveServlet.class, "/exec/remove");
+    servlets.add(PostStoreServlet.class, "/exec/storepost");
+    servlets.add(CommentViewServlet.class, "/comments/*");
+    servlets.add(CommentStoreServlet.class, "/exec/storecomment");
+    servlets.add(ChangePasswordServlet.class, "/exec/changepass");
+    servlets.add(MailPasswordKeyServlet.class, "/exec/mailkey");
+    servlets.add(LoginServlet.class, "/exec/authenticate");
+    servlets.add(NewUserServlet.class, "/exec/newuser");
+    servlets.add(iCalServlet.class, "/exec/ical/*");
+    servlets.add(RobotServlet.class, "/robots.txt");
+    servlets.add(ConfigureServlet.class, "/admin/configure");
+    servlets.add(org.snipsnap.net.admin.ThemeImageServlet.class, "/admin/themeimage");
   }
 
   private static void add(ServletContext context, Filter filter) {
     context.addFilter(filter.getClass().getName(), filter).addMappingForUrlPatterns(null, true, "/*");
   }
 
+  interface Servlets {
+    void add(Class<? extends HttpServlet> servlet, String... patterns);
+  }
+
   /** The names of the servlets are used to dispatch requests. */
-  private static void add(ServletContext context, Class<? extends HttpServlet> servlet, String... patterns) {
-    ServletRegistration registration = context.addServlet(servlet.getName(), servlet);
+  private static void add(ServletContext context, AutowireCapableBeanFactory components,
+                          Class<? extends HttpServlet> servlet, String... patterns) {
+    ServletRegistration registration = context.addServlet(servlet.getName(), new LazyServlet(servlet, components));
     if (patterns.length > 0) {
       registration.addMapping(patterns);
     }

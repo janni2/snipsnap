@@ -33,7 +33,6 @@ import org.snipsnap.snip.label.TypeLabel;
 import org.snipsnap.user.Roles;
 import org.snipsnap.user.Security;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.label.Label;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.api.snip.Snip;
@@ -60,6 +59,13 @@ public class SnipEditServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(SnipEditServlet.class);
 
   private final static Roles authRoles = new Roles(Roles.AUTHENTICATED);
+  private final SnipSpace space;
+  private final AccessController controller;
+
+  public SnipEditServlet(SnipSpace space, AccessController controller) {
+    this.space = space;
+    this.controller = controller;
+  }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws IOException, ServletException {
@@ -74,8 +80,6 @@ public class SnipEditServlet extends HttpServlet {
     String type = request.getParameter("type");
     String editHandler = request.getParameter("handler");
 
-    SnipSpace space = Components.getComponent(SnipSpace.class);
-    AccessController controller = Components.getComponent(AccessController.class);
 
     Snip snip = null;
     if (name != null && space.exists(name)) {
@@ -156,8 +160,7 @@ public class SnipEditServlet extends HttpServlet {
   private List<String> getTemplates() {
     List<String> templates = new ArrayList<>();
 
-    SnipSpace snipspace = Components.getComponent(SnipSpace.class);
-    List<Snip> snipList = snipspace.getAll();
+    List<Snip> snipList = space.getAll();
 
     Iterator<Snip> iterator = snipList.iterator();
     while (iterator.hasNext()) {

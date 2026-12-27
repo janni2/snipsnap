@@ -26,7 +26,6 @@ package org.snipsnap.net;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
@@ -47,6 +46,11 @@ import java.io.IOException;
  */
 public class FileDownloadServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(FileDownloadServlet.class);
+  private final AttachmentStorage attachmentStorage;
+
+  public FileDownloadServlet(AttachmentStorage attachmentStorage) {
+    this.attachmentStorage = attachmentStorage;
+  }
 
   protected long getLastModified(HttpServletRequest request) {
     Snip snip = (Snip) request.getAttribute(SNIP);
@@ -79,7 +83,6 @@ public class FileDownloadServlet extends HttpServlet {
   public void doPost(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
 
-    AttachmentStorage attachmentStorage = Components.getComponent(AttachmentStorage.class);
 
     Snip snip = (Snip) request.getAttribute(SNIP);
     String fileName = (String) request.getAttribute(FILENAME);

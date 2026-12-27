@@ -54,7 +54,6 @@ import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.user.User;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 
 /**
  * Handles XML-RPC calls for the SnipSnap API
@@ -240,8 +239,7 @@ public class SnipSnapHandler extends AuthXmlRpcHandler {
 
   public String install(String prefix, Hashtable<String, Object> appConfig) throws Exception {
     ConfigurationManager configManager = ConfigurationManager.getInstance();
-    ApplicationManager appManager = Components.getComponent(ApplicationManager.class);
-    String appOid = appManager.getApplication(prefix);
+    String appOid = applicationManager.getApplication(prefix);
     Configuration config = configManager.getConfiguration(appOid);
 
     // only set new values if config does not exits
@@ -293,7 +291,6 @@ public class SnipSnapHandler extends AuthXmlRpcHandler {
 
 //  public int removeBacklink(String regexp) {
 //    Configuration config = Application.get().getConfiguration();
-//    SnipSpace space = Components.getComponent(SnipSpace.class);
 //    Iterator<Snip> allSnipIt = space.getAll().iterator();
 //    while(allSnipIt.hasNext()) {
 //      Snip snip = allSnipIt.next();

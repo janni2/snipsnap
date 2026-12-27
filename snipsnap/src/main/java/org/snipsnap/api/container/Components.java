@@ -25,38 +25,33 @@ package org.snipsnap.api.container;
  * --LICENSE NOTICE--
  */
 
-import org.snipsnap.container.Container;
+import org.springframework.beans.factory.ListableBeanFactory;
 
 import java.util.Collection;
 
+/**
+ * Finds components for everything that is not created by Spring itself: snips, macros, labels and pages.
+ * Everything else gets them as parameters of its constructor.
+ */
 public class Components {
-  private static final String DEFAULT_CONTAINER_SERVICE = "org.snipsnap.container.SpringContainer";
   public final static String DEFAULT_ENGINE = "defaultRenderEngine";
 
-  private static Container container;
+  private static volatile ListableBeanFactory factory;
 
-  public static synchronized Container getContainer() {
-    if (null == container) {
-      try {
-        container = (Container) Class.forName(DEFAULT_CONTAINER_SERVICE).newInstance();
-        container.init();
-      } catch (ReflectiveOperationException e) {
-        throw new IllegalStateException("unable to create " + DEFAULT_CONTAINER_SERVICE, e);
-      }
-    }
-
-    return container;
+  /** Called once when the application starts. */
+  public static void setFactory(ListableBeanFactory factory) {
+    Components.factory = factory;
   }
 
   public static <T> T getComponent(Class<T> c) {
-    return getContainer().getComponent(c);
+    return factory.getBeanProvider(c).getIfAvailable();
   }
 
   public static Object getComponent(String id) {
-    return getContainer().getComponent(id);
+    return factory.containsBean(id) ? factory.getBean(id) : null;
   }
 
   public static <T> Collection<T> findComponents(Class<T> c) {
-    return getContainer().findComponents(c);
+    return factory.getBeansOfType(c).values();
   }
 }

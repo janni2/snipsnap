@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.h2.jdbcx.JdbcDataSource;
 import org.snipsnap.app.JDBCApplicationStorage;
 import org.snipsnap.jdbc.Tables;
+import org.snipsnap.snip.SnipTestSupport;
 import org.snipsnap.user.PasswordHash;
 import org.snipsnap.user.Roles;
 import org.snipsnap.versioning.JDBCVersionStorage;
@@ -44,6 +45,7 @@ public class JDBCStorageTest {
 
   @BeforeEach
   protected void setUp() throws Exception {
+    SnipTestSupport.startComponents();
     dataSource = createDataSource();
     Tables.create(dataSource);
     Application app = Application.get();

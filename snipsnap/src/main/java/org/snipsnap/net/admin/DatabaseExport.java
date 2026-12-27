@@ -31,7 +31,6 @@ import org.snipsnap.api.user.User;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.snip.XMLSnipExport;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.util.IntHolder;
@@ -50,9 +49,17 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
+import org.springframework.beans.factory.ObjectProvider;
 
 public class DatabaseExport implements SetupHandler {
   private static final Logger LOG = LoggerFactory.getLogger(DatabaseExport.class);
+  private final ObjectProvider<SnipSpace> space;
+  private final ObjectProvider<UserManager> userManager;
+
+  public DatabaseExport(ObjectProvider<SnipSpace> space, ObjectProvider<UserManager> userManager) {
+    this.space = space;
+    this.userManager = userManager;
+  }
 
   private HashMap<String, Thread> workerThreads = new HashMap<>();
 
@@ -83,8 +90,8 @@ public class DatabaseExport implements SetupHandler {
     String exportTypes[] = request.getParameterValues("export.types");
     request.setAttribute("exportTypes", exportTypes);
 
-    UserManager um = Components.getComponent(UserManager.class);
-    SnipSpace space = Components.getComponent(SnipSpace.class);
+    UserManager um = userManager.getObject();
+    SnipSpace space = this.space.getObject();
 
     List<User> users = null;
     List<Snip> snips = null;

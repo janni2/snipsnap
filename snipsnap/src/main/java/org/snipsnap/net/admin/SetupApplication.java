@@ -30,7 +30,6 @@ import org.slf4j.LoggerFactory;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.config.InitializeDatabase;
 import org.snipsnap.net.FileUploadServlet;
 import org.snipsnap.net.filter.MultipartWrapper;
@@ -42,11 +41,19 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Map;
+import org.snipsnap.snip.attachment.storage.AttachmentStorage;
+import org.springframework.beans.factory.ObjectProvider;
 
 public class SetupApplication implements SetupHandler {
   private static final Logger LOG = LoggerFactory.getLogger(SetupApplication.class);
 
-  private FileUploadServlet uploader = new FileUploadServlet();
+  private final ObjectProvider<SnipSpace> space;
+  private final ObjectProvider<AttachmentStorage> attachments;
+
+  public SetupApplication(ObjectProvider<SnipSpace> space, ObjectProvider<AttachmentStorage> attachments) {
+    this.space = space;
+    this.attachments = attachments;
+  }
 
   public String getName() {
     return "application";
@@ -58,16 +65,16 @@ public class SetupApplication implements SetupHandler {
     if (request instanceof MultipartWrapper mpRequest) {
       try {
         if (config.isConfigured()) {
-          SnipSpace space = SnipSpaceFactory.getInstance();
+          SnipSpace space = this.space.getObject();
           Snip snip = space.load(Configuration.SNIPSNAP_CONFIG);
-          String logoName = uploader.uploadFile(request, snip);
+          String logoName = FileUploadServlet.uploadFile(request, snip, attachments.getObject(), space);
           if (logoName != null && !"".equals(logoName)) {
             config.setLogo(logoName);
           }
         } else {
           String fileName = mpRequest.getFileName("file");
           if (fileName != null && !"".equals(fileName)) {
-            String logoFileName = uploader.getCanonicalFileName(mpRequest.getFileName("file"));
+            String logoFileName = FileUploadServlet.getCanonicalFileName(mpRequest.getFileName("file"));
             String logoFileType = mpRequest.getFileContentType("file");
             if (logoFileType.startsWith("image")) {
               InputStream logoFileIs = mpRequest.getFileInputStream("file");

@@ -29,13 +29,10 @@ import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.api.user.User;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.user.AuthenticationService;
-import org.snipsnap.user.UserManagerFactory;
 import org.snipsnap.util.Base64;
-import org.snipsnap.api.container.Components;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -57,10 +54,18 @@ public class iCalServlet extends HttpServlet {
   private final static int WD_CREATED = 201;
   private final static int WD_BAD_REQUEST = 400;
   private final static int WD_UNAUTHORIZED = 401;
+  private final UserManager users;
+  private final SnipSpace space;
+  private final AuthenticationService authentication;
+
+  public iCalServlet(UserManager users, SnipSpace space, AuthenticationService authentication) {
+    this.users = users;
+    this.space = space;
+    this.authentication = authentication;
+  }
 
   public void service(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
     HttpSession session = request.getSession();
-    UserManager um = UserManagerFactory.getInstance();
 
     String method = request.getMethod();
     String pathInfo = request.getPathInfo();
@@ -75,7 +80,7 @@ public class iCalServlet extends HttpServlet {
       password = auth.substring(auth.indexOf(':') + 1);
     }
 
-    User user = (Components.getComponent(AuthenticationService.class)).authenticate(login, password);
+    User user = authentication.authenticate(login, password);
     if (user == null) {
       response.setHeader("WWW-Authenticate", "Basic realm=\"SnipSnap\"");
       response.setStatus(WD_UNAUTHORIZED);
@@ -119,7 +124,6 @@ public class iCalServlet extends HttpServlet {
   }
 
   protected void delete(String name, String file) {
-    SnipSpace space = SnipSpaceFactory.getInstance();
     if (space.exists(name)) {
       Snip userSnip = space.load(name);
       for (Snip snip : userSnip.getChildren()) {
@@ -134,7 +138,6 @@ public class iCalServlet extends HttpServlet {
 
   protected void put(String name, String file,
                      HttpServletRequest request, HttpServletResponse response) throws IOException {
-    SnipSpace space = SnipSpaceFactory.getInstance();
     if (space.exists(name)) {
       Snip userSnip = space.load(name);
 
@@ -152,7 +155,6 @@ public class iCalServlet extends HttpServlet {
 
   protected void get(String name, String file,
                      HttpServletRequest request, HttpServletResponse response) throws IOException {
-    SnipSpace space = SnipSpaceFactory.getInstance();
     if (space.exists(name)) {
       PrintWriter w = response.getWriter();
       Snip userSnip = space.load(name);

@@ -1,8 +1,7 @@
-package org.snipsnap.container;
+package org.snipsnap.interceptor;
 
 import org.junit.jupiter.api.Test;
 import org.aopalliance.intercept.MethodInterceptor;
-import org.snipsnap.interceptor.Aspects;
 import org.snipsnap.interceptor.custom.MissingInterceptor;
 
 import java.io.IOException;
@@ -12,7 +11,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
-public class SpringContainerTest {
+public class AspectsTest {
 
   public interface Service {
     String call(String argument) throws Exception;

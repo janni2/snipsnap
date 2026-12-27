@@ -39,11 +39,11 @@ import org.snipsnap.render.filter.context.SnipFilterContext;
 import org.snipsnap.serialization.StringBufferWriter;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.user.AuthenticationService;
 
 import java.io.IOException;
 import java.io.Writer;
+import org.snipsnap.api.snip.SnipSpace;
 
 /**
  * renderEngine implementation for SnipSnap which understoods e.g.
@@ -55,11 +55,13 @@ import java.io.Writer;
 
 public class SnipRenderEngine extends BaseRenderEngine
         implements WikiRenderEngine, IncludeRenderEngine, ImageRenderEngine {
+  private final SnipSpace space;
 
 //  private SnipSpace space;
   private AuthenticationService authService;
 
-  public SnipRenderEngine(AuthenticationService authService) {
+  public SnipRenderEngine(AuthenticationService authService, SnipSpace space) {
+    this.space = space;
     this.authService = authService;
     // DOES NOT WORK BECAUSE OF ASPECTS
 //    this.space = space;
@@ -70,7 +72,7 @@ public class SnipRenderEngine extends BaseRenderEngine
   }
 
   public boolean exists(String name) {
-    return SnipSpaceFactory.getInstance().exists(name);
+    return space.exists(name);
   }
 
   public boolean showCreate() {
@@ -97,7 +99,7 @@ public class SnipRenderEngine extends BaseRenderEngine
   }
 
   public String include(String name) {
-    Snip includeSnip = SnipSpaceFactory.getInstance().load(name);
+    Snip includeSnip = space.load(name);
     if (null != includeSnip) {
       return includeSnip.getContent();
     } else {

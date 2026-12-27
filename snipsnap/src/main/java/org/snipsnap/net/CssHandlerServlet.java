@@ -27,7 +27,6 @@ package org.snipsnap.net;
 import java.util.Map;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.util.ApplicationAwareMap;
@@ -54,6 +53,11 @@ public class CssHandlerServlet extends HttpServlet {
 
   ApplicationAwareMap<Map<String, Snip>> styleSheets = new ApplicationAwareMap<>(HashMap::new);
   ApplicationAwareMap<Map<String, Timestamp>> timeStamps = new ApplicationAwareMap<>(HashMap::new);
+  private final SnipSpace space;
+
+  public CssHandlerServlet(SnipSpace space) {
+    this.space = space;
+  }
 
   private String getStyleSheet(HttpServletRequest request) {
     String theme = getTheme(request);
@@ -63,7 +67,6 @@ public class CssHandlerServlet extends HttpServlet {
     Snip cssSnip = styleSheets.get().get(themeId);
     Timestamp cssTimestamp = timeStamps.get().get(themeId);
     if (null == cssSnip || null == cssTimestamp || cssSnip.getMTime().after(cssTimestamp)) {
-      SnipSpace space = Components.getComponent(SnipSpace.class);
       String snipName = Configuration.SNIPSNAP_THEMES + "/" + theme + ("/default.css".equals(id) ? "/css" : id);
       cssSnip = space.load(snipName);
       styleSheets.get().put(themeId, cssSnip);

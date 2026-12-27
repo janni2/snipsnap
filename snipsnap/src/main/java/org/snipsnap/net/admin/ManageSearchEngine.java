@@ -27,15 +27,21 @@ package org.snipsnap.net.admin;
 
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.SnipSpace;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.HashMap;
 import java.util.Map;
+import org.springframework.beans.factory.ObjectProvider;
 
 public class ManageSearchEngine implements SetupHandler {
+  private final ObjectProvider<SnipSpace> space;
+
+  public ManageSearchEngine(ObjectProvider<SnipSpace> space) {
+    this.space = space;
+  }
+
   public String getName() {
     return "search";
   }
@@ -59,7 +65,7 @@ public class ManageSearchEngine implements SetupHandler {
       indexerThread = new Thread() {
         public void run() {
           Application.get().storeObject(Application.OID, appOid);
-          (Components.getComponent(SnipSpace.class)).reIndex();
+          space.getObject().reIndex();
         }
       };
       indexerThread.start();

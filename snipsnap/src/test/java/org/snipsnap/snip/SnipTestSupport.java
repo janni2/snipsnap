@@ -28,10 +28,18 @@ package org.snipsnap.snip;
 import org.junit.jupiter.api.BeforeEach;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.container.Components;
 import org.snipsnap.config.ConfigurationProxy;
+import org.snipsnap.container.ComponentConfiguration;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 public class SnipTestSupport {
   public final static String TEST_CONTENT = "Test Content";
+
+  /** For everything that looks up components, those without a storage can be used. */
+  public static void startComponents() {
+    Components.setFactory(new AnnotationConfigApplicationContext(ComponentConfiguration.class).getBeanFactory());
+  }
 
   @BeforeEach
   protected void setUp() throws Exception {

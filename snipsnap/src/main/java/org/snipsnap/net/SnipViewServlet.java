@@ -29,7 +29,6 @@ import org.slf4j.LoggerFactory;
 import org.snipsnap.api.label.Label;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
@@ -57,6 +56,13 @@ public class SnipViewServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(SnipViewServlet.class);
 
   private final static Roles authRoles = new Roles(Roles.AUTHENTICATED);
+  private final AuthenticationService authentication;
+  private final SnipSpace space;
+
+  public SnipViewServlet(AuthenticationService authentication, SnipSpace space) {
+    this.authentication = authentication;
+    this.space = space;
+  }
 
   protected void doHead(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
@@ -68,9 +74,8 @@ public class SnipViewServlet extends HttpServlet {
 
     Configuration config = Application.get().getConfiguration();
     User user = Application.get().getUser();
-    AuthenticationService service = Components.getComponent(AuthenticationService.class);
 
-    if (service.isAuthenticated(user)) {
+    if (authentication.isAuthenticated(user)) {
       user.lastAccess();
     }
 
@@ -88,7 +93,6 @@ public class SnipViewServlet extends HttpServlet {
 //    System.out.println("name='"+name+"'");
 
     // load snip and set attributes for request
-    SnipSpace space = Components.getComponent(SnipSpace.class);
     Snip snip = space.load(name);
 
     String subname = null;

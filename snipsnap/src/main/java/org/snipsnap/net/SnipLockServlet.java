@@ -29,7 +29,6 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.user.Permissions;
 import org.snipsnap.user.Roles;
 import org.snipsnap.api.user.User;
@@ -47,11 +46,15 @@ import java.io.IOException;
  */
 public class SnipLockServlet extends HttpServlet {
   private final static Roles ALLOWED_ROLES = new Roles("Admin:Editor");
+  private final SnipSpace space;
+
+  public SnipLockServlet(SnipSpace space) {
+    this.space = space;
+  }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
     String name = request.getParameter("name");
-    SnipSpace space = SnipSpaceFactory.getInstance();
     Snip snip = space.load(name);
 
     User user = Application.get().getUser();

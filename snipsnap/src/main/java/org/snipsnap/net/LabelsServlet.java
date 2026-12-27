@@ -30,12 +30,11 @@ import org.slf4j.LoggerFactory;
 import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
-import org.snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.label.Label;
 import org.snipsnap.snip.label.LabelManager;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.net.filter.MultipartWrapper;
 
 import jakarta.servlet.RequestDispatcher;
@@ -44,6 +43,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import org.snipsnap.security.AccessController;
 
 /**
  * Showing the labels of a snip
@@ -52,6 +52,15 @@ import java.io.IOException;
  */
 public class LabelsServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(LabelsServlet.class);
+  private final LabelManager manager;
+  private final SnipSpace space;
+  private final AccessController controller;
+
+  public LabelsServlet(LabelManager manager, SnipSpace space, AccessController controller) {
+    this.manager = manager;
+    this.space = space;
+    this.controller = controller;
+  }
 
   protected void doPost(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
@@ -84,10 +93,9 @@ public class LabelsServlet extends HttpServlet {
       return;
     }
 
-    Snip snip = SnipSpaceFactory.getInstance().load(snipName);
+    Snip snip = space.load(snipName);
     request.setAttribute("snip", snip);
 
-    LabelManager manager = Components.getComponent(LabelManager.class);
     request.setAttribute("labelmanager", manager);
 
     if(null != request.getParameter("add")) {
@@ -116,7 +124,7 @@ public class LabelsServlet extends HttpServlet {
       if (!RequestGuard.isPost(request, response)) {
         return;
       }
-      if (!StoreLabelServlet.canEdit(snip)) {
+      if (!StoreLabelServlet.canEdit(controller, snip)) {
         response.sendError(HttpServletResponse.SC_FORBIDDEN);
         return;
       }

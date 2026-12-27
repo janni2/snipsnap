@@ -29,7 +29,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.snip.XMLSnipExport;
 import org.snipsnap.snip.XMLSnipImport;
@@ -43,9 +42,15 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import org.springframework.beans.factory.ObjectProvider;
 
 public class SetupTheme implements SetupHandler {
   private static final Logger LOG = LoggerFactory.getLogger(SetupTheme.class);
+  private final ObjectProvider<SnipSpace> space;
+
+  public SetupTheme(ObjectProvider<SnipSpace> space) {
+    this.space = space;
+  }
 
   public String getName() {
     return "theme";
@@ -69,7 +74,7 @@ public class SetupTheme implements SetupHandler {
 
     if (config.isConfigured() ) {
       if (request.getParameter("export") != null && ThemeHelper.getInstalledThemes().containsKey(themeName)) {
-        SnipSpace space = Components.getComponent(SnipSpace.class);
+        SnipSpace space = this.space.getObject();
         List<Snip> snips = Arrays.asList(space.match("SnipSnap/themes/" + themeName));
 
         response.setContentType("text/xml");

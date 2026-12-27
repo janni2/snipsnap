@@ -39,9 +39,11 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.api.user.User;
-import org.snipsnap.api.container.Components;
+import org.snipsnap.container.Component;
+import org.snipsnap.user.AuthenticationService;
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.beans.factory.ObjectProvider;
 
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
@@ -80,16 +82,28 @@ public class InitFilter implements Filter {
   private final File home;
   private final String configuredKey;
   private final String port;
+  private final ObjectProvider<Component> plugins;
+  private final ObjectProvider<ApplicationManager> applications;
+  private final ObjectProvider<SnipSpace> space;
+  private final ObjectProvider<SessionService> sessions;
+  private final ObjectProvider<AuthenticationService> authentication;
   private boolean startUpDone = false;
+  private volatile boolean pluginsStarted = false;
 
   /**
    * @param home       the directory for configuration and content
    * @param installKey the key for a new installation or an empty string for a random one
+   * @param components this filter runs before the installation, when there are no components yet
    */
-  public InitFilter(File home, String installKey, String port) {
+  public InitFilter(File home, String installKey, String port, BeanFactory components) {
     this.home = home;
     this.configuredKey = installKey;
     this.port = port;
+    plugins = components.getBeanProvider(Component.class);
+    applications = components.getBeanProvider(ApplicationManager.class);
+    space = components.getBeanProvider(SnipSpace.class);
+    sessions = components.getBeanProvider(SessionService.class);
+    authentication = components.getBeanProvider(AuthenticationService.class);
   }
 
   public void init(FilterConfig filterConfig) throws ServletException {
@@ -138,8 +152,20 @@ public class InitFilter implements Filter {
     startUpDone = true;
   }
 
+  /** Nobody else asks for the components of plugins. */
+  private void startPlugins() {
+    if (!pluginsStarted) {
+      synchronized (this) {
+        if (!pluginsStarted) {
+          plugins.forEach(plugin -> LOG.debug("started {}", plugin));
+          pluginsStarted = true;
+        }
+      }
+    }
+  }
+
   private void loadApplicationContexts() {
-    ApplicationManager appManager = Components.getComponent(ApplicationManager.class);
+    ApplicationManager appManager = applications.getObject();
     Collection<String> prefixes = appManager.getPrefixes();
     Application app = Application.get();
     int okCount = 0;
@@ -149,7 +175,7 @@ public class InitFilter implements Filter {
       app.storeObject(Application.OID, appOid);
 
       Configuration appConfig = ConfigurationProxy.newInstance();
-      SnipSpace space = Components.getComponent(SnipSpace.class);
+      SnipSpace space = this.space.getObject();
       if (space.exists(Configuration.SNIPSNAP_CONFIG)) {
         Snip configSnip = space.load(Configuration.SNIPSNAP_CONFIG);
         String configContent = configSnip.getContent();
@@ -200,7 +226,8 @@ public class InitFilter implements Filter {
     resourceManager.setLocale(request.getLocale(), request.getLocales());
 
     if (globals.isInstalled()) {
-      appManager = Components.getComponent(ApplicationManager.class);
+      startPlugins();
+      appManager = applications.getObject();
     }
 
     String prefix = "/";
@@ -291,11 +318,10 @@ public class InitFilter implements Filter {
       request.setAttribute(Configuration.APP_PREFIX, prefix);
 
       session.setAttribute("app", app);
-      session.setAttribute("space", SnipSpaceFactory.getInstance());
+      session.setAttribute("space", space.getObject());
 
       // check for a logged in user
-      SessionService service = Components.getComponent(SessionService.class);
-      User user = service.getUser(request, (HttpServletResponse) response);
+      User user = sessions.getObject().getUser(request, (HttpServletResponse) response);
       if(null == user) {
         // someone else did something and is responsible for status codes       
         return;
@@ -322,7 +348,7 @@ public class InitFilter implements Filter {
       String requested = path + (request.getPathInfo() != null ? request.getPathInfo() : "");
       String target = request.getRequestURI().substring(
               request.getContextPath().length() + ("/".equals(prefix) ? 0 : prefix.length()));
-      if (!ReadGuard.check(request, (HttpServletResponse) response, requested, target)) {
+      if (!ReadGuard.check(request, (HttpServletResponse) response, requested, target, authentication)) {
         return;
       }
     }

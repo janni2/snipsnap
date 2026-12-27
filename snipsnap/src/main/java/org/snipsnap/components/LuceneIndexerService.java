@@ -45,12 +45,13 @@ import org.apache.lucene.store.FSDirectory;
 import org.snipsnap.lucene.SnipDocument;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import org.snipsnap.api.snip.SnipSpace;
+import org.springframework.beans.factory.ObjectProvider;
 
 /**
  * Keeps the index in the file store of the application.
@@ -64,6 +65,13 @@ public class LuceneIndexerService implements IndexerService {
 
   private interface Change {
     void apply(IndexWriter writer) throws IOException;
+  }
+
+  private final ObjectProvider<SnipSpace> space;
+
+  /** @param space needs this service itself, so it can only be asked for later */
+  public LuceneIndexerService(ObjectProvider<SnipSpace> space) {
+    this.space = space;
   }
 
   public synchronized void rebuild(Collection<Snip> snips) throws IOException {
@@ -88,7 +96,7 @@ public class LuceneIndexerService implements IndexerService {
         write(IndexWriterConfig.OpenMode.APPEND, change);
       } else {
         // missing or written by an older version, this includes the changed snip
-        rebuild(SnipSpaceFactory.getInstance().getAll());
+        rebuild(space.getObject().getAll());
       }
     } catch (IOException e) {
       LOG.warn("unable to update the index for {}", snip.getName(), e);
@@ -118,7 +126,7 @@ public class LuceneIndexerService implements IndexerService {
         return search(query, maxHits);
       } catch (IndexNotFoundException | IndexFormatTooOldException e) {
         LOG.info("building a new index: {}", e.getMessage());
-        rebuild(SnipSpaceFactory.getInstance().getAll());
+        rebuild(space.getObject().getAll());
         return search(query, maxHits);
       }
     } catch (ParseException e) {

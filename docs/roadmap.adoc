@@ -11,7 +11,7 @@ functions have to wait. What is done is described in xref:migration.adoc[From 20
 Still to do:
 
 * Test what nobody has tried yet: receiving mail, writing posts with a weblog client
-* One Spring context instead of two, constructor injection instead of `Components.getComponent`
+* Replace `Components.getComponent` in macros, labels, snips and pages too
 * Small mistakes of the filters, see the xref:rendering.adoc[limits of the rendering]
 * Replace the last library of 2006, the database Mckoi
 

@@ -38,6 +38,7 @@ ok "server starts"
 # --- installation -----------------------------------------------------------
 CONF="$BASE/admin/configure"
 has "an unconfigured server shows the installation" "$(location anon "$BASE/")" "/admin/configure"
+has "all other pages do so too" "$(location anon "$BASE/space/start")" "/admin/configure"
 hasnt "installation refuses a wrong key" "$(anon "$CONF?key=wrong")" 'name="app.database"'
 has "wizard opens with the database step" "$(admin -L "$BASE/?key=$KEY")" 'name="app.database"'
 # the same as the script in database.jsp fills in
