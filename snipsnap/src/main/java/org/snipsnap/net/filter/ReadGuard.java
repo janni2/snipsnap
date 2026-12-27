@@ -43,7 +43,7 @@ import java.util.Set;
  * does not reveal anything by accident.
  */
 public class ReadGuard {
-  /** XML-RPC never gets here. Like the calendars it asks for a password itself. */
+  /** XML-RPC and MCP never get here. Like the calendars they ask for a password themselves. */
   private static final Set<String> OPEN_PATHS = Set.of(
     "/exec/login.jsp", "/exec/authenticate",
     "/exec/register.jsp", "/exec/newuser",

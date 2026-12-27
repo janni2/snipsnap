@@ -78,6 +78,10 @@ has "installation redirects to the application" "$(location admin -m 120 -F step
 
 # --- reading only with login ------------------------------------------------
 # a closed community shows nothing but the login to strangers
+# asks like an AI agent: mcp_call <tool> <argument> <value>
+mcp() { curl -s -m 30 -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' "$@" "$BASE/mcp"; }
+mcp_call() { mcp -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"$1\",\"arguments\":{\"$2\":\"$3\"}}}"; }
+READ_SECRET='{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_page","arguments":{"name":"SecretPage"}}}'
 permissions() { admin -o /dev/null -F step=permissions -F save=1 "$@" "$CONF"; }
 rm -f $JAR
 admin -o /dev/null -F login=admin -F password=smoke123 "$BASE/exec/authenticate"
@@ -116,6 +120,9 @@ has "closed: new users can read" "$PAGE" "secretword"
 has "closed: new users are logged in" "$PAGE" "logoff=true"
 anon -o /dev/null "$BASE/exec/authenticate?logoff=true"
 hasnt "closed: nothing to read after the logoff" "$(anon "$BASE/space/SecretPage")" "secretword"
+has "closed: agents need a login" "$(status mcp -d "$READ_SECRET")" 401
+has "closed: agents need the right password" "$(status mcp -u admin:wrong -d "$READ_SECRET")" 401
+has "closed: agents can read with a login" "$(mcp -u admin:smoke123 -d "$READ_SECRET")" "secretword"
 permissions -F app.perm.register=allow -F app.perm.read=allow
 has "reading can be allowed for everybody" "$(anon "$BASE/space/SecretPage")" "secretword"
 
@@ -385,7 +392,7 @@ if [ -d /ctl ]; then
   PAGE=$(admin "$BASE/space/SmokeTest")
   has "page survives a restart" "$PAGE" "giraffeword"
   has "login survives a restart" "$PAGE" "logoff=true"
-  has "passwords of the setup survive a restart" "$(admin "$CONF?step=moblog")" "subjectsecret"
+  has "passwords of the setup survive a restart" "$(admin "$CONF?select=moblog")" "subjectsecret"
   has "attachment survives a restart" "$(anon "$BASE/space/SmokeTest/note.txt")" "attachmentword"
 fi
 
@@ -393,8 +400,19 @@ fi
 has "search finds the page" "$(anon "$BASE/space/snipsnap-search?query=giraffeword")" '<a href="space/SmokeTest">'
 has "search reports no hits" "$(anon "$BASE/space/snipsnap-search?query=nosuchword")" "Nothing found"
 
-has "search text is escaped" "$(anon "$BASE/space/snipsnap-search?query=%3Cscript%3Ealert(1)%3C/script%3E")" "Nothing found"
+has "search text is escaped" "$(anon "$BASE/space/snipsnap-search?query=%3Cscript%3Ealert(1)%3C/script%3E")" '&#60;script&#62;alert(1)&#60;/script&#62;'
 hasnt "search text is not shown as HTML" "$(anon "$BASE/space/snipsnap-search?query=%3Cscript%3Ealert(1)%3C/script%3E+giraffeword")" "<script>alert(1)"
+
+# --- AI agents --------------------------------------------------------------
+has "agents can introduce themselves" "$(mcp -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25"}}')" '"protocolVersion":"2025-11-25"'
+has "agents find the server without that" "$(mcp -H 'MCP-Protocol-Version: 2026-07-28' -H 'Mcp-Method: server/discover' -d '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}')" '"supportedVersions":["2026-07-28"]'
+has "agents can search" "$(mcp_call search_pages query giraffeword)" 'Page: SmokeTest'
+has "agents can search with a question" "$(mcp_call search_pages query 'What is (giraffeword?')" 'Page: SmokeTest'
+has "agents can read" "$(mcp_call read_page name SmokeTest)" 'giraffeword'
+has "agents are told if a page is missing" "$(mcp_call read_page name NoSuchPage)" '"isError":true'
+hasnt "reading creates no session" "$(mcp -i -d '{"jsonrpc":"2.0","id":1,"method":"ping"}')" "Set-Cookie"
+has "agents only send messages" "$(status curl -s -m 30 "$BASE/mcp")" 405
+has "web sites cannot use the interface for agents" "$(status mcp -H "Origin: $BASE" -d '{"jsonrpc":"2.0","id":1,"method":"ping"}')" 403
 
 # --- feeds ------------------------------------------------------------------
 FEED=$(anon "$BASE/exec/rss?type=recentlychanged")

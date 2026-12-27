@@ -1,0 +1,225 @@
+package org.snipsnap.mcp;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.snip.SnipFactory;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.components.IndexerService;
+import org.snipsnap.components.SearchResult;
+import org.snipsnap.components.SearchService;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.label.Labels;
+import org.snipsnap.snip.SnipTestSupport;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class McpServerTest extends SnipTestSupport {
+  private static final String META = "\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\","
+    + "\"io.modelcontextprotocol/clientCapabilities\":{}}";
+
+  private McpServer server;
+  private int limit;
+
+  @BeforeEach
+  public void createServer() {
+    startComponents();
+    Snip snip = SnipFactory.createSnip("Größe", "The server is called **heron**.");
+    snip.setLabels(new Labels(snip, "TypeLabel:Type:Server"));
+    snip.setCUser("anna");
+    snip.setMUser("ben");
+    snip.setCTime(Timestamp.from(Instant.parse("2026-01-02T03:04:05Z")));
+    snip.setMTime(Timestamp.from(Instant.parse("2026-02-03T04:05:06.789Z")));
+    SnipSpace space = fake(SnipSpace.class, (method, args) -> "load".equals(method) && "Größe".equals(args[0]) ? snip : null);
+    IndexerService index = fake(IndexerService.class, (method, args) -> {
+      limit = (int) args[1];
+      if ("broken".equals(args[0])) {
+        throw new IllegalStateException("secret");
+      }
+      return "heron".equals(args[0]) ? new SearchResult(List.of("Größe", "deleted"), 2) : SearchResult.EMPTY;
+    });
+    server = new McpServer(new WikiTools(new SearchService(index), space), "1.2");
+  }
+
+  private interface Answers {
+    Object answer(String method, Object[] args);
+  }
+
+  private static <T> T fake(Class<T> type, Answers answers) {
+    return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
+      (proxy, method, args) -> answers.answer(method.getName(), args)));
+  }
+
+  private static JsonNode body(McpServer.Answer answer) {
+    return JsonMapper.shared().readTree(answer.body());
+  }
+
+  private McpServer.Answer send(String message, Map<String, String> headers) {
+    return server.answer(message.getBytes(StandardCharsets.UTF_8), headers::get);
+  }
+
+  private static Map<String, String> headers(String method) {
+    return new HashMap<>(Map.of("MCP-Protocol-Version", "2026-07-28", "Mcp-Method", method));
+  }
+
+  private McpServer.Answer send(String method) {
+    return send("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"" + method + "\",\"params\":{" + META + "}}", headers(method));
+  }
+
+  private McpServer.Answer old(String method, String params) {
+    return send("{\"jsonrpc\":\"2.0\",\"id\":\"a\",\"method\":\"" + method + "\",\"params\":" + params + "}", Map.of());
+  }
+
+  private JsonNode tool(String name, String arguments) {
+    McpServer.Answer answer = old("tools/call", "{\"name\":\"" + name + "\",\"arguments\":" + arguments + "}");
+    assertEquals(200, answer.status());
+    return body(answer).get("result");
+  }
+
+  private static String text(JsonNode result) {
+    return result.get("content").get(0).get("text").stringValue();
+  }
+
+  private static void assertError(int status, int code, McpServer.Answer answer) {
+    assertEquals(status, answer.status(), answer.body());
+    assertEquals(code, body(answer).get("error").get("code").intValue());
+  }
+
+  @Test
+  public void testDiscover() {
+    McpServer.Answer answer = send("server/discover");
+    assertEquals(200, answer.status());
+    JsonNode result = body(answer).get("result");
+    assertEquals("[\"2026-07-28\"]", result.get("supportedVersions").toString());
+    assertEquals("{\"tools\":{}}", result.get("capabilities").toString());
+    assertEquals("complete", result.get("resultType").stringValue());
+    assertEquals("SnipSnap", result.at("/_meta/io.modelcontextprotocol~1serverInfo/name").stringValue());
+    assertTrue(result.has("ttlMs") && result.has("cacheScope"));
+  }
+
+  @Test
+  public void testTools() {
+    JsonNode tools = body(send("tools/list")).get("result").get("tools");
+    assertEquals(2, tools.size());
+    assertEquals(tools, body(old("tools/list", "{}")).get("result").get("tools"));
+    for (JsonNode tool : tools) {
+      assertTrue(tool.at("/annotations/readOnlyHint").booleanValue());
+    }
+    assertEquals(WikiTools.MAX_LIMIT, tools.get(1).at("/inputSchema/properties/limit/maximum").intValue());
+    assertEquals(WikiTools.DEFAULT_LIMIT, tools.get(1).at("/inputSchema/properties/limit/default").intValue());
+  }
+
+  @Test
+  public void testReadPage() {
+    String call = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read_page\","
+      + "\"arguments\":{\"name\":\"Größe\"}," + META + "}}";
+    Map<String, String> headers = headers("tools/call");
+    assertError(400, McpServer.HEADER_MISMATCH, send(call, headers));
+    headers.put("Mcp-Name", "search_pages");
+    assertError(400, McpServer.HEADER_MISMATCH, send(call, headers));
+    for (String name : List.of("read_page", "=?base64?cmVhZF9wYWdl?=")) {
+      headers.put("Mcp-Name", name);
+      JsonNode result = body(send(call, headers)).get("result");
+      assertFalse(result.get("isError").booleanValue());
+      assertEquals("""
+        Page: Größe
+        Address: ADDRESS/space/Gr%C3%B6%C3%9Fe
+        Created: 2026-01-02T03:04:05Z by anna
+        Last change: 2026-02-03T04:05:06Z by ben
+        Labels: Type=Server
+
+        The server is called **heron**.""".replace("ADDRESS", Application.get().getConfiguration().getUrl()), text(result));
+    }
+  }
+
+  @Test
+  public void testToolErrorsAreForTheAgent() {
+    assertTrue(tool("read_page", "{\"name\":\"none\"}").get("isError").booleanValue());
+    for (String arguments : List.of("{}", "{\"name\":1}", "{\"name\":\" \"}", "null", "[]")) {
+      assertTrue(tool("read_page", arguments).get("isError").booleanValue(), arguments);
+      assertTrue(tool("search_pages", arguments).get("isError").booleanValue(), arguments);
+    }
+    for (String limit : List.of("0", "51", "\"5\"", "1.5", "99999999999")) {
+      assertTrue(tool("search_pages", "{\"query\":\"heron\",\"limit\":" + limit + "}").get("isError").booleanValue(), limit);
+    }
+  }
+
+  @Test
+  public void testSearch() {
+    String found = text(tool("search_pages", "{\"query\":\"heron\"}"));
+    assertEquals(10, limit);
+    assertTrue(found.startsWith("2 found, 1 shown\n\nPage: Größe\n"), found);
+    assertTrue(found.endsWith("Excerpt: The server is called **heron**.\n"), found);
+    tool("search_pages", "{\"query\":\"heron\",\"limit\":3}");
+    assertEquals(3, limit);
+    JsonNode nothing = tool("search_pages", "{\"query\":\"stork\"}");
+    assertTrue(text(nothing).startsWith("Nothing found"));
+    assertFalse(nothing.get("isError").booleanValue());
+  }
+
+  @Test
+  public void testExcerpt() {
+    String text = "a ".repeat(300) + "the  Heron\nis here" + " b".repeat(300);
+    String excerpt = WikiTools.excerpt(text, "\"heron\" x");
+    assertTrue(excerpt.contains("the Heron is here"), excerpt);
+    assertTrue(excerpt.startsWith("…") && excerpt.endsWith("…"));
+    assertEquals("short", WikiTools.excerpt("short", "other"));
+    assertEquals("", WikiTools.excerpt("", "x"));
+    assertTrue(WikiTools.excerpt("İ".repeat(500) + "heron", "heron").contains("heron"));
+  }
+
+  @Test
+  public void testOlderClients() {
+    JsonNode result = body(old("initialize", "{\"protocolVersion\":\"2025-06-18\"}")).get("result");
+    assertEquals("2025-06-18", result.get("protocolVersion").stringValue());
+    assertEquals("SnipSnap", result.at("/serverInfo/name").stringValue());
+    assertEquals("2025-11-25", body(old("initialize", "{\"protocolVersion\":\"1\"}")).at("/result/protocolVersion").stringValue());
+    assertEquals("{\"jsonrpc\":\"2.0\",\"id\":\"a\",\"result\":{}}", old("ping", "{}").body());
+    assertError(200, McpServer.METHOD_NOT_FOUND, old("resources/list", "{}"));
+    McpServer.Answer notification = send("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}", Map.of());
+    assertEquals(202, notification.status());
+    assertNull(notification.body());
+  }
+
+  @Test
+  public void testRefused() {
+    assertError(400, McpServer.PARSE_ERROR, send("{", Map.of()));
+    for (String message : List.of("", "[]", "1", "{}", "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":null,\"method\":\"ping\"}", "{\"jsonrpc\":\"2.0\",\"id\":{},\"method\":\"ping\"}")) {
+      assertEquals(400, send(message, Map.of()).status(), message);
+    }
+    assertError(404, McpServer.METHOD_NOT_FOUND, send("resources/list"));
+    assertError(404, McpServer.METHOD_NOT_FOUND, send("initialize"));
+    assertError(200, McpServer.INVALID_PARAMS, old("tools/call", "{\"name\":\"delete_page\"}"));
+    assertError(400, McpServer.INVALID_PARAMS, old("server/discover", "{}"));
+    assertError(400, McpServer.HEADER_MISMATCH,
+      send("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{" + META + "}}", headers("tools/call")));
+
+    Map<String, String> future = headers("tools/list");
+    future.put("MCP-Protocol-Version", "2099-01-01");
+    McpServer.Answer answer = send("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{"
+      + META.replace("2026-07-28", "2099-01-01") + "}}", future);
+    assertError(400, McpServer.UNSUPPORTED_VERSION, answer);
+    assertEquals("{\"supported\":[\"2026-07-28\"],\"requested\":\"2099-01-01\"}", body(answer).at("/error/data").toString());
+  }
+
+  @Test
+  public void testErrorsAreNotTold() {
+    McpServer.Answer answer = old("tools/call", "{\"name\":\"search_pages\",\"arguments\":{\"query\":\"broken\"}}");
+    assertError(200, McpServer.INTERNAL_ERROR, answer);
+    assertFalse(answer.body().contains("secret"));
+  }
+}

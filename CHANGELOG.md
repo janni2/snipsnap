@@ -10,6 +10,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Added
 
+- AI agents can search and read pages with the Model Context Protocol at `/mcp`, with the rights of the user they log in as
 - Reading can be limited to users who are logged in, this is the default for intranets and closed communities
 - Quickstart with Docker Compose
 
@@ -40,6 +41,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Fixed
 
+- A search with characters that have a meaning, like `What is (this?`, found nothing. It looks for the words now
 - The list of the macro `snips-by-hotness` had no title
 - A stylesheet with umlauts was cut off at the end
 - The first pages in Italian and Swedish had wrong characters instead of umlauts and accents

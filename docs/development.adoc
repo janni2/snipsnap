@@ -69,6 +69,7 @@ In `snipsnap/src/main/java`:
 |`org.snipsnap.interceptor` |Permission checks around snips, the space and weblogs
 |`org.snipsnap.user` |Users, passwords, sessions, roles
 |`org.snipsnap.components` |Search
+|`org.snipsnap.mcp` |What AI agents can do: `McpServer` speaks the protocol, `WikiTools` searches and reads
 |`org.snipsnap.feeder` |Feeds
 |===
 

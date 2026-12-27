@@ -145,7 +145,6 @@ public class InitFilter implements Filter {
 
     String path = request.getServletPath();
 
-    HttpSession session = request.getSession();
     Application app = Application.forceGet();
     app.storeObject(Application.REMOTE_ADDRESS, request.getRemoteAddr());
 
@@ -165,9 +164,9 @@ public class InitFilter implements Filter {
       app.storeObject(Application.URL, RequestAddress.of(request, config));
     }
 
-    // make sure XML-RPC is handled directly after determining the address
-    if (path.startsWith("/RPC2")) {
-      if (config != null) {
+    // other programs send their login with every request and need no session
+    if (path.startsWith("/RPC2") || path.equals("/mcp")) {
+      if (config != null && config.isConfigured()) {
         chain.doFilter(request, response);
       } else {
         ((HttpServletResponse) response).sendError(HttpServletResponse.SC_PRECONDITION_FAILED,
@@ -175,6 +174,8 @@ public class InitFilter implements Filter {
       }
       return;
     }
+
+    HttpSession session = request.getSession();
 
     // make sure we do not enter the default web application unless it's fully installed
     if (null == config || !config.isConfigured()) {

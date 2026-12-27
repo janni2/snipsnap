@@ -94,6 +94,7 @@ public class WebConfiguration {
     servlets.add(RssServlet.class, "/exec/rss");
     servlets.add(RsdServlet.class, "/exec/rsd");
     servlets.add(XmlRpcServlet.class, "/RPC2");
+    servlets.add(McpServlet.class, "/mcp");
     servlets.add(SnipCopyServlet.class, "/exec/copy");
     servlets.add(SnipEditServlet.class, "/exec/new", "/exec/edit");
     servlets.add(SnipLockServlet.class, "/exec/lock");
