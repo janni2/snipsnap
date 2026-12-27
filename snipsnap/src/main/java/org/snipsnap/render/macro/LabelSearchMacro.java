@@ -25,8 +25,7 @@
 
 package org.snipsnap.render.macro;
 
-import org.radeox.util.i18n.ResourceManager;
-import org.snipsnap.render.macro.parameter.SnipMacroParameter;
+import org.snipsnap.util.ResourceManager;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
@@ -66,7 +65,7 @@ public class LabelSearchMacro extends ListOutputMacro {
     return ResourceManager.getString("i18n.messages", "macro.labelsearch.params").split(";");
   }
 
-  public void execute(Writer writer, SnipMacroParameter params)
+  public void execute(Writer writer, MacroParameter params)
           throws IllegalArgumentException, IOException {
 
     String type = params.get("type");
@@ -96,7 +95,7 @@ public class LabelSearchMacro extends ListOutputMacro {
     if (params.getLength() > 1) {
       MessageFormat mf = new MessageFormat(ResourceManager.getString("i18n.messages", "macro.labelsearch.title"),
                                            ResourceManager.getLocale("i18n.messages"));
-      output(writer, params.getSnipRenderContext().getSnip(),
+      output(writer, params.getContext().getSnip(),
              mf.format(new Object[]{name, value}), result,
              ResourceManager.getString("i18n.messages", "macro.labelsearch.notfound"), type, true);
     } else {

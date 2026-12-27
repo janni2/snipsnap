@@ -28,8 +28,8 @@ package org.snipsnap.examples;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.notification.Message;
 import org.snipsnap.notification.MessageService;
-import org.snipsnap.render.macro.SnipMacro;
-import org.snipsnap.render.macro.parameter.SnipMacroParameter;
+import org.snipsnap.render.macro.Macro;
+import org.snipsnap.render.macro.MacroParameter;
 
 import java.io.Writer;
 
@@ -39,7 +39,7 @@ import java.io.Writer;
  * @author Stephan J. Schmidt
  */
 // tag::code[]
-public class MessageSendMacro extends SnipMacro {
+public class MessageSendMacro extends Macro {
   private final MessageService messages;
 
   public MessageSendMacro(MessageService messages) {
@@ -50,8 +50,8 @@ public class MessageSendMacro extends SnipMacro {
     return "send-message";
   }
 
-  public void execute(Writer writer, SnipMacroParameter params) {
-    Snip snip = params.getSnipRenderContext().getSnip();
+  public void execute(Writer writer, MacroParameter params) {
+    Snip snip = params.getContext().getSnip();
     messages.send(new Message("SNIP_VIEWED", snip));
   }
 }

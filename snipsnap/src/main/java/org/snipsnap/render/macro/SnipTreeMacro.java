@@ -26,10 +26,8 @@
 
 package org.snipsnap.render.macro;
 
-import org.radeox.util.Encoder;
-import org.radeox.macro.BaseMacro;
-import org.radeox.macro.parameter.MacroParameter;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.Encoder;
+import org.snipsnap.util.ResourceManager;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
@@ -51,7 +49,7 @@ import java.util.Map;
  * @version $Id$
  */
 
-public class SnipTreeMacro extends BaseMacro {
+public class SnipTreeMacro extends Macro {
   private final SnipSpace space;
 
   public SnipTreeMacro(SnipSpace space) {

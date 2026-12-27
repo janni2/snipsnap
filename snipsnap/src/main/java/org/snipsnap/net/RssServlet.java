@@ -33,7 +33,7 @@ import com.rometools.rome.feed.synd.SyndFeed;
 import com.rometools.rome.feed.synd.SyndFeedImpl;
 import com.rometools.rome.io.FeedException;
 import com.rometools.rome.io.SyndFeedOutput;
-import org.radeox.util.Service;
+import org.snipsnap.container.Service;
 import org.snipsnap.feeder.FeedEntry;
 import org.snipsnap.feeder.Feeder;
 import org.snipsnap.feeder.custom.BlogFeeder;

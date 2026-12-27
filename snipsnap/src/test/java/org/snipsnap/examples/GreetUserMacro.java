@@ -25,11 +25,11 @@
 
 package org.snipsnap.examples;
 
-import org.radeox.util.Encoder;
+import org.snipsnap.util.Encoder;
 import org.snipsnap.api.render.context.SnipRenderContext;
 import org.snipsnap.api.user.User;
-import org.snipsnap.render.macro.SnipMacro;
-import org.snipsnap.render.macro.parameter.SnipMacroParameter;
+import org.snipsnap.render.macro.Macro;
+import org.snipsnap.render.macro.MacroParameter;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -40,13 +40,13 @@ import java.io.Writer;
  * @author Stephan J. Schmidt
  */
 // tag::code[]
-public class GreetUserMacro extends SnipMacro {
+public class GreetUserMacro extends Macro {
   public String getName() {
     return "greet";
   }
 
-  public void execute(Writer writer, SnipMacroParameter params) throws IOException {
-    User user = (User) params.getSnipRenderContext().getAttribute(SnipRenderContext.USER);
+  public void execute(Writer writer, MacroParameter params) throws IOException {
+    User user = (User) params.getContext().getAttribute(SnipRenderContext.USER);
     // users who are not logged in are guests
     writer.write("Hello, " + (user.isGuest() ? "unknown friend" : Encoder.escape(user.getLogin())));
   }

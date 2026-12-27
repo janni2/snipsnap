@@ -26,7 +26,7 @@ package org.snipsnap.net;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.radeox.util.Encoder;
+import org.snipsnap.util.Encoder;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.security.AccessController;
 import org.snipsnap.snip.label.TypeLabel;

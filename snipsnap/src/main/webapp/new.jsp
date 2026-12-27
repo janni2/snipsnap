@@ -1,4 +1,4 @@
-<%@ page import="org.radeox.util.Encoder"%>
+<%@ page import="org.snipsnap.util.Encoder"%>
  <%--
   ** Template for creating new Snips.
   ** @author Stephan J. Schmidt

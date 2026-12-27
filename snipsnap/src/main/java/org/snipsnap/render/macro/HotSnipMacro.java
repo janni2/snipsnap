@@ -27,19 +27,13 @@ package org.snipsnap.render.macro;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.radeox.api.engine.context.RenderContext;
-import org.radeox.macro.BaseMacro;
-import org.radeox.macro.parameter.MacroParameter;
-import org.radeox.util.i18n.ResourceManager;
-import org.snipsnap.api.render.context.SnipRenderContext;
+import org.snipsnap.util.ResourceManager;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
 
 import java.io.IOException;
 import java.io.Writer;
-import java.util.Collection;
-import java.util.Iterator;
 
 /*
  * Macro that displays the hottest snips, currently the most viewed.
@@ -48,10 +42,13 @@ import java.util.Iterator;
  * @version $Id$
  */
 
-public class HotSnipMacro extends BaseMacro {
+public class HotSnipMacro extends Macro {
   private static final Logger LOG = LoggerFactory.getLogger(HotSnipMacro.class);
 
-  public HotSnipMacro() {
+  private final SnipSpace space;
+
+  public HotSnipMacro(SnipSpace space) {
+    this.space = space;
   }
 
   public String[] getParamDescription() {
@@ -66,47 +63,26 @@ public class HotSnipMacro extends BaseMacro {
     return ResourceManager.getString("i18n.messages", "macro.hotsnip.description");
   }
 
-  public void execute(Writer writer, MacroParameter params)
-      throws IllegalArgumentException, IOException {
-
-    RenderContext context = params.getContext();
-    if (context instanceof SnipRenderContext renderContext) {
-      SnipSpace space = renderContext.getSpace();
-
-      int length = 10;
-      boolean showSize = false;
-      if (params.getLength() > 0) {
-        try {
-          length = Integer.parseInt(params.get("0"));
-        } catch (NumberFormatException e) {
-          LOG.warn("illegal parameter count='{}'", params.get("0"));
-        }
-      }
-
-      if (params.getLength() <= 1) {
-        Collection<Snip> c = space.getHot(length);
-        Iterator<Snip> iterator = c.iterator();
-        writer.write("<div class=\"list\"><div class=\"list-title\">");
-        ResourceManager.getString("i18n.messages", "macro.hotsnip.viewed");
-        if (showSize) {
-          writer.write(" (");
-          writer.write("" + length);
-          writer.write(")");
-        }
-        writer.write("</div><ul>");
-        while (iterator.hasNext()) {
-          Snip hotSnip = iterator.next();
-          writer.write("<li><span class=\"count\">");
-          writer.write("" + hotSnip.getViewCount());
-          writer.write("</span>");
-          writer.write("<span class=\"content\">");
-          SnipLink.appendLink(writer, hotSnip);
-          writer.write("</span></li>");
-        }
-        writer.write("</ul></div>");
-      } else {
-        throw new IllegalArgumentException("Number of arguments does not match");
+  public void execute(Writer writer, MacroParameter params) throws IllegalArgumentException, IOException {
+    if (params.getLength() > 1) {
+      throw new IllegalArgumentException("Number of arguments does not match");
+    }
+    int length = 10;
+    if (params.getLength() == 1) {
+      try {
+        length = Integer.parseInt(params.get("0"));
+      } catch (NumberFormatException e) {
+        LOG.warn("illegal parameter count='{}'", params.get("0"));
       }
     }
+    writer.write("<div class=\"list\"><div class=\"list-title\">");
+    writer.write(ResourceManager.getString("i18n.messages", "macro.hotsnip.viewed"));
+    writer.write("</div><ul>");
+    for (Snip hotSnip : space.getHot(length)) {
+      writer.write("<li><span class=\"count\">" + hotSnip.getViewCount() + "</span><span class=\"content\">");
+      SnipLink.appendLink(writer, hotSnip);
+      writer.write("</span></li>");
+    }
+    writer.write("</ul></div>");
   }
 }

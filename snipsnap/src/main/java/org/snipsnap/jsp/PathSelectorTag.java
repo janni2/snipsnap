@@ -26,7 +26,7 @@ package org.snipsnap.jsp;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.ResourceManager;
 
 import jakarta.servlet.jsp.JspException;
 import jakarta.servlet.jsp.JspWriter;

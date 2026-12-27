@@ -31,7 +31,7 @@ import org.apache.lucene.document.StringField;
 import org.apache.lucene.document.TextField;
 import org.commonmark.node.AbstractVisitor;
 import org.commonmark.node.CustomNode;
-import org.radeox.engine.Markdown;
+import org.snipsnap.render.Markdown;
 import org.snipsnap.snip.label.Indexable;
 import org.snipsnap.api.snip.Snip;
 

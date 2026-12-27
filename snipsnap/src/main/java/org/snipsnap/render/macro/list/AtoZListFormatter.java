@@ -24,7 +24,7 @@
  */
 package org.snipsnap.render.macro.list;
 
-import org.radeox.util.Encoder;
+import org.snipsnap.util.Encoder;
 import java.util.Collections;
 import java.io.IOException;
 import java.io.Writer;

@@ -24,8 +24,8 @@
  */
 package org.snipsnap.snip.label;
 
-import org.radeox.util.Service;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.container.Service;
+import org.snipsnap.util.ResourceManager;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.net.ServletPluginLoader;
 

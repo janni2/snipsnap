@@ -12,7 +12,7 @@ import org.dom4j.Element;
 import org.dom4j.io.SAXReader;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.radeox.engine.Markdown;
+import org.snipsnap.render.Markdown;
 
 /** The pages of a new installation can be read, and nothing of the old markup is left in them. */
 class StartPagesTest {

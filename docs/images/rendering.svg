@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" font-family="Helvetica, Arial, sans-serif">
-<rect width="720" height="300" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" width="720" height="260" font-family="Helvetica, Arial, sans-serif">
+<rect width="720" height="260" fill="#ffffff"/>
 <rect x="10" y="95" width="100" height="50" rx="4" fill="#d6e6f5" stroke="#333333"/>
 <text x="60.0" y="124.5" font-size="13" text-anchor="middle" >Snip</text>
 <rect x="160" y="95" width="140" height="50" rx="4" fill="#d6e6f5" stroke="#333333"/>
 <text x="230.0" y="124.5" font-size="13" text-anchor="middle" >SnipRenderEngine</text>
-<rect x="350" y="30" width="130" height="40" rx="4" fill="#ffffff" stroke="#333333"/>
+<rect x="350" y="30" width="130" height="40" rx="4" fill="#d6e6f5" stroke="#333333"/>
 <text x="415.0" y="54.5" font-size="13" text-anchor="middle" >Markdown</text>
-<rect x="350" y="100" width="130" height="40" rx="4" fill="#ffffff" stroke="#333333"/>
+<rect x="350" y="100" width="130" height="40" rx="4" fill="#d6e6f5" stroke="#333333"/>
 <text x="415.0" y="124.5" font-size="13" text-anchor="middle" >MacroCall</text>
 <rect x="350" y="170" width="130" height="40" rx="4" fill="#d6e6f5" stroke="#333333"/>
 <text x="415.0" y="194.5" font-size="13" text-anchor="middle" >Link, image</text>
-<rect x="570" y="65" width="130" height="40" rx="4" fill="#ffffff" stroke="#333333"/>
+<rect x="570" y="65" width="130" height="40" rx="4" fill="#d6e6f5" stroke="#333333"/>
 <text x="635.0" y="89.5" font-size="13" text-anchor="middle" >Macro</text>
 <rect x="570" y="135" width="130" height="40" rx="4" fill="#d6e6f5" stroke="#333333"/>
 <text x="635.0" y="159.5" font-size="13" text-anchor="middle" >Macro</text>
@@ -27,9 +27,5 @@
 <line x1="480" y1="120" x2="570" y2="155" stroke="#333333"/>
 <polygon points="570,155 563.5,148.7 561.0,155.3" fill="#333333"/>
 <text x="230" y="240" font-size="12" text-anchor="middle" font-style="italic">SnipRenderContext</text>
-<text x="635" y="240" font-size="12" text-anchor="middle" font-style="italic">SnipMacroParameter</text>
-<rect x="230" y="268" width="16" height="16" rx="4" fill="#ffffff" stroke="#333333"/>
-<text x="252" y="281" font-size="12" text-anchor="start" >Radeox</text>
-<rect x="330" y="268" width="16" height="16" rx="4" fill="#d6e6f5" stroke="#333333"/>
-<text x="352" y="281" font-size="12" text-anchor="start" >SnipSnap</text>
+<text x="635" y="240" font-size="12" text-anchor="middle" font-style="italic">MacroParameter</text>
 </svg>

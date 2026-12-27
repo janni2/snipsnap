@@ -25,67 +25,43 @@
 
 package org.snipsnap.api.render.context;
 
-import org.radeox.engine.context.BaseRenderContext;
-import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipSpace;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 
 /**
- * SnipRenderContext implements RenderContext and is used to
- * give special SnipSnap parameters to a SnipSnap aware
- * Rendering Engine
+ * What a page is rendered with.
  *
  * @author Stephan J. Schmidt
- * @version $Id: SnipRenderContext.java 1816 2005-04-06 17:56:22Z stephan $
  */
-
-public class SnipRenderContext extends BaseRenderContext {
+public class SnipRenderContext {
   public static final String HTTP_REQUEST = "SnipRenderContext.request";
   public static final String HTTP_PARAMS = "SnipRenderContext.params";
   public static final String USER = "SnipRenderContext.user";
   public static final String SNIP = "SnipRenderContext.snip";
   public static final String VIEWED = "SnipRenderContext.viewed_snip";
 
-  private Snip snip;
-  private SnipSpace space;
+  private final Snip snip;
+  private final Map<String, Object> parameters;
   private Map<String, Object> attributes;
 
-  public SnipRenderContext(Snip snip, SnipSpace space) {
-    super();
-    this.space = space;
+  /** @param parameters what pages can show with $name, escaped */
+  public SnipRenderContext(Snip snip, Map<String, Object> parameters) {
     this.snip = snip;
-
-    HttpServletRequest request =
-      (HttpServletRequest) Application.get().getParameters().get("request");
-    Locale locale = Application.get().getConfiguration().getLocale();
-    if(null != request && null != request.getLocale()) {
-      ResourceManager.get().setLocale(request.getLocale(), request.getLocales());
-    } else {
-      ResourceManager.get().setLocale(locale, null);
-    }
+    this.parameters = parameters;
   }
 
-  /**
-   * Gets the current snip for which the RenderEngine is called
-   *
-   * @return snip Snip for which the RenderEngine is called
-   */
+  /** The page that is rendered, or null. */
   public Snip getSnip() {
     return this.snip;
   }
 
-  public SnipSpace getSpace() {
-    return space;
-  }
-
-  public void setSpace(SnipSpace space) {
-    this.space = space;
+  /** The parameters of the request, escaped. */
+  public Map<String, Object> getParameters() {
+    return parameters;
   }
 
   private void initAttributes() {
@@ -111,5 +87,4 @@ public class SnipRenderContext extends BaseRenderContext {
     }
     return attributes.get(key);
   }
-
 }

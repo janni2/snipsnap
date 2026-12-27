@@ -25,9 +25,8 @@
 
 package org.snipsnap.render;
 
-import org.radeox.api.engine.RenderEngine;
-import org.radeox.api.engine.context.RenderContext;
-import org.radeox.util.Encoder;
+import org.snipsnap.api.render.context.SnipRenderContext;
+import org.snipsnap.util.Encoder;
 
 /**
  * Shows the text as it is, for example a configuration.
@@ -39,7 +38,7 @@ public class PlainTextRenderEngine implements RenderEngine {
     return "PlainText";
   }
 
-  public String render(String content, RenderContext context) {
+  public String render(String content, SnipRenderContext context) {
     return "<div id=\"code\"><pre>" + Encoder.escape(content) + "</pre></div>";
   }
 }

@@ -31,8 +31,8 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.render.context.SnipRenderContext;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.user.User;
-import org.snipsnap.render.macro.SnipMacro;
-import org.snipsnap.render.macro.parameter.SnipMacroParameter;
+import org.snipsnap.render.macro.Macro;
+import org.snipsnap.render.macro.MacroParameter;
 import org.snipsnap.snip.SnipImpl;
 import org.snipsnap.snip.SnipTestSupport;
 import org.snipsnap.snip.attachment.Attachment;
@@ -44,6 +44,7 @@ import java.io.OutputStream;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -59,9 +60,9 @@ public class ExamplesTest extends SnipTestSupport {
     snip.setAttachments(new Attachments());
   }
 
-  private String execute(SnipMacro macro) throws Exception {
+  private String execute(Macro macro) throws Exception {
     StringWriter writer = new StringWriter();
-    macro.execute(writer, new SnipMacroParameter(new SnipRenderContext(snip, null)));
+    macro.execute(writer, new MacroParameter(new SnipRenderContext(snip, Map.of()), null));
     return writer.toString();
   }
 

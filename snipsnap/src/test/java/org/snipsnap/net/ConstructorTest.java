@@ -1,8 +1,8 @@
 package org.snipsnap.net;
 
 import org.junit.jupiter.api.Test;
-import org.radeox.macro.Macro;
-import org.radeox.util.Service;
+import org.snipsnap.render.macro.Macro;
+import org.snipsnap.container.Service;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.container.ComponentConfiguration;
 import org.snipsnap.feeder.Feeder;

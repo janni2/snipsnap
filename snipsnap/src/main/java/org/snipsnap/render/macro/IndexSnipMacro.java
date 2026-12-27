@@ -25,9 +25,8 @@
 
 package org.snipsnap.render.macro;
 
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.ResourceManager;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.render.macro.list.Linkable;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
@@ -63,7 +62,7 @@ public class IndexSnipMacro extends ListOutputMacro {
     return ResourceManager.getString("i18n.messages", "macro.index.description");
   }
 
-  public void execute(Writer writer, SnipMacroParameter params)
+  public void execute(Writer writer, MacroParameter params)
     throws IllegalArgumentException, IOException {
     String type = null;
     boolean showSize = true;
@@ -72,7 +71,7 @@ public class IndexSnipMacro extends ListOutputMacro {
     }
 
     if (params.getLength() < 2) {
-      final Snip snip = params.getSnipRenderContext().getSnip();
+      final Snip snip = params.getContext().getSnip();
       output(writer,
              new Linkable() {
                public String getLink() {

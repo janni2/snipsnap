@@ -1,4 +1,4 @@
-<%@ page import="org.radeox.util.Encoder"%>
+<%@ page import="org.snipsnap.util.Encoder"%>
  <%--
   ** Registration page template.
   ** @author Matthias L. Jugel

@@ -34,11 +34,13 @@ What users and administrators notice. How it was done is told in [docs/migration
   the logger is gone, use `logging.level.org.snipsnap`
 - A server has one wiki. Addresses with a prefix like `/second` and the function `install` of the XML-RPC interface are gone,
   start one server for each wiki.
-- `snipsnap.api` is `org.snipsnap.api`: plugins have to be compiled again
+- `snipsnap.api` is `org.snipsnap.api`: plugins have to be compiled again. Macros extend `org.snipsnap.render.macro.Macro` and are listed in
+  `META-INF/services/org.snipsnap.render.macro.Macro`
 - The embedded database is H2 instead of Mckoi. Installations with Mckoi do not start anymore
 
 ### Fixed
 
+- The list of the macro `snips-by-hotness` had no title
 - The first pages in Italian and Swedish had wrong characters instead of umlauts and accents
 - Nested lists were not valid HTML
 - The setup showed an address that ends with "null" and failed when the theme step was called without a theme

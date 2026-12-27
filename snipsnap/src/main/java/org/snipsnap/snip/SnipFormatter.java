@@ -25,16 +25,17 @@
 package org.snipsnap.snip;
 
 
-import org.radeox.api.engine.RenderEngine;
-import org.radeox.api.engine.context.RenderContext;
+import org.snipsnap.util.ResourceManager;
+import org.snipsnap.api.app.Application;
+import jakarta.servlet.http.HttpServletRequest;
+import org.snipsnap.render.RenderEngine;
+import org.snipsnap.api.render.context.SnipRenderContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.label.Label;
 import org.snipsnap.api.label.Labels;
-import org.snipsnap.api.render.context.SnipRenderContext;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.render.PageParameters;
 
 /**
@@ -57,9 +58,18 @@ public class SnipFormatter {
   }
 
   private static String render(RenderEngine engine, Snip snip, String content) {
-    RenderContext context = new SnipRenderContext(snip, Components.getComponent(SnipSpace.class));
-    context.setParameters(PageParameters.get());
-    return engine.render(content, context);
+    chooseLanguage();
+    return engine.render(content, new SnipRenderContext(snip, PageParameters.get()));
+  }
+
+  /** Macros write their messages in the language of the reader. */
+  private static void chooseLanguage() {
+    HttpServletRequest request = (HttpServletRequest) Application.get().getParameters().get("request");
+    if (null != request && null != request.getLocale()) {
+      ResourceManager.get().setLocale(request.getLocale(), request.getLocales());
+    } else {
+      ResourceManager.get().setLocale(Application.get().getConfiguration().getLocale(), null);
+    }
   }
 
   private static RenderEngine getEngine(Snip snip) {

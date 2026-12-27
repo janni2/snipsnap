@@ -25,7 +25,7 @@
 
 package org.snipsnap.snip.label;
 
-import org.radeox.util.Encoder;
+import org.snipsnap.util.Encoder;
 import org.apache.lucene.document.Document;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.lucene.SnipDocument;

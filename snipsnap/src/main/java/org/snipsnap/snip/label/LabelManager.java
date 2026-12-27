@@ -27,7 +27,7 @@ package org.snipsnap.snip.label;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.radeox.util.Service;
+import org.snipsnap.container.Service;
 
 import java.util.HashMap;
 import java.util.Iterator;

@@ -17,7 +17,6 @@
   <name>SnipSnap Parent</name>
 
   <modules>
-    <module>radeox</module>
     <module>snipsnap</module>
   </modules>
 

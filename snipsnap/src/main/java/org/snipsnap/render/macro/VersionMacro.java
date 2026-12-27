@@ -26,9 +26,7 @@
 
 package org.snipsnap.render.macro;
 
-import org.radeox.macro.BaseMacro;
-import org.radeox.macro.parameter.MacroParameter;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.ResourceManager;
 import org.snipsnap.api.app.Application;
 
 import java.io.IOException;
@@ -41,7 +39,7 @@ import java.io.Writer;
  * @version $Id$
  */
 
-public class VersionMacro extends BaseMacro {
+public class VersionMacro extends Macro {
   private String version;
   public VersionMacro() {
     version = Application.get().getConfiguration().getVersion();

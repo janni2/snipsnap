@@ -26,9 +26,7 @@
 package org.snipsnap.render.macro;
 
 import org.snipsnap.api.snip.SnipSpace;
-import org.radeox.macro.BaseMacro;
-import org.radeox.macro.parameter.MacroParameter;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.ResourceManager;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -40,7 +38,7 @@ import java.io.Writer;
  * @version $Id$
  */
 
-public class SnipCountMacro extends BaseMacro {
+public class SnipCountMacro extends Macro {
   private final SnipSpace space;
 
   public SnipCountMacro(SnipSpace space) {

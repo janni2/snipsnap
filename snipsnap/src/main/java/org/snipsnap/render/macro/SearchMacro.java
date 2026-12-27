@@ -25,9 +25,7 @@
 
 package org.snipsnap.render.macro;
 
-import org.radeox.macro.BaseMacro;
-import org.radeox.macro.parameter.MacroParameter;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.ResourceManager;
 import org.snipsnap.components.SearchResult;
 import org.snipsnap.components.SearchService;
 import org.snipsnap.render.PageParameters;
@@ -43,7 +41,7 @@ import java.util.Iterator;
  *
  * @author Stephan J. Schmidt
  */
-public class SearchMacro extends BaseMacro {
+public class SearchMacro extends Macro {
   private final SearchService searchService;
 
   public SearchMacro(SearchService searchService) {

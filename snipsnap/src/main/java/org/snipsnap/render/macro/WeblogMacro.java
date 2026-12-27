@@ -25,13 +25,12 @@
 
 package org.snipsnap.render.macro;
 
-import org.radeox.util.Encoder;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.Encoder;
+import org.snipsnap.util.ResourceManager;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.render.links.BackLinks;
-import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.snip.Blog;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
@@ -52,7 +51,7 @@ import java.util.List;
  * @version $Id$
  */
 
-public class WeblogMacro extends SnipMacro {
+public class WeblogMacro extends Macro {
   private final SnipSpace space;
 
   public WeblogMacro(SnipSpace space) {
@@ -71,7 +70,7 @@ public class WeblogMacro extends SnipMacro {
     return ResourceManager.getString("i18n.messages", "macro.weblog.params").split(";");
   }
 
-  public void execute(Writer writer, SnipMacroParameter params)
+  public void execute(Writer writer, MacroParameter params)
     throws IllegalArgumentException, IOException {
 
     int count = 0;
@@ -85,7 +84,7 @@ public class WeblogMacro extends SnipMacro {
     if(params.getLength() > 1) {
       name = params.get("snip", 1);
     } else {
-      name = params.getSnipRenderContext().getSnip().getName();
+      name = params.getContext().getSnip().getName();
     }
     Blog blog = space.getBlog(name);
 

@@ -24,7 +24,7 @@
  */
 package org.snipsnap.snip;
 
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.ResourceManager;
 import org.snipsnap.user.Permissions;
 import org.snipsnap.user.Roles;
 import org.snipsnap.api.snip.Snip;

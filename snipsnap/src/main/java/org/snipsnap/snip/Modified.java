@@ -25,7 +25,7 @@
 
 package org.snipsnap.snip;
 
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.ResourceManager;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.user.UserManager;
 

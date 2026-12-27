@@ -28,8 +28,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.Snip;
-import org.radeox.util.i18n.ResourceManager;
-import org.snipsnap.render.macro.parameter.SnipMacroParameter;
+import org.snipsnap.util.ResourceManager;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -62,7 +61,7 @@ public class RecentChangesMacro extends ListOutputMacro {
     return ResourceManager.getString("i18n.messages", "macro.recentchanges.params").split(";");
   }
 
-  public void execute(Writer writer, SnipMacroParameter params)
+  public void execute(Writer writer, MacroParameter params)
       throws IllegalArgumentException, IOException {
 
     String type = "Vertical";
@@ -81,7 +80,7 @@ public class RecentChangesMacro extends ListOutputMacro {
 
     if (params.getLength() <= 3) {
       List<Snip> changed = space.getChanged(length);
-      output(writer, params.getSnipRenderContext().getSnip(),
+      output(writer, params.getContext().getSnip(),
              ResourceManager.getString("i18n.messages", "macro.recentchanges.title"),
              changed,
              ResourceManager.getString("i18n.messages", "macro.recentchanges.nochanges"),
