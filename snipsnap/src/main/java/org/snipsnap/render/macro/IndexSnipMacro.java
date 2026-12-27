@@ -26,10 +26,10 @@
 package org.snipsnap.render.macro;
 
 import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.render.macro.list.Linkable;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.snip.storage.query.QueryKit;
 
@@ -44,6 +44,12 @@ import java.io.Writer;
  */
 
 public class IndexSnipMacro extends ListOutputMacro {
+  private final SnipSpace space;
+
+  public IndexSnipMacro(SnipSpace space) {
+    this.space = space;
+  }
+
   public String[] getParamDescription() {
     return ResourceManager.getString("i18n.messages", "macro.index.params").split(";");
   }
@@ -74,7 +80,7 @@ public class IndexSnipMacro extends ListOutputMacro {
                }
              },
              ResourceManager.getString("i18n.messages", "macro.index.all.snips"),
-             QueryKit.query(SnipSpaceFactory.getInstance().getAll(), snipOfList -> !snipOfList.getName().startsWith("comment-")), ResourceManager.getString("i18n.messages", "macro.index.none"), type, showSize);
+             QueryKit.query(space.getAll(), snipOfList -> !snipOfList.getName().startsWith("comment-")), ResourceManager.getString("i18n.messages", "macro.index.none"), type, showSize);
     } else {
       throw new IllegalArgumentException("Number of arguments does not match");
     }

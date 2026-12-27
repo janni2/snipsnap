@@ -1,9 +1,13 @@
 package org.snipsnap.net;
 
 import org.junit.jupiter.api.Test;
+import org.radeox.macro.Macro;
+import org.radeox.util.Service;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.container.ComponentConfiguration;
+import org.snipsnap.feeder.Feeder;
 import org.snipsnap.net.admin.ConfigureServlet;
+import org.snipsnap.render.macro.list.ListFormatter;
 import org.springframework.beans.factory.BeanCreationException;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
@@ -18,13 +22,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Servlets are created with the first request, this finds constructors which cannot be used before that. */
+/** Servlets, macros and feeders are created with the first request, this finds constructors which cannot be used before that. */
 public class ConstructorTest {
   @Test
-  public void testServletsGetWhatTheyAskFor() {
+  public void testEverythingGetsWhatItAsksFor() {
     try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(ComponentConfiguration.class)) {
       List<Class<?>> types = new ArrayList<>(ConfigureServlet.HANDLERS);
       WebConfiguration.addServlets((servlet, patterns) -> types.add(servlet));
+      for (Class<?> service : List.of(Macro.class, ListFormatter.class, Feeder.class)) {
+        types.addAll(Service.providerClasses(service));
+      }
       List<String> missing = new ArrayList<>();
       for (Class<?> type : types) {
         Constructor<?>[] constructors = type.getConstructors();

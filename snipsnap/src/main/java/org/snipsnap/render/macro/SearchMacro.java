@@ -31,7 +31,6 @@ import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.components.SearchResult;
 import org.snipsnap.components.SearchService;
 import org.snipsnap.render.PageParameters;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.SnipLink;
 
 import java.io.IOException;
@@ -45,7 +44,11 @@ import java.util.Iterator;
  * @author Stephan J. Schmidt
  */
 public class SearchMacro extends BaseMacro {
-  private final SearchService searchService = Components.getComponent(SearchService.class);
+  private final SearchService searchService;
+
+  public SearchMacro(SearchService searchService) {
+    this.searchService = searchService;
+  }
 
   public String getName() {
     return "search";

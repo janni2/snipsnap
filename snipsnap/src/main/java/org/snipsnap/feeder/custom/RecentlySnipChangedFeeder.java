@@ -26,11 +26,16 @@
 package org.snipsnap.feeder.custom;
 
 import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpace;
 
 /**
  * All recently changed snips and comments.
  */
 public class RecentlySnipChangedFeeder extends ChangesFeeder {
+  public RecentlySnipChangedFeeder(SnipSpace space) {
+    super(space);
+  }
+
   public String getName() {
     return "recentlychanged";
   }

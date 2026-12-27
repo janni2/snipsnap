@@ -25,10 +25,10 @@
 
 package org.snipsnap.render.macro;
 
+import org.snipsnap.api.snip.SnipSpace;
 import org.radeox.macro.BaseMacro;
 import org.radeox.macro.parameter.MacroParameter;
 import org.radeox.util.i18n.ResourceManager;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -41,6 +41,12 @@ import java.io.Writer;
  */
 
 public class SnipCountMacro extends BaseMacro {
+  private final SnipSpace space;
+
+  public SnipCountMacro(SnipSpace space) {
+    this.space = space;
+  }
+
   public String getName() {
     return "snip-count";
   }
@@ -52,7 +58,7 @@ public class SnipCountMacro extends BaseMacro {
   public void execute(Writer writer, MacroParameter params)
       throws IllegalArgumentException, IOException {
     if (params.getLength() == 0) {
-      writer.write(Integer.toString(SnipSpaceFactory.getInstance().getSnipCount()));
+      writer.write(Integer.toString(space.getSnipCount()));
     } else {
       throw new IllegalArgumentException("Number of arguments does not match");
     }

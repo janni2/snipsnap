@@ -29,7 +29,6 @@ import org.radeox.macro.BaseMacro;
 import org.radeox.macro.parameter.MacroParameter;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.user.UserManager;
-import org.snipsnap.api.container.Components;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -42,6 +41,12 @@ import java.io.Writer;
  */
 
 public class UserCountMacro extends BaseMacro {
+  private final UserManager users;
+
+  public UserCountMacro(UserManager users) {
+    this.users = users;
+  }
+
   public String getName() {
     return "user-count";
   }
@@ -53,8 +58,7 @@ public class UserCountMacro extends BaseMacro {
   public void execute(Writer writer, MacroParameter params)
       throws IllegalArgumentException, IOException {
     if (params.getLength() == 0) {
-      UserManager um = Components.getComponent(UserManager.class);
-      writer.write(Integer.toString(um.getUserCount()));
+      writer.write(Integer.toString(users.getUserCount()));
     } else {
       throw new IllegalArgumentException("Number of arguments does not match");
     }

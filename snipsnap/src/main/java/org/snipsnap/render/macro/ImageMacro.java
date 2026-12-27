@@ -28,12 +28,12 @@ import org.radeox.api.engine.ImageRenderEngine;
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.util.Encoder;
 import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -47,7 +47,11 @@ import java.io.Writer;
  */
 
 public class ImageMacro extends SnipMacro {
-  Configuration config;
+  private final SnipSpace space;
+
+  public ImageMacro(SnipSpace space) {
+    this.space = space;
+  }
 
   public String getName() {
     return "image";
@@ -59,10 +63,6 @@ public class ImageMacro extends SnipMacro {
 
   public String[] getParamDescription() {
     return ResourceManager.getString("i18n.messages", "macro.image.params").split(";");
-  }
-
-  public ImageMacro() {
-    config = Application.get().getConfiguration();
   }
 
   public void execute(Writer writer, SnipMacroParameter params)
@@ -101,7 +101,7 @@ public class ImageMacro extends SnipMacro {
         String imageName = img;
 
         if (imageName.startsWith("http://") || imageName.startsWith("https://")) {
-          if (config.allow(Configuration.APP_PERM_EXTERNALIMAGES)) {
+          if (Application.get().getConfiguration().allow(Configuration.APP_PERM_EXTERNALIMAGES)) {
             appendExternalImage(writer, imageName, align);
           }
         } else {
@@ -116,7 +116,7 @@ public class ImageMacro extends SnipMacro {
           int slashIndex = imageName.lastIndexOf('/');
           if (-1 != slashIndex) {
             String snipName = imageName.substring(0, slashIndex);
-            snip = SnipSpaceFactory.getInstance().load(snipName);
+            snip = space.load(snipName);
             imageName = imageName.substring(slashIndex + 1);
           }
 

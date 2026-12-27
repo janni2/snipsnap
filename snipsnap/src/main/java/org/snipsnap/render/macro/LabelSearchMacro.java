@@ -26,7 +26,6 @@
 package org.snipsnap.render.macro;
 
 import org.radeox.util.i18n.ResourceManager;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.api.snip.Snip;
@@ -49,6 +48,12 @@ import java.util.List;
  */
 
 public class LabelSearchMacro extends ListOutputMacro {
+  private final SnipSpace space;
+
+  public LabelSearchMacro(SnipSpace space) {
+    this.space = space;
+  }
+
   public String getName() {
     return "label-search";
   }
@@ -68,8 +73,7 @@ public class LabelSearchMacro extends ListOutputMacro {
     String name = params.get("name");
     String value = params.get("value");
 
-    SnipSpace snipspace = Components.getComponent(SnipSpace.class);
-    List<Snip> snipList = snipspace.getAll();
+    List<Snip> snipList = space.getAll();
 
     List<Snip> result = new ArrayList<>();
 

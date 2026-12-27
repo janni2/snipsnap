@@ -75,7 +75,7 @@ public class RssServlet extends HttpServlet {
     if (null == feeder) {
       String name = request.getParameter("snip");
       Snip weblog = null == name ? null : space.load(name);
-      feeder = null != weblog && weblog.isWeblog() ? new BlogFeeder(weblog.getName()) : new BlogFeeder();
+      feeder = null != weblog && weblog.isWeblog() ? new BlogFeeder(space, weblog.getName()) : new BlogFeeder(space, null);
     }
 
     String format = getFormat(request.getParameter("version"));

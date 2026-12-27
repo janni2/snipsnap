@@ -31,7 +31,6 @@ import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.render.filter.links.BackLinks;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.snip.Blog;
@@ -55,10 +54,10 @@ import java.util.List;
  */
 
 public class WeblogMacro extends SnipMacro implements LateMacro {
-  private SnipSpace space;
+  private final SnipSpace space;
 
-  public WeblogMacro() {
-    space = SnipSpaceFactory.getInstance();
+  public WeblogMacro(SnipSpace space) {
+    this.space = space;
   }
 
   public String getName() {
