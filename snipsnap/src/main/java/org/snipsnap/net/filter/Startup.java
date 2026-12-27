@@ -85,11 +85,11 @@ class Startup {
       if (globals.isInstalled() && !"file".equals(globals.getDatabase())
           && String.valueOf(globals.getJdbcDriver()).startsWith("com.mckoi.")) {
         throw new ServletException(home + " uses the database Mckoi, which is not included anymore. Nothing was changed. "
-            + "Export the content with an older version and import it into a new installation, see README.md");
+            + "An old installation cannot be updated, start with an empty directory, see README.md");
       }
       if (globals.isInstalled() && isOld(globals)) {
         throw new ServletException(home + " has the layout of a version that could keep several wikis. Nothing was changed. "
-            + "Export the content with that version and import it into a new installation, see README.md");
+            + "An old installation cannot be updated, start with an empty directory, see README.md");
       }
     } else {
       globals.setGlobal(Globals.APP_PORT, port);
