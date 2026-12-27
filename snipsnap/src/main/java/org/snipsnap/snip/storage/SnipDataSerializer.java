@@ -42,7 +42,7 @@ import java.util.Map;
  * @author Matthias L. Jugel
  * @version $Id$
  */
-public class SnipDataSerializer extends SerializerSupport implements Serializer {
+public class SnipDataSerializer extends SerializerSupport {
   private static final Logger LOG = LoggerFactory.getLogger(SnipDataSerializer.class);
 
   public final static String SNIP = "snip";
