@@ -29,13 +29,9 @@ import org.apache.lucene.document.Document;
 import org.apache.lucene.document.Field;
 import org.apache.lucene.document.StringField;
 import org.apache.lucene.document.TextField;
-import org.radeox.api.engine.RenderEngine;
-import org.radeox.api.engine.WikiRenderEngine;
-import org.radeox.api.engine.context.RenderContext;
-import org.radeox.engine.context.BaseInitialRenderContext;
-import org.radeox.engine.context.BaseRenderContext;
-import org.radeox.filter.LinkTestFilter;
-import org.radeox.filter.context.BaseFilterContext;
+import org.commonmark.node.AbstractVisitor;
+import org.commonmark.node.CustomNode;
+import org.radeox.engine.Markdown;
 import org.snipsnap.snip.label.Indexable;
 import org.snipsnap.api.snip.Snip;
 
@@ -62,54 +58,21 @@ public class SnipDocument {
     }
 
     // find all links to other snips
-    LinkTestFilter linkDetector = new LinkTestFilter();
-    linkDetector.setInitialContext(new BaseInitialRenderContext());
-    BaseFilterContext context = new BaseFilterContext();
-    context.setRenderContext(new BaseRenderContext());
-    context.getRenderContext().setRenderEngine(new ReferenceRenderEngine(document));
-    linkDetector.filter(snip.getContent(), context);
+    Markdown.parse(snip.getContent()).accept(new AbstractVisitor() {
+      @Override
+      public void visit(CustomNode node) {
+        if (node instanceof Markdown.PageLink link) {
+          add(document, "reference", link.getPage());
+        }
+        super.visit(node);
+      }
+    });
     return document;
   }
 
   public static void add(Document document, String name, String value) {
     if (null != name && null != value) {
       document.add(new TextField(name, value, Field.Store.NO));
-    }
-  }
-
-  private static class ReferenceRenderEngine implements RenderEngine, WikiRenderEngine {
-    private final Document document;
-
-    private ReferenceRenderEngine(Document document) {
-      this.document = document;
-    }
-
-    public String getName() {
-      return "ReferenceRenderEngine";
-    }
-
-    public String render(String content, RenderContext context) {
-      return "";
-    }
-
-    public boolean exists(String name) {
-      return true;
-    }
-
-    public boolean showCreate() {
-      return true;
-    }
-
-    public void appendLink(StringBuffer buffer, String name, String view, String anchor) {
-      add(document, "reference", name);
-    }
-
-    public void appendLink(StringBuffer buffer, String name, String view) {
-      add(document, "reference", name);
-    }
-
-    public void appendCreateLink(StringBuffer buffer, String name, String view) {
-      add(document, "reference", name);
     }
   }
 }

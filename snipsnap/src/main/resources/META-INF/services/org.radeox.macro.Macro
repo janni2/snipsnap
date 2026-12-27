@@ -1,10 +1,7 @@
-org.snipsnap.render.macro.AnchorMacro
-org.snipsnap.render.macro.AnnotationMacro
 org.snipsnap.render.macro.BackLinkMacro
 org.snipsnap.render.macro.CalendarMacro
 org.snipsnap.render.macro.FieldMacro
 org.snipsnap.render.macro.HotSnipMacro
-org.snipsnap.render.macro.ImageMacro
 org.snipsnap.render.macro.IndexSnipMacro
 org.snipsnap.render.macro.RecentChangesMacro
 org.snipsnap.render.macro.SearchMacro
@@ -18,6 +15,5 @@ org.snipsnap.render.macro.UserSnipMacro
 org.snipsnap.render.macro.UserSnipCountMacro
 org.snipsnap.render.macro.VersionMacro
 org.snipsnap.render.macro.WeblogMacro
-org.snipsnap.render.macro.MermaidMacro
 org.snipsnap.render.macro.LabelSearchMacro
 org.snipsnap.render.macro.SnipXrefMacro

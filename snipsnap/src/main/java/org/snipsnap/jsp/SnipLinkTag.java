@@ -24,7 +24,7 @@
  */
 package org.snipsnap.jsp;
 
-import org.snipsnap.render.filter.links.SnipLinks;
+import org.snipsnap.render.links.SnipLinks;
 import org.snipsnap.snip.Links;
 import org.snipsnap.api.snip.Snip;
 

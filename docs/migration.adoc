@@ -22,10 +22,11 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Components |PicoContainer, nanocontainer, dynaop |Spring, Spring AOP
 |Search |Lucene 1.4 |Lucene 10
 |Feeds, RDF |Rome 0.5, Jena |Rome 2, written directly
+|Markup |a syntax of its own, 17 filters with regular expressions |Markdown, read by commonmark-java
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
-|Unit tests |never started, `junit.jar` was missing |287
-|Tests over HTTP |none |206 checks, with files and with every database
+|Unit tests |never started, `junit.jar` was missing |251
+|Tests over HTTP |none |207 checks, with files and with every database
 |===
 
 == The rule: every step works
@@ -78,6 +79,11 @@ there is only one, and components and servlets are created when they are needed
 installation could even be used directly. That ended with the wikis in one server, as their identifier was part of every
 path and table
 
+* *Markdown instead of a syntax of 2002.* It was easy to extend, but only SnipSnap knew it, and every filter had to avoid the HTML of those
+before it. People and AI models know Markdown, and a parser that makes a tree has none of these problems. Links to pages are written as
+`+[[page]]+`, like in other wikis. Macros stayed, except for those that Markdown has a syntax for. There was no content that had to be kept, so
+there is no converter for old pages
+
 == Surprises
 
 * *A test that tested something else.* `NiceTimeTest` started those of `ImageTest` when
@@ -112,6 +118,7 @@ one on it showed lines as changed that were not
 * *An attached file could replace its page.* Uploads refused the name `snip.xml`, which belongs to a kind of storage that
 nobody used. The files of a page are called `content.txt` and `metadata.properties`
 * *One line could stop the server.* The time to look for `+--struck--+` text doubled with every letter
+* *Two languages had broken pages.* The first pages in Italian and Swedish were stored in another encoding than they said, so umlauts and accents were lost
 * *Tests depended on the language* of the computer they ran on
 
 == Left behind
@@ -128,6 +135,9 @@ The guide is written in AsciiDoc now and its examples are unit tests
 statistics. The links had stopped working unnoticed, their lists of addresses were not part of the program
 * The library that drew the diagrams, a fifth of all code. It had its own language for trees, mind maps and UML. Mermaid
 is a language many people and AI models know, and draws more kinds of diagrams in the browser
+* The macros `code`, `table`, `quote`, `link`, `mailto`, `image`, `anchor`, `mermaid` and `file-path`, Markdown can do that. Tables do not calculate anymore
+* Links to other wikis like `[page@Wiki]`: most of the wikis in the list are gone. The macro `rfc` linked to a site that is gone as well, `note` wrote a tag
+which no browser knows
 * Snips stored as XML files and the names of settings from before version 1.0
 * Jabber and jmDNS notifications, Python macros: never connected to the rest
 

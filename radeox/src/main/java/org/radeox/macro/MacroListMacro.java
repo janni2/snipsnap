@@ -20,11 +20,9 @@ package org.radeox.macro;
 
 import org.radeox.macro.parameter.MacroParameter;
 import org.radeox.util.i18n.ResourceManager;
-import org.radeox.api.engine.context.RenderContext;
 
 import java.io.IOException;
 import java.io.Writer;
-import java.util.Collections;
 import java.util.List;
 
 /*
@@ -35,32 +33,41 @@ import java.util.List;
  * @version $Id: MacroListMacro.java,v 1.11 2004/05/11 12:17:21 leo Exp $
  */
 
-public class MacroListMacro extends BaseLocaleMacro {
-  public String getLocaleKey() {
-    return "macro.macrolist";
+public class MacroListMacro extends BaseMacro {
+  private static final String BUNDLE = "radeox_messages";
+
+  public String getName() {
+    return "list-of-macros";
+  }
+
+  public String getDescription() {
+    return getString("description");
+  }
+
+  private static String getString(String key) {
+    return ResourceManager.getString(BUNDLE, "macro.macrolist." + key);
   }
 
   public void execute(Writer writer, MacroParameter params)
       throws IllegalArgumentException, IOException {
     if (params.getLength() == 0) {
-      appendTo(writer, (String)initialContext.get(RenderContext.LANGUAGE_BUNDLE_NAME));
+      appendTo(writer);
     } else {
       throw new IllegalArgumentException("MacroListMacro: number of arguments does not match");
     }
   }
 
-  public Writer appendTo(Writer writer, String bundleName) throws IOException {
-    List<Macro> macroList = MacroRepository.getInstance().getPlugins();
-    Collections.sort(macroList);
+  public Writer appendTo(Writer writer) throws IOException {
+    List<Macro> macroList = MacroRepository.getInstance().getAll();
     writer.write("<table class=\"wiki-table\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n");
     writer.write("<tr><th>");
-    writer.write(ResourceManager.getString(bundleName, getLocaleKey()+".title.macro"));
+    writer.write(getString("title.macro"));
     writer.write("</th>");
     writer.write("<th>");
-    writer.write(ResourceManager.getString(bundleName, getLocaleKey() + ".title.parameters"));
+    writer.write(getString("title.parameters"));
     writer.write("</th>");
     writer.write("<th>");
-    writer.write(ResourceManager.getString(bundleName, getLocaleKey() + ".title.description"));
+    writer.write(getString("title.description"));
     writer.write("</th></tr>\n");
     for (Macro macro : macroList) {
       writer.write("<tr>");
@@ -70,7 +77,7 @@ public class MacroListMacro extends BaseLocaleMacro {
       String[] params = macro.getParamDescription();
       if (params.length == 0) {
         writer.write("<i>");
-        writer.write(ResourceManager.getString(bundleName, getLocaleKey()+".noparams"));
+        writer.write(getString("noparams"));
         writer.write("</i>");
       } else {
         for (int i = 0; i < params.length; i++) {
@@ -83,7 +90,7 @@ public class MacroListMacro extends BaseLocaleMacro {
           } else if (parameter.startsWith("?")) {
             writer.write(parameter.substring(1));
             writer.write(" <i>");
-            writer.write(ResourceManager.getString(bundleName, getLocaleKey()+".optional"));
+            writer.write(getString("optional"));
             writer.write("</i>");
           } else {
             writer.write(params[i]);
@@ -93,7 +100,7 @@ public class MacroListMacro extends BaseLocaleMacro {
       }
       writer.write("</td><td>");
       writer.write(macro.getDescription());
-      writer.write("</td>\n");
+      writer.write("</td></tr>\n");
     }
     writer.write("</table>");
     return writer;

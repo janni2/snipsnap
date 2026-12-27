@@ -47,8 +47,8 @@ public class HomePage {
    * @param login User for the homepage
    */
   public void create(String login) {
-    String hp = "\n\n ~~Describe here who you are!~~\n\n__Configure this box!__\n1. Login\n" +
-        "1. Click edit to change this snip\n\n" +
+    String hp = "\n\n*Describe here who you are!*\n\n**Configure this box!**\n\n1. Login\n" +
+        "2. Click edit to change this snip\n\n" +
         "{snips-by-user:" + login + "}";
     if (space.exists(login)) {
       Snip snip = space.load(login);

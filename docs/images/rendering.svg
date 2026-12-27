@@ -5,11 +5,11 @@
 <rect x="160" y="95" width="140" height="50" rx="4" fill="#d6e6f5" stroke="#333333"/>
 <text x="230.0" y="124.5" font-size="13" text-anchor="middle" >SnipRenderEngine</text>
 <rect x="350" y="30" width="130" height="40" rx="4" fill="#ffffff" stroke="#333333"/>
-<text x="415.0" y="54.5" font-size="13" text-anchor="middle" >Filter</text>
+<text x="415.0" y="54.5" font-size="13" text-anchor="middle" >Markdown</text>
 <rect x="350" y="100" width="130" height="40" rx="4" fill="#ffffff" stroke="#333333"/>
-<text x="415.0" y="124.5" font-size="13" text-anchor="middle" >MacroFilter</text>
+<text x="415.0" y="124.5" font-size="13" text-anchor="middle" >MacroCall</text>
 <rect x="350" y="170" width="130" height="40" rx="4" fill="#d6e6f5" stroke="#333333"/>
-<text x="415.0" y="194.5" font-size="13" text-anchor="middle" >Filter</text>
+<text x="415.0" y="194.5" font-size="13" text-anchor="middle" >Link, image</text>
 <rect x="570" y="65" width="130" height="40" rx="4" fill="#ffffff" stroke="#333333"/>
 <text x="635.0" y="89.5" font-size="13" text-anchor="middle" >Macro</text>
 <rect x="570" y="135" width="130" height="40" rx="4" fill="#d6e6f5" stroke="#333333"/>
@@ -27,7 +27,6 @@
 <line x1="480" y1="120" x2="570" y2="155" stroke="#333333"/>
 <polygon points="570,155 563.5,148.7 561.0,155.3" fill="#333333"/>
 <text x="230" y="240" font-size="12" text-anchor="middle" font-style="italic">SnipRenderContext</text>
-<text x="415" y="240" font-size="12" text-anchor="middle" font-style="italic">SnipFilterContext</text>
 <text x="635" y="240" font-size="12" text-anchor="middle" font-style="italic">SnipMacroParameter</text>
 <rect x="230" y="268" width="16" height="16" rx="4" fill="#ffffff" stroke="#333333"/>
 <text x="252" y="281" font-size="12" text-anchor="start" >Radeox</text>

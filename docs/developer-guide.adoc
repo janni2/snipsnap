@@ -11,7 +11,7 @@ Stephan J. Schmidt; Matthias L. Jugel
 :main: ../snipsnap/src/main/java/org/snipsnap
 :examples: ../snipsnap/src/test/java/org/snipsnap/examples
 
-This guide explains how SnipSnap works inside and how to extend it with macros, filters
+This guide explains how SnipSnap works inside and how to extend it with macros
 and storages. To set up your computer and to run SnipSnap, read xref:development.adoc[Getting started as a developer] first.
 
 The original guide was written at Fraunhofer FIRST in 2004. This edition describes the current code.
@@ -26,13 +26,13 @@ endif::[]
 
 Names of classes tell what they are for:
 
-`<Name>Support`:: cannot be used on its own, usually an abstract class, for example `FilterSupport`
-`Base<Name>`:: has the basic functions and can be extended, for example `BaseRenderEngine`
+`<Name>Support`:: cannot be used on its own, usually an abstract class, for example `SerializerSupport`
+`Base<Name>`:: has the basic functions and can be extended, for example `BaseMacro`
 `<Name>Impl` or `Default<Name>`:: implements the interface `<Name>` and is usually the only one that does,
 for example `SnipSpaceImpl`
 
 Components are created by Spring and depend on each other by the parameters of their constructors.
-Servlets, macros, list formatters, filters and feeders get them the same way. Labels, snips and pages are not created
+Servlets, macros, list formatters and feeders get them the same way. Labels, snips and pages are not created
 by Spring and use `Components.getComponent(SnipSpace.class)`. Components are registered in `ComponentConfiguration`.
 
 `Application.get()` belongs to the current thread, that is to the current request. It knows the user, the
@@ -40,18 +40,17 @@ configuration and the parameters of the request.
 
 == Rendering
 
-SnipSnap uses the engine Radeox to turn wiki markup into HTML. Radeox has filters and macros:
+The text of a snip is Markdown. The library commonmark-java reads it, and the module `radeox` adds what makes a wiki of it:
 
-* A *filter* replaces markup in the text. The `BoldFilter` makes *bold* out of `+__bold__+`.
-* A *macro* is a command with optional parameters, for example `{user-count}` or `{index:AtoZ}`.
-It shows a list, searches or colors source code. Macros are called by a filter, the `MacroFilter`.
+* *Links* to pages like `+[[start]]+`
+* *Macros*, commands with optional parameters like `{user-count}` or `{index:AtoZ}`. They show a list or search
 
-Some of them are part of Radeox, others need to know about snips and are part of SnipSnap.
+The engine asks SnipSnap whether a page exists and what a link looks like, otherwise it knows nothing about snips. Most macros need them and are part of SnipSnap.
 
 .From a snip to HTML
-image::rendering.svg[Snip, SnipRenderEngine, filters and macros,width=90%]
+image::rendering.svg[Snip, SnipRenderEngine, Markdown and macros,width=90%]
 
-xref:rendering.adoc[From wiki text to HTML] explains every filter with an example.
+xref:rendering.adoc[From Markdown to HTML] explains it with examples.
 
 === What happens when a snip is shown
 
@@ -61,8 +60,8 @@ Interceptors around the `SnipSpace` and the snips check the permissions.
 . `util/snip-base.jsp` asks the snip for its HTML with `getXMLContent()`.
 . `SnipImpl.toXML()` creates a `SnipRenderContext` and calls the engine. This is the `SnipRenderEngine`, unless
 the snip has a label that names another one.
-. `SnipRenderEngine` sends the text through all filters. The filters tell in `before()` which others have to run after them.
-. `MacroFilter` calls the macros and replaces them with what they write.
+. `Markdown` makes a tree of the text, with a `PageLink` or a `MacroCall` for what SnipSnap has added.
+. The library writes the HTML for the nodes of the tree. For links to pages, macros, images and code it asks the `MarkdownRenderEngine`, which calls the macros.
 
 === Writing macros
 
@@ -108,19 +107,10 @@ include::{examples}/MessageSendMacro.java[tag=code]
 
 Add the name of the class to `snipsnap/src/main/resources/META-INF/services/org.radeox.macro.Macro` and restart SnipSnap.
 
-=== Writing filters
+=== Colouring another language
 
-A filter gets the whole text and returns the changed one. This one writes at the top of every
-snip who changed it last:
-
-[source,java]
-----
-include::{examples}/UserFilter.java[tag=code]
-----
-
-To replace only what matches a regular expression, extend `RegexTokenFilter` like `CalendarFilter` does.
-Filters are registered in `META-INF/services/org.radeox.filter.Filter`. What a match contains is given as
-`java.util.regex.MatchResult`.
+A block of code can name its language, as in ```` ```sql ````. A class that implements `SourceCodeFormatter` writes the HTML for it, for example
+`JavaCodeFormatter`. Add its name to `META-INF/services/org.radeox.macro.code.SourceCodeFormatter`.
 
 == Snips
 

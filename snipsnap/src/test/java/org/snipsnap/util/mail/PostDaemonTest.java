@@ -115,6 +115,6 @@ public class PostDaemonTest {
     assertEquals(List.of("image-1-my_pic_.png", "image-2.jpeg"), post.images().stream().map(PostDaemon.Image::name).toList());
     assertEquals("image/jpeg", post.images().get(1).type());
     assertArrayEquals(new byte[]{1, 2, 3}, post.images().get(0).data());
-    assertTrue(post.text().contains("{image:image-1-my_pic_.png}"), post.text());
+    assertTrue(post.text().contains("![](image-1-my_pic_.png)"), post.text());
   }
 }

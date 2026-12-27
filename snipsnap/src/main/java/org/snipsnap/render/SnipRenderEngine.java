@@ -25,39 +25,32 @@
 
 package org.snipsnap.render;
 
-import org.radeox.api.engine.ImageRenderEngine;
-import org.radeox.api.engine.IncludeRenderEngine;
-import org.radeox.api.engine.WikiRenderEngine;
 import org.radeox.api.engine.context.RenderContext;
-import org.radeox.engine.BaseRenderEngine;
-import org.radeox.filter.context.FilterContext;
+import org.radeox.engine.MarkdownRenderEngine;
+import org.radeox.macro.parameter.MacroParameter;
 import org.radeox.util.Encoder;
+import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.render.context.SnipRenderContext;
-import org.snipsnap.render.filter.context.SnipFilterContext;
-import org.snipsnap.serialization.StringBufferWriter;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.user.AuthenticationService;
 
-import java.io.IOException;
-import java.io.Writer;
-import org.snipsnap.api.snip.SnipSpace;
+import java.text.MessageFormat;
 
 /**
- * renderEngine implementation for SnipSnap which understoods e.g.
- * howto include other snips.
+ * Tells the rendering what it has to know about SnipSnap: its pages, their links and their images.
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
+public class SnipRenderEngine extends MarkdownRenderEngine {
+  private static final String CALENDAR_PREFIX = "calendar-";
 
-public class SnipRenderEngine extends BaseRenderEngine
-        implements WikiRenderEngine, IncludeRenderEngine, ImageRenderEngine {
   private final SnipSpace space;
-
-  private AuthenticationService authService;
+  private final AuthenticationService authService;
 
   public SnipRenderEngine(AuthenticationService authService, SnipSpace space) {
     this.space = space;
@@ -68,62 +61,69 @@ public class SnipRenderEngine extends BaseRenderEngine
     return "snipsnap";
   }
 
-  public boolean exists(String name) {
-    return space.exists(name);
-  }
-
-  public boolean showCreate() {
-    return authService.isAuthenticated(Application.get().getUser());
-  }
-
-  public void appendLink(StringBuffer buffer, String name, String view, String anchor) {
-    SnipLink.appendLink(buffer, name, view, anchor);
-  }
-
-  public void appendLink(StringBuffer buffer, String name, String view) {
-    SnipLink.appendLink(buffer, name, view);
-  }
-
-  public void appendCreateLink(StringBuffer buffer, String name, String view) {
-    Configuration config = Application.get().getConfiguration();
-    String encodedSpace = config.getEncodedSpace();
-
-    if (name.indexOf(encodedSpace.charAt(0)) == -1) {
-      SnipLink.appendCreateLink(buffer, name);
-    } else {
-      buffer.append("&#91;<span class=\"error\">illegal '" + encodedSpace + "' in " + Encoder.escape(name) + "</span>&#93;");
+  @Override
+  protected String link(String page, String text, String heading) {
+    if (space.exists(page)) {
+      return null == heading ? SnipLink.createLink(page, text)
+          : SnipLink.appendLink(new StringBuffer(), page, text, heading).toString();
     }
-  }
-
-  public String include(String name) {
-    Snip includeSnip = space.load(name);
-    if (null != includeSnip) {
-      return includeSnip.getContent();
-    } else {
-      return null;
+    if (!authService.isAuthenticated(Application.get().getUser())) {
+      return Encoder.escape(text);
     }
+    String encodedSpace = Application.get().getConfiguration().getEncodedSpace();
+    if (page.indexOf(encodedSpace.charAt(0)) == -1) {
+      return SnipLink.appendCreateLink(new StringBuffer(), page).toString();
+    }
+    return "&#91;<span class=\"error\">illegal '" + encodedSpace + "' in " + Encoder.escape(page) + "</span>&#93;";
   }
 
-  public String getExternalImageLink() {
-      Writer writer = new StringBufferWriter();
-      try {
-        SnipLink.appendImage(writer, "Icon-Extlink", "&gt;&gt;");
-      } catch (IOException e) {
-        // ignore
-      }
-    return writer.toString();
+  @Override
+  protected String include(String page) {
+    Snip snip = space.load(page);
+    return null == snip ? null : snip.getContent();
   }
 
-  /** Loads the filters, the first pages may be requested at the same time. */
-  protected synchronized void init() {
-    super.init();
+  /** Without a protocol it is an attachment, of this page or with the name of another page in front. */
+  @Override
+  protected String imageUrl(String address, RenderContext context) {
+    if (address.matches("[A-Za-z][A-Za-z0-9+.-]*:.*|//.*")) {
+      return Application.get().getConfiguration().allow(Configuration.APP_PERM_EXTERNALIMAGES) ? address : null;
+    }
+    int slash = address.lastIndexOf('/');
+    Snip snip = ((SnipRenderContext) context).getSnip();
+    if (address.isEmpty() || slash == 0 || slash == -1 && null == snip) {
+      return address;
+    }
+    String page = slash == -1 ? snip.getNameEncoded() : SnipLink.encode(address.substring(0, slash));
+    return SnipLink.getSpaceRoot() + "/" + page + "/" + address.substring(slash + 1);
   }
 
+  @Override
+  protected MacroParameter createParameter(RenderContext context) {
+    return new SnipMacroParameter(context);
+  }
+
+  @Override
   public String render(String content, RenderContext context) {
-    init();
-    FilterContext filterContext = new SnipFilterContext(((SnipRenderContext) context).getSnip());
-    filterContext.setRenderContext(context);
-    context.setRenderEngine(this);
-    return fp.filter(content, filterContext);
+    Snip snip = ((SnipRenderContext) context).getSnip();
+    if (content.startsWith("BEGIN:VCALENDAR") && null != snip && snip.getName().startsWith(CALENDAR_PREFIX)) {
+      return linkToCalendar(snip);
+    }
+    return super.render(content, context);
+  }
+
+  /** The data of a calendar is for programs, readers can subscribe to it. */
+  private static String linkToCalendar(Snip snip) {
+    String path = snip.getName().substring(CALENDAR_PREFIX.length());
+    String file = path;
+    if (null != snip.getParent()) {
+      String parent = snip.getParent().getName();
+      file = path.substring(parent.length() + 1);
+      path = parent + "/" + file;
+    }
+    String url = Application.get().getConfiguration().getUrl("exec/ical/" + path);
+    String link = "<a href=\"webcal" + Encoder.escapeAttribute(url.substring(url.indexOf(':'))) + "\">calendar "
+        + Encoder.escape(file) + "</a>";
+    return MessageFormat.format(ResourceManager.getString("i18n.messages", "filter.calendar.subscribe.to"), link);
   }
 }

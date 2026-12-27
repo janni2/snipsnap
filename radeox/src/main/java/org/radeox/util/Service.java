@@ -15,9 +15,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * What the files in META-INF/services list: filters, macros and other parts that can be added
+ * What the files in META-INF/services list: macros and other parts that can be added
  * without a change of the code. The files of all JARs count, in the order of the class path.
- * Unlike java.util.ServiceLoader a class can be listed twice, MacroFilter needs that.
  *
  * @author stephan
  */

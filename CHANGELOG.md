@@ -13,8 +13,11 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Changed
 
-- Diagrams are written in the language of [Mermaid](https://mermaid.js.org): `{mermaid}flowchart LR; A --> B{mermaid}`.
-  The macro `graph` with its own language is gone, a page that uses it shows the text instead
+- **Pages are written in Markdown**, see `snipsnap-help` in a new installation. Links to pages are written as `[[page]]` or `[[page|text]]`, macros
+  like `{recent-changes}` stay. Existing pages are not converted, they show the old markup as text. These macros are gone, as Markdown has a syntax for
+  them: `code`, `table`, `quote`, `link`, `mailto`, `image`, `anchor`, `file-path`. Also gone are `rfc`, `note`, `inter-wiki` and links to other wikis
+- Diagrams are written in the language of [Mermaid](https://mermaid.js.org), in a block of code that begins with ```` ```mermaid ````.
+  The macro `graph` with its own language is gone
 - New standard theme "Clear Blue" with larger text, a dark mode and a layout for phones. The search is at the top of
   every page. An existing installation keeps its theme, the new one can be chosen in the setup
 - Rare actions of a page like diff, copy and delete are in the menu "more"
@@ -36,10 +39,11 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Fixed
 
+- The first pages in Italian and Swedish had wrong characters instead of umlauts and accents
+- Nested lists were not valid HTML
 - The setup showed an address that ends with "null" and failed when the theme step was called without a theme
 - The preview of a page with plain text was shown as wiki text
 - The feed of a weblog never had more than 10 entries, even if more were asked for with `count`
-- Macros inside of `{code}` are shown and not executed
 - The setup could be called again for the database after the installation. All content was gone after the next restart
 - Copying a page emptied the attachments of the original
 - Logins failed with the database storage
@@ -48,8 +52,6 @@ What users and administrators notice. How it was done is told in [docs/migration
 - Nothing worked if the path of `snipsnap.war` contained a space
 - Posts were formatted twice in a weblog, so they could look different from the page of the post
 - The page for attachments asked users to log in who already were
-- UML diagrams with more than 9 classes were not drawn and could keep the server busy forever. With 9 classes and more
-  the classes are drawn in the order of the text now
 - `snipSnap.restoreXml` with flags could not be called by XML-RPC
 - SnipSnap did not start with a database and the caching strategy "Least Used Caching". It can be chosen in the setup now
 - MySQL: pages with more than 64 KB could not be saved, times were rounded to seconds, and names or logins that differ
@@ -69,8 +71,6 @@ What users and administrators notice. How it was done is told in [docs/migration
 - The comparison of two versions showed lines as changed that were not, from the second comparison after a start on
 - An attached file called `content.txt` or `metadata.properties` replaced the page itself. Such names are refused now
 - Calendars, feeds and weblog clients that sent a broken login got an error page
-- Two bold or struck words in a row, and markup, addresses and dots inside of `{code}`. A line with many `--` could
-  keep the server busy forever
 - The calendar starts the week with the day that is usual in the country of the wiki
 - A mistake in a pattern of `SnipSnap/blacklist/referrer` broke pages that were opened from other sites
 - The maintenance reported links from computers of the local network every time, without removing them

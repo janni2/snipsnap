@@ -36,10 +36,10 @@ import java.util.regex.Pattern;
  */
 
 public class BlogKit {
-  private static final Pattern TITLE = Pattern.compile("1 (.*) \\{anchor:\\1\\}(\\r?\\n|$)");
+  private static final Pattern TITLE = Pattern.compile("# (.*)(\\R|$)(\\R)?");
 
   public static String getContent(String title, String content) {
-    return "1 " + title + " {anchor:" + title + "}\n" + content;
+    return "# " + title + "\n\n" + content;
   }
 
   /** The title getContent() has put in front of the content, empty without one. */

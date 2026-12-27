@@ -32,8 +32,7 @@ import java.util.StringTokenizer;
  */
 
 public class BaseMacroParameter implements MacroParameter {
-  private String content;
-  protected Map<String, String> params;
+  protected Map<String, String> params = new HashMap<>();
   private int size;
   protected RenderContext context;
 
@@ -55,14 +54,6 @@ public class BaseMacroParameter implements MacroParameter {
 
   public Map<String, String> getParams() {
     return params;
-  }
-
-  public String getContent() {
-    return content;
-  }
-
-  public void setContent(String content) {
-    this.content = content;
   }
 
   public int getLength() {

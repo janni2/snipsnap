@@ -19,7 +19,6 @@
 
 package org.radeox.macro;
 
-import org.radeox.api.engine.context.InitialRenderContext;
 import org.radeox.macro.parameter.MacroParameter;
 
 import java.io.IOException;
@@ -33,8 +32,6 @@ import java.io.Writer;
  */
 
 public abstract class BaseMacro implements Macro {
-  protected InitialRenderContext initialContext;
-
   protected String description = " ";
   protected String[] paramDescription = {};
 
@@ -69,13 +66,8 @@ public abstract class BaseMacro implements Macro {
     return paramDescription;
   }
 
-  public void setInitialContext(InitialRenderContext context) {
-    this.initialContext = context;
-  }
-
   /**
-   * Execute the macro. This method is called by MacroFilter to
-   * handle macros.
+   * Execute the macro. The engine calls this method.
    *
    * @param writer A write where the macro should write its output to
    * @param params Macro parameters with the parameters the macro is called with

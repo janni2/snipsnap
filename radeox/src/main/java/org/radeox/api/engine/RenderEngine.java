@@ -23,9 +23,7 @@ import org.radeox.api.engine.context.RenderContext;
 
 
 /**
- * Interface for RenderEngines. A RenderEngine renders
- * a input string to an output string with the help
- * of filters.
+ * Turns the text of a page into HTML.
  *
  * @author Stephan J. Schmidt
  * @version $Id: RenderEngine.java,v 1.2 2004/04/14 13:03:25 stephan Exp $

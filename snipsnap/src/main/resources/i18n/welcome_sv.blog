@@ -1,12 +1,7 @@
-Välkommen till SnipSnap
-Du kan du logga in och lägga till/ändra din första post. Det finns en __skapa artikel__ länk
-i menyn . För att få hjälp med att formatera ditt inlägg kan du ta en titt på
-[snipsnap-help]. För att skapa en länk till en sida på din site, skriv in länken omgiven av
-\[ och \]. Tecknet \_\_  före och efter ett eller flera ord gör det till __fetstil__ och tecknet \~\~
-före och efter gör det till ~~kursiv text~~. Du kan skapa länkar till Internet
-genom att helt enkelt skriva adressen \(url:en\) t.ex. http://snipsnap.org eller genom att använda \{link:Name|url\}.
-Så \{link:SnipSnap|\http://snipsnap.org\} skapar
-{link:SnipSnap|http://snipsnap.org}. Ha så kul!.
+VÃ¤lkommen till SnipSnap
+Du kan nu logga in och lÃ¤gga till eller Ã¤ndra ditt fÃ¶rsta inlÃ¤gg. Det finns en **skapa artikel** lÃ¤nk i menyn.
 
-Ping till weblogs.com kan avavktiveras.
-{Länken:FAQ|http://snipsnap.org/space/FAQ} förklarar hur man aktiverar och avaktiverar denna tjänst.
+Texten skrivs i Markdown, ta en titt pÃ¥ [[snipsnap-help]]. TvÃ¥ asterisker runt ett eller flera ord, `**fetstil**`, gÃ¶r dem till **fetstil**, och en,
+`*kursiv*`, gÃ¶r dem *kursiva*. FÃ¶r att skapa en lÃ¤nk till en sida pÃ¥ din site, skriv dess namn inom dubbla hakparenteser: `[[start]]` blir [[start]].
+Du kan skapa lÃ¤nkar till Internet genom att helt enkelt skriva adressen, t.ex. https://example.org, eller med ett namn:
+`[Exempel](https://example.org)` blir [Exempel](https://example.org). Ha sÃ¥ kul!

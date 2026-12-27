@@ -14,7 +14,7 @@ public class BlogKitTest {
 
   @Test
   public void testOtherHeadingsStayInTheText() {
-    for (String content : new String[]{"just text", "1 heading\ntext", "1 one {anchor:two}\ntext", ""}) {
+    for (String content : new String[]{"just text", "## heading\ntext", "text\n# heading", "#tag", ""}) {
       assertEquals("", BlogKit.getTitle(content));
       assertEquals(content, BlogKit.getText(content));
     }

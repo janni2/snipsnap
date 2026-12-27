@@ -15,18 +15,18 @@ class PostSplitterTest {
 
   @Test
   void everyHeadingStartsAnEntry() {
-    assertEntries("before\n1 First {anchor:my place}\none\n1.1 Second\ntwo",
-      "start/2026-12-27/1||before", "First|my place|one", "Second||two");
+    assertEntries("before\n# My *First*\none\n\nmore\r\n## Second ##\r\ntwo",
+      "start/2026-12-27/1||before", "My First|my-first|one\n\nmore", "Second|second|two");
   }
 
   @Test
   void textStartsWithHeading() {
-    assertEntries("1 Title\ntext", "Title||text");
+    assertEntries("Title\n===\ntext", "Title|title|text");
   }
 
   @Test
-  void anchorWithoutEndIsPartOfTheTitle() {
-    assertEntries("1 Title {anchor:x\ntext", "Title {anchor:x||text");
+  void codeHasNoHeadings() {
+    assertEntries("# Title\n```\n# comment\n```", "Title|title|```\n# comment\n```");
   }
 
   private static void assertEntries(String content, String... expected) {

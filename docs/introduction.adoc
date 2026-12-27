@@ -17,7 +17,7 @@ does not have to think about where it belongs.
 
 image::images/intro-write.png[The form for a new post with a title and a text]
 
-The square brackets around `[Lucene]` make a link to the page with this name. If there is no such page yet, the link
+The text is Markdown. The double brackets around `+[[Lucene]]+` make a link to the page with this name. If there is no such page yet, the link
 offers to create it.
 
 == 2. The team reads along

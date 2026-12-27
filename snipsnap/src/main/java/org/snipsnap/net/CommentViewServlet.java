@@ -73,7 +73,6 @@ public class CommentViewServlet extends HttpServlet {
     Application app = Application.get();
     Map<String, Object> params = app.getParameters();
     params.put("viewed", snip);
-    params.put("RSS", params.get("RSS") + "?snip=" + snip.getNameEncoded());
 
     request.setAttribute("snip", snip);
     request.setAttribute("URI", request.getRequestURI());
