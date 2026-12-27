@@ -41,6 +41,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 ### Fixed
 
 - The list of the macro `snips-by-hotness` had no title
+- A stylesheet with umlauts was cut off at the end
 - The first pages in Italian and Swedish had wrong characters instead of umlauts and accents
 - Nested lists were not valid HTML
 - The setup showed an address that ends with "null" and failed when the theme step was called without a theme

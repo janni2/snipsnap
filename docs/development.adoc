@@ -134,8 +134,7 @@ A new installation imports the theme. An existing one keeps its own copies, in `
 
 The frame of all pages is `main.jsp`. Its areas have fixed names like `page-header`, `page-content` and
 `page-portlet-1-wrapper`. All themes rely on them, so keep the names. The setup has a stylesheet of its own,
-`webapp/admin/css/config.css`. Only use ASCII characters in a theme: the length of the stylesheet is sent as the number of
-characters, not bytes.
+`webapp/admin/css/config.css`.
 
 The look of these documents is in `docs/style`.
 

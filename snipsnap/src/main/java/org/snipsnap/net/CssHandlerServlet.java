@@ -35,9 +35,8 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import java.io.BufferedWriter;
 import java.io.IOException;
-import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -101,16 +100,15 @@ public class CssHandlerServlet extends HttpServlet {
       response.sendRedirect(referer);
       return;
     }
+    byte[] content;
     try {
-      String content = getStyleSheet(request);
-      response.setContentType("text/css");
-      response.setContentLength(content.length());
-      BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(response.getOutputStream()));
-      writer.write(content);
-      writer.flush();
-    } catch (Exception e) {
+      content = getStyleSheet(request).getBytes(StandardCharsets.UTF_8);
+    } catch (RuntimeException e) {
       response.sendError(HttpServletResponse.SC_NOT_FOUND);
       return;
     }
+    response.setContentType("text/css; charset=UTF-8");
+    response.setContentLength(content.length);
+    response.getOutputStream().write(content);
   }
 }
