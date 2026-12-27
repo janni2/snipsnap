@@ -25,7 +25,9 @@ package org.snipsnap.api.container;
  * --LICENSE NOTICE--
  */
 
+import org.radeox.util.Service;
 import org.springframework.beans.factory.ListableBeanFactory;
+import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 
 
 /**
@@ -38,8 +40,10 @@ public class Components {
   private static volatile ListableBeanFactory factory;
 
   /** Called once when the application starts. */
-  public static void setFactory(ListableBeanFactory factory) {
+  public static void setFactory(ConfigurableListableBeanFactory factory) {
     Components.factory = factory;
+    // macros, filters and the like get components by their constructors too
+    Service.setFactory(factory::createBean);
   }
 
   public static <T> T getComponent(Class<T> c) {

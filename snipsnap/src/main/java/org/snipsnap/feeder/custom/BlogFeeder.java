@@ -29,7 +29,7 @@ import org.snipsnap.feeder.FeedEntry;
 import org.snipsnap.feeder.Feeder;
 import org.snipsnap.snip.Blog;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.snip.SnipSpace;
 
 import java.util.List;
 
@@ -39,12 +39,9 @@ import java.util.List;
 public class BlogFeeder implements Feeder {
   private final Blog blog;
 
-  public BlogFeeder() {
-    blog = SnipSpaceFactory.getInstance().getBlog();
-  }
-
-  public BlogFeeder(String blogName) {
-    blog = SnipSpaceFactory.getInstance().getBlog(blogName);
+  /** @param blogName null for the weblog on the start page */
+  public BlogFeeder(SnipSpace space, String blogName) {
+    blog = space.getBlog(blogName);
   }
 
   public String getName() {

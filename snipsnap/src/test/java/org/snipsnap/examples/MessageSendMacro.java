@@ -25,7 +25,6 @@
 
 package org.snipsnap.examples;
 
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.notification.Message;
 import org.snipsnap.notification.MessageService;
@@ -41,14 +40,19 @@ import java.io.Writer;
  */
 // tag::code[]
 public class MessageSendMacro extends SnipMacro {
+  private final MessageService messages;
+
+  public MessageSendMacro(MessageService messages) {
+    this.messages = messages;
+  }
+
   public String getName() {
     return "send-message";
   }
 
   public void execute(Writer writer, SnipMacroParameter params) {
     Snip snip = params.getSnipRenderContext().getSnip();
-    MessageService service = Components.getComponent(MessageService.class);
-    service.send(new Message("SNIP_VIEWED", snip));
+    messages.send(new Message("SNIP_VIEWED", snip));
   }
 }
 // end::code[]

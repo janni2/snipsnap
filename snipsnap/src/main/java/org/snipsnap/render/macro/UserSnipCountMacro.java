@@ -25,8 +25,8 @@
 
 package org.snipsnap.render.macro;
 
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.radeox.util.i18n.ResourceManager;
 
@@ -43,6 +43,12 @@ import java.util.Collection;
  */
 
 public class UserSnipCountMacro extends ListOutputMacro {
+  private final SnipSpace space;
+
+  public UserSnipCountMacro(SnipSpace space) {
+    this.space = space;
+  }
+
   public String getName() {
     return "snip-count-by-user";
   }
@@ -60,7 +66,7 @@ public class UserSnipCountMacro extends ListOutputMacro {
       throws IllegalArgumentException, IOException {
 
     if (params.getLength() == 1) {
-      Collection<Snip> c = SnipSpaceFactory.getInstance().getByUser(params.get("0"));
+      Collection<Snip> c = space.getByUser(params.get("0"));
       writer.write(""+c.size());
     } else {
       throw new IllegalArgumentException("Number of arguments does not match");

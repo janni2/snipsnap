@@ -81,8 +81,8 @@ In `snipsnap/src/main`: `webapp` holds the pages (JSP), `resources/i18n` the tex
 first snips of a new installation, `resources/META-INF/services` the list of
 macros, filters, labels and other plugins.
 
-Spring creates the components, `ComponentConfiguration` lists them. Components, servlets and
-the steps of the setup get what they need as parameters of their constructor. Macros, snips
+Spring creates the components, `ComponentConfiguration` lists them. Components, servlets, macros and
+the steps of the setup get what they need as parameters of their constructor. Labels, snips
 and pages are not created by Spring, they use `+Components.getComponent(...)+`.
 
 The storage is only known after the installation, when the web server is already running. That is

@@ -25,8 +25,8 @@
 
 package org.snipsnap.render.macro;
 
+import org.snipsnap.user.UserManager;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
-import org.snipsnap.user.UserManagerFactory;
 import org.radeox.util.i18n.ResourceManager;
 
 import java.io.IOException;
@@ -40,6 +40,12 @@ import java.io.Writer;
  */
 
 public class UserMacro extends ListOutputMacro {
+  private final UserManager users;
+
+  public UserMacro(UserManager users) {
+    this.users = users;
+  }
+
   public String getName() {
     return "list-of-users";
   }
@@ -63,7 +69,7 @@ public class UserMacro extends ListOutputMacro {
     if (params.getLength() <= 2) {
       output(writer, params.getSnipRenderContext().getSnip(),
              ResourceManager.getString("i18n.messages", "macro.users.title"),
-             UserManagerFactory.getInstance().getAll(),
+             users.getAll(),
              ResourceManager.getString("i18n.messages", "macro.users.nouser"),
              type, showSize);
     } else {

@@ -26,10 +26,10 @@ package org.snipsnap.render.macro;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.Snip;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -44,6 +44,11 @@ import java.util.List;
 
 public class RecentChangesMacro extends ListOutputMacro {
   private static final Logger LOG = LoggerFactory.getLogger(RecentChangesMacro.class);
+  private final SnipSpace space;
+
+  public RecentChangesMacro(SnipSpace space) {
+    this.space = space;
+  }
 
   public String getName() {
     return "recent-changes";
@@ -75,7 +80,7 @@ public class RecentChangesMacro extends ListOutputMacro {
     }
 
     if (params.getLength() <= 3) {
-      List<Snip> changed = SnipSpaceFactory.getInstance().getChanged(length);
+      List<Snip> changed = space.getChanged(length);
       output(writer, params.getSnipRenderContext().getSnip(),
              ResourceManager.getString("i18n.messages", "macro.recentchanges.title"),
              changed,

@@ -1,4 +1,3 @@
-org.snipsnap.feeder.custom.BlogFeeder
 org.snipsnap.feeder.custom.NewCommentFeeder
 org.snipsnap.feeder.custom.NewSnipFeeder
 org.snipsnap.feeder.custom.RecentlySnipChangedFeeder

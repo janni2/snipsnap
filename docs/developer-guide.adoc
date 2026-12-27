@@ -32,8 +32,8 @@ Names of classes tell what they are for:
 for example `SnipSpaceImpl`
 
 Components are created by Spring and depend on each other by the parameters of their constructors.
-Servlets get them the same way. Macros, labels, snips and pages are not created by Spring and
-use `Components.getComponent(SnipSpace.class)`. Components are registered in `ComponentConfiguration`.
+Servlets, macros, list formatters, filters and feeders get them the same way. Labels, snips and pages are not created
+by Spring and use `Components.getComponent(SnipSpace.class)`. Components are registered in `ComponentConfiguration`.
 
 `Application.get()` belongs to the current thread, that is to the current request. It knows the user, the
 configuration and the parameters of the request.
@@ -96,7 +96,7 @@ include::{examples}/GreetUserMacro.java[tag=code]
 
 ==== Components and messages
 
-This macro gets the `MessageService` and sends a message to everybody who has registered there as `Consumer`.
+This macro gets the `MessageService` by its constructor and sends a message to everybody who has registered there as `Consumer`.
 SnipSnap itself sends `SNIP_CREATE`, `SNIP_MODIFIED` and `SNIP_REMOVE`.
 
 [source,java]

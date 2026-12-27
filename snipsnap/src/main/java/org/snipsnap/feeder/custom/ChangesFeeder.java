@@ -29,7 +29,7 @@ import org.snipsnap.feeder.FeedEntry;
 import org.snipsnap.feeder.Feeder;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.snip.SnipSpace;
 
 import java.util.List;
 
@@ -39,15 +39,21 @@ import java.util.List;
 abstract class ChangesFeeder implements Feeder {
   private final static int CONSIDERED = 50;
 
+  private final SnipSpace space;
+
+  ChangesFeeder(SnipSpace space) {
+    this.space = space;
+  }
+
   abstract boolean fits(Snip snip);
 
   public List<FeedEntry> getFeed(int count) {
-    return SnipSpaceFactory.getInstance().getChanged(CONSIDERED).stream()
+    return space.getChanged(CONSIDERED).stream()
       .filter(this::fits).limit(count).map(FeedEntry::of).toList();
   }
 
   public Snip getContextSnip() {
-    return SnipSpaceFactory.getInstance().load(Application.get().getConfiguration().getStartSnip());
+    return space.load(Application.get().getConfiguration().getStartSnip());
   }
 
   static boolean isComment(Snip snip) {

@@ -24,11 +24,10 @@
  */
 package org.snipsnap.render.macro.list;
 
-import org.snipsnap.api.container.Components;
+import org.snipsnap.user.UserManager;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.user.UserManagerFactory;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -42,6 +41,14 @@ import java.util.Collection;
  * @version $Id$
  */
 public class VerticalListFormatter implements ListFormatter {
+  private final SnipSpace space;
+  private final UserManager users;
+
+  public VerticalListFormatter(SnipSpace space, UserManager users) {
+    this.space = space;
+    this.users = users;
+  }
+
   public String getName() {
     return "vertical";
   }
@@ -95,7 +102,6 @@ public class VerticalListFormatter implements ListFormatter {
     Snip commentedSnip = null;
     if (name.startsWith("comment-")) {
       int lastIndex = name.lastIndexOf("-");
-      SnipSpace space = Components.getComponent(SnipSpace.class);
       // null if the page was removed but its comments were not
       commentedSnip = space.load(name.substring(name.indexOf("-") + 1, lastIndex));
     }
@@ -108,7 +114,7 @@ public class VerticalListFormatter implements ListFormatter {
       writer.write(" (");
       SnipLink.appendLink(writer, snip.getCUser());
       writer.write(")");
-    } else if (UserManagerFactory.getInstance().exists(name)) {
+    } else if (users.exists(name)) {
       SnipLink.appendImage(writer, "Icon-Person", "");
       writer.write(" ");
       SnipLink.appendLink(writer, ((Nameable) object).getName());

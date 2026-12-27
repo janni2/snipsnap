@@ -25,8 +25,8 @@
 
 package org.snipsnap.render.macro;
 
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.radeox.util.i18n.ResourceManager;
 
@@ -43,6 +43,12 @@ import java.text.MessageFormat;
  */
 
 public class UserSnipMacro extends ListOutputMacro {
+  private final SnipSpace space;
+
+  public UserSnipMacro(SnipSpace space) {
+    this.space = space;
+  }
+
   public String getName() {
     return "snips-by-user";
   }
@@ -64,7 +70,7 @@ public class UserSnipMacro extends ListOutputMacro {
     }
 
     if (params.getLength() > 0) {
-      Collection<Snip> c = SnipSpaceFactory.getInstance().getByUser(params.get("0"));
+      Collection<Snip> c = space.getByUser(params.get("0"));
       MessageFormat mf = new MessageFormat(ResourceManager.getString("i18n.messages", "macro.snipsbyuser.title"),
                                            ResourceManager.getLocale("i18n.messages"));
       output(writer, params.getSnipRenderContext().getSnip(),

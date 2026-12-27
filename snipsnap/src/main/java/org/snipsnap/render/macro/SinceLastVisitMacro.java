@@ -25,11 +25,11 @@
 
 package org.snipsnap.render.macro;
 
+import org.snipsnap.user.UserManager;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.api.user.User;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
-import org.snipsnap.user.UserManagerFactory;
 import org.radeox.util.i18n.ResourceManager;
 
 import java.io.IOException;
@@ -47,6 +47,14 @@ import java.util.Collection;
 
 
 public class SinceLastVisitMacro extends ListOutputMacro {
+  private final SnipSpace space;
+  private final UserManager users;
+
+  public SinceLastVisitMacro(SnipSpace space, UserManager users) {
+    this.space = space;
+    this.users = users;
+  }
+
   public String getName() {
     return "since-last-visit";
   }
@@ -72,8 +80,8 @@ public class SinceLastVisitMacro extends ListOutputMacro {
     }
 
     if (params.getLength() > 0) {
-      User user = UserManagerFactory.getInstance().load(userName);
-      Collection<Snip> c = SnipSpaceFactory.getInstance().getSince(user.getLastLogout());
+      User user = users.load(userName);
+      Collection<Snip> c = space.getSince(user.getLastLogout());
       output(writer, params.getSnipRenderContext().getSnip(),
              ResourceManager.getString("i18n.messages", "macro.sincelastvisit.title"),
              c, ResourceManager.getString("i18n.messages", "macro.sincelastvisit.nochanges"),
