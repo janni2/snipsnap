@@ -17,8 +17,9 @@
  */
 
 
-package org.radeox.macro;
+package org.radeox.test.macro;
 
+import org.radeox.macro.BaseMacro;
 import org.radeox.macro.parameter.MacroParameter;
 
 import java.io.IOException;

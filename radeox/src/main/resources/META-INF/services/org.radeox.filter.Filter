@@ -1,6 +1,6 @@
 org.radeox.filter.ParamFilter
 org.radeox.filter.MacroFilter
-# a second time, because the result of a macro can contain macros, like the table of {api-docs}
+# a second time, because the result of a macro can contain macros, like the table of {inter-wiki}
 org.radeox.filter.MacroFilter
 #org.snipsnap.render.filter.CalendarFilter
 org.radeox.filter.HeadingFilter

@@ -83,6 +83,12 @@ What users and administrators notice. How it was done is told in [docs/migration
 - The separate installer, the administration port 8574 and its command line client
 - Several web applications in one server
 - Groovy code in pages (feeders), DAML export, notifications by Jabber
+- Pings: weblog services on the internet are not told about new posts anymore, and pings of others are not received.
+  The setting and the macro `recent-weblog` are gone
+- The macros `api`, `api-docs`, `asin`, `isbn`, `xref` and `hello`, and `logins`, `last-login`, `last-visit` and
+  `online-time`. A page that uses one of them shows the text of the macro instead. An existing
+  installation has `{logins}` in its side column, the page `snipsnap-portlet-1`, it can be deleted there
+- The picture of a key next to `--PGP SIGNED--`
 
 ## 1.0, not released (2006)
 

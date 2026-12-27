@@ -90,11 +90,11 @@ max|=MAX(B2:B3)
 ====
 {quote}a quote{quote} {quote:http://a.b}q{quote} {quote:http://a.b|source}q __b__{quote}
 ====
-{mailto:a@b.de} {api:java.util.List} {api:java.util.List@Java131} {api-docs} {rfc:2616} {rfc:2616|HTTP} {isbn:0201616416} {asin:B00005} {file-path:/usr/local/bin} {xref:org.radeox.Foo@Radeox} {hello:World} {inter-wiki}
+{mailto:a@b.de} {rfc:2616} {rfc:2616|HTTP} {file-path:/usr/local/bin} {hello:World} {inter-wiki}
 ====
 {list-of-macros}
 ====
-{unknown} {unknown:a|b} {unknown}body{unknown} {code} unclosed {link} {link:a|b|c|d|e|f} {api} {isbn}
+{unknown} {unknown:a|b} {unknown}body{unknown} {code} unclosed {link} {link:a|b|c|d|e|f} {rfc}
 ====
 {hello:{hello:x}} {quote}{link:a|http://b.c}{quote} {quote}{code}x{code}{quote}
 ====
