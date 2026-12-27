@@ -74,8 +74,6 @@ public interface SnipSpace  {
 
   public List<Snip> getChildren(Snip snip);
 
-  public List<Snip> getChildrenDateOrder(Snip snip, int count);
-
   public void reIndex();
 
 
@@ -122,6 +120,11 @@ public interface SnipSpace  {
    * @return the new copied snip
    */
   public Snip create(String name, String content);
+
+  /**
+   * Create a new snip with the content, the labels, the attachments and the permissions of another one.
+   */
+  public Snip copy(Snip snip, String newName);
 
   public void remove(Snip snip);
 }

@@ -10,7 +10,7 @@
 <div class="snip-wrapper">
  <%-- include snip header and content --%>
  <c:import url="util/snip-base.jsp"/>
- <c:if test="${snip.notWeblog}">
+ <c:if test="${not snip.weblog}">
   <%-- Snip "post comment" string --%>
   <div class="snip-post-comments">
    <c:choose>

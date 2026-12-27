@@ -74,8 +74,6 @@ public interface SnipStorage {
   // find all Snips matching the parent
   public List<Snip> storageByParent(Snip parent);
 
-  public List<Snip> storageByParentNameOrder(Snip parent, int count);
-
   public List<Snip> storageByDateInName(String nameSpace, String start, String end);
 
 }

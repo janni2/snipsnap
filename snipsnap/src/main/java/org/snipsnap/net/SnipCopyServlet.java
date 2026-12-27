@@ -101,14 +101,14 @@ public class SnipCopyServlet extends HttpServlet {
         }
         String[] subsnips = request.getParameterValues("subsnips");
 
-        Snip newSnip = snip.copy(newName);
+        Snip newSnip = space.copy(snip, newName);
         LOG.info("copied {} to {}", snip.getName(), newSnip.getName());
         for (int s = 0; subsnips != null && s < subsnips.length; s++) {
           String subSnipName = subsnips[s];
           Snip subSnip = space.load(subSnipName);
           if (subSnip != null && subSnipName.startsWith(name)) {
             String newSubSnipName = newName + "/" + subsnips[s].substring(name.length() + 1);
-            Snip newSubSnip = subSnip.copy(newSubSnipName);
+            Snip newSubSnip = space.copy(subSnip, newSubSnipName);
             LOG.info("copied {} to {}", subSnip.getName(), newSubSnip.getName());
           } else {
             LOG.warn("snip does not exist: {}", subsnips[s]);

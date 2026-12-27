@@ -33,7 +33,7 @@
   <!-- aggregrator related info -->
   <link rel="EditURI" type="application/rsd+xml" title="RSD" href="<c:out value='${app.configuration.url}/exec/rsd'/>"/>
   <c:choose>
-   <c:when test="${snip.notWeblog}">
+   <c:when test="${not snip.weblog}">
     <link rel="alternate" type="application/rss+xml" title="RSS" href="<c:out value='${app.configuration.url}/exec/rss'/>"/>
    </c:when>
    <c:otherwise>

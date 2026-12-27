@@ -168,7 +168,8 @@ public class SnipViewServlet extends HttpServlet {
     params.put("viewed", snip);
     params.put("RSS", params.get("RSS") + "?snip=" + snip.getNameEncoded());
 
-    snip.handle(request);
+    snip.getAccess().handle(snip.getName(), request);
+    space.delayedStore(snip);
     RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/snip.jsp");
     dispatcher.forward(request, response);
   }

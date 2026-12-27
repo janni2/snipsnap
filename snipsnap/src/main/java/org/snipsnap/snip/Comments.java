@@ -94,7 +94,7 @@ public class Comments {
     init();
     String name = "comment-" + snip.getName() + "-" + (getCount() + 1);
     Snip comment = space.create(name, content);
-    comment.setCommentedSnip(this.snip);
+    comment.setCommentedName(snip.getName());
     comment.addPermission(Permissions.EDIT_SNIP, Roles.OWNER);
     space.store(comment);
     comments.add(comment);
