@@ -77,8 +77,6 @@ public class DefaultPermissionManager implements PermissionManager {
         permissions.add(role);
       }
     }
-    //System.err.println("rolesToPermissions="+rolesToPermissions);
-    //System.err.println("permissionToRoles="+permissionToRoles);
   }
 
   public boolean check(Permission permission, User user, Snip snip) {
@@ -89,10 +87,7 @@ public class DefaultPermissionManager implements PermissionManager {
     if (! permissionToRoles.containsKey(permission)) {
       return false;
     } else {
-      //System.err.println("Permission found.");
       Set<String> rolesWithPermission = permissionToRoles.get(permission);
-      //System.err.println("Roles="+roles);
-      //System.err.println("rolesWithP="+rolesWithPermission);
       return !Collections.disjoint(rolesWithPermission, roles);
     }
   }
@@ -122,12 +117,6 @@ public class DefaultPermissionManager implements PermissionManager {
    */
   private Roles getRoles(User user, Snip object) {
     Roles roles = getRoles(user);
-//    if (object instanceof Ownable) {
-//      Ownable o = object;
-//      if (o.isOwner(user)) {
-//        roles.add(Roles.OWNER);
-//      }
-//    }
     return roles;
   }
 }

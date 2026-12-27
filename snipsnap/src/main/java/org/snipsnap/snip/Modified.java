@@ -144,7 +144,6 @@ public class Modified {
   public static String getNiceTime(long now, long time) {
     long secs = (now - time) / 1000; // amount of seconds
 
-    //int sec = (int) secs % 60;
     long mins = secs / 60;        // amount of minutes
     int min = (int) mins % 60;    // current minute within hour
     long hours = mins / 60;       // amount of hours

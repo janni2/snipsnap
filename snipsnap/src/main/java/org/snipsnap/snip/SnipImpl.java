@@ -41,7 +41,6 @@ import org.snipsnap.user.Permissions;
 import org.snipsnap.api.user.User;
 
 import jakarta.servlet.http.HttpServletRequest;
-// import java.io.File;
 import java.io.IOException;
 import java.io.Writer;
 import java.sql.Timestamp;
@@ -342,7 +341,6 @@ public class SnipImpl implements Snip {
     init();
     if (children.contains(snip)) {
       children.remove(snip);
-      // snip.setParent(null);
     }
   }
 

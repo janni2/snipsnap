@@ -81,7 +81,6 @@ public class BlogImpl implements Blog {
     // every post is a snip of its own: start/2003-05-06/1, start/2003-05-06/2 ...
     Snip snip = space.create(snipName + "/" + (findMaxPost(snipName) + 1), content);
 
-    //snip.setParent(weblog);
     snip.addPermission(Permissions.EDIT_SNIP, Roles.OWNER);
     space.systemStore(snip);
     return snip;
@@ -90,17 +89,13 @@ public class BlogImpl implements Blog {
   private int findMaxPost(String snipName) {
     Snip[] existing = space.match(snipName + "/");
     int max = 0;
-    //System.out.println("found="+existing.length+" name="+snipName);
     for (int i = 0; i < existing.length; i++) {
       Snip post = existing[i];
       String name = post.getName();
       int index = name.lastIndexOf('/');
-      //System.out.println("name="+name);
       if (index != -1) {
         try {
-          //System.out.println("parsing="+name.substring(index+1));
           max = Math.max(Integer.parseInt(name.substring(index + 1)), max);
-          //System.out.println("max="+max);
         } catch (NumberFormatException e) {
           //
         }

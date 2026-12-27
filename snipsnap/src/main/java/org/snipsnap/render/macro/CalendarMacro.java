@@ -62,12 +62,10 @@ public class CalendarMacro extends BaseMacro {
       try {
         year = Integer.parseInt(params.get("0"));
       } catch (NumberFormatException e) {
-        //Logger.warn("CalendarMacro: year is not a number: " + params.get("0"));
       }
       try {
         month = Integer.parseInt(params.get("1"));
       } catch (NumberFormatException e) {
-        //Logger.warn("CalendarMacro: month is not a number: " + params.get("1"));
       }
     } else if (params.getLength() > 0) {
       LOG.warn("illegal number of arguments: {}", params.getLength());

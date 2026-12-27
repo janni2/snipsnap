@@ -218,7 +218,6 @@ public class ConfigurationMap {
           if (newProperty.startsWith("@DUPLICATE")) {
             newProperty = newProperty.substring("@DUPLICATE".length());
             String newValue = properties.getProperty(newProperty);
-            //System.out.println("INFO: "+newProperty+"="+newValue);
             if (null == newValue || "".equals(newValue)) {
               LOG.info("duplicating value of '{}' to '{}'", oldProperty, newProperty);
               properties.setProperty(newProperty, value);

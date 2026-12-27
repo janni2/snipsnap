@@ -88,10 +88,6 @@ public class InterWiki {
     return interWiki.containsKey(external);
   }
 
-  public String getWikiUrl(String wiki, String name) {
-    return (interWiki.get(wiki)) + name;
-  }
-
   public Writer expand(Writer writer, String wiki, String name, String view, String anchor) throws IOException  {
     writer.write("<a href=\"");
     writer.write(interWiki.get(wiki));

@@ -115,11 +115,4 @@ public class SnipRenderContext extends BaseRenderContext {
     return attributes.get(key);
   }
 
-  public Map<String, Object> getAttributes() {
-    if (null == attributes) {
-      initAttributes();
-    }
-    return attributes;
-  }
-
 }

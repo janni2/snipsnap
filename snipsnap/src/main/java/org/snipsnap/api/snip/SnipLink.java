@@ -83,10 +83,6 @@ public class SnipLink {
     return appendUrlWithBase(writer, getSpaceRoot(), name, null);
   }
 
-  public static Writer appendCommentsUrl(Writer writer, String name, String target) throws IOException {
-    return appendUrlWithBase(writer, getCommentsRoot(), name, target);
-  }
-
   /**
    * Append a create link for the specified name.
    */
@@ -185,14 +181,6 @@ public class SnipLink {
     buffer.append("</a>");
     return buffer;
   }
-
-//  private static String absoluteLink(String path) {
-//    Configuration config = Application.get().getConfiguration();
-//    String contextPath = config.getPath();
-//    String prefix = config.getPrefix();
-//    return (contextPath != null ? contextPath : "")  +
-//      (prefix != null && !"/".equals(prefix) ? prefix + "/" : "") + path;
-//  }
 
   public static String getImageRoot() {
     return "theme/images";

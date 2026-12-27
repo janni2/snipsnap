@@ -26,7 +26,6 @@
 package org.snipsnap.user;
 
 
-import org.slf4j.Logger;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -121,11 +120,6 @@ public class Permissions {
     // Policy: If no permission is set, everything is allowed
     if (null == permissions || !permissions.containsKey(permission)) { return true; }
     Roles permRoles = permissions.get(permission);
-//    Logger.debug("--check");
-//    Logger.debug("permission="+ permission);
-//    Logger.debug("roles="+roles);
-//    Logger.debug("object roles="+permRoles);
-//    Logger.debug("result=" + permRoles.containsAny(roles));
     return permRoles.containsAny(roles);
   }
 

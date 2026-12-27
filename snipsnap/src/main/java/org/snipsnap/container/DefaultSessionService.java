@@ -252,7 +252,6 @@ public class DefaultSessionService implements SessionService {
       LOG.warn("Malformed URL: {}", Application.get().getConfiguration().getUrl(), e);
       path = "/";
     }
-//    System.out.println("Cookie path: "+path);
     return path;
   }
 

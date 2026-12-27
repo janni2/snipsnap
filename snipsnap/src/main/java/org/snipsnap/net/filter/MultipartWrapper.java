@@ -199,18 +199,5 @@ public class MultipartWrapper extends HttpServletRequestWrapper {
     }
   }
 
-  public int getFileContentLength(String name) throws IOException {
-    BodyPart part = getBodyPart(name);
-    if (part != null) {
-      try {
-        return part.getSize();
-      } catch (MessagingException e) {
-        // ignore and simply return null
-      }
-    }
-    return -1;
-
-  }
-
 }
 

@@ -79,8 +79,6 @@ public class InitializeDatabase {
       app.storeObject(Application.OID, appOid);
 
       new File(config.getFileStore()).mkdirs();
-      // automatically created by the indexer
-      // (new File(config.getIndexPath())).mkdirs();
 
       // get an instance of the snip space
       SnipSpace space = Components.getComponent(SnipSpace.class);

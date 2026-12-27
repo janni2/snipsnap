@@ -196,7 +196,6 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
 
     String[] files = versionDir.list(checker);
 
-//    System.out.println("Version files="+Arrays.asList(files));
     List<VersionInfo> versions = new ArrayList<>();
     try {
       for (int i = 0; i < files.length; i++) {
@@ -312,8 +311,6 @@ public abstract class FileSnipStorage implements CacheableStorage, VersionStorag
     Snip newSnip = SnipFactory.createSnip(name, (String) snipMap.get(SnipSerializer.SNIP_CONTENT));
     Snip snip = serializer.deserialize(snipMap, newSnip);
 
-    // Aspects.setTarget(proxy, snip);
-    // return proxy;
     snip = (Snip) Aspects.wrap(snip);
     cache.get(applicationOid).put(name.toUpperCase(), snip);
     return snip;

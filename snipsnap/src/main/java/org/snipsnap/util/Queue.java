@@ -65,7 +65,6 @@ public class Queue {
     }
     // Queue already contains object, so remove it
     if (queue.contains(snip)) {
-      //Logger.debug("Removing.");
       queue.remove(snip);
     }
 

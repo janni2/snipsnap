@@ -77,11 +77,6 @@ public class CollationListFormatter implements ListFormatter {
           name = object.toString();
         }
 
-//        StringBuffer nameBuffer = new StringBuffer();
-//        StringBufferWriter stringBufferWriter = new StringBufferWriter();
-//        VerticalListFormatter.formatSnipName(object, stringBufferWriter);
-//        String finalName = nameBuffer.toString();
-
         String finalName = removeParents(name);
         indexChar = finalName.substring(0, 1).toUpperCase();
         if (object instanceof Linkable linkable) {

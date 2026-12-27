@@ -156,7 +156,6 @@ public class Labels {
     while (tokenizer.hasMoreTokens()) {
       String labelToken = tokenizer.nextToken();
       String[] data = StringUtil.split(labelToken, ":");
-      //System.out.println("Data="+data);
       if (data.length == 3) {
         Label label = createLabel(data[0], data[1], data[2]);
         label.setSnip(snip);
@@ -191,7 +190,6 @@ public class Labels {
         linkBuffer.append("|");
       }
     }
-    //System.out.println("serialize = "+linkBuffer.toString());
     // remove last '|'
     if (linkBuffer.length() > 0) {
       linkBuffer.setLength(linkBuffer.length() - 1);

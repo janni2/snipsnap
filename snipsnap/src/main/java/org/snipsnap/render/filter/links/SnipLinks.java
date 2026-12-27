@@ -71,7 +71,6 @@ public class SnipLinks {
           writer.write("" + percentPerCell);
           writer.write("%\">");
           writer.write(SnipLink.createLink(url, SnipLink.cutLength(url, 25)));
-          // writer.write(" - " + snipLinks.getIntCount(url));
           writer.write("</td>\n");
         }
         writer.write("</tr></table>\n");

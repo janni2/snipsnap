@@ -97,7 +97,6 @@ public class WeblogMacro extends SnipMacro implements LateMacro {
     // order by name
     // with correct ending /1,/2,/3,...,/11,/12
     List<Snip> posts = blog.getPosts(count);
-    //System.out.println("Weblog Posts for '"+name+"': "+posts.size());
 
     // Convert
     // - all Snips with start parent -> rename start/2003-05-02
@@ -123,14 +122,11 @@ public class WeblogMacro extends SnipMacro implements LateMacro {
     Iterator<?> iterator = posts.iterator();
     while (iterator.hasNext()) {
       Object object = iterator.next();
-      // System.err.println("Class="+object.getClass());
       Snip entry = (Snip) object;
 
       String[] entryName = StringUtil.split(entry.getName(), "/");
       int slashOffset = entryName.length - 3;
       String day = (entryName.length > 1 ? entryName[slashOffset + DAY_INDEX] : entryName[0]);
-      // New Day?
-      //System.err.println("entryName="+Arrays.asList(entryName));
       if (!lastDay.equals(day)) {
         writer.write("<div class=\"blog-date\">");
         writer.write(SnipUtil.toDate(day));

@@ -160,8 +160,6 @@ public class SnipSpaceImpl implements SnipSpace {
     if (blogs.get().containsKey(name)) {
       blog = blogs.get().get(name);
     } else {
-//      System.out.println("SnipSpace aspect="+Aspects.getThis());
-//      System.out.flush();
       blog = (Blog) Aspects.wrap(
           // BUG: Use this from Nanning!!
           new BlogImpl(this, name));
@@ -290,9 +288,7 @@ public class SnipSpaceImpl implements SnipSpace {
    * @param snip The snip to store
    */
   public void systemStore(Snip snip) {
-    //Logger.debug("systemStore - "+snip.getName());
     storage.storageStore(snip);
-    // indexer.reIndex(snip);
     return;
   }
 
@@ -310,7 +306,6 @@ public class SnipSpaceImpl implements SnipSpace {
    * @param snip Snip to delay for storage
    */
   public void delayedStore(Snip snip) {
-    //Logger.debug("delayedStore - "+snip.getName());
     LOG.debug("delayedStore");
     synchronized (delayed) {
       if (!delayed.contains(snip)) {

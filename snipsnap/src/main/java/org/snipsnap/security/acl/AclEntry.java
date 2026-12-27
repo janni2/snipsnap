@@ -38,10 +38,6 @@ public class AclEntry {
     return true;
   }
 
-  public boolean removePermission(Permission permission) {
-    return this.permissions.remove(permission);
-  }
-
   public boolean checkPermission(Permission checkPermission) {
     boolean hasPermission = false;
     Iterator<Permission> iterator = this.permissions.iterator();

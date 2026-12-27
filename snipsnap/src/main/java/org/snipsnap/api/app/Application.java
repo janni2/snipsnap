@@ -127,7 +127,6 @@ public class Application {
   }
 
   public static synchronized void addCurrentUser(User user, HttpSession session) {
-//    Logger.debug("Binding user to session: "+user+": "+session);
     currentUsers.get().put(session, user);
   }
 
@@ -141,30 +140,6 @@ public class Application {
       }
     }
     return users;
-  }
-
-  public static List<User> getCurrentNonUsers() {
-    List<User> users = new ArrayList<>();
-    Iterator<User> iterator = currentUsers.get().values().iterator();
-    while (iterator.hasNext()) {
-      User user = iterator.next();
-      if (user.isNonUser() && !users.contains(user) && !"IGNORE".equals(user.getEmail())) {
-        users.add(user);
-      }
-    }
-    return users;
-  }
-
-  public static int getGuestCount() {
-    int count = 0;
-    Iterator<User> iterator = currentUsers.get().values().iterator();
-    while (iterator.hasNext()) {
-      User user = iterator.next();
-      if (user.isGuest() && !user.isNonUser()) {
-        count++;
-      }
-    }
-    return count;
   }
 
   public static synchronized void removeCurrentUser(HttpSession session) {

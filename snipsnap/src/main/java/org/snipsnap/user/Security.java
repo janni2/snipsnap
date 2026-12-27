@@ -62,12 +62,6 @@ public class Security {
    */
   private static Roles getRoles(User user, Snip object) {
     Roles roles = getRoles(user);
-//    if (object instanceof Ownable) {
-//      Ownable o = object;
-//      if (o.isOwner(user)) {
-//        roles.add(Roles.OWNER);
-//      }
-//    }
     return roles;
   }
 

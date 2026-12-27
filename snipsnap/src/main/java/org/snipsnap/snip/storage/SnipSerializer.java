@@ -84,7 +84,6 @@ public class SnipSerializer extends SnipDataSerializer {
   }
 
   public Snip deserialize(Map<String, Object> snipMap, Snip snip) {
-//    System.out.println("deserializing: "+snipMap.get(SNIP_NAME));
     for (String element : snipMap.keySet()) {
       String value = "";
       Object elementValue = snipMap.get(element);
@@ -93,7 +92,6 @@ public class SnipSerializer extends SnipDataSerializer {
       }
 
       if (SNIP_NAME.equals(element)) {
-//        System.out.println("SnipSerializer.deserialize(" + value + ")");
         snip.setName(value);
       } else if (SNIP_CTIME.equals(element) && !"".equals(value)) {
         snip.setCTime(new Timestamp(Long.parseLong(value)));

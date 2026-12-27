@@ -289,14 +289,4 @@ public class SnipSnapHandler extends AuthXmlRpcHandler {
     return install(prefix, appConfig);
   }
 
-//  public int removeBacklink(String regexp) {
-//    Configuration config = Application.get().getConfiguration();
-//    Iterator<Snip> allSnipIt = space.getAll().iterator();
-//    while(allSnipIt.hasNext()) {
-//      Snip snip = allSnipIt.next();
-//      Links links = snip.getBackLinks();
-//      links.iterator();
-//    }
-//
-//  }
 }

@@ -52,7 +52,6 @@ public class URLEncoderDecoder {
     for (i = '0'; i <= '9'; i++) {
       dontNeedEncoding.set(i);
     }
-    //dontNeedEncoding.set('+');
     dontNeedEncoding.set(' '); /* encoding a space to a + is done in the encode() method */
     dontNeedEncoding.set('-');
     dontNeedEncoding.set('_');

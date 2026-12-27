@@ -67,15 +67,6 @@ public class MemorySnipStorage implements SnipStorage {
   public MemorySnipStorage(SnipStorage storage, ApplicationManager manager) {
     this.storage = storage;
 
-//    if (!(storage instanceof CacheableStorage)) {
-//      //@TODO optimize with array
-//      Iterator<Snip> iterator = allList.iterator();
-//      while (iterator.hasNext()) {
-//        Snip snip = iterator.next();
-//        map.put(snip.getName().toUpperCase(), snip);
-//      }
-//    }
-
     cache = new ApplicationAwareMap<>(PartialSearcher::new);
 
     if (storage instanceof CacheableStorage cacheableStorage) {
@@ -104,10 +95,6 @@ public class MemorySnipStorage implements SnipStorage {
   }
 
   public Snip storageLoad(String name) {
-    return cache.get().get(name.toUpperCase());
-  }
-
-  public Object loadObject(String name) {
     return cache.get().get(name.toUpperCase());
   }
 

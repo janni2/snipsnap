@@ -27,14 +27,11 @@ package org.snipsnap.snip;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.user.Permissions;
 import org.snipsnap.user.Roles;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.SnipSpaceFactory;
-import org.snipsnap.api.config.Configuration;
 
-import java.io.IOException;
 import java.text.MessageFormat;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -128,11 +125,6 @@ public class Comments {
     }
 
     return buffer.toString();
-  }
-
-  public String getPostUrl() throws IOException {
-    Configuration config = Application.get().getConfiguration();
-    return SnipLink.getCommentsRoot() + "/" + snip.getNameEncoded() + "#post";
   }
 
   public String getPostString() {

@@ -37,9 +37,6 @@ import java.util.Map;
  * @version $Id: Label.java 1263 2003-12-12 08:58:25Z stephan $
  */
 public interface Label extends Indexable, LifeCycle {
-  // public String serialize();
-
-  // public void deserialize(String label);
 
   public String getListProxy();
 

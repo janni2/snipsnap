@@ -36,7 +36,6 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.StringTokenizer;
-import java.util.Arrays;
 
 public class ConfigurationProxy implements InvocationHandler {
   private static final Logger LOG = LoggerFactory.getLogger(ConfigurationProxy.class);
@@ -124,8 +123,6 @@ public class ConfigurationProxy implements InvocationHandler {
     Object result = null;
     Object[] invokeArgs = args;
 
-//    System.out.println(method.getName() + "(" + (args != null ? "" + Arrays.asList(args) : "") + ") ");
-
     Method targetMethod = getTargetMethod(method);
 
     // if we cannot find a method this must be a get/set method
@@ -144,9 +141,6 @@ public class ConfigurationProxy implements InvocationHandler {
     }
 
     try {
-//      System.out.print(targetMethod.getName() + "(" +
-//                       (invokeArgs != null ? "" + Arrays.asList(invokeArgs) : "") +
-//                       ") => ");
       result = targetMethod.invoke(config, invokeArgs);
     } catch (IllegalAccessException e) {
       LOG.error("illegal access to method: {}", targetMethod);
@@ -155,7 +149,6 @@ public class ConfigurationProxy implements InvocationHandler {
     } catch (InvocationTargetException e) {
       LOG.error("error in {}", targetMethod, e.getTargetException());
     }
-//    System.out.println(result);
     return result;
   }
 

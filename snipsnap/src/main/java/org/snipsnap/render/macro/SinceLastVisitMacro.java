@@ -73,8 +73,6 @@ public class SinceLastVisitMacro extends ListOutputMacro {
 
     if (params.getLength() > 0) {
       User user = UserManagerFactory.getInstance().load(userName);
-      // Logger.debug("Hashcode lastVisit=" + ((Object) user).hashCode());
-      // Logger.debug("SinceLastVisit: " + user.getLastLogout());
       Collection<Snip> c = SnipSpaceFactory.getInstance().getSince(user.getLastLogout());
       output(writer, params.getSnipRenderContext().getSnip(),
              ResourceManager.getString("i18n.messages", "macro.sincelastvisit.title"),

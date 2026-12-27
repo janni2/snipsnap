@@ -89,13 +89,6 @@ public class RenderEngineLabel implements Label {
   }
 
   public String getListProxy() {
-//    StringBuffer buffer = new StringBuffer();
-//    buffer.append("<td>");
-//    buffer.append(name);
-//    buffer.append("</td><td>");
-//    buffer.append(engine.substring(engine.lastIndexOf(".")));
-//    buffer.append("</td>");
-//    return buffer.toString();
     return ""; // this label is not displayed
   }
 
@@ -128,7 +121,6 @@ public class RenderEngineLabel implements Label {
   }
 
   public void index(Document document) {
-    //System.out.println("Label index: " + name + ", " + engine);
     SnipDocument.add(document, name, "" + engine);
   }
 }

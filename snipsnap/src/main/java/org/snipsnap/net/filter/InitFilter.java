@@ -200,7 +200,6 @@ public class InitFilter implements Filter {
   }
 
   public void destroy() {
-    //config = null;
   }
 
   public void doFilter(ServletRequest req, ServletResponse response, FilterChain chain) throws IOException, ServletException {
@@ -300,7 +299,6 @@ public class InitFilter implements Filter {
       return;
     }
 
-    //System.out.println("appManager: "+appManager+", appConfig="+appConfig+", "+(appConfig != null ? ""+appConfig.isConfigured() : "not configured"));
     // make sure we do not enter the default web application unless it's fully installed
     if (null == appManager || null == appConfig || !appConfig.isConfigured()) {
       if (path == null || !(path.startsWith("/admin") || path.startsWith("/images"))) {

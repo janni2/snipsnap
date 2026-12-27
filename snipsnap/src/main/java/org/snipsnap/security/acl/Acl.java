@@ -33,13 +33,6 @@ public class Acl {
     return this.entries.add(aclEntry);
   }
 
-  public boolean removeEntry(Principal owner, AclEntry aclEntry) throws SecurityException {
-    if (owner != this.owner) {
-      throw new SecurityException(owner + " is not owner of " + this.name);
-    }
-    return this.entries.remove(aclEntry);
-  }
-
   public List<AclEntry> entries() {
     return this.entries;
   }

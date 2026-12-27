@@ -129,8 +129,6 @@ public class User implements Linkable {
    */
   public void lastAccess() {
     this.lastAccess = new Timestamp(new Date().getTime());
-    //Logger.debug(this.login+" hashcode: "+((Object) this).hashCode());
-    //Logger.debug("Set lastAccess() "+this.login+" "+lastAccess);
   }
 
   public Timestamp getLastLogout() {
@@ -138,8 +136,6 @@ public class User implements Linkable {
   }
 
   public void setLastLogout(Timestamp lastLogout) {
-    //Logger.debug(this.login+" hashcode: "+((Object) this).hashCode());
-    //Logger.debug("Set LastLogout() "+this.login+" "+lastLogout+" old: "+this.lastLogout);
     this.lastLogout = lastLogout;
   }
 
