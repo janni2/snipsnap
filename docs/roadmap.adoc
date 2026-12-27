@@ -3,17 +3,21 @@
 :webfonts!:
 :source-highlighter: rouge
 
-== Now: modernization and bug fixes
+== Done: modernization
 
-SnipSnap should do what it always did, on a current technical basis. New
-functions have to wait. What is done is described in xref:migration.adoc[From 2006 to Spring Boot].
+SnipSnap does what it always did, on a current technical basis. How that went is described
+in xref:migration.adoc[From 2006 to Spring Boot].
 
 The code is also reduced to its core: what does not help to write knowledge down, to condense
 it, to find it again or to look it up can go.
 
-Still to do:
+Left as it is:
 
 * Labels, snips and pages still use `Components.getComponent`, they are data or created by the server
+
+== Now: a fact store for people and AI agents
+
+* *Search and read* with the Model Context Protocol: done, see `McpServer`
 
 == Later: ideas
 
@@ -24,7 +28,7 @@ technologies, processes and people. Today a type is only a label
 * *Notifications* by mail or webhook
 * *Posting by mail with encryption*: mails are fetched with POP3 at port 110, most providers only offer POP3 over TLS
 * *Weblog clients*: drafts, categories and texts with HTML. Today a draft is published at once, and tags are shown as text
-* *A fact store for AI agents*: a small MCP server to search and read pages, with the rights of the user it works for
+* *More for agents*: recent changes and backlinks, writing posts, a login with OAuth
 * *What still holds*: mark a page as checked or outdated, so that people and agents can rely on it
 * *AI*: help with condensing notes into linked pages, and answers based on them
 

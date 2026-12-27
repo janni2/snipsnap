@@ -53,8 +53,8 @@ This is our reading of the paper, the talk and the code:
 ### Where it is going
 
 This project tries out the original idea on a current technical basis. It is an
-experiment, not a product. For now it is only about modernization and fixing bugs,
-new functions come later. Every step has to leave a version that works. The
+experiment, not a product. The modernization is finished, now it is about the idea
+itself. Every step has to leave a version that works. The
 [roadmap](docs/roadmap.adoc) has the details.
 
 The aim is a knowledge base that grows organically and is useful for people and
@@ -66,8 +66,8 @@ that well:
 - the wiki says what holds now, on pages with links, types and labels
 
 Whoever relies on a fact wants to know who wrote it, when, and whether it still
-holds. Author, date, history and backlinks are there. Marking what still holds and
-an interface made for agents are [ideas for later](docs/roadmap.adoc).
+holds. Author, date, history and backlinks are there, and agents can [search and read](#for-ai-agents).
+Marking what still holds is an [idea for later](docs/roadmap.adoc).
 
 This is also the measure for what stays in the code: it has to help to write
 knowledge down, to condense it, to find it again or to look it up.
@@ -131,6 +131,21 @@ for each application instead.
   30 seconds and longer, at most 15 minutes. Behind a proxy all requests seem to have the same
   address, so anybody can block the login of a user for that time. With
   `server.forward-headers-strategy=native` SnipSnap uses the address the proxy reports
+
+### For AI agents
+
+SnipSnap is a server for the [Model Context Protocol](https://modelcontextprotocol.io) (MCP) at `/mcp`. An agent like Claude
+Code can search the pages and read them, with author and date of the last change. It cannot change anything.
+
+If reading needs a login, the agent needs one too. Register a user of its own for it, so that you never give away your
+password. For Claude Code, in a Unix shell:
+
+    claude mcp add --transport http snipsnap http://localhost:8668/mcp \
+      --header "Authorization: Basic $(printf 'LOGIN:PASSWORD' | base64)"
+
+Other programs need the same: the address, the transport "Streamable HTTP" and the header. Programs that can only log in with
+OAuth do not work yet. The agent sends what it reads to the provider of its AI model, so only connect it if that is allowed
+for the content of your wiki. Use HTTPS outside of your own network, the password is sent with every request.
 
 ### Writing from elsewhere
 
