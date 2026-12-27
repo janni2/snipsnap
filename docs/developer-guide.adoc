@@ -44,7 +44,7 @@ SnipSnap uses the engine Radeox to turn wiki markup into HTML. Radeox has filter
 
 * A *filter* replaces markup in the text. The `BoldFilter` makes *bold* out of `+__bold__+`.
 * A *macro* is a command with optional parameters, for example `{user-count}` or `{index:AtoZ}`.
-It shows a list, searches, draws a graph or colors source code. Macros are called by a filter, the `MacroFilter`.
+It shows a list, searches or colors source code. Macros are called by a filter, the `MacroFilter`.
 
 Some of them are part of Radeox, others need to know about snips and are part of SnipSnap.
 

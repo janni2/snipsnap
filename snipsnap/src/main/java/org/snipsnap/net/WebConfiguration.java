@@ -88,8 +88,6 @@ public class WebConfiguration {
     servlets.add(HistoryServlet.class, "/exec/history");
     servlets.add(SnipVersionServlet.class, "/exec/version");
     servlets.add(DiffServlet.class, "/exec/diff");
-    servlets.add(RenderServlet.class, "/exec/render");
-    servlets.add(NameSpaceServlet.class, "/exec/namespace");
     servlets.add(RdfServlet.class, "/rdf/*");
     servlets.add(SnipRawServlet.class, "/raw/*");
     servlets.add(VersionServlet.class, "/rest/version");

@@ -46,7 +46,7 @@ import java.util.ResourceBundle;
  * @version $Id: CodeMacro.java,v 1.16 2004/04/27 19:30:38 leo Exp $
  */
 
-public class CodeMacro extends Preserved {
+public class CodeMacro extends Preserved implements VerbatimMacro {
   private static final Logger LOG = LoggerFactory.getLogger(CodeMacro.class);
 
   private final Map<String, SourceCodeFormatter> formatters = new HashMap<>();

@@ -171,8 +171,6 @@ public class SnipTreeMacro extends BaseMacro {
       writer.write("<div class=\"snip-tree\">");
       writeTree(writer, root, 1, maxDepth);
       writer.write("</div>");
-    } else if (params.getLength() == 3) {
-      writer.write("<img src=\"/exec/namespace?name=" + Encoder.escapeAttribute(params.get(0)) + "\"/>");
     } else {
       throw new IllegalArgumentException("Number of arguments does not match");
     }

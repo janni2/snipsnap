@@ -41,7 +41,7 @@ This is our reading of the paper, the talk and the code:
 
 1. **Write down**: a short weblog post, without thinking about where it belongs
 2. **Condense**: what stays important becomes a wiki page with links, a type and labels
-3. **Find again**: search, backlinks, labels and graphs
+3. **Find again**: search, backlinks and labels
 4. **Notice**: feeds tell the team what is new
 
 ### Where it is going
@@ -146,7 +146,8 @@ for each application instead.
 ## Libraries
 
 - **Spring Boot** with embedded Tomcat: web server; Spring also creates the components and intercepts access to snips
-- **Radeox** (in [`radeox`](radeox/README.md)): renders the wiki syntax; **Graph** (in [`graph`](graph/README.md)): draws diagrams
+- **Radeox** (in [`radeox`](radeox/README.md)): renders the wiki syntax
+- **Mermaid**: draws diagrams in the browser
 - **Lucene**: full-text search
 - **Spring JDBC** and **HikariCP**: storage in a database; drivers for MySQL and PostgreSQL are included, **H2** is the embedded database
 - **dom4j**: import and export; **Rome**: RSS and Atom feeds

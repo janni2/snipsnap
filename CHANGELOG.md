@@ -13,6 +13,8 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Changed
 
+- Diagrams are written in the language of [Mermaid](https://mermaid.js.org): `{mermaid}flowchart LR; A --> B{mermaid}`.
+  The macro `graph` with its own language is gone, a page that uses it shows the text instead
 - New standard theme "Clear Blue" with larger text, a dark mode and a layout for phones. The search is at the top of
   every page. An existing installation keeps its theme, the new one can be chosen in the setup
 - Rare actions of a page like diff, copy and delete are in the menu "more"
@@ -32,6 +34,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Fixed
 
+- Macros inside of `{code}` are shown and not executed
 - The setup could be called again for the database after the installation. All content was gone after the next restart
 - Copying a page emptied the attachments of the original
 - Logins failed with the database storage
@@ -88,6 +91,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 - The macros `api`, `api-docs`, `asin`, `isbn`, `xref` and `hello`, and `logins`, `last-login`, `last-visit` and
   `online-time`. A page that uses one of them shows the text of the macro instead. An existing
   installation has `{logins}` in its side column, the page `snipsnap-portlet-1`, it can be deleted there
+- The macro `graph`, see `mermaid` above, and the image of `snip-tree` with three parameters, which was always empty
 - The picture of a key next to `--PGP SIGNED--`
 
 ## 1.0, not released (2006)
