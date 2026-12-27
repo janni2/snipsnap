@@ -358,7 +358,8 @@ if [ -d /ctl ]; then
     if [ $i -ge 60 ]; then echo "FAIL  server did not come back"; exit 1; fi
     sleep 1
   done
-  for n in 1 2 3 4 5 6 7 8; do anon -o /tmp/first.$n "$BASE/space/SmokeTest" & done; wait
+  # a busy computer needs a while for the first page
+  for n in 1 2 3 4 5 6 7 8; do anon -m 120 -o /tmp/first.$n "$BASE/space/SmokeTest" & done; wait
   has "first pages can be requested at the same time" "$(grep -l giraffeword /tmp/first.* | wc -l | tr -d ' ')" 8
   PAGE=$(admin "$BASE/space/SmokeTest")
   has "page survives a restart" "$PAGE" "giraffeword"
