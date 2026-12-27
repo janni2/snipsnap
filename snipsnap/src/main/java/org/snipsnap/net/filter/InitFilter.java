@@ -114,7 +114,6 @@ public class InitFilter implements Filter {
       uri = (path != null ? path : "") + (request.getPathInfo() != null ? request.getPathInfo() : "");
     }
     parameters.put("URI", config.getUrl(uri));
-    parameters.put("RSS", config.getUrl("/exec/rss"));
     parameters.put("request", request);
     return parameters;
   }

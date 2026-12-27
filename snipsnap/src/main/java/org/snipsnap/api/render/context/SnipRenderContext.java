@@ -46,7 +46,6 @@ import java.util.Map;
  */
 
 public class SnipRenderContext extends BaseRenderContext {
-  public static final String LANGUAGE_BUNDLE = "SnipRenderContext.language_bundle";
   public static final String HTTP_REQUEST = "SnipRenderContext.request";
   public static final String HTTP_PARAMS = "SnipRenderContext.params";
   public static final String USER = "SnipRenderContext.user";
@@ -70,8 +69,6 @@ public class SnipRenderContext extends BaseRenderContext {
     } else {
       ResourceManager.get().setLocale(locale, null);
     }
-    set(SnipRenderContext.LANGUAGE_BUNDLE, ResourceManager.getBundle("i18n.messages"));
-    set(SnipRenderContext.LANGUAGE_LOCALE, ResourceManager.getLocale("i18n.messages"));
   }
 
   /**

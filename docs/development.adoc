@@ -32,7 +32,6 @@ changed Java code needs a restart. Warnings about missing files like
 * *SnipSpace*: all snips; load, store and search them here
 * *Label*: a name and a value attached to a snip, for example its type
 * *Macro*: `+{name:parameter}+` in the text of a snip, runs Java code
-* *Filter*: replaces markup in the text, for example `+__bold__+`
 
 == What happens when a page is shown
 
@@ -43,7 +42,7 @@ changed Java code needs a restart. Warnings about missing files like
 which belongs to the current thread; `ReadGuard` shows the login if the user may not read
 . `SnipViewServlet` loads the snip from the `SnipSpace`
 . `main.jsp` is the frame of all pages, `snip.jsp` shows the snip in it
-. `SnipRenderEngine` turns the text into HTML with filters and macros
+. `SnipRenderEngine` turns the Markdown of the snip into HTML and calls the macros
 
 `WebConfiguration` lists which servlet answers which address.
 
@@ -51,7 +50,7 @@ which belongs to the current thread; `ReadGuard` shows the login if the user may
 
 There are two Maven modules with the usual directories:
 
-* `radeox`: turns wiki markup into HTML and knows nothing about SnipSnap
+* `radeox`: turns Markdown with links to pages and macros into HTML and knows nothing about SnipSnap
 * `snipsnap`: the application
 
 In addition there are:
@@ -69,7 +68,7 @@ In `snipsnap/src/main/java`:
 |`org.snipsnap.net` |Servlets; `filter` guards the requests, `admin` is the installation and setup
 |`org.snipsnap.snip` |Snips, their links, labels, attachments and storage
 |`org.snipsnap.versioning` |Old versions of snips and what changed between them
-|`org.snipsnap.render` |Filters and macros
+|`org.snipsnap.render` |Links, images and macros
 |`org.snipsnap.container` |Which components exist and how they are created
 |`org.snipsnap.security` |Who may do what; `acl` reads the rules from `access.acl` in the resources
 |`org.snipsnap.interceptor` |Permission checks around snips, the space and weblogs
@@ -80,7 +79,7 @@ In `snipsnap/src/main/java`:
 
 In `snipsnap/src/main`: `webapp` holds the pages (JSP), `resources/i18n` the texts and the
 first snips of a new installation, `resources/META-INF/services` the list of
-macros, filters, labels and other plugins.
+macros, labels and other plugins.
 
 Spring creates the components, `ComponentConfiguration` lists them. Components, servlets, macros and
 the steps of the setup get what they need as parameters of their constructor. Labels, snips
@@ -162,8 +161,7 @@ shows the details
 * Raw types like `List` instead of `List<Snip>` and unchecked casts do not compile
 * Unit tests use the current JUnit (Jupiter), Spring Boot chooses the version
 * The test of a class is in the same package below `src/test/java` and its name ends in `Test`
-* `RenderExamplesTest` in `radeox` compares HTML with what SnipSnap made of the same text in 2006. If you change the
-output on purpose, change `examples.html` as well. `RenderingDocTest` does the same with the examples in `docs/rendering.adoc`
+* `RenderingDocTest` in `radeox` checks the examples in `docs/rendering.adoc`
 * `JspTest` compiles all pages, so it finds mistakes in a JSP without a browser
 * `snipsnap/src/test/smoke/smoke.sh` installs SnipSnap and uses it like a browser. Set
 `DATABASE=jdbc.h2` to run it with the bundled database instead of files, and also `CACHE=cache` to not

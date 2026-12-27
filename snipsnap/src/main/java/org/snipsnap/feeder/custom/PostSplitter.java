@@ -1,48 +1,42 @@
 package org.snipsnap.feeder.custom;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import org.commonmark.node.Heading;
+import org.commonmark.node.Node;
+import org.radeox.engine.Markdown;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.feeder.FeedEntry;
 
-/** A post can consist of several parts, each starts with a heading like "1 Title {anchor:name}". */
-final class PostSplitter {
-  private static final Pattern HEADING =
-    Pattern.compile("^[\\p{Space}]*(1(\\.1)*)[\\p{Space}]+(.*?)$", Pattern.DOTALL | Pattern.MULTILINE);
-  private static final String ANCHOR = "{anchor:";
+import java.util.ArrayList;
+import java.util.List;
 
+/** A post can consist of several parts, each starts with a heading. */
+final class PostSplitter {
   private PostSplitter() {
   }
 
   static List<FeedEntry> split(Snip post) {
     List<FeedEntry> entries = new ArrayList<>();
     String content = post.getContent();
-    String title = "";
+    Heading heading = null;
     int start = 0;
-    Matcher heading = HEADING.matcher(content);
-    while (heading.find()) {
-      String part = content.substring(start, heading.start()).trim();
-      if (!title.isEmpty() || !part.isEmpty()) {
-        entries.add(entry(post, title, part));
+    for (Node node = Markdown.parse(content).getFirstChild(); node != null; node = node.getNext()) {
+      if (node instanceof Heading next) {
+        String part = content.substring(start, next.getSourceSpans().getFirst().getInputIndex()).trim();
+        if (heading != null || !part.isEmpty()) {
+          entries.add(entry(post, heading, part));
+        }
+        heading = next;
+        var end = next.getSourceSpans().getLast();
+        start = end.getInputIndex() + end.getLength();
       }
-      title = heading.group(3).trim();
-      start = heading.end();
     }
-    entries.add(entry(post, title, content.substring(start).trim()));
+    entries.add(entry(post, heading, content.substring(start).trim()));
     return entries;
   }
 
-  private static FeedEntry entry(Snip post, String title, String content) {
-    if (title.isEmpty()) {
-      return new FeedEntry(post, post.getName(), "", content);
-    }
-    int anchor = title.indexOf(ANCHOR);
-    int end = title.indexOf('}', anchor);
-    if (anchor == -1 || end == -1) {
-      return new FeedEntry(post, title, "", content);
-    }
-    return new FeedEntry(post, title.substring(0, anchor).trim(), title.substring(anchor + ANCHOR.length(), end), content);
+  private static FeedEntry entry(Snip post, Heading heading, String content) {
+    String title = heading == null ? "" : Markdown.textOf(heading).trim();
+    return title.isEmpty() ? new FeedEntry(post, post.getName(), "", content)
+        : new FeedEntry(post, title, Markdown.headingId(title), content);
   }
 }

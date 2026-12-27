@@ -1,12 +1,7 @@
 Welcome to SnipSnap
-You can now login and add/edit your first post. There is a __post blog__ link
-in the menu bar. For help with formatting your post take a look at
-[snipsnap-help]. To create a link to a page on your site surround a word with
-\[ and \]. Putting \_\_ around a phrase makes it __bold__ and putting \~\~
-around it makes the phrase ~~italics~~. You can create links to the internet
-by just writing the url like http://snipsnap.org or by using \{link:Name|url\}.
-So \{link:SnipSnap|\http://snipsnap.org\} produces
-{link:SnipSnap|http://snipsnap.org}. Have fun.
+You can now login and add or edit your first post. There is a **post blog** link in the menu bar.
 
-Pinging weblogs.com may be turned on. The
-{link:FAQ|http://snipsnap.org/space/FAQ} explains how to turn this on or off.
+The text is written in Markdown, take a look at [[snipsnap-help]]. Two asterisks around a phrase, `**bold**`, make it **bold**, and one,
+`*italic*`, makes it *italic*. To create a link to a page on your site put its name into double brackets: `[[start]]` becomes [[start]].
+You can create links to the internet by just writing the address like https://example.org or with a name:
+`[Example](https://example.org)` becomes [Example](https://example.org). Have fun.

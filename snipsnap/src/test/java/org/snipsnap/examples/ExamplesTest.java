@@ -31,7 +31,6 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.render.context.SnipRenderContext;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.user.User;
-import org.snipsnap.render.filter.context.SnipFilterContext;
 import org.snipsnap.render.macro.SnipMacro;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.snip.SnipImpl;
@@ -84,12 +83,6 @@ public class ExamplesTest extends SnipTestSupport {
   public void testShowAttachmentsMacro() throws Exception {
     snip.getAttachments().addAttachment("notes.txt", "text/plain", 5, "Q&A/notes.txt");
     assertEquals("<ul><li>notes.txt, 5 bytes</li></ul>", execute(new ShowAttachmentsMacro()));
-  }
-
-  @Test
-  public void testUserFilter() {
-    snip.setMUser("alice");
-    assertEquals("alice wrote:\n\ncontent", new UserFilter().filter("content", new SnipFilterContext(snip)));
   }
 
   @Test

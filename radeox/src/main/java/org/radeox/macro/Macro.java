@@ -19,7 +19,6 @@
 
 package org.radeox.macro;
 
-import org.radeox.api.engine.context.InitialRenderContext;
 import org.radeox.macro.parameter.MacroParameter;
 
 import java.io.IOException;
@@ -60,11 +59,8 @@ public interface Macro extends Comparable<Macro> {
    */
   public String[] getParamDescription();
 
-  public void setInitialContext(InitialRenderContext context);
-
   /**
-   * Execute the macro. This method is called by MacroFilter to
-   * handle macros.
+   * Execute the macro. The engine calls this method.
    *
    * @param writer A write where the macro should write its output to
    * @param params Macro parameters with the parameters the macro is called with

@@ -136,11 +136,11 @@ admin -o /dev/null -F login=admin -F password=smoke123 -F "referer=$BASE/space/s
 has "login with the right password works" "$(admin "$BASE/space/start")" "logoff=true"
 
 # --- pages ------------------------------------------------------------------
-admin -o /dev/null -F name=SmokeTest -F "referer=$BASE/" -F 'content=1 Heading
-__bold__ zebraword äöüß [start]' "$BASE/exec/store"
+admin -o /dev/null -F name=SmokeTest -F "referer=$BASE/" -F 'content=# Heading
+**bold** zebraword äöüß [[start]]' "$BASE/exec/store"
 PAGE=$(anon "$BASE/space/SmokeTest")
-has "heading is rendered" "$PAGE" '<h3 class="heading-1">Heading</h3>'
-has "bold text is rendered" "$PAGE" '<b class="bold">bold</b>'
+has "heading is rendered" "$PAGE" '<h1 id="heading" class="heading-1">Heading</h1>'
+has "bold text is rendered" "$PAGE" '<strong>bold</strong>'
 has "wiki link is rendered" "$PAGE" '<a href="space/start">start</a>'
 has "umlauts survive" "$PAGE" 'zebraword äöüß'
 
@@ -152,10 +152,12 @@ hasnt "old content is replaced" "$PAGE" "zebraword"
 admin -o /dev/null -F name=ScriptTest -F "referer=$BASE/" --form-string "content=<script>alert(1)</script>" "$BASE/exec/store"
 hasnt "script tags are escaped" "$(anon "$BASE/space/ScriptTest")" "<script>alert(1)"
 
-admin -o /dev/null -F name=LinkTest -F "referer=$BASE/" --form-string 'content={link:good|https://example.org/?a=b&c=d} {link:bad|javascript:alert(1)} {image:x|"onload="alert(2)}
-[start#"onclick="alert(3)] {field:"onfocus="alert(4)}' "$BASE/exec/store"
+admin -o /dev/null -F name=LinkTest -F "referer=$BASE/" --form-string 'content=[good](https://example.org/?a=b&c=d) [bad](javascript:alert(1)) ![x](<y"onload="alert(2)>)
+[[start#"onclick="alert(3)]] {field:"onfocus="alert(4)}
+![photo](photo.png) ![other](SmokeTest/other.png)' "$BASE/exec/store"
 PAGE=$(anon "$BASE/space/LinkTest")
-has "links work" "$PAGE" '<a href="https://example.org/?a=b&c=d">good</a>'
+has "links work" "$PAGE" 'href="https://example.org/?a=b&amp;c=d">good</a>'
+has "pictures are attachments" "$PAGE" '<img src="space/LinkTest/photo.png" alt="photo"/> <img src="space/SmokeTest/other.png" alt="other"/>'
 admin -o /dev/null -F name=IncludeTest --form-string 'content=x {!ScriptTest}' "$BASE/exec/store"
 PAGE2=$(anon "$BASE/space/IncludeTest")
 has "a page can be included" "$PAGE2" "alert(1)"
@@ -200,25 +202,29 @@ admin -o /dev/null -F name=start -F post=weblog -F title=Post -F content=firstpo
 admin -o /dev/null -F name=start -F post=weblog -F title=Post -F content=secondpost -F save=1 "$BASE/exec/storepost"
 FEED=$(anon "$BASE/exec/rss")
 has "weblog shows a post" "$FEED" "firstpost"
-admin -o /dev/null -F name=start -F post=weblog -F title=Keys -F "content=Press Ctrl-C" -F save=1 "$BASE/exec/storepost"
-admin -o /dev/null -F name=start -F post=weblog -F title= --form-string "content=1 First part {anchor:one}
+admin -o /dev/null -F name=start -F post=weblog -F title=Stars --form-string "content=Press \*\*two\*\*" -F save=1 "$BASE/exec/storepost"
+admin -o /dev/null -F name=start -F post=weblog -F title= --form-string "content=# First part
 firstpart
-1 Second part
+# Second part
 secondpart" -F save=1 "$BASE/exec/storepost"
 PARTS=$(anon "$BASE/exec/rss")
 has "a post with headings has several entries" "$PARTS" "<title>Second part</title>"
-has "an entry links to its part of the post" "$PARTS" "#one</link>"
+has "an entry links to its part of the post" "$PARTS" "#first-part</link>"
 has "the number of entries can be chosen" "$(anon "$BASE/exec/rss?count=1" | grep -c '<item>')" 1
 has "a preview of a plain text page is plain" "$(admin -F name=SnipSnap/config/robots.txt -F preview=1 -F content=__plaintext__ "$BASE/exec/store")" "<pre>__plaintext__"
-has "a post is formatted once" "$(anon "$BASE/space/start")" 'Press <span class="key">Ctrl-C</span>'
+has "a post is formatted once" "$(anon "$BASE/space/start")" 'Press **two**'
 has "weblog shows a second post on the same day" "$FEED" "secondpost"
 has "caching strategy is kept" "$(admin "$CONF?select=expert" | tr -d '\r\n' | tr -s ' ')" "value=\"$CACHE\" selected"
 
-admin -o /dev/null -F name=DiagramTest --form-string 'content={mermaid}graph TD; A[x] --> B{link}{mermaid}' "$BASE/exec/store"
-has "a diagram is in the page as text" "$(anon "$BASE/space/DiagramTest")" '<pre class="mermaid">graph TD&#59; A&#91;x&#93; &#45;&#45;&#62; B&#123;link&#125;</pre>'
+admin -o /dev/null -F name=DiagramTest --form-string 'content=```mermaid
+graph TD; A[[x]] --> B{version}
+```' "$BASE/exec/store"
+has "a diagram is in the page as text" "$(anon "$BASE/space/DiagramTest")" '<pre class="mermaid">graph TD; A[[x]] --&gt; B{version}</pre>'
 has "pictures of other sites are not allowed" "$(anon -o /dev/null -D - "$BASE/space/DiagramTest")" "Content-Security-Policy: img-src 'self' data: $BASE/"
 has "the program that draws diagrams is there" "$(anon "$BASE/mermaid/mermaid.min.js" | tail -c 200)" 'globalThis["mermaid"]'
-admin -o /dev/null -F name=CodeTest --form-string 'content={code:njava}public int x = 1; // giraffe <b>{code}' "$BASE/exec/store"
+admin -o /dev/null -F name=CodeTest --form-string 'content=```java
+public int x = 1; // giraffe <b>
+```' "$BASE/exec/store"
 CODE=$(anon "$BASE/space/CodeTest")
 has "Java code is shown" "$CODE" "public"
 hasnt "HTML in Java code is escaped" "$CODE" "<b>"

@@ -24,7 +24,7 @@
  */
 package org.snipsnap.render.macro;
 
-import org.snipsnap.render.filter.links.SnipLinks;
+import org.snipsnap.render.links.SnipLinks;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.radeox.util.i18n.ResourceManager;
 

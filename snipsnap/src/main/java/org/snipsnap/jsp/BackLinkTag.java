@@ -24,7 +24,7 @@
  */
 package org.snipsnap.jsp;
 
-import org.snipsnap.render.filter.links.BackLinks;
+import org.snipsnap.render.links.BackLinks;
 import org.snipsnap.api.snip.Snip;
 
 import jakarta.servlet.jsp.JspException;

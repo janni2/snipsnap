@@ -9,8 +9,8 @@ FIRST, now running on Java 21 and Spring Boot.
 | [docs/introduction.adoc](docs/introduction.adoc) | What it is good for, in five minutes with pictures |
 | [Quickstart](#quickstart-with-docker) | Try it out with Docker |
 | [docs/development.adoc](docs/development.adoc) | Start here to change the code |
-| [docs/rendering.adoc](docs/rendering.adoc) | The heart: how wiki text becomes HTML, filter by filter |
-| [docs/developer-guide.adoc](docs/developer-guide.adoc) | How it works inside: macros, filters, storages |
+| [docs/rendering.adoc](docs/rendering.adoc) | The heart: how Markdown becomes HTML, with examples |
+| [docs/developer-guide.adoc](docs/developer-guide.adoc) | How it works inside: macros, storages |
 | [docs/migration.adoc](docs/migration.adoc) | How it got from 2006 to Spring Boot |
 | [docs/roadmap.adoc](docs/roadmap.adoc) | What is being done and ideas for later |
 | [CHANGELOG.md](CHANGELOG.md) | What changed, since 2002 |
@@ -32,8 +32,8 @@ above. His alternative grows from below: everybody in the team writes a weblog,
 and the wiki holds what turns out to be structured knowledge.
 
 The code still shows this idea. Pages can be labelled as Person, Technology,
-Meeting, Book, Process or Summary, and there are macros for source code and
-diagrams.
+Meeting, Book, Process or Summary, and there is colour for source code and
+there are diagrams.
 
 ### How it is meant to work
 
@@ -142,7 +142,7 @@ for each application instead.
 ## Libraries
 
 - **Spring Boot** with embedded Tomcat: web server; Spring also creates the components and intercepts access to snips
-- **Radeox** (in [`radeox`](radeox/README.md)): renders the wiki syntax
+- **Radeox** (in [`radeox`](radeox/README.md)): links to pages and macros in Markdown, which **commonmark-java** reads
 - **Mermaid**: draws diagrams in the browser
 - **Lucene**: full-text search
 - **Spring JDBC** and **HikariCP**: storage in a database; drivers for MySQL and PostgreSQL are included, **H2** is the embedded database

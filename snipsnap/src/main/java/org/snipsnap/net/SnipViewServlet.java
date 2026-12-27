@@ -165,7 +165,6 @@ public class SnipViewServlet extends HttpServlet {
     Application app = Application.get();
     Map<String, Object> params = app.getParameters();
     params.put("viewed", snip);
-    params.put("RSS", params.get("RSS") + "?snip=" + snip.getNameEncoded());
 
     snip.getAccess().handle(snip.getName(), request);
     space.delayedStore(snip);

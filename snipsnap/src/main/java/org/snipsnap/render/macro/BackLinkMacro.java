@@ -25,7 +25,7 @@
 package org.snipsnap.render.macro;
 
 import org.radeox.util.i18n.ResourceManager;
-import org.snipsnap.render.filter.links.BackLinks;
+import org.snipsnap.render.links.BackLinks;
 import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 
 import java.io.IOException;

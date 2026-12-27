@@ -26,8 +26,6 @@ package org.snipsnap.jsp;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.radeox.filter.Filter;
-import org.radeox.filter.HtmlRemoveFilter;
 import org.snipsnap.api.snip.Snip;
 import org.dom4j.io.XMLWriter;
 import org.dom4j.io.OutputFormat;
@@ -59,8 +57,7 @@ public class ContentTag extends TagSupport {
     if (null != snip) {
       String content = snip.getXMLContent();
       if (removeHtml) {
-        Filter filter = new HtmlRemoveFilter();
-        content = filter.filter(content, null);
+        content = content.replaceAll("<[^>]*>", "");
         if (extract) {
           if (content.length() > 40) {
             content = content.substring(0, 40);

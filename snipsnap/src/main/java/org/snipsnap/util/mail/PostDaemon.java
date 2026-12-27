@@ -203,7 +203,7 @@ public class PostDaemon extends TimerTask implements Component {
       text.insert(0, toText(html.toString()));
     }
     for (Image image : images) {
-      text.append("\n{image:").append(image.name()).append("}\n");
+      text.append("\n![](").append(image.name()).append(")\n");
     }
     return new Post(title, text.toString(), images);
   }

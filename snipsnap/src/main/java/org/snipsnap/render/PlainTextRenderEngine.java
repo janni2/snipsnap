@@ -26,52 +26,20 @@
 package org.snipsnap.render;
 
 import org.radeox.api.engine.RenderEngine;
-import org.radeox.engine.context.BaseInitialRenderContext;
-import org.radeox.api.engine.context.InitialRenderContext;
 import org.radeox.api.engine.context.RenderContext;
-import org.radeox.filter.EscapeFilter;
-import org.radeox.filter.FilterPipe;
-import org.radeox.filter.UrlFilter;
-import org.radeox.filter.context.BaseFilterContext;
-import org.radeox.filter.context.FilterContext;
-
+import org.radeox.util.Encoder;
 
 /**
- * Renderengine for preformattet text.
+ * Shows the text as it is, for example a configuration.
  *
- * @author Matthias L. Jugel
- * @version $Id$
+ * @author Stephan J. Schmidt
  */
-
 public class PlainTextRenderEngine implements RenderEngine {
-  private InitialRenderContext initialContext;
-  protected FilterPipe fp;
-
-  public PlainTextRenderEngine() {
-    initialContext = new BaseInitialRenderContext();
-  }
-
-  protected void init() {
-    if (null == fp) {
-      fp = new FilterPipe(initialContext);
-      fp.addFilter(new EscapeFilter());
-      fp.addFilter(new UrlFilter());
-      fp.init();
-    }
-  }
-
   public String getName() {
     return "PlainText";
   }
 
   public String render(String content, RenderContext context) {
-    init();
-    FilterContext filterContext = new BaseFilterContext();
-    filterContext.setRenderContext(context);
-    StringBuilder plainText = new StringBuilder("<div id=\"code\"><pre>");
-    plainText.append(fp.filter(content, filterContext));
-    plainText.append("</pre></div>").toString();
-    return plainText.toString();
+    return "<div id=\"code\"><pre>" + Encoder.escape(content) + "</pre></div>";
   }
-
 }

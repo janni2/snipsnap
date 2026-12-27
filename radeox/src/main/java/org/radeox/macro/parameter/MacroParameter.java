@@ -33,10 +33,6 @@ import java.util.Map;
 public interface MacroParameter {
   public void setParams(String stringParams);
 
-  public String getContent();
-
-  public void setContent(String content);
-
   public int getLength();
 
   public String get(String index, int idx);
