@@ -27,7 +27,7 @@ package org.snipsnap.components;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.apache.lucene.analysis.standard.StandardAnalyzer;
+import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.index.DirectoryReader;
 import org.apache.lucene.index.IndexFormatTooOldException;
 import org.apache.lucene.index.IndexNotFoundException;
@@ -51,6 +51,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import org.snipsnap.api.snip.SnipSpace;
 import org.springframework.beans.factory.ObjectProvider;
 
@@ -62,7 +63,7 @@ import org.springframework.beans.factory.ObjectProvider;
 public class LuceneIndexerService implements IndexerService {
   private static final Logger LOG = LoggerFactory.getLogger(LuceneIndexerService.class);
 
-  private final static String[] SEARCH_FIELDS = {"content", "title"};
+  private final static String LAYOUT = "layout";
 
   private interface Change {
     void apply(IndexWriter writer) throws IOException;
@@ -106,30 +107,30 @@ public class LuceneIndexerService implements IndexerService {
 
   private static boolean isUsable() throws IOException {
     try (Directory directory = directory(); DirectoryReader reader = DirectoryReader.open(directory)) {
-      return true;
+      return SnipDocument.LAYOUT.equals(reader.getIndexCommit().getUserData().get(LAYOUT));
     } catch (IndexNotFoundException | IndexFormatTooOldException e) {
       return false;
     }
   }
 
   private void write(IndexWriterConfig.OpenMode mode, Change change) throws IOException {
-    try (StandardAnalyzer analyzer = new StandardAnalyzer();
+    try (Analyzer analyzer = SnipDocument.createAnalyzer();
          Directory directory = directory();
          IndexWriter writer = new IndexWriter(directory, new IndexWriterConfig(analyzer).setOpenMode(mode))) {
       change.apply(writer);
+      writer.setLiveCommitData(Map.of(LAYOUT, SnipDocument.LAYOUT).entrySet());
     }
   }
 
   public SearchResult search(String queryString, int maxHits) {
-    try (StandardAnalyzer analyzer = new StandardAnalyzer()) {
-      Query query = parse(queryString, new MultiFieldQueryParser(SEARCH_FIELDS, analyzer));
-      try {
-        return search(query, maxHits);
-      } catch (IndexNotFoundException | IndexFormatTooOldException e) {
-        LOG.info("building a new index: {}", e.getMessage());
+    try (Analyzer analyzer = SnipDocument.createAnalyzer()) {
+      Query query = parse(queryString, new MultiFieldQueryParser(
+        SnipDocument.SEARCH_FIELDS.keySet().toArray(String[]::new), analyzer, SnipDocument.SEARCH_FIELDS));
+      if (!isUsable()) {
+        LOG.info("building a new index");
         rebuild(space.getObject().getAll());
-        return search(query, maxHits);
       }
+      return search(query, maxHits);
     } catch (ParseException e) {
       LOG.info("unable to parse: '{}'", queryString.replaceAll("\\p{Cntrl}", " "));
     } catch (IOException e) {

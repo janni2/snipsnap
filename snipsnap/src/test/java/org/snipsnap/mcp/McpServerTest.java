@@ -176,6 +176,7 @@ public class McpServerTest extends SnipTestSupport {
     String excerpt = WikiTools.excerpt(text, "\"heron\" x");
     assertTrue(excerpt.contains("the Heron is here"), excerpt);
     assertTrue(excerpt.startsWith("…") && excerpt.endsWith("…"));
+    assertTrue(WikiTools.excerpt(text, "herons").contains("the Heron is here"));
     assertEquals("short", WikiTools.excerpt("short", "other"));
     assertEquals("", WikiTools.excerpt("", "x"));
     assertTrue(WikiTools.excerpt("İ".repeat(500) + "heron", "heron").contains("heron"));

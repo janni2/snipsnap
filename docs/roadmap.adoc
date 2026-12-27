@@ -18,6 +18,7 @@ Left as it is:
 == Now: a fact store for people and AI agents
 
 * *Search and read* with the Model Context Protocol: done, see `McpServer`
+* *Forms of words* in the search for German and English: done, see `SnipDocument`. German verbs are only found in some of their forms
 
 == Later: ideas
 
@@ -28,6 +29,7 @@ technologies, processes and people. Today a type is only a label
 * *Notifications* by mail or webhook
 * *Posting by mail with encryption*: mails are fetched with POP3 at port 110, most providers only offer POP3 over TLS
 * *Weblog clients*: drafts, categories and texts with HTML. Today a draft is published at once, and tags are shown as text
+* *Search by meaning*, so that "Where does our CI run?" finds the page "Buildserver". That needs an AI model for texts, on the server or at a provider
 * *More for agents*: recent changes and backlinks, writing posts, a login with OAuth
 * *What still holds*: mark a page as checked or outdated, so that people and agents can rely on it
 * *AI*: help with condensing notes into linked pages, and answers based on them
