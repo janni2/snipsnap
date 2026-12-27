@@ -52,7 +52,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
-import java.util.ListIterator;
 import java.util.Map;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -71,10 +70,9 @@ public class SnipSpaceImpl implements SnipSpace {
   private static final Logger LOG = LoggerFactory.getLogger(SnipSpaceImpl.class);
 
   private ApplicationAwareMap<Queue> changed;
-    // List of snips that are scheduled for storage
-  private List<Snip> delayed;
+  // snips which were only viewed, they are stored every few minutes
+  private final List<Snip> delayed = new ArrayList<>();
 
-  private Timer timer;
   private String eTag;
   private final SearchableSnipStorage storage;
   private VersionManager versionManager;
@@ -107,37 +105,31 @@ public class SnipSpaceImpl implements SnipSpace {
       changed.get(applicationOid).fill(this.storage.storageByRecent(applicationOid, 50));
     }
 
-    // We do not store frequent changes right away but
-    // collect them in "delayed"
-    delayed = new ArrayList<>();
-
     setETag();
-    timer = new Timer();
-    timer.schedule(new TimerTask() {
 
+    int interval = 5 * 60 * 1000;
+    new Timer("delayed snips", true).schedule(new TimerTask() {
       public void run() {
-        List<Snip> toStoreList = delayed;
-        // Just to be sure: To be atomic we first create the list and
-        // then assign the list to delayed
-        // With help from french_c aka Jens
-        List<Snip> temp = new ArrayList<>();
-        delayed = temp;
-
-        ListIterator<Snip> iterator = toStoreList.listIterator();
-        while (iterator.hasNext()) {
-          Snip snip = iterator.next();
-          // make sure the OID is set to the corresponding snips SnipSpace
-          Application.get().storeObject(Application.OID, snip.getApplication());
-          systemStore(snip);
-          iterator.remove();
-        }
+        storeDelayed();
       }
-      // execute after 5 minutes and then
-      // every 5 minutes
-    }, 5 * 60 * 1000, 5 * 60 * 1000);
+    }, interval, interval);
   }
 
-  public void init() {
+  private void storeDelayed() {
+    List<Snip> snips;
+    synchronized (delayed) {
+      snips = new ArrayList<>(delayed);
+      delayed.clear();
+    }
+    for (Snip snip : snips) {
+      try {
+        Application.get().storeObject(Application.OID, snip.getApplication());
+        systemStore(snip);
+      } catch (RuntimeException e) {
+        // an error would end the timer
+        LOG.error("unable to store snip '{}'", snip.getName(), e);
+      }
+    }
   }
 
   public String getETag() {
@@ -228,16 +220,8 @@ public class SnipSpaceImpl implements SnipSpace {
     }
   }
 
-  public String getContent(String title, String content) {
-    return content = "1 " + title + " {anchor:" + title + "}\n" + content;
-  }
-
   public boolean exists(String name) {
-    if (null == load(name)) {
-      return false;
-    } else {
-      return true;
-    }
+    return null != load(name);
   }
 
   public Snip[] match(String pattern) {
@@ -264,7 +248,6 @@ public class SnipSpaceImpl implements SnipSpace {
     indexer.index(snip);
     systemStore(snip);
     messages.send(new Message(Message.SNIP_MODIFIED, snip));
-    return;
   }
 
   /**
@@ -276,7 +259,6 @@ public class SnipSpaceImpl implements SnipSpace {
    */
   public void systemStore(Snip snip) {
     storage.storageStore(snip);
-    return;
   }
 
   public void systemStore(List<Snip> snips) {
@@ -330,6 +312,5 @@ public class SnipSpaceImpl implements SnipSpace {
     changed.get().remove(snip);
     storage.storageRemove(snip);
     indexer.removeIndex(snip);
-    return;
   }
 }

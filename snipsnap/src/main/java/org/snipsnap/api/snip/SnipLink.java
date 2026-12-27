@@ -38,7 +38,6 @@ import org.snipsnap.snip.name.PathRemoveFormatter;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.io.Writer;
-import java.util.Arrays;
 import java.util.List;
 import java.text.MessageFormat;
 
@@ -83,14 +82,6 @@ public class SnipLink {
     return appendUrlWithBase(writer, getSpaceRoot(), name, null);
   }
 
-  /**
-   * Append a create link for the specified name.
-   */
-  public static Writer appendCreateLink(Writer writer, String name) throws IOException {
-    writer.write(makeCreateLink(name));
-    return writer;
-  }
-
   public static StringBuffer appendCreateLink(StringBuffer buffer, String name) {
     return buffer.append(makeCreateLink(name));
   }
@@ -110,8 +101,7 @@ public class SnipLink {
   }
 
   public static String createLink(String name) {
-    StringBuffer buffer = new StringBuffer();
-    return appendLink(buffer, name, name).toString();
+    return createLink(name, name);
   }
 
   public static String createLink(String name, String view) {
@@ -133,10 +123,7 @@ public class SnipLink {
   }
 
   public static Writer appendLink(Writer writer, String name) throws IOException {
-    StringBuffer buffer = new StringBuffer();
-    appendLink(buffer, name, name);
-    writer.write(buffer.toString());
-    return writer;
+    return appendLink(writer, name, name);
   }
 
   public static StringBuffer appendLink(StringBuffer buffer, String name) {
@@ -156,14 +143,7 @@ public class SnipLink {
   }
 
   public static Writer appendLinkWithRoot(Writer writer, String root, String name, String view) throws IOException {
-    writer.write("<a href=\"");
-    writer.write(root);
-    writer.write("/");
-    writer.write(name);
-    writer.write("\">");
-    view = formatter.format(view);
-    writer.write(Encoder.escape(view));
-    writer.write("</a>");
+    writer.write(appendLinkWithRoot(new StringBuffer(), root, name, view).toString());
     return writer;
   }
 
@@ -198,7 +178,7 @@ public class SnipLink {
     return "comments";
   }
 
-  private static List<String> extensions = Arrays.asList(new String[]{"png", "jpg", "jpeg", "gif"});
+  private static List<String> extensions = List.of("png", "jpg", "jpeg", "gif");
 
   public static Writer appendImage(Writer writer, String name, String alt) throws IOException {
     return appendImageWithRoot(writer, getImageRoot(), name, alt, "png", null);
@@ -244,15 +224,9 @@ public class SnipLink {
     writer.write(".");
     writer.write(Encoder.escapeAttribute(ext));
     writer.write("\"");
-    if (alt != null) {
-      writer.write(" alt=\"");
-      writer.write(Encoder.escapeAttribute(alt));
-      writer.write("\"");
-    } else {
-      writer.write(" alt=\"");
-      writer.write(Encoder.escapeAttribute(name));
-      writer.write("\"");
-    }
+    writer.write(" alt=\"");
+    writer.write(Encoder.escapeAttribute(alt != null ? alt : name));
+    writer.write("\"");
     if (position != null) {
       writer.write(" class=\"");
       writer.write(Encoder.escapeAttribute(position));

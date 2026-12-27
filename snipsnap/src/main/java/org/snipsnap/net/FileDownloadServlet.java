@@ -31,6 +31,7 @@ import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
 
 import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,6 +39,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.IOException;
+import java.net.MalformedURLException;
 
 /**
  * Servlet for downloading attachments.
@@ -69,6 +71,16 @@ public class FileDownloadServlet extends HttpServlet {
   public void doGet(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
     doPost(request, response);
+  }
+
+  /** Whether the snip has this attached file or the server has an image for it. */
+  static boolean exists(ServletContext server, Snip snip, String fileName) throws MalformedURLException {
+    return null != snip && (null != snip.getAttachments().getAttachment(fileName)
+      || null != server.getResource(defaultImage(snip, fileName)));
+  }
+
+  private static String defaultImage(Snip snip, String fileName) {
+    return "/images/image-" + snip.getName() + "-" + fileName;
   }
 
   /** Uploaded HTML or SVG would run its scripts with the rights of the reader. */
@@ -109,18 +121,10 @@ public class FileDownloadServlet extends HttpServlet {
         in.close();
         out.close();
         return;
-      } else {
-        // legacy: found a default image download
-        LOG.debug("old style image: {}", fileName);
-        String oldStyleFile = "/images/image-" + snip.getName() + "-" + fileName;
-        if (getServletContext().getResource(oldStyleFile) != null) {
-          RequestDispatcher dispatcher = request.getRequestDispatcher(oldStyleFile);
-          if (dispatcher != null) {
-            dispatcher.forward(request, response);
-            return;
-          }
-        }
       }
+      RequestDispatcher dispatcher = request.getRequestDispatcher(defaultImage(snip, fileName));
+      dispatcher.forward(request, response);
+      return;
     }
 
     // file does not exist, tell caller

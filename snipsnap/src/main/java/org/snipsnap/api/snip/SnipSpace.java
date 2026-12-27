@@ -43,7 +43,6 @@ public interface SnipSpace  {
   // A snip is changed by the user (created, stored)
   public void changed(Snip snip);
 
-  public void init();
 
   public void setETag();
 

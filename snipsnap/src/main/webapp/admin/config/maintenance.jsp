@@ -53,18 +53,6 @@
           </td>
         </tr>
       </c:if>
-      <c:if test="${not empty duplicates}">
-        <tr>
-          <td><fmt:message key="config.maint.fix.duplicates"/></td>
-          <td>
-            <select name="duplicates" size="5" disabled="disabled">
-              <c:forEach items="${duplicates}" var="snip">
-                <option selected="selected" value="<c:out value='${snip.name}' escapeXml='true'/>"><c:out value="${snip.name}" escapeXml="true"/></option>
-              </c:forEach>
-            </select>
-          </td>
-        </tr>
-      </c:if>
       <c:if test="${not empty notFixable}">
         <tr>
           <td><fmt:message key="config.maint.not.fixable"/></td>
