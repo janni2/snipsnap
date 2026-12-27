@@ -26,6 +26,8 @@
 package org.snipsnap.snip;
 
 import java.sql.Date;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Helper methods for blogs.
@@ -35,12 +37,26 @@ import java.sql.Date;
  */
 
 public class BlogKit {
+  private static final Pattern TITLE = Pattern.compile("1 (.*) \\{anchor:\\1\\}(\\r?\\n|$)");
+
   public static String getPostName() {
     Date date = new Date(new java.util.Date().getTime());
     return SnipUtil.toName(date);
   }
 
   public static String getContent(String title, String content) {
-    return content = "1 " + title + " {anchor:" + title + "}\n" + content;
+    return "1 " + title + " {anchor:" + title + "}\n" + content;
+  }
+
+  /** The title getContent() has put in front of the content, empty without one. */
+  public static String getTitle(String content) {
+    Matcher matcher = TITLE.matcher(content);
+    return matcher.lookingAt() ? matcher.group(1) : "";
+  }
+
+  /** The content without the title getContent() has put in front of it. */
+  public static String getText(String content) {
+    Matcher matcher = TITLE.matcher(content);
+    return matcher.lookingAt() ? content.substring(matcher.end()) : content;
   }
 }

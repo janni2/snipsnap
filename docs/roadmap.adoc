@@ -10,7 +10,6 @@ functions have to wait. What is done is described in xref:migration.adoc[From 20
 
 Still to do:
 
-* Test what nobody has tried yet: receiving mail, writing posts with a weblog client
 * Replace `Components.getComponent` in macros, labels, snips and pages too
 * Small mistakes of the filters, see the xref:rendering.adoc[limits of the rendering]
 * Replace the last library of 2006, the database Mckoi
@@ -22,7 +21,8 @@ Not planned yet, only written down:
 * *Page types that do something*: templates and overviews for meetings,
 technologies, processes and people. Today a type is only a label
 * *Notifications* by mail or webhook
-* *Posting by mail*: it exists, but has to be tested, then repaired or removed
+* *Posting by mail with encryption*: mails are fetched with POP3 at port 110, most providers only offer POP3 over TLS
+* *Weblog clients*: drafts, categories and texts with HTML. Today a draft is published at once, and tags are shown as text
 * *Markdown* instead of the syntax of 2002, rendered by a library like commonmark-java that builds a tree first. Links
 like `[page]` and the macros need extensions, the pages of a new installation and the help have to be rewritten.
 Most filters of Radeox could go then. This breaks existing pages, so it needs a decision first

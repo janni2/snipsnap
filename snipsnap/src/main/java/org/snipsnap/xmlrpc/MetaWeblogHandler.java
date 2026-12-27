@@ -25,30 +25,31 @@
 
 package org.snipsnap.xmlrpc;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.net.FileUploadServlet;
-import org.snipsnap.feeder.custom.BlogFeeder;
-import org.snipsnap.snip.Blog;
 import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.net.FileUploadServlet;
+import org.snipsnap.security.AccessController;
+import org.snipsnap.snip.Blog;
+import org.snipsnap.snip.BlogKit;
 import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
 import org.snipsnap.user.AuthenticationService;
-import org.snipsnap.api.user.User;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.OutputStream;
-import java.util.*;
-import org.snipsnap.snip.BlogKit;
-import org.snipsnap.snip.attachment.Attachments;
-import org.snipsnap.feeder.Feeder;
-import org.snipsnap.security.AccessController;
+import java.util.Hashtable;
+import java.util.List;
+import java.util.Map;
+import java.util.Vector;
 
 /**
  * Handles XML-RPC calls for the MetaWeblog API
  * http://www.xmlrpc.com/metaWeblogApi
+ * <p/>
+ * A weblog is identified by the name of its snip and a post by the name of the post. The Blogger API
+ * knows no titles, its "content" is the text of the post including the heading.
  * <p/>
  * Some design ideas taken from Blojsom, thanks.
  *
@@ -57,261 +58,177 @@ import org.snipsnap.security.AccessController;
  */
 
 public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
-  private static final Logger LOG = LoggerFactory.getLogger(MetaWeblogHandler.class);
+  public static final String API_PREFIX = "metaWeblog";
 
-    public String API_PREFIX = "metaWeblog";
-    private AccessController accessController;
-    private AttachmentStorage attachmentStorage;
-    private final SnipSpace space;
+  private final AccessController accessController;
+  private final AttachmentStorage attachmentStorage;
+  private final SnipSpace space;
 
-    public MetaWeblogHandler(AuthenticationService authenticationService, AccessController accessController,
-                             AttachmentStorage attachmentStorage, SnipSpace space) {
-      this.authenticationService = authenticationService;
-      this.accessController = accessController;
-      this.attachmentStorage = attachmentStorage;
-      this.space = space;
-    }
+  public MetaWeblogHandler(AuthenticationService authenticationService, AccessController accessController,
+                           AttachmentStorage attachmentStorage, SnipSpace space) {
+    this.authenticationService = authenticationService;
+    this.accessController = accessController;
+    this.attachmentStorage = attachmentStorage;
+    this.space = space;
+  }
 
-    public String getName() {
-        return API_PREFIX;
-    }
+  public String getName() {
+    return API_PREFIX;
+  }
 
-    ///
-    /// Blogger API methods
-    ///
+  ///
+  /// Blogger API methods
+  ///
 
-    public String newPost(String appkey,
-                          String blogid,
-                          String username,
-                          String password,
-                          String body,
-                          boolean publish) throws Exception {
-        Hashtable<String, Object> content = new Hashtable<>(1);
-        content.put("description", body);
-        return newPost(blogid, username, password, content, publish);
-    }
+  public String newPost(String appkey, String blogid, String username, String password,
+                        String body, boolean publish) throws Exception {
+    authenticate(username, password);
+    return getBlog(blogid).post(body).getName();
+  }
 
-    public boolean editPost(String appkey,
-                            String postId,
-                            String username,
-                            String password,
-                            String body,
+  public boolean editPost(String appkey, String postId, String username, String password,
+                          String body, boolean publish) throws Exception {
+    authenticate(username, password);
+    return store(load(postId), body);
+  }
+
+  public Vector<Object> getUsersBlogs(String appkey, String username, String password) throws Exception {
+    authenticate(username, password);
+    Snip start = space.getBlog().getSnip();
+    return new Vector<>(List.of(new Hashtable<>(Map.of(
+        "url", getUrl(start),
+        "blogid", start.getName(),
+        "blogName", Application.get().getConfiguration().getName()))));
+  }
+
+  public Hashtable<String, Object> getPost(String appkey, String postId, String username,
+                                           String password) throws Exception {
+    return getPost(postId, username, password);
+  }
+
+  public boolean deletePost(String appkey, String postId, String username, String password,
                             boolean publish) throws Exception {
-        Hashtable<String, Object> content = new Hashtable<>(1);
-        content.put("description", body);
-        return editPost(postId, username, password, content, publish);
+    authenticate(username, password);
+    space.remove(load(postId));
+    return true;
+  }
+
+  public Vector<Object> getRecentPosts(String appkey, String blogid, String username, String password,
+                                       int numberOfPosts) throws Exception {
+    return getRecentPosts(blogid, username, password, numberOfPosts);
+  }
+
+  ///
+  /// MetaWeblog API methods
+  ///
+
+  public String newPost(String blogid, String username, String password,
+                        Hashtable<String, Object> post, boolean publish) throws Exception {
+    authenticate(username, password);
+    return getBlog(blogid).post(getText(post, "")).getName();
+  }
+
+  public Hashtable<String, Object> getPost(String postId, String username, String password) throws XmlRpcException {
+    authenticate(username, password);
+    return describe(load(postId));
+  }
+
+  public boolean editPost(String postId, String username, String password,
+                          Hashtable<String, Object> post, boolean publish) throws Exception {
+    authenticate(username, password);
+    Snip snip = load(postId);
+    return store(snip, getText(post, BlogKit.getTitle(snip.getContent())));
+  }
+
+  public Vector<Object> getRecentPosts(String blogid, String username, String password,
+                                       int numberOfPosts) throws Exception {
+    authenticate(username, password);
+    Vector<Object> posts = new Vector<>();
+    for (Snip snip : getBlog(blogid).getPosts(Math.max(0, numberOfPosts))) {
+      posts.add(describe(snip));
+    }
+    return posts;
+  }
+
+  /**
+   * Stores a file at the page of the weblog, or at a post if there is a "postid". That and the
+   * type as "key" are not part of the specification, older versions of SnipSnap needed them.
+   */
+  public Hashtable<String, Object> newMediaObject(String blogid, String username, String password,
+                                                  Hashtable<String, Object> file) throws Exception {
+    authenticate(username, password);
+    String postId = (String) file.get("postid");
+    Snip snip = postId == null || postId.isEmpty() ? getBlog(blogid).getSnip() : load(postId);
+    if (!accessController.checkPermission(Application.get().getUser(), AccessController.ADD_ATTACHMENT, snip)) {
+      throw new XmlRpcException(0, "Do not have write access to this snip");
     }
 
-    public Vector<Object> getUsersBlogs(String appkey, String username, String password) throws Exception {
-        User user = authenticate(username, password);
-
-        Hashtable<String, Object> blog = new Hashtable<>(3);
-        blog.put("url", Application.get().getConfiguration().getUrl());
-        blog.put("blogid", "0");
-        blog.put("blogName", Application.get().getConfiguration().getName());
-        Vector<Object> vector = new Vector<>(1);
-        vector.add(blog);
-        return vector;
+    String type = (String) file.getOrDefault("type", file.getOrDefault("key", "application/octet-stream"));
+    if (!(file.get("name") instanceof String name) || !(file.get("bits") instanceof byte[] data)) {
+      throw new XmlRpcException(0, "name or bits of the file are missing");
     }
-
-    public Hashtable<String, Object> getPost(String appkeyIgnored,
-                             String postId,
-                             String username,
-                             String password) throws Exception {
-        return getPost(postId, username, password);
+    // some programs keep files with the same name apart by folders, there are none for attachments
+    name = name.replaceAll("[/\\\\]+", "-").replaceAll("^[.-]+", "");
+    if (name.isEmpty()) {
+      throw new XmlRpcException(0, "name of the file is missing");
     }
-
-    public boolean deletePost(String appkey,
-                              String postId,
-                              String username,
-                              String password,
-                              boolean publish) throws Exception {
-        User user = authenticate(username, password);
-        Snip snip = space.load(postId);
-        space.remove(snip);
-        return true;
+    try {
+      Attachment attachment = FileUploadServlet.attach(snip, name, type, new ByteArrayInputStream(data), attachmentStorage);
+      space.store(snip);
+      return new Hashtable<>(Map.of("url", getUrl(snip) + "/" + attachment.getNameEncoded()));
+    } catch (IOException e) {
+      throw new XmlRpcException(0, "Error writing file to disk: " + e.getMessage());
     }
+  }
 
-    public Vector<Object> getRecentPosts(String ignoredAppkey,
-                                 String postId,
-                                 String username,
-                                 String password,
-                                 int numberOfPosts) throws Exception {
-        return getRecentPosts(postId, username, password, numberOfPosts);
+  /** "0" was the id of the only weblog in older versions. */
+  private Blog getBlog(String blogid) throws XmlRpcException {
+    if (blogid.isEmpty() || "0".equals(blogid)) {
+      return space.getBlog();
     }
+    load(blogid);
+    return space.getBlog(blogid);
+  }
 
-
-
-    ///
-    /// MetaWeblog API methods
-    ///
-
-
-    public String newPost(String blogid, String username, String password, Hashtable<String, Object> postcontent, boolean publish) throws Exception {
-        User user = authenticate(username, password);
-
-        Blog blog = space.getBlog(blogid);
-
-        String title = (String) postcontent.get("title");
-        String content = (String) postcontent.get("description");
-
-        Snip snip = null;
-        if (null == title) {
-            snip = blog.post(content);
-        } else {
-            snip = blog.post(content, title);
-        }
-
-        return snip.getName();
+  private Snip load(String name) throws XmlRpcException {
+    Snip snip = space.load(name);
+    if (snip == null) {
+      throw new XmlRpcException(0, "there is no " + name);
     }
+    return snip;
+  }
 
-    public Hashtable<String, Object> getPost(String postId,
-                             String username,
-                             String password) throws XmlRpcException {
-        User user = authenticate(username, password);
-        Snip snip = space.load(postId);
-        Hashtable<String, Object> post = new Hashtable<>();
-        post.put("content", snip.getXMLContent());
-        post.put("userid", snip.getOUser());  //todo: why does getOUser work here but not with RSSSnip? (see getRecentPosts())
-        post.put("postid", snip.getName());  //todo: remove? I could not find postid in spec, should be guid, no?
-        post.put("dateCreated", snip.getCTime());//todo: remove? I could not 'dateCreated' in spec. Should be 'pubDate' no?
+  private boolean store(Snip snip, String content) {
+    snip.setContent(content);
+    space.store(snip);
+    return true;
+  }
 
-        post.put("pubDate", snip.getCTime());
-        post.put("title", snip.getTitle()); //can name be null?
-        post.put("link", (snip.getLink() == null) ? "" : snip.getLink());  //todo: why does RssSnip return null?
+  private static String getText(Hashtable<String, Object> post, String defaultTitle) {
+    String title = (String) post.getOrDefault("title", defaultTitle);
+    String text = (String) post.getOrDefault("description", "");
+    return title.isBlank() ? text : BlogKit.getContent(title.trim(), text);
+  }
 
-        post.put("description", snip.getContent());
-        post.put("content", snip.getXMLContent()); //todo: verify. I could not find 'content' in the spec. (is in rss jsp though)
-        post.put("guid", snip.getName());
+  private static Hashtable<String, Object> describe(Snip snip) {
+    String content = snip.getContent();
+    String user = snip.getOUser() == null ? snip.getCUser() : snip.getOUser();
+    Hashtable<String, Object> post = new Hashtable<>();
+    post.put("postid", snip.getName());
+    post.put("userid", user == null ? "" : user);
+    post.put("title", BlogKit.getTitle(content));
+    post.put("description", BlogKit.getText(content));
+    post.put("content", content);
+    post.put("link", getUrl(snip));
+    post.put("permaLink", getUrl(snip));
+    post.put("guid", getUrl(snip));
+    post.put("comments", Application.get().getConfiguration().getUrl("/comments/" + SnipLink.encode(snip.getName()) + "#post"));
+    post.put("dateCreated", snip.getCTime());
+    post.put("pubDate", snip.getCTime());
+    return post;
+  }
 
-        try {
-            post.put("comments", snip.getComments().getPostUrl());
-        } catch (IOException e) {
-            //todo: ignore or log?
-            //todo: This exception does not look like it should be thrown to start off with.
-            //todo: how can getting a url throw an io exception?
-        }
-
-        return post;
-    }
-
-    public boolean editPost(String postId, String username, String password, Hashtable<String, Object> content, boolean publish) throws Exception {
-        User user = authenticate(username, password);
-        Snip snip = space.load(postId);
-        String title = (String) content.get("title");
-        String body = (String) content.get("description");
-        //could deal with "dateCreated" later
-        snip.setContent(BlogKit.getContent(title, body));
-        space.systemStore(snip);
-        return true;
-    }
-
-
-    public Vector<Object> getRecentPosts(String blogid,
-                                 String username,
-                                 String password,
-                                 int numberOfPosts) throws Exception {
-        User user = authenticate(username, password);
-
-        Feeder feeder = new BlogFeeder(blogid);
-        List<Snip> children = feeder.getFeed(Integer.MAX_VALUE);
-
-        Vector<Object> posts = new Vector<>(children.size());
-        for (Iterator<Snip> i = children.iterator(); i.hasNext() && numberOfPosts-- > 0;) {
-            Snip snip = i.next();
-            Hashtable<String, Object> data = new Hashtable<>();
-            //todo: decide what the policy for null values should be.
-            //todo: will require deciding (then comenting) what the postconditions of
-            //todo: the Snip methods is.
-            data.put("userid", snip.getCUser()); //todo: verify  getOUser did not work with RSSSnips
-            data.put("title", snip.getTitle()); //can name be null?
-            data.put("link", (snip.getLink() == null) ? "" : snip.getLink());  //todo: why does RssSnip return null?
-            data.put("dateCreated", snip.getCTime());//todo: remove? I could not find 'dateCreated' in spec. Should be 'pubDate' no?
-
-            data.put("pubDate", snip.getCTime());
-            data.put("description", snip.getContent());
-            data.put("content", snip.getXMLContent()); //todo: verify. I could not find 'content' in the spec.
-            //todo: getName() for RSSSnip does not return the same as for the snip returned by newPost().
-            data.put("guid", snip.getName());
-            try {
-                data.put("comments", snip.getComments().getPostUrl());
-            } catch (IOException e) {
-                //todo: ignore or log?
-                //todo: This exception does not look like it should be thrown to start off with.
-                //todo: how can getting a url throw an io exception?
-            }
-            posts.add(data);
-        }
-        return posts;
-    }
-
-    //todo: need comment about the "postid" data
-    public Hashtable<String, Object> newMediaObject(String blogid,
-                                    String username,
-                                    String password,
-                                    Hashtable<String, Object> content) throws Exception {
-        User user = authenticate(username, password);
-        LOG.debug("new media object.");
-
-        byte[] data = (byte[]) content.get("bits");
-        String fileName = (String) content.get("name");
-        String mime = (String) content.get("key");
-        String snipId = (String) content.get("postid");
-        LOG.debug("the postid is: {}", snipId);
-
-        Snip snip = space.load(snipId);
-
-        if (!accessController.checkPermission(Application.get().getUser(), AccessController.ADD_ATTACHMENT, snip)) {
-            throw new XmlRpcException(0, "Do not have write access to this snip");
-            //todo: on inspecting the checkPersmissions code I had the fleeting
-            //impression that everyone will have permission to attach to snips. verify.
-        }
-
-        //upload file
-        try {
-            if (data.length == 0) {//then we have to delete this attachment
-              Attachments attachments = snip.getAttachments();
-              Attachment attachment = attachments.getAttachment(fileName);
-                if (null != attachment) {
-                  attachmentStorage.delete(attachment);
-                  attachments.removeAttachment(attachment);
-                }
-              // make sure to store the changed snip
-              space.store(snip);
-              Hashtable<String, Object> result = new Hashtable<>(1);
-              result.put("url", "");
-              return result;
-            }
-            fileName = FileUploadServlet.getCanonicalFileName(fileName);
-            if (snipId != null && snipId.length() > 0 &&
-                    mime != null && mime.length() > 0) {
-                Attachment attachment =
-                        new Attachment(fileName,
-                                mime, 0, new Date(),
-                                snip.getName());
-                OutputStream out = attachmentStorage.getOutputStream(attachment);
-                out.write(data);
-                out.flush();
-                out.close();
-   //todo: what happens if the file name allready exists? verify.
-                attachment.setSize(data.length);
-                snip.getAttachments().addAttachment(attachment);
-
-                space.store(snip);
-                Hashtable<String, Object> result = new Hashtable<>(1);
-                // this most probably does not return an url
-                result.put("url", attachment.getLocation());//does this return a url?
-                //todo: find out what else one can return
-                return result;
-
-            }
-
-        } catch (IOException e) {
-            //TODO: check that 0 is an acceptable code
-            throw new XmlRpcException(0, "Error writing file to disk: " + e);
-        }
-        return null;
-    }
-
-
+  private static String getUrl(Snip snip) {
+    return Application.get().getConfiguration().getUrl("/space/" + SnipLink.encode(snip.getName()));
+  }
 }

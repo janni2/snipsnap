@@ -55,7 +55,7 @@ public class ACLInterceptor implements MethodInterceptor {
       if (user != null && !user.isAdmin()) { // TODO: checking for the admin is a hack
         if (changes) {
           if (!controller.checkPermission(user, AccessController.EDIT_SNIP, snip)) {
-            throw new GeneralSecurityException(snip.getName() + ": " + user + " is not allowed to modify object");
+            throw new GeneralSecurityException(snip.getName() + ": " + user.getLogin() + " is not allowed to modify object");
           }
         } else if ("SnipSnap/config".equals(snip.getName()) || snip.getName().startsWith("SnipSnap/blacklist")) {
           return "content protected";

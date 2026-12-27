@@ -60,6 +60,7 @@ import org.snipsnap.user.DefaultPermissionManager;
 import org.snipsnap.user.DefaultUserManager;
 import org.snipsnap.user.LoginThrottle;
 import org.snipsnap.user.PasswordService;
+import org.snipsnap.util.mail.PostDaemon;
 import org.snipsnap.versioning.DefaultVersionManager;
 import org.snipsnap.versioning.DifferenceService;
 import org.snipsnap.versioning.JDBCVersionStorage;
@@ -100,7 +101,8 @@ public class ComponentConfiguration {
     FileAttachmentStorage.class, PlainTextRenderEngine.class, LuceneIndexerService.class,
     SearchService.class, BloggerHandler.class, MetaWeblogHandler.class, WeblogsPingHandler.class,
     GeneratorHandler.class, WeblogHandler.class, SnipSnapHandler.class, MessageService.class,
-    ApplicationManager.class, LabelManager.class, CookbookDifferenceService.class);
+    ApplicationManager.class, LabelManager.class, CookbookDifferenceService.class,
+    PostDaemon.class);
 
   @Bean(Components.DEFAULT_ENGINE)
   SnipRenderEngine snipRenderEngine(AuthenticationService authenticationService, SnipSpace space) {

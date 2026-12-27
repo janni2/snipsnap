@@ -219,6 +219,41 @@ has "XML-RPC answers" "$(rpc -d '<methodCall><methodName>snipSnap.getVersion</me
 has "XML-RPC refuses wrong passwords" "$(rpc -u admin:wrong -d "$SNIP")" "<fault>"
 has "XML-RPC reads pages" "$(rpc -u admin:smoke123 -d "$SNIP")" "giraffeword"
 
+# --- weblog clients ---------------------------------------------------------
+# call <method> <login> <password> <weblog or post> [further parameters]
+call() { M=$1; P=""; for V in "$4" "$2" "$3"; do P="$P<param><value>$V</value></param>"; done; shift 4
+  for V in "$@"; do P="$P<param><value>$V</value></param>"; done
+  rpc -d "<methodCall><methodName>metaWeblog.$M</methodName><params>$P</params></methodCall>"; }
+post() { echo "<struct><member><name>title</name><value>$1</value></member><member><name>description</name><value>$2</value></member></struct>"; }
+YES='<boolean>1</boolean>'
+has "weblog clients find the interface" "$(admin "$BASE/exec/rsd")" 'blogID="start"'
+has "weblog clients find the weblog" "$(rpc -d '<methodCall><methodName>blogger.getUsersBlogs</methodName><params><param><value>key</value></param><param><value>admin</value></param><param><value>smoke123</value></param></params></methodCall>')" "$BASE/space/start"
+POST=$(call newPost admin smoke123 start "$(post Clienttitle clientword)" "$YES" | grep -o 'start/[0-9-]*/[0-9]*')
+has "a post is sent" "$(admin "$BASE/space/start")" "clientword"
+has "posts are listed with their id" "$(call getRecentPosts admin smoke123 start '<int>5</int>')" "$POST"
+call editPost admin smoke123 "$POST" "$(post Clienttitle otherword)" "$YES" > /dev/null
+PAGE=$(call getPost admin smoke123 "$POST")
+has "a post is changed" "$PAGE" "otherword"
+hasnt "the title is not part of the text" "$(echo "$PAGE" | tr -d '\n' | sed 's/.*<name>description//;s/<.member>.*//')" "Clienttitle"
+has "readers cannot post" "$(call newPost reader reader123 start "$(post x evilword)" "$YES")" "<fault>"
+has "readers cannot change posts" "$(call editPost reader reader123 "$POST" "$(post x evilword)" "$YES")" "not allowed"
+has "missing posts are reported" "$(call getPost admin smoke123 start/none)" "there is no start/none"
+FILE='<struct><member><name>name</name><value>folder/client.txt</value></member><member><name>type</name><value>text/plain</value></member><member><name>bits</name><value><base64>Y2xpZW50ZmlsZQ==</base64></value></member></struct>'
+has "a file gets an address" "$(call newMediaObject admin smoke123 start "$FILE")" "$BASE/space/start/folder-client.txt"
+has "the file is there" "$(admin "$BASE/space/start/folder-client.txt")" "clientfile"
+has "a post is deleted" "$(rpc -d "<methodCall><methodName>blogger.deletePost</methodName><params><param><value>key</value></param><param><value>$POST</value></param><param><value>admin</value></param><param><value>smoke123</value></param><param><value>$YES</value></param></params></methodCall>")" "$YES"
+
+# --- locked pages -----------------------------------------------------------
+READER=/tmp/reader.cookies
+reader() { curl -s -m 30 -b $READER -c $READER "$@"; }
+reader -o /dev/null -F login=reader -F password=reader123 "$BASE/exec/authenticate"
+has "readers can write pages" "$(reader -L -F name=ReaderPage -F content=readerword "$BASE/exec/store")" "readerword"
+reader -o /dev/null -F name=SnipSnap/config/robots -F content=evilword "$BASE/exec/store"
+hasnt "readers cannot change locked pages" "$(admin "$BASE/raw/SnipSnap/config/robots")" "evilword"
+hasnt "readers do not see the editor of locked pages" "$(reader "$BASE/exec/edit?name=SnipSnap/config/robots")" "<textarea"
+admin -o /dev/null -F name=SnipSnap/config/robots -F "content=$(admin "$BASE/raw/SnipSnap/config/robots") adminword" "$BASE/exec/store"
+has "administrators can" "$(admin "$BASE/raw/SnipSnap/config/robots")" "adminword"
+
 admin -o /dev/null -F snip=SmokeTest -F name=CopyTest -F copy=1 "$BASE/exec/copy"
 has "page can be copied" "$(anon "$BASE/raw/CopyTest")" "giraffeword"
 has "copied page has the attachment" "$(anon "$BASE/space/CopyTest/note.txt")" "attachmentword"

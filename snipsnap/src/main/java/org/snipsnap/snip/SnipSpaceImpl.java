@@ -42,7 +42,6 @@ import org.snipsnap.api.storage.SnipStorage;
 import org.snipsnap.user.Digest;
 import org.snipsnap.util.ApplicationAwareMap;
 import org.snipsnap.util.Queue;
-import org.snipsnap.util.mail.PostDaemon;
 import org.snipsnap.versioning.VersionManager;
 import org.snipsnap.components.IndexerService;
 
@@ -141,9 +140,6 @@ public class SnipSpaceImpl implements SnipSpace {
       // execute after 5 minutes and then
       // every 5 minutes
     }, 5 * 60 * 1000, 5 * 60 * 1000);
-
-    // start post daemon
-    PostDaemon.getInstance();
   }
 
   public void init() {

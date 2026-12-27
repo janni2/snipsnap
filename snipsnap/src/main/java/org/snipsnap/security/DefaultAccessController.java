@@ -36,6 +36,8 @@ import org.snipsnap.security.acl.FileAclStore;
 import org.snipsnap.security.acl.AclParser;
 import org.snipsnap.api.user.User;
 import org.snipsnap.api.snip.Snip;
+import org.snipsnap.user.Permissions;
+import org.snipsnap.user.Roles;
 
 /**
  * Check for access to resources and operations
@@ -54,7 +56,25 @@ public class DefaultAccessController implements AccessController {
   }
 
   public boolean checkPermission(User user, Permission permission, Snip snip) {
-    return checkPermission(user, permission, new OwnerAccessContext(snip));
+    return checkPermission(user, permission, new OwnerAccessContext(snip)) && isAllowedBy(snip, user, permission);
+  }
+
+  /**
+   * A snip can say itself who may change it, "Edit:Admin" for example. Administrators always may,
+   * and editors may change what belongs to somebody else.
+   */
+  private boolean isAllowedBy(Snip snip, User user, Permission permission) {
+    boolean attach = AccessController.ADD_ATTACHMENT.equals(permission);
+    if (snip == null || user.isAdmin() || !(attach || AccessController.EDIT_SNIP.equals(permission))) {
+      return true;
+    }
+    Roles roles = new Roles(user.getRoles());
+    if (roles.contains(Roles.EDITOR) || user.getLogin().equals(snip.getCUser())) {
+      roles.add(Roles.OWNER);
+    }
+    Permissions permissions = snip.getPermissions();
+    return permissions.check(Permissions.EDIT_SNIP, roles)
+        && (!attach || permissions.check(Permissions.ATTACH_TO_SNIP, roles));
   }
 
   public boolean checkPermission(User user, Permission permission, AccessContext context) {

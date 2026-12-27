@@ -24,13 +24,12 @@
  */
 package org.snipsnap.net;
 
+import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 
 import jakarta.servlet.RequestDispatcher;
-import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -47,21 +46,16 @@ import java.io.IOException;
  * @version $Id$
  */
 public class RsdServlet extends HttpServlet {
-  private Configuration config;
-  private String startName;
   private final SnipSpace space;
 
   public RsdServlet(SnipSpace space) {
     this.space = space;
   }
 
-  public void init(ServletConfig servletConfig) throws ServletException {
-    config = ConfigurationProxy.getInstance();
- }
-
   public void doGet(HttpServletRequest request, HttpServletResponse response)
       throws IOException, ServletException {
 
+    Configuration config = Application.get().getConfiguration();
     Snip snip = space.getBlog().getSnip();
 
     request.setAttribute("snip", snip);

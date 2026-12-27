@@ -31,6 +31,8 @@ import org.slf4j.LoggerFactory;
 import java.io.InputStream;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.lang.reflect.UndeclaredThrowableException;
+import java.security.GeneralSecurityException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -67,8 +69,10 @@ public class XmlRpcServer {
       return XmlRpcCodec.writeResponse(result);
     } catch (XmlRpcException e) {
       return XmlRpcCodec.writeFault(e.getCode(), e.getMessage());
+    } catch (GeneralSecurityException e) {
+      return XmlRpcCodec.writeFault(0, e.getMessage());
     } catch (Exception e) {
-      LOG.debug("XML-RPC call failed", e);
+      LOG.warn("XML-RPC call failed", e);
       return XmlRpcCodec.writeFault(0, e.toString());
     }
   }
@@ -87,7 +91,9 @@ public class XmlRpcServer {
     try {
       return method.invoke(target, args.toArray());
     } catch (InvocationTargetException e) {
-      throw e.getCause() instanceof Exception cause ? cause : e;
+      // the permission checks around snips throw exceptions their methods do not declare
+      Throwable cause = e.getCause() instanceof UndeclaredThrowableException ? e.getCause().getCause() : e.getCause();
+      throw cause instanceof Exception exception ? exception : e;
     }
   }
 

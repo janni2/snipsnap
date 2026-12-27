@@ -524,11 +524,12 @@ public class SnipImpl implements Snip {
     SnipSpace space = Components.getComponent(SnipSpace.class);
     Snip newSnip = space.create(newName, getContent());
     newSnip.setLabels(new Labels(newSnip, getLabels().toString()));
-    newSnip.setPermissions(new Permissions(getPermissions().toString()));
-
     Attachments copy = getAttachments().copy(newSnip.getName());
     newSnip.setAttachments(copy);
     space.store(newSnip);
+    // last, because the copy may be locked for the user from here on
+    newSnip.setPermissions(new Permissions(getPermissions().toString()));
+    space.systemStore(newSnip);
     return newSnip;
   }
 }
