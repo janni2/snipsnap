@@ -36,9 +36,10 @@ import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.config.InitializeDatabase;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -120,42 +121,47 @@ public class ConfigureServlet extends HttpServlet {
           STEP_MAINTENANCE
   });
 
-  private final static List<String> HANDLERS = Arrays.asList(new String[]{
-          "org.snipsnap.net.admin.Maintenance",
-          "org.snipsnap.net.admin.DatabaseExport",
-          "org.snipsnap.net.admin.DatabaseImport",
-          "org.snipsnap.net.admin.ManageSearchEngine",
-          "org.snipsnap.net.admin.ManageUsers",
-          "org.snipsnap.net.admin.SetupAdministrator",
-          "org.snipsnap.net.admin.SetupApplication",
-          "org.snipsnap.net.admin.SetupDatabase",
-          "org.snipsnap.net.admin.SetupExpert",
-          "org.snipsnap.net.admin.SetupLocalization",
-          "org.snipsnap.net.admin.SetupMail",
-          "org.snipsnap.net.admin.SetupMoblog",
-          "org.snipsnap.net.admin.SetupPermissions",
-          "org.snipsnap.net.admin.SetupProxy",
-          "org.snipsnap.net.admin.SetupTheme"
-  });
+  public final static List<Class<? extends SetupHandler>> HANDLERS = List.of(
+          Maintenance.class,
+          DatabaseExport.class,
+          DatabaseImport.class,
+          ManageSearchEngine.class,
+          ManageUsers.class,
+          SetupAdministrator.class,
+          SetupApplication.class,
+          SetupDatabase.class,
+          SetupExpert.class,
+          SetupLocalization.class,
+          SetupMail.class,
+          SetupMoblog.class,
+          SetupPermissions.class,
+          SetupProxy.class,
+          SetupTheme.class
+  );
 
   // everything else changes something and requires a POST
   private final static List<String> READ_ONLY_PARAMETERS = Arrays.asList(new String[]{
           "step", "select", "prefix", "key", "edit", "login", "start", "show", "expert"
   });
 
-  Map<String, SetupHandler> handlers = new HashMap<>();
+  private final Map<String, SetupHandler> handlers = new HashMap<>();
+  private final AutowireCapableBeanFactory components;
+  private final ObjectProvider<ApplicationManager> applications;
+  private final ObjectProvider<SnipSpace> space;
+
+  /** Runs before the installation, when there are no components yet. */
+  public ConfigureServlet(AutowireCapableBeanFactory components, ObjectProvider<ApplicationManager> applications,
+                          ObjectProvider<SnipSpace> space) {
+    this.components = components;
+    this.applications = applications;
+    this.space = space;
+  }
 
   public void init() throws ServletException {
     super.init();
-    for (String className : HANDLERS) {
-      try {
-        SetupHandler handler = (SetupHandler) Class.forName(className).newInstance();
-        String handlerName = handler.getName();
-        handlers.put(handlerName, handler);
-        LOG.debug("added setup handler: {}", handlerName);
-      } catch (Exception e) {
-        LOG.error("unable to instantiate setup handler", e);
-      }
+    for (Class<? extends SetupHandler> type : HANDLERS) {
+      SetupHandler handler = components.createBean(type);
+      handlers.put(handler.getName(), handler);
     }
   }
 
@@ -196,7 +202,7 @@ public class ConfigureServlet extends HttpServlet {
     ApplicationManager appManager;
     String appOid;
     if (config == null && ConfigurationProxy.getInstance().isInstalled()) {
-      appManager = Components.getComponent(ApplicationManager.class);
+      appManager = applications.getObject();
       appOid = appManager.getApplication(prefix != null && !"".equals(prefix) ? prefix : "/");
       Configuration existingConfig = ConfigurationManager.getInstance().getConfiguration(appOid);
       session.removeAttribute(ATT_USER);
@@ -370,7 +376,7 @@ public class ConfigureServlet extends HttpServlet {
               int idx = steps.indexOf(step);
               step = steps.get(idx - 1);
             } else if (request.getParameter("save") != null) {
-              SnipSpace space = Components.getComponent(SnipSpace.class);
+              SnipSpace space = this.space.getObject();
               ByteArrayOutputStream configStream = new ByteArrayOutputStream();
               config.store(configStream);
               Snip configSnip = space.load(Configuration.SNIPSNAP_CONFIG);

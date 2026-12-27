@@ -45,6 +45,7 @@ public class LabelsTest extends SnipTestSupport {
 
   @BeforeEach
   protected void setUp() throws Exception {
+    startComponents();
     m_aSnip = new SnipImpl("Labeled Snip", "Test Content");
     m_emptyLabels = new Labels();
     m_filledLabels = new Labels(m_aSnip, "TypeLabel:Type:Template"

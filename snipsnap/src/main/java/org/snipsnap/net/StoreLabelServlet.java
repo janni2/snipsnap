@@ -29,13 +29,11 @@ import org.slf4j.LoggerFactory;
 import org.snipsnap.security.AccessController;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.label.Label;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.snip.label.LabelManager;
 
 import jakarta.servlet.ServletException;
@@ -55,6 +53,15 @@ import java.util.Map;
  */
 public class StoreLabelServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(StoreLabelServlet.class);
+  private final LabelManager manager;
+  private final AccessController controller;
+  private final SnipSpace space;
+
+  public StoreLabelServlet(LabelManager manager, AccessController controller, SnipSpace space) {
+    this.manager = manager;
+    this.controller = controller;
+    this.space = space;
+  }
 
   protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
     Configuration config = Application.get().getConfiguration();
@@ -84,12 +91,11 @@ public class StoreLabelServlet extends HttpServlet {
     }
 
     if (null == request.getParameter("back")) {
-      Snip snip = (Components.getComponent(SnipSpace.class)).load(snipName);
+      Snip snip = space.load(snipName);
       String labelType = request.getParameter("labeltype");
 
       Label label = null;
-      if (null != labelType && canEdit(snip)) {
-        LabelManager manager = Components.getComponent(LabelManager.class);
+      if (null != labelType && canEdit(controller, snip)) {
         label = manager.getLabel(labelType);
         if (null == label) {
           response.sendError(HttpServletResponse.SC_BAD_REQUEST, "unknown label type");
@@ -97,15 +103,14 @@ public class StoreLabelServlet extends HttpServlet {
         }
         handleLabel(label, request);
         snip.getLabels().addLabel(label);
-        SnipSpaceFactory.getInstance().store(snip);
+        space.store(snip);
       }
     }
 
     response.sendRedirect(config.getUrl("/exec/labels?snipname=" + SnipLink.encode(snipName)));
   }
 
-  static boolean canEdit(Snip snip) {
-    AccessController controller = Components.getComponent(AccessController.class);
+  static boolean canEdit(AccessController controller, Snip snip) {
     return snip != null && controller.checkPermission(Application.get().getUser(), AccessController.EDIT_SNIP, snip);
   }
 

@@ -40,7 +40,6 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -57,9 +56,13 @@ import java.util.List;
  */
 public class RssServlet extends HttpServlet {
   private final static int MAX_COUNT = 50;
+  private final SnipSpace space;
+
+  public RssServlet(SnipSpace space) {
+    this.space = space;
+  }
 
   protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-    SnipSpace space = SnipSpaceFactory.getInstance();
     String eTag = space.getETag();
     response.setHeader("ETag", eTag);
     if (eTag.equals(request.getHeader("If-None-Match"))) {

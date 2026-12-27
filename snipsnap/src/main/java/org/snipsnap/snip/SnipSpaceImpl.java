@@ -32,7 +32,6 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.app.ApplicationManager;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.storage.ApplicationStorage;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.interceptor.Aspects;
 import org.snipsnap.notification.Message;
 import org.snipsnap.notification.MessageService;
@@ -84,17 +83,19 @@ public class SnipSpaceImpl implements SnipSpace {
   private SnipStorage storage;
   private VersionManager versionManager;
   private IndexerService indexer;
+  private final MessageService messages;
 
   private ApplicationAwareMap<Map<String, Blog>> blogs;
 
   public SnipSpaceImpl(SnipStorage storage,
                        ApplicationManager manager,
                        VersionManager versionManager,
-                       IndexerService indexer
-                       ) {
+                       IndexerService indexer,
+                       MessageService messages) {
     this.storage = storage;
     this.versionManager = versionManager;
     this.indexer = indexer;
+    this.messages = messages;
 
     changed = new ApplicationAwareMap<>(Queue::new);
     blogs = new ApplicationAwareMap<>(HashMap::new);
@@ -281,10 +282,7 @@ public class SnipSpaceImpl implements SnipSpace {
     versionManager.storeVersion(snip);
     indexer.index(snip);
     systemStore(snip);
-    MessageService service = Components.getComponent(MessageService.class);
-    if (null != service) {
-      service.send(new Message(Message.SNIP_MODIFIED, snip));
-    }
+    messages.send(new Message(Message.SNIP_MODIFIED, snip));
     return;
   }
 
@@ -331,18 +329,12 @@ public class SnipSpaceImpl implements SnipSpace {
     versionManager.storeVersion(snip);
     changed(snip);
     indexer.index(snip);
-    MessageService service = Components.getComponent(MessageService.class);
-    if (null != service) {
-      service.send(new Message(Message.SNIP_CREATE, snip));
-    }
+    messages.send(new Message(Message.SNIP_CREATE, snip));
     return snip;
   }
 
   public void remove(Snip snip) {
-    MessageService service = Components.getComponent(MessageService.class);
-     if (null != service) {
-       service.send(new Message(Message.SNIP_REMOVE, snip));
-     }
+    messages.send(new Message(Message.SNIP_REMOVE, snip));
      synchronized (delayed) {
       delayed.remove(snip);
     }

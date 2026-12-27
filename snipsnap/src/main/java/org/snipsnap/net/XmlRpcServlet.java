@@ -24,20 +24,17 @@
  */
 package org.snipsnap.net;
 
-import org.snipsnap.api.container.Components;
-import org.snipsnap.config.ConfigurationProxy;
-import org.snipsnap.config.Globals;
 import org.snipsnap.util.Base64;
 import org.snipsnap.xmlrpc.XmlRpcHandler;
 import org.snipsnap.xmlrpc.XmlRpcServer;
 
-import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.List;
 
 /**
  * XmlRpc handler servlet
@@ -47,16 +44,10 @@ import java.io.OutputStream;
  */
 
 public class XmlRpcServlet extends HttpServlet {
-  private XmlRpcServer xmlrpc;
-  private boolean initalized = false;
+  private final XmlRpcServer xmlrpc = new XmlRpcServer();
 
-  public void init(ServletConfig servletConfig) throws ServletException {
-    xmlrpc = new XmlRpcServer();
-  }
-
-  private void initialize() {
-    Components.findComponents(XmlRpcHandler.class).forEach(xmlrpc::addHandler);
-    initalized = true;
+  public XmlRpcServlet(List<XmlRpcHandler> handlers) {
+    handlers.forEach(xmlrpc::addHandler);
   }
 
   protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -65,15 +56,6 @@ public class XmlRpcServlet extends HttpServlet {
 
   public void doGet(HttpServletRequest request, HttpServletResponse response)
     throws IOException, ServletException {
-    Globals globals = ConfigurationProxy.getInstance();
-    if (!globals.isInstalled()) {
-      throw new ServletException("Please finish basic database configuration first.");
-    }
-
-    if (!initalized) {
-      initialize();
-    }
-
     String auth = request.getHeader("Authorization");
     String login = null, password = null;
 

@@ -29,7 +29,6 @@ import org.slf4j.LoggerFactory;
 import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.user.User;
 import org.snipsnap.container.SessionService;
 import org.snipsnap.net.filter.MultipartWrapper;
@@ -54,6 +53,13 @@ public class LoginServlet extends HttpServlet {
 
   private final static String ERR_PASSWORD = "";
   private final static int TOO_MANY_REQUESTS = 429;
+  private final AuthenticationService authentication;
+  private final SessionService sessions;
+
+  public LoginServlet(AuthenticationService authentication, SessionService sessions) {
+    this.authentication = authentication;
+    this.sessions = sessions;
+  }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
@@ -74,7 +80,6 @@ public class LoginServlet extends HttpServlet {
     String referer = sanitize(request.getParameter("referer"));
 
     if (request.getParameter("cancel") == null) {
-      AuthenticationService authentication = Components.getComponent(AuthenticationService.class);
       User user = authentication.authenticate(login, password);
       if (Application.getCurrentUsers().contains(user)) {
         Application.getCurrentUsers().remove(user);
@@ -99,8 +104,7 @@ public class LoginServlet extends HttpServlet {
       session.removeAttribute("referer");
       Application.get().setUser(user, session);
 
-      SessionService service = Components.getComponent(SessionService.class);
-      service.setUser(request, response, user);
+      sessions.setUser(request, response, user);
     }
 
     config = Application.get().getConfiguration();
@@ -124,8 +128,7 @@ public class LoginServlet extends HttpServlet {
 
     if ("true".equals(request.getParameter("logoff"))) {
       HttpSession session = request.getSession();
-      SessionService service = Components.getComponent(SessionService.class);
-      service.removeCookie(request, response);
+      sessions.removeCookie(request, response);
       // maybe not necessary
       // Application.removeCurrentUser(session);
       Application.get().setUser(null);

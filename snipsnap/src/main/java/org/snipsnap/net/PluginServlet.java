@@ -54,7 +54,6 @@ import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.plugin.ServletPlugin;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.container.Components;
 
 public class PluginServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(PluginServlet.class);
@@ -65,6 +64,11 @@ public class PluginServlet extends HttpServlet {
   private final static Roles EXEC_ROLES = new Roles(Roles.ADMIN);
 
   SimpleTemplateEngine templateEngine = new SimpleTemplateEngine();
+  private final SnipSpace space;
+
+  public PluginServlet(SnipSpace space) {
+    this.space = space;
+  }
 
   public void init() throws ServletException {
     super.init();
@@ -86,7 +90,6 @@ public class PluginServlet extends HttpServlet {
     }
 
     // check for the plugin in the snip space which overrides other plugins
-    SnipSpace space = Components.getComponent(SnipSpace.class);
     if (space.exists(pluginName)) {
       Snip snip = space.load(pluginName);
       // only execute plugins who are locked by an Admin

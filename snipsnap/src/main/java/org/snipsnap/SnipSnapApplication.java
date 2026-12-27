@@ -25,6 +25,7 @@
 
 package org.snipsnap;
 
+import org.snipsnap.container.ComponentConfiguration;
 import org.snipsnap.net.WebConfiguration;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.SpringBootConfiguration;
@@ -34,12 +35,11 @@ import org.springframework.context.annotation.Import;
 /**
  * Starts SnipSnap with an embedded web server.
  * <p>
- * There is no component scan: which components exist depends on the
- * installation and is decided by {@link org.snipsnap.container.SpringContainer}.
+ * There is no component scan: {@link ComponentConfiguration} has a list of all components.
  */
 @SpringBootConfiguration
 @EnableAutoConfiguration
-@Import(WebConfiguration.class)
+@Import({WebConfiguration.class, ComponentConfiguration.class})
 public class SnipSnapApplication {
   public static void main(String[] args) {
     SpringApplication.run(SnipSnapApplication.class, args);

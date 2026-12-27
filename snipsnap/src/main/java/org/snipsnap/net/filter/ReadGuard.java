@@ -30,7 +30,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
+import org.springframework.beans.factory.ObjectProvider;
 import org.snipsnap.api.user.User;
 
 import java.io.IOException;
@@ -82,7 +82,8 @@ public class ReadGuard {
    * @param target the same path as it was requested, to return to after the login
    * @return true if the request is allowed
    */
-  static boolean check(HttpServletRequest request, HttpServletResponse response, String path, String target)
+  static boolean check(HttpServletRequest request, HttpServletResponse response, String path, String target,
+                       ObjectProvider<AuthenticationService> authentication)
     throws IOException, ServletException {
     Application app = Application.get();
     Configuration config = app.getConfiguration();
@@ -93,7 +94,7 @@ public class ReadGuard {
 
     if (FEED.equals(path)) {
       // feed readers cannot fill in the login page
-      User user = authenticate(request.getHeader("Authorization"));
+      User user = authenticate(request.getHeader("Authorization"), authentication);
       if (user != null) {
         app.setUser(user);
         return true;
@@ -112,7 +113,7 @@ public class ReadGuard {
     return false;
   }
 
-  private static User authenticate(String header) {
+  private static User authenticate(String header, ObjectProvider<AuthenticationService> authentication) {
     if (header == null || !header.regionMatches(true, 0, "Basic ", 0, 6)) {
       return null;
     }
@@ -126,7 +127,6 @@ public class ReadGuard {
     if (credentials.length < 2) {
       return null;
     }
-    AuthenticationService service = Components.getComponent(AuthenticationService.class);
-    return service.authenticate(credentials[0], credentials[1]);
+    return authentication.getObject().authenticate(credentials[0], credentials[1]);
   }
 }

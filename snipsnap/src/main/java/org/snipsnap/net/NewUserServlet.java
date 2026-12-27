@@ -31,10 +31,8 @@ import org.snipsnap.container.SessionService;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.snip.HomePage;
 import org.snipsnap.user.UserManager;
-import org.snipsnap.user.UserManagerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.user.User;
 
@@ -63,6 +61,13 @@ public class NewUserServlet extends HttpServlet {
   private final static String ERR_PASSWORD = "login.register.error.passwords";
   private final static String ERR_PASSWORD_TOO_SHORT = "login.register.error.password.short";
   private final static String ERR_NOT_ALLOWED = "login.register.error.not.allowed";
+  private final UserManager users;
+  private final SessionService sessions;
+
+  public NewUserServlet(UserManager users, SessionService sessions) {
+    this.users = users;
+    this.sessions = sessions;
+  }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
@@ -93,8 +98,7 @@ public class NewUserServlet extends HttpServlet {
 
 
       if (request.getParameter("cancel") == null) {
-        UserManager um = UserManagerFactory.getInstance();
-        User user = um.load(login);
+        User user = users.load(login);
         // check whether user exists or not
         if (user != null) {
           errors.put("login", ERR_EXISTS);
@@ -131,15 +135,14 @@ public class NewUserServlet extends HttpServlet {
         }
 
         // create user ...
-        user = um.create(login, password, email);
+        user = users.create(login, password, email);
         // a session id somebody else may know becomes worthless
         request.changeSessionId();
         Application.get().setUser(user, session);
         HomePage.create(login);
 
         // the session still belongs to the guest who registered
-        SessionService sessionService = Components.getComponent(SessionService.class);
-        sessionService.setUser(request, response, user);
+        sessions.setUser(request, response, user);
 
         response.sendRedirect(config.getUrl("/space/" + SnipLink.encode(login)));
         return;

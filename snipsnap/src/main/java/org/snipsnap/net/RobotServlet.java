@@ -23,7 +23,6 @@
  * --LICENSE NOTICE--
  */
 package org.snipsnap.net;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.config.Configuration;
@@ -42,13 +41,17 @@ import java.io.PrintWriter;
  * @version $Id$
  */
 public class RobotServlet extends HttpServlet {
+  private final SnipSpace space;
+
+  public RobotServlet(SnipSpace space) {
+    this.space = space;
+  }
 
   protected void doGet(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
     String name = request.getHeader("User-Agent");
     String host = request.getRemoteHost();
 
-    SnipSpace space = Components.getComponent(SnipSpace.class);
     if(space.exists(Configuration.SNIPSNAP_CONFIG_ROBOTS_TXT)) {
       Snip robotstxt = space.load(Configuration.SNIPSNAP_CONFIG_ROBOTS_TXT);
       PrintWriter writer = new PrintWriter(response.getOutputStream());

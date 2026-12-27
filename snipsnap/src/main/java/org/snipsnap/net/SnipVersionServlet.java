@@ -26,7 +26,6 @@ package org.snipsnap.net;
 
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.versioning.VersionManager;
@@ -46,6 +45,13 @@ import java.io.IOException;
  */
 
 public class SnipVersionServlet extends HttpServlet {
+  private final SnipSpace space;
+  private final VersionManager versionManager;
+
+  public SnipVersionServlet(SnipSpace space, VersionManager versionManager) {
+    this.space = space;
+    this.versionManager = versionManager;
+  }
 
   public void doGet(HttpServletRequest request, HttpServletResponse response)
     throws IOException, ServletException {
@@ -60,10 +66,8 @@ public class SnipVersionServlet extends HttpServlet {
     String versionString = request.getParameter("version");
     int version = Integer.parseInt(versionString);
 
-    SnipSpace space = Components.getComponent(SnipSpace.class);
     Snip snip = space.load(name);
 
-    VersionManager versionManager = Components.getComponent(VersionManager.class);
     Snip versionSnip = versionManager.loadVersion(snip, version);
 
     request.setAttribute("snip", snip);

@@ -29,9 +29,7 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.api.user.User;
 import org.snipsnap.user.PasswordService;
-import org.snipsnap.user.UserManagerFactory;
 import org.snipsnap.util.mail.Mail;
-import org.snipsnap.api.container.Components;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -49,6 +47,13 @@ import java.io.IOException;
  */
 public class MailPasswordKeyServlet extends HttpServlet {
   private final static String CHECK_INBOX = "login.forgot.sent";
+  private final UserManager users;
+  private final PasswordService passwordService;
+
+  public MailPasswordKeyServlet(UserManager users, PasswordService passwordService) {
+    this.users = users;
+    this.passwordService = passwordService;
+  }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
@@ -56,8 +61,7 @@ public class MailPasswordKeyServlet extends HttpServlet {
     String login = request.getParameter("login");
 
     if (request.getParameter("cancel") == null) {
-      UserManager um = UserManagerFactory.getInstance();
-      User user = um.load(login);
+      User user = users.load(login);
 
       if (user == null) {
         // same answer as for existing users, to not reveal who is registered
@@ -67,7 +71,6 @@ public class MailPasswordKeyServlet extends HttpServlet {
         return;
       }
 
-      PasswordService passwordService = Components.getComponent(PasswordService.class);
       String key = passwordService.getPassWordKey(user);
       Configuration configuration = Application.get().getConfiguration();
       String receiver = user.getEmail();

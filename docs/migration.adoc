@@ -71,8 +71,9 @@ rendered with the old and the new code, the HTML is the same
 * *Keep the pages.* Servlets and JSPs were moved to the current APIs, not rewritten.
 * *A new look without a framework.* The pages always had a frame of named areas and themes with stylesheets, so a new
 theme and HTML 5 for the frame were enough. Names of areas and classes stayed, the four old themes still work
-* *Two Spring contexts.* The storage is chosen during the installation, when the web
-server is already running. The components therefore have a context of their own
+* *Components are created late.* The storage is chosen during the installation, when the web
+server is already running. At first the components therefore had a Spring context of their own. Now
+there is only one, and components and servlets are created when they are needed
 * *Old content stays usable.* `snipsnap.home` accepts the `WEB-INF` directory of an old
 installation, old password hashes are replaced at the next login. This was tried with
 installations of the version with Maven and the old libraries, with files and with Mckoi

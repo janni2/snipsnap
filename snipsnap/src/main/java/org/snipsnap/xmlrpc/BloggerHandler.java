@@ -29,6 +29,7 @@ import org.snipsnap.user.AuthenticationService;
 
 import java.util.Hashtable;
 import java.util.Vector;
+import org.snipsnap.api.snip.SnipSpace;
 
 /**
  * Handles XML-RPC calls for the Blogger API
@@ -42,9 +43,12 @@ import java.util.Vector;
 public class BloggerHandler extends XmlRpcSupport implements BloggerAPI {
   public static final String API_PREFIX = "blogger";
   private MetaWeblogHandler metaHandler;
+  private final SnipSpace space;
 
-  public BloggerHandler(AuthenticationService authenticationService, MetaWeblogHandler metaHandler) {
-     this.metaHandler = metaHandler;
+  public BloggerHandler(AuthenticationService authenticationService, MetaWeblogHandler metaHandler,
+                        SnipSpace space) {
+    this.metaHandler = metaHandler;
+    this.space = space;
   }
 
   public String getName() {
@@ -119,10 +123,10 @@ public class BloggerHandler extends XmlRpcSupport implements BloggerAPI {
               numberOfPosts);
 /*
     User user = authenticate(username, password);
-    Snip snip = SnipSpaceFactory.getInstance().getBlog().getSnip();
+    Snip snip = space.getBlog().getSnip();
 
     List<Snip> children =
-        SnipSpaceFactory.getInstance().getChildrenDateOrder(snip, numberOfPosts);
+        space.getChildrenDateOrder(snip, numberOfPosts);
 
     Vector<Object> posts = new Vector<>(children.size());
     for (Iterator<Snip> i = children.iterator(); i.hasNext();) {
@@ -150,7 +154,7 @@ public class BloggerHandler extends XmlRpcSupport implements BloggerAPI {
               password);
     /*
     User user = authenticate(username, password);
-    Snip snip = SnipSpaceFactory.getInstance().load(postId);
+    Snip snip = space.load(postId);
     Hashtable<String, Object> post = new Hashtable<>();
     post.put("content", snip.getXMLContent());
     post.put("userid", snip.getOUser());

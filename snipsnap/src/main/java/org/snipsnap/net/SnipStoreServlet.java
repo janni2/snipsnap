@@ -29,7 +29,6 @@ import org.slf4j.LoggerFactory;
 import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.security.AccessController;
@@ -37,7 +36,6 @@ import org.snipsnap.snip.SnipFormatter;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.api.user.User;
 
 import jakarta.servlet.RequestDispatcher;
@@ -56,6 +54,15 @@ import java.io.IOException;
  */
 public class SnipStoreServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(SnipStoreServlet.class);
+  private final SnipSpace space;
+  private final AuthenticationService authentication;
+  private final AccessController accessController;
+
+  public SnipStoreServlet(SnipSpace space, AuthenticationService authentication, AccessController accessController) {
+    this.space = space;
+    this.authentication = authentication;
+    this.accessController = accessController;
+  }
 
   protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
     response.sendRedirect(Application.get().getConfiguration().getUrl());
@@ -100,7 +107,6 @@ public class SnipStoreServlet extends HttpServlet {
       name = parent + "/" + name;
     }
 
-    SnipSpace space = SnipSpaceFactory.getInstance();
     Snip snip = space.load(name);
 
     RequestDispatcher dispatcher;
@@ -124,10 +130,8 @@ public class SnipStoreServlet extends HttpServlet {
     HttpSession session = request.getSession();
     if (session != null) {
       User user = Application.get().getUser();
-      AuthenticationService service = Components.getComponent(AuthenticationService.class);
-      AccessController accessController = Components.getComponent(AccessController.class);
       String storeHandler = request.getParameter("store_handler");
-      if (service.isAuthenticated(user) && (null == snip
+      if (authentication.isAuthenticated(user) && (null == snip
                                             || accessController.checkPermission(Application.get().getUser(), AccessController.EDIT_SNIP, snip))) {
         if (null != storeHandler) {
           dispatcher = request.getRequestDispatcher("/plugin/" + storeHandler);

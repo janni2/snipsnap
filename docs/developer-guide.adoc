@@ -32,8 +32,8 @@ Names of classes tell what they are for:
 for example `SnipSpaceImpl`
 
 Components are created by Spring and depend on each other by the parameters of their constructors.
-Everything else gets them with `Components.getComponent(SnipSpace.class)`.
-They are registered in `ComponentConfiguration`.
+Servlets get them the same way. Macros, labels, snips and pages are not created by Spring and
+use `Components.getComponent(SnipSpace.class)`. Components are registered in `ComponentConfiguration`.
 
 `Application.get()` belongs to the current thread, that is to the current request. It knows the user, the
 configuration and the parameters of the request.
@@ -191,8 +191,8 @@ request in the session or by the signed cookie.
 
 == Storages
 
-During the installation somebody chooses files or a database. Depending on that, `SpringContainer` uses
-`FileStorageConfiguration` or `DatabaseStorageConfiguration`.
+During the installation somebody chooses files or a database. `ComponentConfiguration` creates
+the matching storages when they are needed for the first time.
 
 .Storages for snips
 image::storage.svg[SnipSpace uses a storage in memory in front of files or a database,width=90%]

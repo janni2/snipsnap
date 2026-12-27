@@ -33,7 +33,6 @@ import org.snipsnap.feeder.custom.BlogFeeder;
 import org.snipsnap.snip.Blog;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
 import org.snipsnap.user.AuthenticationService;
@@ -63,11 +62,14 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
     public String API_PREFIX = "metaWeblog";
     private AccessController accessController;
     private AttachmentStorage attachmentStorage;
+    private final SnipSpace space;
 
-    public MetaWeblogHandler(AuthenticationService authenticationService, AccessController accessController, AttachmentStorage attachmentStorage) {
+    public MetaWeblogHandler(AuthenticationService authenticationService, AccessController accessController,
+                             AttachmentStorage attachmentStorage, SnipSpace space) {
       this.authenticationService = authenticationService;
       this.accessController = accessController;
       this.attachmentStorage = attachmentStorage;
+      this.space = space;
     }
 
     public String getName() {
@@ -125,8 +127,8 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
                               String password,
                               boolean publish) throws Exception {
         User user = authenticate(username, password);
-        Snip snip = SnipSpaceFactory.getInstance().load(postId);
-        SnipSpaceFactory.getInstance().remove(snip);
+        Snip snip = space.load(postId);
+        space.remove(snip);
         return true;
     }
 
@@ -148,7 +150,7 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
     public String newPost(String blogid, String username, String password, Hashtable<String, Object> postcontent, boolean publish) throws Exception {
         User user = authenticate(username, password);
 
-        Blog blog = SnipSpaceFactory.getInstance().getBlog(blogid);
+        Blog blog = space.getBlog(blogid);
 
         String title = (String) postcontent.get("title");
         String content = (String) postcontent.get("description");
@@ -167,7 +169,7 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
                              String username,
                              String password) throws XmlRpcException {
         User user = authenticate(username, password);
-        Snip snip = SnipSpaceFactory.getInstance().load(postId);
+        Snip snip = space.load(postId);
         Hashtable<String, Object> post = new Hashtable<>();
         post.put("content", snip.getXMLContent());
         post.put("userid", snip.getOUser());  //todo: why does getOUser work here but not with RSSSnip? (see getRecentPosts())
@@ -195,7 +197,6 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
 
     public boolean editPost(String postId, String username, String password, Hashtable<String, Object> content, boolean publish) throws Exception {
         User user = authenticate(username, password);
-        SnipSpace space = SnipSpaceFactory.getInstance();
         Snip snip = space.load(postId);
         String title = (String) content.get("title");
         String body = (String) content.get("description");
@@ -258,7 +259,6 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
         String snipId = (String) content.get("postid");
         LOG.debug("the postid is: {}", snipId);
 
-        SnipSpace space = SnipSpaceFactory.getInstance();
         Snip snip = space.load(snipId);
 
         if (!accessController.checkPermission(Application.get().getUser(), AccessController.ADD_ATTACHMENT, snip)) {
@@ -277,7 +277,7 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
                   attachments.removeAttachment(attachment);
                 }
               // make sure to store the changed snip
-              SnipSpaceFactory.getInstance().store(snip);
+              space.store(snip);
               Hashtable<String, Object> result = new Hashtable<>(1);
               result.put("url", "");
               return result;
@@ -297,7 +297,7 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
                 attachment.setSize(data.length);
                 snip.getAttachments().addAttachment(attachment);
 
-                SnipSpaceFactory.getInstance().store(snip);
+                space.store(snip);
                 Hashtable<String, Object> result = new Hashtable<>(1);
                 // this most probably does not return an url
                 result.put("url", attachment.getLocation());//does this return a url?

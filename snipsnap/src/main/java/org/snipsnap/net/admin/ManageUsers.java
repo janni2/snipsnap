@@ -26,7 +26,6 @@
 package org.snipsnap.net.admin;
 
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.api.user.User;
 import org.snipsnap.user.Roles;
@@ -38,14 +37,21 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
 import java.util.Set;
 import java.util.HashSet;
+import org.springframework.beans.factory.ObjectProvider;
 
 public class ManageUsers implements SetupHandler {
+  private final ObjectProvider<UserManager> users;
+
+  public ManageUsers(ObjectProvider<UserManager> users) {
+    this.users = users;
+  }
+
   public String getName() {
     return "users";
   }
 
   public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
-    UserManager um = Components.getComponent(UserManager.class);
+    UserManager um = users.getObject();
     if (request.getParameter("remove") != null) {
       User user = um.load(request.getParameter("remove"));
       if(user != null) {

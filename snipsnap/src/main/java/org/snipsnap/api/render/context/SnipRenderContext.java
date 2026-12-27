@@ -28,7 +28,6 @@ package org.snipsnap.api.render.context;
 import org.radeox.engine.context.BaseRenderContext;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 
@@ -53,7 +52,6 @@ public class SnipRenderContext extends BaseRenderContext {
   public static final String USER = "SnipRenderContext.user";
   public static final String SNIP = "SnipRenderContext.snip";
   public static final String VIEWED = "SnipRenderContext.viewed_snip";
-  public static final String CONTAINER = "SnipRenderContext.container";
 
   private Snip snip;
   private SnipSpace space;
@@ -98,7 +96,6 @@ public class SnipRenderContext extends BaseRenderContext {
     attributes.put(SNIP, snip);
     attributes.put(USER, Application.get().getUser());
     attributes.put(VIEWED, Application.get().getParameters().get("viewed"));
-    attributes.put(CONTAINER, Components.getContainer());
     HttpServletRequest request = (HttpServletRequest)Application.get().getParameters().get("request");
     attributes.put(HTTP_REQUEST, request);
     attributes.put(HTTP_PARAMS, Application.get().getParameters());

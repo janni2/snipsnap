@@ -33,7 +33,6 @@ import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 
 import jakarta.servlet.RequestDispatcher;
@@ -52,6 +51,13 @@ import java.util.Arrays;
  */
 public class SnipCopyServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(SnipCopyServlet.class);
+  private final SnipSpace space;
+  private final AccessController controller;
+
+  public SnipCopyServlet(SnipSpace space, AccessController controller) {
+    this.space = space;
+    this.controller = controller;
+  }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws IOException, ServletException {
@@ -78,7 +84,6 @@ public class SnipCopyServlet extends HttpServlet {
       return;
     }
 
-    SnipSpace space = Components.getComponent(SnipSpace.class);
 
     if (null != name && space.exists(name)) {
       Snip snip = space.load(name);
@@ -86,7 +91,6 @@ public class SnipCopyServlet extends HttpServlet {
         if (!RequestGuard.isPost(request, response)) {
           return;
         }
-        AccessController controller = Components.getComponent(AccessController.class);
         if (!controller.checkPermission(Application.get().getUser(), AccessController.COPY_SNIP, snip)) {
           response.sendError(HttpServletResponse.SC_FORBIDDEN);
           return;

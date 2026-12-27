@@ -32,14 +32,12 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.snip.attachment.Attachments;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
 import org.snipsnap.snip.storage.XMLFileSnipStorage;
 import org.snipsnap.user.Roles;
 import org.snipsnap.api.user.User;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.security.AccessController;
 
 import jakarta.servlet.RequestDispatcher;
@@ -64,6 +62,15 @@ public class FileUploadServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(FileUploadServlet.class);
 
   private Roles roles = new Roles();
+  private final SnipSpace space;
+  private final AttachmentStorage attachmentStorage;
+  private final AccessController controller;
+
+  public FileUploadServlet(SnipSpace space, AttachmentStorage attachmentStorage, AccessController controller) {
+    this.space = space;
+    this.attachmentStorage = attachmentStorage;
+    this.controller = controller;
+  }
 
   public void init(ServletConfig servletConfig) throws ServletException {
     super.init(servletConfig);
@@ -97,7 +104,6 @@ public class FileUploadServlet extends HttpServlet {
       return;
     }
 
-    SnipSpace space = SnipSpaceFactory.getInstance();
     Snip snip = space.load(snipName);
 
     if (request.getParameter("cancel") != null) {
@@ -105,8 +111,6 @@ public class FileUploadServlet extends HttpServlet {
       return;
     }
 
-    AttachmentStorage attachmentStorage = Components.getComponent(AttachmentStorage.class);
-    AccessController controller = Components.getComponent(AccessController.class);
 
     User user = Application.get().getUser();
     boolean change = request.getParameter("upload") != null || request.getParameter("delete") != null;
@@ -116,7 +120,7 @@ public class FileUploadServlet extends HttpServlet {
     if (controller.checkPermission(user, AccessController.ADD_ATTACHMENT, snip)) {
       if (request.getParameter("upload") != null) {
         try {
-          uploadFile(request, snip);
+          uploadFile(request, snip, attachmentStorage, space);
         } catch (IOException e) {
           request.setAttribute("error", "I/O Error while uploading.");
           LOG.error("unable to store the uploaded file", e);
@@ -134,7 +138,7 @@ public class FileUploadServlet extends HttpServlet {
             }
           }
           // make sure to store the changed snip
-          SnipSpaceFactory.getInstance().store(snip);
+          space.store(snip);
         } else {
           request.setAttribute("error", "Please select files to delete.");
         }
@@ -149,9 +153,8 @@ public class FileUploadServlet extends HttpServlet {
     dispatcher.forward(request, response);
   }
 
-  public String uploadFile(HttpServletRequest request, Snip snip) throws IOException {
-    AttachmentStorage attachmentStorage = Components.getComponent(AttachmentStorage.class);
-
+  public static String uploadFile(HttpServletRequest request, Snip snip, AttachmentStorage attachmentStorage,
+                                  SnipSpace space) throws IOException {
     MultipartWrapper wrapper = (MultipartWrapper) request;
     String fileName = wrapper.getParameter("filename");
     String contentType = wrapper.getParameter("mimetype");
@@ -181,7 +184,7 @@ public class FileUploadServlet extends HttpServlet {
 
       snip.getAttachments().addAttachment(attachment);
 
-      SnipSpaceFactory.getInstance().store(snip);
+      space.store(snip);
       return fileName;
     }
     return null;
@@ -209,7 +212,7 @@ public class FileUploadServlet extends HttpServlet {
   }
 
   // store file from input stream into a file
-  public int storeAttachment(OutputStream out, InputStream in) throws IOException {
+  public static int storeAttachment(OutputStream out, InputStream in) throws IOException {
     byte[] buf = new byte[4096];
     int length = 0, size = 0;
     while ((length = in.read(buf)) != -1) {

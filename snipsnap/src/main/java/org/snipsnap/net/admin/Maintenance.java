@@ -31,7 +31,6 @@ import org.snipsnap.snip.Access;
 import org.snipsnap.snip.Links;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 
@@ -46,9 +45,15 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.beans.factory.ObjectProvider;
 
 public class Maintenance implements SetupHandler {
   private static final Logger LOG = LoggerFactory.getLogger(Maintenance.class);
+  private final ObjectProvider<SnipSpace> space;
+
+  public Maintenance(ObjectProvider<SnipSpace> space) {
+    this.space = space;
+  }
 
   public String getName() {
     return "maintenance";
@@ -139,7 +144,7 @@ public class Maintenance implements SetupHandler {
 
     public void run() {
       Application.get().storeObject(Application.OID, appOid);
-      SnipSpace space = Components.getComponent(SnipSpace.class);
+      SnipSpace space = Maintenance.this.space.getObject();
 
       if (!repair) {
         List<Snip> allSnips = Collections.unmodifiableList(space.getAll());

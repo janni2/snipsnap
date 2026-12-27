@@ -36,7 +36,6 @@ import org.snipsnap.util.Base64;
 import org.snipsnap.util.X509NameTokenizer;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.storage.UserStorage;
@@ -70,10 +69,13 @@ public class DefaultSessionService implements SessionService {
 
   private UserStorage storage;
   private AuthenticationService authService;
+  private final UserManager users;
 
-  public DefaultSessionService(SnipSpace space, UserStorage storage, AuthenticationService authService) {
+  public DefaultSessionService(SnipSpace space, UserStorage storage, AuthenticationService authService,
+                               UserManager users) {
     this.storage = storage;
     this.authService = authService;
+    this.users = users;
 
     try {
       Snip robots = space.load(Configuration.SNIPSNAP_CONFIG_ROBOTS);
@@ -174,12 +176,11 @@ public class DefaultSessionService implements SessionService {
             String uid = getPartFromDN(dn, "UID");
             String email = getPartFromDN(dn, "emailAddress");
             // Create users home page if it does not exist
-            UserManager um = Components.getComponent(UserManager.class);
             user = authService.authenticate(uid);
             // create a user and home page for new logins
             if (null == user) {
               // a password nobody knows, in case the authentication is switched to Cookie or Basic
-              user = um.create(uid, Digest.createRandomKey(), email);
+              user = users.create(uid, Digest.createRandomKey(), email);
               Application.get().setUser(user, session);
               HomePage.create(uid);
               user = authService.authenticate(uid);

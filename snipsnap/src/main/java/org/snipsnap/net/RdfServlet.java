@@ -29,7 +29,7 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
-import org.snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.serialization.RdfWriter;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
@@ -47,6 +47,11 @@ import javax.xml.stream.XMLStreamException;
  */
 public class RdfServlet extends HttpServlet {
     private Configuration config;
+    private final SnipSpace space;
+
+    public RdfServlet(SnipSpace space) {
+        this.space = space;
+    }
 
     public void init(ServletConfig servletConfig) throws ServletException {
         config = ConfigurationProxy.getInstance();
@@ -64,11 +69,11 @@ public class RdfServlet extends HttpServlet {
         name = SnipLink.decode(name);
 
         // load snip
-        Snip snip = SnipSpaceFactory.getInstance().load(name);
+        Snip snip = space.load(name);
 
         // snip doesn't exist
         if (snip == null) {
-            snip = SnipSpaceFactory.getInstance().load("snipsnap-notfound");
+            snip = space.load("snipsnap-notfound");
         }
 
         // set output

@@ -33,7 +33,7 @@ import org.snipsnap.snip.Blog;
 import org.snipsnap.snip.BlogKit;
 import org.snipsnap.snip.SnipFormatter;
 import org.snipsnap.api.snip.SnipLink;
-import org.snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.user.Roles;
 import org.snipsnap.user.Security;
 import org.snipsnap.api.user.User;
@@ -61,6 +61,11 @@ public class PostStoreServlet extends HttpServlet {
     REQUIRED_ROLES = new Roles();
     REQUIRED_ROLES.add(Roles.OWNER);
     REQUIRED_ROLES.add(Roles.EDITOR);
+  }
+  private final SnipSpace space;
+
+  public PostStoreServlet(SnipSpace space) {
+    this.space = space;
   }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -100,8 +105,7 @@ public class PostStoreServlet extends HttpServlet {
       HttpSession session = request.getSession();
       if (session != null) {
         User user = Application.get().getUser();
-//        AuthenticationService service = Components.getComponent(AuthenticationService.class);
-        Blog blog = SnipSpaceFactory.getInstance().getBlog(snipName);
+        Blog blog = space.getBlog(snipName);
 
         if (Security.hasRoles(user, blog.getSnip(), REQUIRED_ROLES)) {
           if (null == title || "".equals(title)) {

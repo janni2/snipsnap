@@ -28,7 +28,7 @@ import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.snip.SnipSpaceFactory;
+import org.snipsnap.api.snip.SnipSpace;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -44,6 +44,11 @@ import java.util.Map;
  */
 public class CommentViewServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(CommentViewServlet.class);
+  private final SnipSpace space;
+
+  public CommentViewServlet(SnipSpace space) {
+    this.space = space;
+  }
 
   public void doGet(HttpServletRequest request, HttpServletResponse response)
       throws IOException, ServletException {
@@ -58,11 +63,11 @@ public class CommentViewServlet extends HttpServlet {
       name = name.substring(1);
     }
 
-    Snip snip = SnipSpaceFactory.getInstance().load(name.replace('+', ' '));
+    Snip snip = space.load(name.replace('+', ' '));
     // Snip does not exist
     if (null == snip) {
       LOG.warn("Snip does not exist: name={}", name);
-      snip = SnipSpaceFactory.getInstance().load("snipsnap-notfound");
+      snip = space.load("snipsnap-notfound");
     }
 
     Application app = Application.get();

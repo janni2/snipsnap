@@ -28,7 +28,6 @@ import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.versioning.ChangeInfo;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.versioning.VersionManager;
 
 import jakarta.servlet.RequestDispatcher;
@@ -46,6 +45,13 @@ import java.util.List;
  * @version $Id$
  */
 public class DiffServlet extends HttpServlet {
+  private final SnipSpace space;
+  private final VersionManager versionManager;
+
+  public DiffServlet(SnipSpace space, VersionManager versionManager) {
+    this.space = space;
+    this.versionManager = versionManager;
+  }
 
   public void doGet(HttpServletRequest request, HttpServletResponse response)
     throws IOException, ServletException {
@@ -61,10 +67,8 @@ public class DiffServlet extends HttpServlet {
     int oldVersion = Integer.parseInt(oldString);
     int newVersion = Integer.parseInt(newString);
 
-    SnipSpace space = Components.getComponent(SnipSpace.class);
     Snip snip = space.load(name);
 
-    VersionManager versionManager = Components.getComponent(VersionManager.class);
     List<ChangeInfo> diff = versionManager.diff(snip, oldVersion, newVersion);
 
     request.setAttribute("oldVersion", Integer.valueOf(oldVersion));
