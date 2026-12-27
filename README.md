@@ -104,6 +104,13 @@ To continue with the content of an older version, make a backup and set
 `snipsnap.home` to its `WEB-INF` directory, for example
 `applications/_8668_/webapp/WEB-INF`. The search index is built again.
 
+The embedded database is H2 now. An installation with the old one, Mckoi, has to be moved, everything
+else can stay as it is:
+
+1. Start the last version with Mckoi (`git checkout cecdf287`) with a copy of the old directory
+2. Export users and snips under Setup, Export
+3. Install the current version with a new directory and import the file under Setup, Import, with "overwrite"
+
 The separate installer, the administration port 8574, its command line client
 and several web applications in one server no longer exist. Start one process
 for each application instead.
@@ -132,7 +139,7 @@ for each application instead.
 - **Spring Boot** with embedded Tomcat: web server; Spring also creates the components and intercepts access to snips
 - **Radeox** (in [`radeox`](radeox/README.md)): renders the wiki syntax; **Graph** (in [`graph`](graph/README.md)): draws diagrams
 - **Lucene**: full-text search
-- **Spring JDBC** and **HikariCP**: storage in a database; drivers for MySQL, PostgreSQL and the embedded Mckoi are included
+- **Spring JDBC** and **HikariCP**: storage in a database; drivers for MySQL and PostgreSQL are included, **H2** is the embedded database
 - **dom4j**: import and export; **Rome**: RSS and Atom feeds
 - **Angus Mail**: password reset and posting by mail
 - **Groovy**: `.gsp` templates of plugins

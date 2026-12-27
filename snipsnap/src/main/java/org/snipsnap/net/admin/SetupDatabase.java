@@ -35,11 +35,9 @@ import org.snipsnap.jdbc.Tables;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
-import java.util.Properties;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.sql.SQLException;
 
 public class SetupDatabase implements SetupHandler {
   private static final Logger LOG = LoggerFactory.getLogger(SetupDatabase.class);
@@ -52,6 +50,10 @@ public class SetupDatabase implements SetupHandler {
    * Set up the database which is the central data store
    */
   public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
+    if (config.isConfigured()) { // it would drop the tables
+      errors.put("fatal", "fatal");
+      return errors;
+    }
     String database = request.getParameter(Configuration.APP_DATABASE);
     config.setDatabase(database);
 
@@ -64,8 +66,7 @@ public class SetupDatabase implements SetupHandler {
         errors.put(Globals.APP_FILE_STORE, Globals.APP_FILE_STORE);
       }
     } else if (database.startsWith("jdbc")) {
-      boolean internalDatabase = "jdbc.mckoi".equals(database);
-      if (internalDatabase) {
+      if ("jdbc.h2".equals(database)) {
         config.setJdbcDriver(config.getGlobalDefault(Globals.APP_JDBC_DRIVER));
         config.setJdbcUrl(config.getGlobalDefault(Globals.APP_JDBC_URL));
         config.setJdbcUser("snipsnap");
@@ -91,10 +92,6 @@ public class SetupDatabase implements SetupHandler {
       }
 
       try {
-        if (internalDatabase) {
-          createInternalDatabase(config);
-        }
-
         // initialize storages
         Tables.create(ConnectionManager.getDataSource());
 
@@ -122,19 +119,6 @@ public class SetupDatabase implements SetupHandler {
     }
 
     return errors;
-  }
-
-  private static void createInternalDatabase(Globals config) throws IOException, SQLException {
-    LOG.info("creating internal database");
-// create directories
-    File dbDir = new File(config.getWebInfDir(), "mckoidb");
-    dbDir.mkdir();
-// store default configurationn file
-    File dbConfFile = new File(config.getWebInfDir(), "mckoidb.conf");
-    Properties dbConf = new Properties();
-    LOG.info("creating internal database config file: {}", dbConfFile.toString());
-    dbConf.load(ConfigureServlet.class.getResourceAsStream("/defaults/mckoidb.conf"));
-    dbConf.store(new FileOutputStream(dbConfFile), "SnipSnap Database configuration");
   }
 
   /**

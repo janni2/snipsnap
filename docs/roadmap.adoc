@@ -12,7 +12,6 @@ Still to do:
 
 * Replace `Components.getComponent` in macros, labels, snips and pages too
 * Small mistakes of the filters, see the xref:rendering.adoc[limits of the rendering]
-* Replace the last library of 2006, the database Mckoi
 
 == Later: ideas
 

@@ -87,7 +87,8 @@ it ran alone. Only the hand-written suite had hidden it
 password hash
 * *The feeds did not work* at the address that every page announced
 * *Everybody was an administrator* at the XML-RPC port: it accepted any password
-* *Mckoi knows no `ESCAPE` in `LIKE`.* The tests with H2 were green, the bundled database failed
+* *Mckoi knows no `ESCAPE` in `LIKE`.* The tests with H2 were green, the bundled database failed.
+Since H2 replaced Mckoi, the last library of 2006, tests and application use the same one
 * *A forged request could steal a password reset.* The link and even the sender of the
 mail were taken from the request. Only a test that really sent a mail showed the sender
 * *The first pages after a start* could be wrong if they were requested at the same time.

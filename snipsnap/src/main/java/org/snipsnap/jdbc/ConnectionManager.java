@@ -46,10 +46,6 @@ public class ConnectionManager {
       pool.setUsername(config.getJdbcUser());
       pool.setPassword(config.getJdbcPassword());
       pool.setConnectionTimeout(10 * 1000);
-      if (config.getJdbcDriver().startsWith("com.mckoi.")) {
-        // too old to check connections by itself
-        pool.setConnectionTestQuery("SELECT 1");
-      }
       dataSource = pool;
     }
     return dataSource;

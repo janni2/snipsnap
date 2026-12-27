@@ -15,7 +15,7 @@
   // put known drivers in session context
   if(null == session.getAttribute("jdbcDriver")) {
     Map<String, String> knownJdbcDriver = new HashMap<>();
-    knownJdbcDriver.put("jdbc.mckoi", "com.mckoi.JDBCDriver");
+    knownJdbcDriver.put("jdbc.h2", "org.h2.Driver");
     knownJdbcDriver.put("jdbc.mysql", "com.mysql.cj.jdbc.Driver");
     knownJdbcDriver.put("jdbc.postgresql", "org.postgresql.Driver");
     //knownJdbcDriver.put("jdbc.oracle", "com.oracle.jdbc.Driver");
@@ -40,15 +40,15 @@
     if(driver == 'file') {
       showParts(document.getElementsByName("file"));
       hideParts(document.getElementsByName("jdbc"));
-      hideParts(document.getElementsByName("mckoi"));
-    } else if(driver == 'jdbc.mckoi') {
-      showParts(document.getElementsByName("mckoi"));
+      hideParts(document.getElementsByName("h2"));
+    } else if(driver == 'jdbc.h2') {
+      showParts(document.getElementsByName("h2"));
       hideParts(document.getElementsByName("file"));
       hideParts(document.getElementsByName("jdbc"));
     } else {
       showParts(document.getElementsByName("jdbc"));
       hideParts(document.getElementsByName("file"));
-      hideParts(document.getElementsByName("mckoi"));
+      hideParts(document.getElementsByName("h2"));
 
       var jdbcField = document.getElementById('app.jdbc.driver');
       var jdbcUrl = document.getElementById('app.jdbc.url');
@@ -107,7 +107,7 @@
     </td>
   </tr>
   <tr name="jdbc"
-    <c:if test="${newconfig.database == 'file' || newconfig.database == 'jdbc.mckoi'}">style="visibility:hidden; display:none"</c:if>>
+    <c:if test="${newconfig.database == 'file' || newconfig.database == 'jdbc.h2'}">style="visibility:hidden; display:none"</c:if>>
     <td><fmt:message key="config.app.jdbc.url.text"/></td>
     <td>
       <fmt:message key="config.app.jdbc.url"/><br/>
@@ -118,7 +118,7 @@
     </td>
   </tr>
   <tr name="jdbcDriver"
-    <c:if test="${newconfig.database == 'file' || newconfig.database == 'jdbc.postgresql' || newconfig.database == 'jdbc.mckoi'}">style="visibility:hidden; display:none"</c:if>>
+    <c:if test="${newconfig.database == 'file' || newconfig.database == 'jdbc.postgresql' || newconfig.database == 'jdbc.h2'}">style="visibility:hidden; display:none"</c:if>>
     <td><fmt:message key="config.app.jdbc.driver.text"/></td>
     <td>
       <fmt:message key="config.app.jdbc.driver"/><br/>
@@ -128,7 +128,7 @@
     </td>
   </tr>
   <tr name="jdbc"
-    <c:if test="${newconfig.database == 'file' || newconfig.database == 'jdbc.mckoi'}">style="visibility:hidden; display:none"</c:if>>
+    <c:if test="${newconfig.database == 'file' || newconfig.database == 'jdbc.h2'}">style="visibility:hidden; display:none"</c:if>>
     <td><fmt:message key="config.app.jdbc.user.text"/></td>
     <td>
       <fmt:message key="config.app.jdbc.user"/><br/>
@@ -138,7 +138,7 @@
     </td>
   </tr>
   <tr name="jdbc"
-    <c:if test="${newconfig.database == 'file' || newconfig.database == 'jdbc.mckoi'}">style="visibility:hidden; display:none"</c:if>>
+    <c:if test="${newconfig.database == 'file' || newconfig.database == 'jdbc.h2'}">style="visibility:hidden; display:none"</c:if>>
     <td><fmt:message key="config.app.jdbc.password.text"/></td>
     <td>
       <fmt:message key="config.app.jdbc.password"/><br/>
@@ -160,9 +160,9 @@
       <fmt:message key="config.app.database.noconfig"/><br/>
     </td>
   </tr>
-  <tr name="mckoi"
-      <c:if test="${newconfig.database != 'jdbc.mckoi'}">style="visibility:hidden; display:none"</c:if>>
-    <td><fmt:message key="config.app.database.mckoi.text"/></td>
+  <tr name="h2"
+      <c:if test="${newconfig.database != 'jdbc.h2'}">style="visibility:hidden; display:none"</c:if>>
+    <td><fmt:message key="config.app.database.h2.text"/></td>
     <td>
       <fmt:message key="config.app.database.noconfig"/><br/>
     </td>

@@ -27,9 +27,12 @@ What users and administrators notice. How it was done is told in [docs/migration
 - Warnings and errors are in the log of Spring Boot, until now most of them were thrown away. The setting for
   the logger is gone, use `logging.level.org.snipsnap`
 - `snipsnap.api` is `org.snipsnap.api`: plugins have to be compiled again
+- The embedded database is H2 instead of Mckoi. Installations with Mckoi do not start anymore, their content has to be
+  exported with the version before and imported again, see the README
 
 ### Fixed
 
+- The setup could be called again for the database after the installation. All content was gone after the next restart
 - Copying a page emptied the attachments of the original
 - Logins failed with the database storage
 - New users are logged in right after they registered
