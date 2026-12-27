@@ -28,13 +28,10 @@ package org.snipsnap.container;
 import org.radeox.util.Service;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.storage.ApplicationStorage;
 import org.snipsnap.api.storage.SnipStorage;
 import org.snipsnap.api.storage.UserStorage;
 import org.snipsnap.api.storage.VersionStorage;
-import org.snipsnap.app.ApplicationManager;
-import org.snipsnap.app.JDBCApplicationStorage;
-import org.snipsnap.app.PropertyFileApplicationStorage;
+import org.snipsnap.config.ConfigurationManager;
 import org.snipsnap.components.IndexerService;
 import org.snipsnap.components.LuceneIndexerService;
 import org.snipsnap.components.SearchService;
@@ -101,7 +98,7 @@ public class ComponentConfiguration {
     FileAttachmentStorage.class, PlainTextRenderEngine.class, LuceneIndexerService.class,
     SearchService.class, BloggerHandler.class, MetaWeblogHandler.class,
     GeneratorHandler.class, SnipSnapHandler.class, MessageService.class,
-    ApplicationManager.class, LabelManager.class,
+    ConfigurationManager.class, LabelManager.class,
     PostDaemon.class, HomePage.class, XMLSnipImport.class, XMLSnipExport.class, InitializeDatabase.class);
 
   @Bean(Components.DEFAULT_ENGINE)
@@ -110,20 +107,14 @@ public class ComponentConfiguration {
   }
 
   @Bean
-  SnipSpace snipSpace(SnipStorage storage, ApplicationManager applications,
-                      VersionManager versions, IndexerService indexer, MessageService messages) {
-    return (SnipSpace) Aspects.wrap(new SnipSpaceImpl(storage, applications, versions, indexer, messages),
+  SnipSpace snipSpace(SnipStorage storage, VersionManager versions, IndexerService indexer, MessageService messages) {
+    return (SnipSpace) Aspects.wrap(new SnipSpaceImpl(storage, versions, indexer, messages),
                                     new MissingInterceptor(), new SnipSpaceACLInterceptor());
   }
 
   @Bean(destroyMethod = "") // closed by the ConnectionManager
   DataSource dataSource() {
     return ConnectionManager.getDataSource();
-  }
-
-  @Bean
-  ApplicationStorage applicationStorage(ObjectProvider<DataSource> database) {
-    return usesFiles() ? new PropertyFileApplicationStorage() : new JDBCApplicationStorage(database.getObject());
   }
 
   @Bean

@@ -34,7 +34,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetAddress;
-import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.UnknownHostException;
 import java.util.Locale;
@@ -117,14 +116,6 @@ public class ConfigurationMap {
    */
   public File getWebInfDir() {
     return ConfigurationMap.webInfDir;
-  }
-
-  public String getFileStore() {
-    return getFileStore((String)Application.get().getObject(Application.OID)).getPath();
-  }
-
-  public File getFileStore(String applicationOid) {
-    return new File(getGlobal(Globals.APP_FILE_STORE), applicationOid);
   }
 
   public String getVersion() {
@@ -219,16 +210,12 @@ public class ConfigurationMap {
     return ("".equals(value) ? null : value);
   }
 
-  public File getFilePath(String applicationOid) {
-    return new File(getFileStore(applicationOid), "snips");
-  }
-
   public File getFilePath() {
-    return getFilePath((String) Application.get().getObject(Application.OID));
+    return new File(getGlobal(Globals.APP_FILE_STORE), "snips");
   }
 
   public File getIndexPath() {
-    return new File(getFileStore(), "index");
+    return new File(getGlobal(Globals.APP_FILE_STORE), "index");
   }
 
   /**

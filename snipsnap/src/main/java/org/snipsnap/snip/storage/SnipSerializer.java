@@ -136,9 +136,7 @@ public class SnipSerializer extends SnipDataSerializer {
         snip.setContent(value);
       } else if (SNIP_VERSION.equals(element) && !"".equals(value)) {
         snip.setVersion(Integer.parseInt(value));
-      } else if (SNIP_APPLICATION.equals(element)) {
-        snip.setApplication(value);
-      } else if (!"".equals(value)) {
+      } else if (!"".equals(value) && !"application".equals(element)) { // of a server with several wikis
         LOG.warn("unknown entry in serialized snip: {}='{}'", element, value);
       }
     }
@@ -161,7 +159,6 @@ public class SnipSerializer extends SnipDataSerializer {
     snipMap.put(SNIP_VIEWCOUNT, "" + snip.getViewCount());
     snipMap.put(SNIP_CONTENT, notNull(snip.getContent()));
     snipMap.put(SNIP_VERSION, "" + snip.getVersion());
-    snipMap.put(SNIP_APPLICATION, notNull(snip.getApplication()));
 
     snipMap.put(SNIP_PARENT, notNull(snip.getParentName()));
     snipMap.put(SNIP_COMMENTED, notNull(snip.getCommentedName()));

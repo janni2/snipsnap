@@ -24,76 +24,47 @@
  */
 package org.snipsnap.config;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.snipsnap.api.notification.Consumer;
-import org.snipsnap.notification.Message;
-import org.snipsnap.notification.MessageService;
-import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
-import org.snipsnap.api.snip.Snip;
-
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.snipsnap.api.config.Configuration;
+import org.snipsnap.api.notification.Consumer;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.notification.Message;
+import org.snipsnap.notification.MessageService;
 
 /**
- * Manages configurations of this web application (different contexts)
+ * Knows the configuration of the wiki and loads it again when its snip is changed.
  *
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class ConfigurationManager implements Consumer {
   private static final Logger LOG = LoggerFactory.getLogger(ConfigurationManager.class);
 
-  private static ConfigurationManager configManager = null;
+  private volatile Configuration configuration;
 
-  // local configuration map
-  private Map<String, Configuration> configMap;
-
-  public static ConfigurationManager getInstance() {
-    if (null == configManager) {
-      configManager = new ConfigurationManager();
-    }
-    return configManager;
+  public ConfigurationManager(MessageService messages) {
+    messages.register(this);
   }
 
-  private ConfigurationManager() {
-    configMap = new HashMap<>();
+  /** @return null until the installation is finished */
+  public Configuration get() {
+    return configuration;
   }
 
-  public Configuration addConfiguration(String oid, Configuration config) {
-    if (config.isInstalled()) {
-      LOG.debug("Registering configuration manager at message service ...");
-      MessageService service = Components.getComponent(MessageService.class);
-      service.register(this);
-    }
-    configMap.put(oid, config);
-    return config;
+  public void set(Configuration configuration) {
+    this.configuration = configuration;
   }
 
-  public Configuration getConfiguration(String oid) {
-    return configMap.get(oid);
-  }
-
-  public Iterator<String> getOids() {
-    return configMap.keySet().iterator();
-  }
-
-  public void consume(Message messsage) {
-    if (Message.SNIP_MODIFIED.equals(messsage.getType())) {
-      Snip snip = (Snip) messsage.getValue();
-      if ("SnipSnap/config".equals(snip.getName())) {
-        String appOid = snip.getApplication();
-        Configuration config = getConfiguration(appOid);
-        try {
-          LOG.info("reloading config for: {}", appOid);
-          config.load(new ByteArrayInputStream(snip.getContent().getBytes()));
-        } catch (IOException e) {
-          LOG.error("unable to reload configuration", e);
-        }
+  public void consume(Message message) {
+    if (null != configuration && Message.SNIP_MODIFIED.equals(message.getType())
+        && message.getValue() instanceof Snip snip && Configuration.SNIPSNAP_CONFIG.equals(snip.getName())) {
+      try {
+        LOG.info("reloading the configuration");
+        configuration.load(new ByteArrayInputStream(snip.getContent().getBytes()));
+      } catch (IOException e) {
+        LOG.error("unable to reload the configuration", e);
       }
     }
   }

@@ -42,7 +42,6 @@ import java.io.OutputStream;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
-import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -72,9 +71,9 @@ public class FileSnipStorage implements SnipStorage, VersionStorage {
     return name.startsWith(METADATA) || name.startsWith(CONTENT) || name.matches(VERSIONS + "[. ]*");
   }
 
-  public List<Snip> storageAll(String applicationOid) {
+  public List<Snip> storageAll() {
     List<Snip> snips = new ArrayList<>();
-    loadAll(Application.get().getConfiguration().getFilePath(applicationOid), snips);
+    loadAll(Application.get().getConfiguration().getFilePath(), snips);
     return snips;
   }
 

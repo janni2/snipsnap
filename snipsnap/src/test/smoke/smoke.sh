@@ -40,7 +40,7 @@ CONF="$BASE/admin/configure"
 has "an unconfigured server shows the installation" "$(location anon "$BASE/")" "/admin/configure"
 has "all other pages do so too" "$(location anon "$BASE/space/start")" "/admin/configure"
 hasnt "installation refuses a wrong key" "$(anon "$CONF?key=wrong")" 'name="app.database"'
-hasnt "address is complete without a prefix" "$(anon "$CONF")" "null</li>"
+hasnt "the address of the wiki is complete" "$(anon "$CONF")" "null</li>"
 has "wizard opens with the database step" "$(admin -L "$BASE/?key=$KEY")" 'name="app.database"'
 # the same as the script in database.jsp fills in
 case $DATABASE in
@@ -49,7 +49,7 @@ case $DATABASE in
   *) DRIVER= URL= ;;
 esac
 database() {
-  admin -F step=database -F prefix=/ -F next=1 -F app.database=$DATABASE -F app.file.store=%WEBINF%/files \
+  admin -F step=database -F next=1 -F app.database=$DATABASE -F app.file.store=%WEBINF%/files \
     -F app.jdbc.driver=$DRIVER -F "app.jdbc.url=$URL" -F app.jdbc.user=snipsnap -F "app.jdbc.password=$1" "$CONF"
 }
 if [ -n "$URL" ]; then
@@ -66,19 +66,19 @@ else
   PAGE=$(database "")
 fi
 has "database step accepted" "$PAGE" 'name="app.admin.login"'
-has "administrator step accepted" "$(admin -F step=administrator -F prefix=/ -F next=1 \
+has "administrator step accepted" "$(admin -F step=administrator -F next=1 \
   -F app.admin.login=admin -F app.admin.password=smoke123 \
   -F app.admin.password.vrfy=smoke123 -F app.admin.email= "$CONF")" 'name="app.name"'
 # "closed" also turns off pinging external weblog services
-has "application step accepted" "$(admin -F step=application -F prefix=/ -F next=1 \
+has "application step accepted" "$(admin -F step=application -F next=1 \
   -F app.name=SmokeWiki -F app.tagline=test -F usage=closed "$CONF")" 'name="finish"'
-has "expert step accepted" "$(admin -F step=expert -F prefix=/ -F next=1 -F app.auth=Cookie \
+has "expert step accepted" "$(admin -F step=expert -F next=1 -F app.auth=Cookie \
   -F app.cache=$CACHE "$CONF")" 'name="app.database"'
-has "installation redirects to the application" "$(location admin -m 120 -F step=finish -F prefix=/ -F finish=1 "$CONF")" "$BASE/"
+has "installation redirects to the application" "$(location admin -m 120 -F step=finish -F finish=1 "$CONF")" "$BASE/"
 
 # --- reading only with login ------------------------------------------------
 # a closed community shows nothing but the login to strangers
-permissions() { admin -o /dev/null -F step=permissions -F prefix=/ -F save=1 "$@" "$CONF"; }
+permissions() { admin -o /dev/null -F step=permissions -F save=1 "$@" "$CONF"; }
 rm -f $JAR
 admin -o /dev/null -F login=admin -F password=smoke123 "$BASE/exec/authenticate"
 admin -o /dev/null -F name=SecretPage -F content=secretword "$BASE/exec/store"

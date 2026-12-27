@@ -27,13 +27,10 @@ package org.snipsnap.snip;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import java.util.Properties;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.user.Permissions;
-import org.snipsnap.app.ApplicationManager;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.storage.ApplicationStorage;
 import org.snipsnap.interceptor.Aspects;
 import org.snipsnap.notification.Message;
 import org.snipsnap.notification.MessageService;
@@ -41,7 +38,6 @@ import org.snipsnap.snip.storage.MemorySnipStorage;
 import org.snipsnap.api.storage.SearchableSnipStorage;
 import org.snipsnap.api.storage.SnipStorage;
 import org.snipsnap.user.Digest;
-import org.snipsnap.util.ApplicationAwareMap;
 import org.snipsnap.util.Queue;
 import org.snipsnap.versioning.VersionManager;
 import org.snipsnap.components.IndexerService;
@@ -50,7 +46,7 @@ import java.io.IOException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Timer;
@@ -69,7 +65,7 @@ import org.snipsnap.api.snip.Snip;
 public class SnipSpaceImpl implements SnipSpace {
   private static final Logger LOG = LoggerFactory.getLogger(SnipSpaceImpl.class);
 
-  private ApplicationAwareMap<Queue> changed;
+  private final Queue changed = new Queue();
   // snips which were only viewed, they are stored every few minutes
   private final List<Snip> delayed = new ArrayList<>();
 
@@ -79,10 +75,9 @@ public class SnipSpaceImpl implements SnipSpace {
   private IndexerService indexer;
   private final MessageService messages;
 
-  private ApplicationAwareMap<Map<String, Blog>> blogs;
+  private final Map<String, Blog> blogs = new ConcurrentHashMap<>();
 
   public SnipSpaceImpl(SnipStorage storage,
-                       ApplicationManager manager,
                        VersionManager versionManager,
                        IndexerService indexer,
                        MessageService messages) {
@@ -90,20 +85,11 @@ public class SnipSpaceImpl implements SnipSpace {
     this.indexer = indexer;
     this.messages = messages;
 
-    changed = new ApplicationAwareMap<>(Queue::new);
-    blogs = new ApplicationAwareMap<>(HashMap::new);
-
     // a database can keep the snips that are not used and searches on its own, everything else needs all snips in memory
     boolean onlyUsed = "cache".equals(Application.get().getConfiguration().getCache());
     this.storage = onlyUsed && storage instanceof SearchableSnipStorage searchable ? searchable : new MemorySnipStorage(storage);
 
-    //This should also fill the cache
-    // This should be moved somewhere down, SnipSpace need not know about
-    // different applications
-    for (Properties app : manager.getApplications()) {
-      String applicationOid = app.getProperty(ApplicationStorage.OID);
-      changed.get(applicationOid).fill(this.storage.storageByRecent(applicationOid, 50));
-    }
+    changed.fill(this.storage.storageByRecent(50));
 
     setETag();
 
@@ -123,7 +109,6 @@ public class SnipSpaceImpl implements SnipSpace {
     }
     for (Snip snip : snips) {
       try {
-        Application.get().storeObject(Application.OID, snip.getApplication());
         systemStore(snip);
       } catch (RuntimeException e) {
         // an error would end the timer
@@ -142,22 +127,15 @@ public class SnipSpaceImpl implements SnipSpace {
 
   // Perhaps add getBlog(Snip)
   public Blog getBlog(String name) {
-    Blog blog;
-    // ApplicationOid::name/this/is/snip
-    if (blogs.get().containsKey(name)) {
-      blog = blogs.get().get(name);
-    } else {
-      blog = (Blog) Aspects.wrap(
-          // BUG: Use this from Nanning!!
-          new BlogImpl(this, name));
-      blogs.get().put(name, blog);
+    if (null == name) {
+      return getBlog();
     }
-    return blog;
+    return blogs.computeIfAbsent(name, key -> (Blog) Aspects.wrap(new BlogImpl(this, key)));
   }
 
   // A snip is changed by the user (created, stored)
   public void changed(Snip snip) {
-    changed.get().add(snip);
+    changed.add(snip);
     setETag();
   }
 
@@ -174,7 +152,7 @@ public class SnipSpaceImpl implements SnipSpace {
   }
 
   public List<Snip> getChanged(int count) {
-    return changed.get().get(count);
+    return changed.get(count);
   }
 
   public List<Snip> getAll() {
@@ -309,7 +287,7 @@ public class SnipSpaceImpl implements SnipSpace {
      synchronized (delayed) {
       delayed.remove(snip);
     }
-    changed.get().remove(snip);
+    changed.remove(snip);
     storage.storageRemove(snip);
     indexer.removeIndex(snip);
   }

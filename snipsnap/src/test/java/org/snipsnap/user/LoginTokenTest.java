@@ -14,7 +14,6 @@ public class LoginTokenTest {
   @BeforeEach
   protected void setUp() {
     user = new User("Jörg:x", "secret", "");
-    user.setApplication("app1");
   }
 
   @Test
@@ -42,13 +41,6 @@ public class LoginTokenTest {
   public void testPasswordChangeInvalidatesToken() {
     String token = LoginToken.create(user, 1000);
     user.setPasswd("other");
-    assertFalse(LoginToken.isValid(token, user, 999));
-  }
-
-  @Test
-  public void testTokenOfOtherApplicationIsInvalid() {
-    String token = LoginToken.create(user, 1000);
-    user.setApplication("app2");
     assertFalse(LoginToken.isValid(token, user, 999));
   }
 }

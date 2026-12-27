@@ -27,8 +27,6 @@ package org.snipsnap.config;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.storage.ApplicationStorage;
-import org.snipsnap.app.ApplicationManager;
 import org.snipsnap.snip.HomePage;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
@@ -42,9 +40,7 @@ import org.snipsnap.user.UserManager;
 import org.snipsnap.net.admin.ThemeHelper;
 
 import java.io.*;
-import java.util.Collection;
 import java.util.Locale;
-import java.util.Properties;
 import java.util.Map;
 
 /**
@@ -54,74 +50,53 @@ import java.util.Map;
 public class InitializeDatabase {
   private static final Logger LOG = LoggerFactory.getLogger(InitializeDatabase.class);
 
-  private final ApplicationManager applications;
   private final SnipSpace space;
   private final UserManager users;
   private final HomePage homePage;
   private final XMLSnipImport snipImport;
+  private final ConfigurationManager configurations;
 
-  public InitializeDatabase(ApplicationManager applications, SnipSpace space, UserManager users,
-                            HomePage homePage, XMLSnipImport snipImport) {
-    this.applications = applications;
+  public InitializeDatabase(SnipSpace space, UserManager users,
+                            HomePage homePage, XMLSnipImport snipImport, ConfigurationManager configurations) {
     this.space = space;
     this.users = users;
     this.homePage = homePage;
     this.snipImport = snipImport;
+    this.configurations = configurations;
   }
 
   private static void message(String message) {
     LOG.info("[{}] {}", Application.get().getConfiguration().getName(), message);
   }
 
-  public String init(Configuration config) throws Exception {
-    Application app = Application.get();
-    app.setConfiguration(config);
+  /** Whether there is a complete wiki already, the files can be older than the installation. */
+  public boolean isDone() {
+    return space.exists(Configuration.SNIPSNAP_CONFIG);
+  }
 
-    Collection<String> prefixes = applications.getPrefixes();
+  public void init(Configuration config) throws Exception {
+    Application.get().setConfiguration(config);
+    new File(config.getFileStore()).mkdirs();
+    createAdministrator(config);
 
-    if (prefixes != null && prefixes.contains(config.getPrefix())) {
-      throw new Exception("the prefix " + config.getPrefix() + " already exists");
-    }
+    // load defaults
+    InputStream data = getLocalizedResource("i18n.snipsnap", "snip", config.getLocale());
+    snipImport.load(data, XMLSnipImport.OVERWRITE | XMLSnipImport.IMPORT_USERS | XMLSnipImport.IMPORT_SNIPS);
 
-    Properties prefixProps = applications.createApplication(config.getName(), config.getPrefix());
-    String appOid = prefixProps.getProperty(ApplicationStorage.OID);
-    try {
-      message("created application oid: " + appOid);
-      app.storeObject(Application.OID, appOid);
+    message("loading defaults into configuration space");
+    // load other configurations
+    createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_ROBOTS, "/defaults/robotdetect.txt");
+    createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_ROBOTS_TXT, "/defaults/robots.txt");
 
-      new File(config.getFileStore()).mkdirs();
+    Map<String, Object> themeFiles = ThemeHelper.getThemeDocuments(config, ThemeHelper.FILES);
+    snipImport.load(new FileInputStream((File) themeFiles.get(config.getTheme())),
+                    XMLSnipImport.OVERWRITE | XMLSnipImport.IMPORT_SNIPS);
 
-      createAdministrator(config);
+    postFirstBlog(config);
 
-      // load defaults
-      InputStream data = getLocalizedResource("i18n.snipsnap", "snip", config.getLocale());
-      snipImport.load(data, XMLSnipImport.OVERWRITE | XMLSnipImport.IMPORT_USERS | XMLSnipImport.IMPORT_SNIPS);
-
-
-      message("loading defaults into configuration space");
-      // load other configurations
-      createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_ROBOTS, "/defaults/robotdetect.txt");
-      createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_ROBOTS_TXT, "/defaults/robots.txt");
-
-      Map<String, Object> themeFiles = ThemeHelper.getThemeDocuments(config, ThemeHelper.FILES);
-      snipImport.load(new FileInputStream((File) themeFiles.get(config.getTheme())),
-                      XMLSnipImport.OVERWRITE | XMLSnipImport.IMPORT_SNIPS);
-
-      postFirstBlog(config);
-
-      ConfigurationManager configManager = ConfigurationManager.getInstance();
-      configManager.addConfiguration(appOid, config);
-
-      // last, but not least store to file and configuration snip
-      storeConfiguration(config);
-
-    } catch (Exception e) {
-      applications.removeApplication(appOid);
-      config.getFileStore(appOid).delete();
-      throw e;
-    }
-
-    return appOid;
+    // the last step, without this snip the installation can be repeated
+    storeConfiguration(config);
+    configurations.set(config);
   }
 
   private void createConfigSnipFromFile(String name, String file) throws IOException {
@@ -130,7 +105,12 @@ public class InitializeDatabase {
   }
 
   private Snip createConfigSnip(String name, String content) {
-    Snip snip = space.create(name, content);
+    Snip snip = space.load(name); // exists if the installation has failed before
+    if (null == snip) {
+      snip = space.create(name, content);
+    } else {
+      snip.setContent(content);
+    }
     snip.getPermissions().add(Permissions.EDIT_SNIP, Roles.ADMIN);
     snip.getPermissions().add(Permissions.ATTACH_TO_SNIP, Roles.ADMIN);
     snip.getLabels().addLabel(new RenderEngineLabel("RenderEngine", "org.snipsnap.render.PlainTextRenderEngine"));
@@ -139,6 +119,9 @@ public class InitializeDatabase {
   }
 
   private void postFirstBlog(Configuration config) throws IOException {
+    if (!space.getBlog().getPosts(1).isEmpty()) {
+      return;
+    }
     message("posting initial weblog entry");
     String weblogPost = getResourceAsString(getLocalizedResource("i18n.welcome", "blog", config.getLocale()));
     String title = weblogPost.substring(0, weblogPost.indexOf('\n'));

@@ -61,7 +61,6 @@ public class SnipDataSerializer extends SerializerSupport {
   public final static String SNIP_ATTACHMENTS = "attachments";
   public final static String SNIP_VIEWCOUNT = "viewCount";
   public final static String SNIP_VERSION = "version";
-  public final static String SNIP_APPLICATION = "application";
 
   public final static String SNIP_COMMENTED = "commentSnip";
   public final static String SNIP_PARENT = "parentSnip";
@@ -91,7 +90,6 @@ public class SnipDataSerializer extends SerializerSupport {
     snipElement.addElement(SNIP_VIEWCOUNT).addText(notNull(snipMap.get(SNIP_VIEWCOUNT)));
     snipElement.add(addCDATAContent(SNIP_CONTENT, (String) snipMap.get(SNIP_CONTENT)));
     snipElement.addElement(SNIP_VERSION).addText(notNull(snipMap.get(SNIP_VERSION)));
-    snipElement.addElement(SNIP_APPLICATION).addText(notNull(snipMap.get(SNIP_APPLICATION)));
 
     snipElement.addElement(SNIP_PARENT).addText(notNull(snipMap.get(SNIP_PARENT)));
     snipElement.addElement(SNIP_COMMENTED).addText(notNull(snipMap.get(SNIP_COMMENTED)));

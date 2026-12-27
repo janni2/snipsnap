@@ -57,7 +57,6 @@ public class UserSerializer extends SerializerSupport {
   public final static String USER_LAST_ACCESS = "lastAccess";
   public final static String USER_LAST_LOGIN = "lastLogin";
   public final static String USER_LAST_LOGOUT = "lastLogout";
-  public final static String USER_APPLICATION = "application";
 
   private static UserSerializer serializer = null;
 
@@ -92,7 +91,6 @@ public class UserSerializer extends SerializerSupport {
     userElement.addElement(USER_LAST_ACCESS).addText(getStringTimestamp(user.getLastAccess()));
     userElement.addElement(USER_LAST_LOGIN).addText(getStringTimestamp(user.getLastLogin()));
     userElement.addElement(USER_LAST_LOGOUT).addText(getStringTimestamp(user.getLastLogout()));
-    userElement.addElement(USER_APPLICATION).addText(notNull(user.getApplication()));
 
     return userElement;
   }
@@ -140,9 +138,7 @@ public class UserSerializer extends SerializerSupport {
         user.setLastLogin(getTimestamp(value));
       } else if(USER_LAST_LOGOUT.equals(element)) {
         user.setLastLogout(getTimestamp(value));
-      } else if(USER_APPLICATION.equals(element)) {
-        user.setApplication(value);
-      } else {
+      } else if (!"application".equals(element)) { // of a server with several wikis
         LOG.warn("unknown entry in serialized user: {}", element);
       }
     }
@@ -162,7 +158,6 @@ public class UserSerializer extends SerializerSupport {
     userMap.put(USER_LAST_LOGIN, getStringTimestamp(user.getLastLogin()));
     userMap.put(USER_LAST_ACCESS, getStringTimestamp(user.getLastAccess()));
     userMap.put(USER_LAST_LOGOUT, getStringTimestamp(user.getLastLogout()));
-    userMap.put(USER_APPLICATION, notNull(user.getApplication()));
     return userMap;
   }
 }

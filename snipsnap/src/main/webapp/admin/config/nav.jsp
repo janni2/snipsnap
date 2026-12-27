@@ -10,7 +10,6 @@
 <fmt:setBundle basename="i18n.setup" scope="page" />
 
 <input type="hidden" name="step" value="<c:out value='${step}'/>"/>
-<input type="hidden" name="prefix" value="<c:out value="${prefix}"/>"/>
 <c:choose>
   <c:when test="${not empty configuser && configuser.admin}">
     <c:if test="${not(step == 'import' || step == 'export' || step == 'users' || step == 'search' || step == 'maintenance')}">

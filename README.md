@@ -109,14 +109,10 @@ HTTP Basic authentication. An intranet still lets everybody register. Both can b
 changed later under Setup, Permissions. Existing installations stay readable for
 everybody until "Reading without Login" is switched off there.
 
-To continue with the content of an older version, make a backup and set
-`snipsnap.home` to its `WEB-INF` directory, for example
-`applications/_8668_/webapp/WEB-INF`. The search index is built again.
+The directory of an older version cannot be used directly, SnipSnap refuses to start with it and changes nothing.
+To move the content:
 
-The embedded database is H2 now. An installation with the old one, Mckoi, has to be moved, everything
-else can stay as it is:
-
-1. Start the last version with Mckoi (`git checkout cecdf287`) with a copy of the old directory
+1. Start the older version, one with the database Mckoi needs `git checkout cecdf287`, with a copy of the old directory
 2. Export users and snips under Setup, Export
 3. Install the current version with a new directory and import the file under Setup, Import, with "overwrite"
 

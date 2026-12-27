@@ -31,14 +31,12 @@ import java.sql.Timestamp;
 import java.util.List;
 
 /**
- * Finds snips as well. Everything without an oid is about the current application.
+ * Finds snips as well.
  */
 public interface SearchableSnipStorage extends SnipStorage {
   Snip storageLoad(String name);
 
   int storageCount();
-
-  List<Snip> storageAll();
 
   /** Snips whose name starts with the pattern, upper and lower case are the same. */
   Snip[] match(String pattern);
@@ -52,7 +50,7 @@ public interface SearchableSnipStorage extends SnipStorage {
 
   List<Snip> storageByDateSince(Timestamp date);
 
-  List<Snip> storageByRecent(String applicationOid, int size);
+  List<Snip> storageByRecent(int size);
 
   List<Snip> storageByComments(Snip parent);
 

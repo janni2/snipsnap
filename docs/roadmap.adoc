@@ -13,7 +13,6 @@ it, to find it again or to look it up can go.
 
 Still to do:
 
-* Decide about several wikis in one server, each with its own prefix like `/second`. It works, but makes much of the code harder to read
 * Labels, snips and pages still use `Components.getComponent`, they are data or created by the server
 * Nested lists are not valid HTML, see the xref:rendering.adoc[limits of the rendering]
 

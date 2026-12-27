@@ -29,7 +29,6 @@ class FileStorageTest {
   void setUp() {
     SnipTestSupport.startComponents();
     Application app = Application.forceGet();
-    app.storeObject(Application.OID, "test");
     app.setUser(new User("admin", "secret", ""));
     app.setConfiguration((Configuration) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{Configuration.class},
       (proxy, method, args) -> switch (method.getName()) {
@@ -54,7 +53,7 @@ class FileStorageTest {
     snip.setContent("zweite Fassung äöü €\n");
     storage.storageStore(snip);
 
-    List<Snip> all = storage.storageAll("test");
+    List<Snip> all = storage.storageAll();
     assertEquals(2, all.size());
     Snip loaded = all.stream().filter(found -> found.getName().equals("Parent/Käse")).findFirst().orElseThrow();
     assertEquals("zweite Fassung äöü €\n", loaded.getContent());
@@ -67,7 +66,7 @@ class FileStorageTest {
   void removedSnipIsKeptWithAnotherName() throws Exception {
     Snip snip = storage.storageCreate("Seite", "Text");
     storage.storageRemove(snip);
-    assertTrue(storage.storageAll("test").isEmpty());
+    assertTrue(storage.storageAll().isEmpty());
     assertEquals("Text", new String(Files.readAllBytes(directory.resolve("snips/Seite/content.txt.removed")), "UTF-8"));
   }
 

@@ -72,7 +72,6 @@ public class FileUserStorage implements UserStorage {
     user.setLastLogin(now);
     user.setLastAccess(now);
     user.setLastLogout(now);
-    user.setApplication((String) Application.get().getObject(Application.OID));
     store(user, file);
     return user;
   }

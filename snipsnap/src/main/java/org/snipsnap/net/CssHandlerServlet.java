@@ -29,7 +29,6 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.util.ApplicationAwareMap;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -40,7 +39,7 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.sql.Timestamp;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Handler for CSS Stylesheets (virtual)
@@ -51,8 +50,8 @@ import java.util.HashMap;
 public class CssHandlerServlet extends HttpServlet {
   private final static String THEME_NAME = "snipsnap.theme.name";
 
-  ApplicationAwareMap<Map<String, Snip>> styleSheets = new ApplicationAwareMap<>(HashMap::new);
-  ApplicationAwareMap<Map<String, Timestamp>> timeStamps = new ApplicationAwareMap<>(HashMap::new);
+  private final Map<String, Snip> styleSheets = new ConcurrentHashMap<>();
+  private final Map<String, Timestamp> timeStamps = new ConcurrentHashMap<>();
   private final SnipSpace space;
 
   public CssHandlerServlet(SnipSpace space) {
@@ -64,20 +63,20 @@ public class CssHandlerServlet extends HttpServlet {
     String id = request.getPathInfo();
     String themeId = theme + id;
     // get cssSnip for the theme id
-    Snip cssSnip = styleSheets.get().get(themeId);
-    Timestamp cssTimestamp = timeStamps.get().get(themeId);
+    Snip cssSnip = styleSheets.get(themeId);
+    Timestamp cssTimestamp = timeStamps.get(themeId);
     if (null == cssSnip || null == cssTimestamp || cssSnip.getMTime().after(cssTimestamp)) {
       String snipName = Configuration.SNIPSNAP_THEMES + "/" + theme + ("/default.css".equals(id) ? "/css" : id);
       cssSnip = space.load(snipName);
-      styleSheets.get().put(themeId, cssSnip);
-      timeStamps.get().put(themeId, (Timestamp) cssSnip.getMTime().clone());
+      styleSheets.put(themeId, cssSnip);
+      timeStamps.put(themeId, (Timestamp) cssSnip.getMTime().clone());
     }
 
     return cssSnip.getContent();
   }
 
   protected long getLastModified(HttpServletRequest request) {
-    Timestamp ts = timeStamps.get().get(getTheme(request) + request.getPathInfo());
+    Timestamp ts = timeStamps.get(getTheme(request) + request.getPathInfo());
     return (ts != null ? ts.getTime() / 1000 * 1000 : super.getLastModified(request));
   }
 
@@ -93,7 +92,7 @@ public class CssHandlerServlet extends HttpServlet {
     if (request.getParameter("theme") != null) {
       HttpSession session = request.getSession();
       session.setAttribute(THEME_NAME, request.getParameter("theme"));
-      timeStamps.get().clear();
+      timeStamps.clear();
       String referer = request.getHeader("REFERER");
       if (referer == null || referer.length() == 0) {
         Configuration config = Application.get().getConfiguration();

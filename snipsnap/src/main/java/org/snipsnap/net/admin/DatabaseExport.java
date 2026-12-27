@@ -64,20 +64,18 @@ public class DatabaseExport implements SetupHandler {
     this.snipExport = snipExport;
   }
 
-  private HashMap<String, Thread> workerThreads = new HashMap<>();
+  private ExportThread workerThread;
 
   public String getName() {
     return "export";
   }
 
   public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
-    String appOid = (String) Application.get().getObject(Application.OID);
-    ExportThread workerThread = (ExportThread) workerThreads.get(appOid);
     if (workerThread != null && workerThread.isAlive()) {
       setRunning(workerThread, request.getSession());
       return errors;
     } else if(workerThread != null) {
-      workerThreads.remove(appOid);
+      workerThread = null;
       request.getSession().removeAttribute("running");
       errors.put("message", "export.okay");
       return errors;
@@ -139,7 +137,6 @@ public class DatabaseExport implements SetupHandler {
                                 config.getName().replaceAll("[^\\p{L}\\p{N} ._-]", "_") + "-" + df.format(new Date()) + ".snip");
         workerThread = new ExportThread(new BufferedOutputStream(new FileOutputStream(outFile)), snips, users, exportIgnore, config.getFilePath());
         workerThread.start();
-        workerThreads.put(appOid, workerThread);
         setRunning(workerThread, request.getSession());
         return errors;
 
@@ -181,7 +178,6 @@ public class DatabaseExport implements SetupHandler {
     private List<User> users;
     private String exportIgnore;
     private File filePath;
-    private String appOid = (String) Application.get().getObject(Application.OID);
     private User user = Application.get().getUser();
 
     private int maxValue = 0;
@@ -208,7 +204,6 @@ public class DatabaseExport implements SetupHandler {
     }
 
     public void run() {
-      Application.get().storeObject(Application.OID, appOid);
       Application.get().setUser(user);
       status = XMLSnipExport.getStatus();
       snipExport.getObject().store(out, snips, users, exportIgnore, null, filePath);

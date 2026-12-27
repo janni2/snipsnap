@@ -62,7 +62,6 @@ public class SetupTheme implements SetupHandler {
   }
 
   List<String> ignoreElements = Arrays.asList(new String[]{
-    SnipSerializer.SNIP_APPLICATION,
     SnipSerializer.SNIP_BACKLINKS,
     SnipSerializer.SNIP_CUSER,
     SnipSerializer.SNIP_MUSER,

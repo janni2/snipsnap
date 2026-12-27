@@ -226,5 +226,5 @@ one of these names.
 === Other storages
 
 Implement `SnipStorage` to store snips somewhere else, or `SearchableSnipStorage` if it can search on its own. `UserStorage`
-is for users, `ApplicationStorage` for the list of applications and `VersionStorage` for old versions. `ComponentConfiguration`
+is for users and `VersionStorage` for old versions. `ComponentConfiguration`
 decides which ones are used.

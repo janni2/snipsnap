@@ -74,9 +74,9 @@ theme and HTML 5 for the frame were enough. Names of areas and classes stayed, t
 * *Components are created late.* The storage is chosen during the installation, when the web
 server is already running. At first the components therefore had a Spring context of their own. Now
 there is only one, and components and servlets are created when they are needed
-* *Old content stays usable.* `snipsnap.home` accepts the `WEB-INF` directory of an old
-installation, old password hashes are replaced at the next login. This was tried with
-installations of the version with Maven and the old libraries, with files and with Mckoi
+* *Old content can be moved.* Exported pages of older versions can be imported. For most of the way the directory of an old
+installation could even be used directly. That ended with the wikis in one server, as their identifier was part of every
+path and table
 
 == Surprises
 
@@ -117,7 +117,8 @@ nobody used. The files of a page are called `content.txt` and `metadata.properti
 == Left behind
 
 * The separate installer, the administration port 8574 and its command line client
-* Several web applications in one server; start several processes instead
+* Several wikis or web applications in one server. Every page, user and table had to know its wiki, nearly every class asked for
+it. Start several processes instead
 * Feeds and macros written in Groovy inside of wiki pages: every user who could
 create such a page could have run code on the server
 * DAML export

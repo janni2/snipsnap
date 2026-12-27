@@ -28,6 +28,8 @@ What users and administrators notice. How it was done is told in [docs/migration
 - Feeds are at `/exec/rss`, the address every page announces
 - Warnings and errors are in the log of Spring Boot, until now most of them were thrown away. The setting for
   the logger is gone, use `logging.level.org.snipsnap`
+- A server has one wiki. Addresses with a prefix like `/second` and the function `install` of the XML-RPC interface are gone,
+  start one server for each wiki. The content of an existing installation has to be exported and imported, see the README
 - `snipsnap.api` is `org.snipsnap.api`: plugins have to be compiled again
 - The embedded database is H2 instead of Mckoi. Installations with Mckoi do not start anymore, their content has to be
   exported with the version before and imported again, see the README
@@ -37,7 +39,6 @@ What users and administrators notice. How it was done is told in [docs/migration
 - The setup showed an address that ends with "null" and failed when the theme step was called without a theme
 - The preview of a page with plain text was shown as wiki text
 - The feed of a weblog never had more than 10 entries, even if more were asked for with `count`
-- The first page of a second wiki, created while the server is running, was listed twice
 - Macros inside of `{code}` are shown and not executed
 - The setup could be called again for the database after the installation. All content was gone after the next restart
 - Copying a page emptied the attachments of the original

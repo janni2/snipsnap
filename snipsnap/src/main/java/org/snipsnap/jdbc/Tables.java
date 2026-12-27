@@ -28,6 +28,8 @@ package org.snipsnap.jdbc;
 import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import javax.sql.DataSource;
 
 /**
@@ -35,20 +37,18 @@ import javax.sql.DataSource;
  */
 public class Tables {
   private final static String[][] TABLES = {
-    {"Application",
-      "applicationOid VARCHAR(100) NOT NULL, name VARCHAR(100) NOT NULL, prefix VARCHAR(100)"},
     {"Snip",
-      "name VARCHAR(100) NOT NULL, applicationOid VARCHAR(100) NOT NULL, content TEXT, " +
+      "name VARCHAR(100) NOT NULL, content TEXT, " +
       "cTime TIMESTAMP NULL, mTime TIMESTAMP NULL, " +
       "cUser VARCHAR(55), mUser VARCHAR(55), oUser VARCHAR(55), " +
       "parentSnip VARCHAR(100), commentSnip VARCHAR(100), " +
       "backLinks TEXT, snipLinks TEXT, labels TEXT, attachments TEXT, " +
       "viewCount INTEGER, permissions VARCHAR(200), version INTEGER"},
     {"SnipVersion",
-      "version INTEGER, name VARCHAR(100) NOT NULL, applicationOid VARCHAR(100) NOT NULL, " +
+      "version INTEGER, name VARCHAR(100) NOT NULL, " +
       "content TEXT, mTime TIMESTAMP NULL, mUser VARCHAR(55), labels TEXT, viewCount INTEGER"},
     {"SnipUser",
-      "login VARCHAR(100) NOT NULL, applicationOid VARCHAR(100) NOT NULL, " +
+      "login VARCHAR(100) NOT NULL, " +
       "cTime TIMESTAMP NULL, mTime TIMESTAMP NULL, " +
       "lastLogin TIMESTAMP NULL, lastAccess TIMESTAMP NULL, lastLogout TIMESTAMP NULL, " +
       "passwd VARCHAR(100), email VARCHAR(100), status VARCHAR(50), roles VARCHAR(200)"}
@@ -59,11 +59,25 @@ public class Tables {
     JdbcTemplate template = new JdbcTemplate(dataSource);
     String product = template.execute((ConnectionCallback<String>) connection -> connection.getMetaData().getDatabaseProductName());
     boolean mysql = "MySQL".equals(product) || "MariaDB".equals(product);
+    template.execute("DROP TABLE IF EXISTS Application");
     for (String[] table : TABLES) {
       template.execute("DROP TABLE IF EXISTS " + table[0]);
       String create = "CREATE TABLE " + table[0] + " (" + table[1] + ")";
       template.execute(mysql ? forMySql(create) : create);
     }
+  }
+
+  /** Whether the tables are those of a version that kept several wikis in them. */
+  public static boolean areOld(DataSource dataSource) {
+    return Boolean.TRUE.equals(new JdbcTemplate(dataSource).query("SELECT * FROM Snip WHERE 1=0", (ResultSet snips) -> {
+      ResultSetMetaData columns = snips.getMetaData();
+      for (int i = 1; i <= columns.getColumnCount(); i++) {
+        if ("applicationOid".equalsIgnoreCase(columns.getColumnName(i))) {
+          return true;
+        }
+      }
+      return false;
+    }));
   }
 
   /**

@@ -171,7 +171,6 @@ public class XMLSnipImport {
    */
   private void loadUser(Element userElement, int flags) {
     Map<String, Object> userMap = UserSerializer.getInstance().getElementMap(userElement);
-    userMap.remove(UserSerializer.USER_APPLICATION);
 
     String login = (String) userMap.get(UserSerializer.USER_NAME);
     String passwd = (String) userMap.get(UserSerializer.USER_PASSWORD);
@@ -196,7 +195,6 @@ public class XMLSnipImport {
 
   private void loadSnip(Element snipElement, int flags) {
     Map<String, Object> snipMap = SnipSerializer.getInstance().getElementMap(snipElement);
-    snipMap.remove(SnipSerializer.SNIP_APPLICATION);
 
     String name = (String) snipMap.get(SnipSerializer.SNIP_NAME);
     String content = (String) snipMap.get(SnipSerializer.SNIP_CONTENT);
@@ -291,8 +289,6 @@ public class XMLSnipImport {
       for (Element versionEl : versionsEl.elements("snip")) {
         Snip version = SnipSerializer.getInstance().deserialize(versionEl, SnipFactory.createSnip("", ""));
         version.setName(snip.getName());
-        // not the one of the installation it comes from
-        version.setApplication(snip.getApplication());
         versions.add(version);
       }
     }

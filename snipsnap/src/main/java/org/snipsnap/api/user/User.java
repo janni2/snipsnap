@@ -49,7 +49,6 @@ import org.snipsnap.security.acl.Principal;
 public class User implements Linkable {
   private Subject subject;
 
-  private String applicationOid;
   private String login;
   private String passwd;
   private String email;
@@ -93,14 +92,6 @@ public class User implements Linkable {
       subject.setPrincipals(principals);
     }
     return subject;
-  }
-
-  public void setApplication(String applicationOid) {
-    this.applicationOid = applicationOid;
-  }
-
-  public String getApplication() {
-    return applicationOid;
   }
 
 

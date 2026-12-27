@@ -54,7 +54,6 @@ public class SnipImpl implements Snip {
   private Snip proxy;
   private String content;
 
-  private String applicationOid;
 
   private Comments comments;
   private String name;
@@ -87,14 +86,6 @@ public class SnipImpl implements Snip {
 
   public void setVersion(int version) {
     this.version = version;
-  }
-
-  public void setApplication(String applicationOid) {
-    this.applicationOid = applicationOid;
-  }
-
-  public String getApplication() {
-    return applicationOid;
   }
 
   public Access getAccess() {

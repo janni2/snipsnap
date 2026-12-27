@@ -27,7 +27,6 @@ package org.snipsnap.snip;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
@@ -37,8 +36,6 @@ import java.net.URL;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
@@ -59,7 +56,7 @@ public class ReferrerBlacklist {
   private record Entries(Timestamp modified, List<Predicate<URL>> entries) {
   }
 
-  private static final Map<String, Entries> CACHE = new ConcurrentHashMap<>();
+  private static volatile Entries cache;
 
   /** Addresses without a dot in the host are refused too, they are only known in a local network. */
   public static boolean allows(String url) {
@@ -77,11 +74,10 @@ public class ReferrerBlacklist {
     if (null == snip) {
       return List.of();
     }
-    String applicationOid = (String) Application.get().getObject(Application.OID);
-    Entries known = CACHE.get(applicationOid);
+    Entries known = cache;
     if (null == known || !known.modified().equals(snip.getMTime())) {
       known = new Entries(snip.getMTime(), parse(snip.getContent()));
-      CACHE.put(applicationOid, known);
+      cache = known;
     }
     return known.entries();
   }
