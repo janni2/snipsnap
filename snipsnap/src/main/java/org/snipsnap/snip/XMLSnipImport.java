@@ -37,7 +37,6 @@ import org.dom4j.ElementPath;
 import org.dom4j.io.SAXReader;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.components.IndexerService;
 import org.snipsnap.util.IntHolder;
 import org.snipsnap.api.user.User;
@@ -82,13 +81,25 @@ public class XMLSnipImport {
     return instance.get();
   }
 
+  private final SnipSpace space;
+  private final UserManager users;
+  private final VersionManager versionManager;
+  private final IndexerService indexer;
+
+  public XMLSnipImport(SnipSpace space, UserManager users, VersionManager versionManager, IndexerService indexer) {
+    this.space = space;
+    this.users = users;
+    this.versionManager = versionManager;
+    this.indexer = indexer;
+  }
+
   /**
    * Load snips and users into the SnipSpace from an xml document out of a stream.
    *
    * @param in    the input stream to load from
    * @param flags whether or not to overwrite existing content
    */
-  public static void load(InputStream in, final int flags) throws IOException {
+  public void load(InputStream in, final int flags) throws IOException {
     SAXReader saxReader = SafeXml.createReader();
     try {
       saxReader.addHandler("/snipspace/user", new ElementHandler() {
@@ -100,7 +111,7 @@ public class XMLSnipImport {
           Element userElement = elementPath.getCurrent();
           if ((flags & IMPORT_USERS) != 0) {
             try {
-              XMLSnipImport.loadUser(elementPath.getCurrent(), flags);
+              loadUser(userElement, flags);
             } catch (Exception e) {
               LOG.error("error importing user: {}", userElement.elementText("login"), e);
             }
@@ -120,7 +131,7 @@ public class XMLSnipImport {
           Element snipElement = elementPath.getCurrent();
           if ((flags & IMPORT_SNIPS) != 0) {
             try {
-              XMLSnipImport.loadSnip(snipElement, flags);
+              loadSnip(snipElement, flags);
             } catch (Exception e) {
               LOG.error("error importing snip: {}", snipElement.elementText("name"), e);
             }
@@ -158,7 +169,7 @@ public class XMLSnipImport {
    * @param userElement the xml user element
    * @param flags       flags indicating overwriting any existing users or not
    */
-  public static void loadUser(Element userElement, int flags) {
+  private void loadUser(Element userElement, int flags) {
     Map<String, Object> userMap = UserSerializer.getInstance().getElementMap(userElement);
     userMap.remove(UserSerializer.USER_APPLICATION);
 
@@ -166,25 +177,24 @@ public class XMLSnipImport {
     String passwd = (String) userMap.get(UserSerializer.USER_PASSWORD);
     String email = (String) userMap.get(UserSerializer.USER_EMAIL);
 
-    UserManager userManager = Components.getComponent(UserManager.class);
     User user = null;
-    if (userManager.exists(login)) {
+    if (users.exists(login)) {
       if ((flags & OVERWRITE) == 0) {
         LOG.debug("ignoring to import user '{}'", login);
         return;
       }
       LOG.debug("loading existing user '{}'", login);
-      user = userManager.load(login);
+      user = users.load(login);
     } else {
       LOG.debug("creating user '{}'", login);
-      user = userManager.create(login, passwd, email);
+      user = users.create(login, passwd, email);
     }
 
     user = UserSerializer.getInstance().deserialize(userMap, user);
-    userManager.systemStore(user);
+    users.systemStore(user);
   }
 
-  public static void loadSnip(Element snipElement, int flags) {
+  private void loadSnip(Element snipElement, int flags) {
     Map<String, Object> snipMap = SnipSerializer.getInstance().getElementMap(snipElement);
     snipMap.remove(SnipSerializer.SNIP_APPLICATION);
 
@@ -194,7 +204,6 @@ public class XMLSnipImport {
     // refuse a snip with a wrong place for an attachment before anything is changed
     attachmentFiles(snipElement);
 
-    SnipSpace space = Components.getComponent(SnipSpace.class);
     Snip snip = null;
     boolean known = space.exists(name);
     if (known) {
@@ -210,17 +219,16 @@ public class XMLSnipImport {
     }
     snipMap.put(SnipSerializer.SNIP_NAME, snip.getName());
 
-    UserManager um = Components.getComponent(UserManager.class);
     User importUser = Application.get().getUser();
 
     // check existing users
-    if (!um.exists((String) snipMap.get(SnipSerializer.SNIP_CUSER))) {
+    if (!users.exists((String) snipMap.get(SnipSerializer.SNIP_CUSER))) {
       snipMap.put(SnipSerializer.SNIP_CUSER, importUser.getLogin());
     }
-    if (!um.exists((String) snipMap.get(SnipSerializer.SNIP_MUSER))) {
+    if (!users.exists((String) snipMap.get(SnipSerializer.SNIP_MUSER))) {
       snipMap.put(SnipSerializer.SNIP_MUSER, importUser.getLogin());
     }
-    if (!um.exists((String) snipMap.get(SnipSerializer.SNIP_OUSER))) {
+    if (!users.exists((String) snipMap.get(SnipSerializer.SNIP_OUSER))) {
       snipMap.put(SnipSerializer.SNIP_OUSER, importUser.getLogin());
     }
 
@@ -238,7 +246,7 @@ public class XMLSnipImport {
     }
     // the search and the browsers would still have the old text
     if (known) {
-      Components.getComponent(IndexerService.class).index(snip);
+      indexer.index(snip);
     }
     space.setETag();
   }
@@ -276,8 +284,7 @@ public class XMLSnipImport {
    * A new snip gets the versions with their numbers. If the snip was there before, its own versions are kept and
    * only those are added which it does not have yet.
    */
-  private static void restoreVersions(Element snipEl, Snip snip, boolean known) {
-    VersionManager versionManager = Components.getComponent(VersionManager.class);
+  private void restoreVersions(Element snipEl, Snip snip, boolean known) {
     List<Snip> versions = new ArrayList<>();
     Element versionsEl = snipEl.element("versions");
     if (versionsEl != null) {

@@ -26,7 +26,6 @@ package org.snipsnap.snip;
 
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 
 
 /**
@@ -35,25 +34,28 @@ import org.snipsnap.api.snip.SnipSpaceFactory;
  * @version $Id$
  */
 public class HomePage {
+  private final SnipSpace space;
+
+  public HomePage(SnipSpace space) {
+    this.space = space;
+  }
+
   /**
    * Create a snip as a homepage for the user. Generates a new
    * one or appends the snip-by-user to existing one.
    *
    * @param login User for the homepage
    */
-  public static void create(String login) {
-    Snip snip = null;
+  public void create(String login) {
     String hp = "\n\n ~~Describe here who you are!~~\n\n__Configure this box!__\n1. Login\n" +
         "1. Click edit to change this snip\n\n" +
         "{snips-by-user:" + login + "}";
-    SnipSpace space = SnipSpaceFactory.getInstance();
     if (space.exists(login)) {
-      snip = space.load(login);
+      Snip snip = space.load(login);
       snip.setContent(snip.getContent() + hp);
       space.store(snip);
     } else {
-      snip = space.create(login, hp);
+      space.create(login, hp);
     }
-    return;
   }
 }

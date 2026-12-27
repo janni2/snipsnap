@@ -29,7 +29,6 @@ import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.storage.ApplicationStorage;
 import org.snipsnap.app.ApplicationManager;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.snip.HomePage;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
@@ -40,7 +39,6 @@ import org.snipsnap.user.Roles;
 import org.snipsnap.api.user.User;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.user.UserManager;
-import org.snipsnap.user.UserManagerFactory;
 import org.snipsnap.net.admin.ThemeHelper;
 
 import java.io.*;
@@ -56,23 +54,36 @@ import java.util.Map;
 public class InitializeDatabase {
   private static final Logger LOG = LoggerFactory.getLogger(InitializeDatabase.class);
 
+  private final ApplicationManager applications;
+  private final SnipSpace space;
+  private final UserManager users;
+  private final HomePage homePage;
+  private final XMLSnipImport snipImport;
+
+  public InitializeDatabase(ApplicationManager applications, SnipSpace space, UserManager users,
+                            HomePage homePage, XMLSnipImport snipImport) {
+    this.applications = applications;
+    this.space = space;
+    this.users = users;
+    this.homePage = homePage;
+    this.snipImport = snipImport;
+  }
 
   private static void message(String message) {
     LOG.info("[{}] {}", Application.get().getConfiguration().getName(), message);
   }
 
-  public static String init(Configuration config) throws Exception {
+  public String init(Configuration config) throws Exception {
     Application app = Application.get();
     app.setConfiguration(config);
 
-    ApplicationManager appManager = Components.getComponent(ApplicationManager.class);
-    Collection<String> prefixes = appManager.getPrefixes();
+    Collection<String> prefixes = applications.getPrefixes();
 
     if (prefixes != null && prefixes.contains(config.getPrefix())) {
       throw new Exception("the prefix " + config.getPrefix() + " already exists");
     }
 
-    Properties prefixProps = appManager.createApplication(config.getName(), config.getPrefix());
+    Properties prefixProps = applications.createApplication(config.getName(), config.getPrefix());
     String appOid = prefixProps.getProperty(ApplicationStorage.OID);
     try {
       message("created application oid: " + appOid);
@@ -80,35 +91,32 @@ public class InitializeDatabase {
 
       new File(config.getFileStore()).mkdirs();
 
-      // get an instance of the snip space
-      SnipSpace space = Components.getComponent(SnipSpace.class);
-
       createAdministrator(config);
 
       // load defaults
       InputStream data = getLocalizedResource("i18n.snipsnap", "snip", config.getLocale());
-      XMLSnipImport.load(data, XMLSnipImport.OVERWRITE | XMLSnipImport.IMPORT_USERS | XMLSnipImport.IMPORT_SNIPS);
+      snipImport.load(data, XMLSnipImport.OVERWRITE | XMLSnipImport.IMPORT_USERS | XMLSnipImport.IMPORT_SNIPS);
 
 
       message("loading defaults into configuration space");
       // load other configurations
-      createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_ROBOTS, "/defaults/robotdetect.txt", space);
-      createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_ROBOTS_TXT, "/defaults/robots.txt", space);
+      createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_ROBOTS, "/defaults/robotdetect.txt");
+      createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_ROBOTS_TXT, "/defaults/robots.txt");
 
       Map<String, Object> themeFiles = ThemeHelper.getThemeDocuments(config, ThemeHelper.FILES);
-      XMLSnipImport.load(new FileInputStream((File) themeFiles.get(config.getTheme())),
-                         XMLSnipImport.OVERWRITE | XMLSnipImport.IMPORT_SNIPS);
+      snipImport.load(new FileInputStream((File) themeFiles.get(config.getTheme())),
+                      XMLSnipImport.OVERWRITE | XMLSnipImport.IMPORT_SNIPS);
 
-      postFirstBlog(config, space);
+      postFirstBlog(config);
 
       ConfigurationManager configManager = ConfigurationManager.getInstance();
       configManager.addConfiguration(appOid, config);
 
       // last, but not least store to file and configuration snip
-      storeConfiguration(config, space);
+      storeConfiguration(config);
 
     } catch (Exception e) {
-      appManager.removeApplication(appOid);
+      applications.removeApplication(appOid);
       config.getFileStore(appOid).delete();
       throw e;
     }
@@ -116,12 +124,12 @@ public class InitializeDatabase {
     return appOid;
   }
 
-  public static void createConfigSnipFromFile(String name, String file, SnipSpace space) throws IOException {
+  private void createConfigSnipFromFile(String name, String file) throws IOException {
     String content = getResourceAsString(InitializeDatabase.class.getResourceAsStream(file));
-    createConfigSnip(name, content, space);
+    createConfigSnip(name, content);
   }
 
-  public static Snip createConfigSnip(String name, String content, SnipSpace space) {
+  private Snip createConfigSnip(String name, String content) {
     Snip snip = space.create(name, content);
     snip.getPermissions().add(Permissions.EDIT_SNIP, Roles.ADMIN);
     snip.getPermissions().add(Permissions.ATTACH_TO_SNIP, Roles.ADMIN);
@@ -130,7 +138,7 @@ public class InitializeDatabase {
     return snip;
   }
 
-  private static void postFirstBlog(Configuration config, SnipSpace space) throws IOException {
+  private void postFirstBlog(Configuration config) throws IOException {
     message("posting initial weblog entry");
     String weblogPost = getResourceAsString(getLocalizedResource("i18n.welcome", "blog", config.getLocale()));
     String title = weblogPost.substring(0, weblogPost.indexOf('\n'));
@@ -141,7 +149,7 @@ public class InitializeDatabase {
   public final static String LOGO_FILE = "_logofile";
   public final static String LOGO_FILE_TYPE = "_logofiletype";
 
-  private static void storeConfiguration(Configuration config, SnipSpace space) throws IOException {
+  private void storeConfiguration(Configuration config) throws IOException {
     String logoFileName = config.get(LOGO_FILE);
     String logoFileType = config.get(LOGO_FILE_TYPE);
     config.getProperties().remove(LOGO_FILE);
@@ -152,8 +160,7 @@ public class InitializeDatabase {
     ByteArrayOutputStream configStream = new ByteArrayOutputStream();
     config.store(configStream);
     Snip configSnip = createConfigSnip(Configuration.SNIPSNAP_CONFIG,
-                                       new String(configStream.toString("UTF-8")),
-                                       space);
+                                       configStream.toString("UTF-8"));
     String logo = config.getLogo();
     if (logoFileName != null && !"".equals(logoFileName)) {
       File logoFile = new File(logoFileName);
@@ -175,28 +182,25 @@ public class InitializeDatabase {
     }
   }
 
-  private static User createAdministrator(Configuration config) {
+  private void createAdministrator(Configuration config) {
     // create admin account
     message("creating administrator account and snip");
-    UserManager um = UserManagerFactory.getInstance();
-    User admin = um.load(config.getAdminLogin());
+    User admin = users.load(config.getAdminLogin());
     if (admin != null) {
       message("overriding administrator: " + admin);
-      um.remove(admin);
+      users.remove(admin);
     }
-    admin = um.create(config.getAdminLogin(), config.getAdminPassword(), config.getAdminEmail());
+    admin = users.create(config.getAdminLogin(), config.getAdminPassword(), config.getAdminEmail());
     admin.getRoles().add(Roles.ADMIN);
     admin.getRoles().add(Roles.EDITOR);
-    um.store(admin);
+    users.store(admin);
 
     // make sure the encrypted password is stored
     config.setAdminPassword(admin.getPasswd());
 
     // set current user and create it's homepage
     Application.get().setUser(admin);
-    HomePage.create(config.getAdminLogin());
-
-    return admin;
+    homePage.create(config.getAdminLogin());
   }
 
 

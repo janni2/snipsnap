@@ -41,9 +41,11 @@ import org.springframework.beans.factory.ObjectProvider;
 
 public class ManageUsers implements SetupHandler {
   private final ObjectProvider<UserManager> users;
+  private final ObjectProvider<HomePage> homePage;
 
-  public ManageUsers(ObjectProvider<UserManager> users) {
+  public ManageUsers(ObjectProvider<UserManager> users, ObjectProvider<HomePage> homePage) {
     this.users = users;
+    this.homePage = homePage;
   }
 
   public String getName() {
@@ -83,7 +85,7 @@ public class ManageUsers implements SetupHandler {
             if(errors.size() == 0) {
               User currUser = Application.get().getUser();
               Application.get().setUser(user);
-              HomePage.create(user.getLogin());
+              homePage.getObject().create(user.getLogin());
               Application.get().setUser(currUser);
             }
           }

@@ -32,6 +32,7 @@ import org.dom4j.Element;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
 import org.apache.commons.codec.binary.Base64;
@@ -50,16 +51,18 @@ import java.util.Map;
 public class ThemeImageServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(ThemeImageServlet.class);
   private final AttachmentStorage storage;
+  private final SnipSpace space;
 
-  public ThemeImageServlet(AttachmentStorage storage) {
+  public ThemeImageServlet(AttachmentStorage storage, SnipSpace space) {
     this.storage = storage;
+    this.space = space;
   }
 
   protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
     String name = request.getParameter("name");
 
     Configuration config = Application.get().getConfiguration();
-    Map<String, Object> installedThemes = ThemeHelper.getInstalledThemes();
+    Map<String, Object> installedThemes = ThemeHelper.getInstalledThemes(space);
     if(installedThemes.containsKey(name)) {
       Snip themeSnip = (Snip)installedThemes.get(name);
       Attachment att = themeSnip.getAttachments().getAttachment("screenshot.png");

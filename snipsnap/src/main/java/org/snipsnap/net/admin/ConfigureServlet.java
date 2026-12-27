@@ -98,13 +98,15 @@ public class ConfigureServlet extends HttpServlet {
   private final AutowireCapableBeanFactory components;
   private final ObjectProvider<ApplicationManager> applications;
   private final ObjectProvider<SnipSpace> space;
+  private final ObjectProvider<InitializeDatabase> initializeDatabase;
 
   /** Runs before the installation, when there are no components yet. */
   public ConfigureServlet(AutowireCapableBeanFactory components, ObjectProvider<ApplicationManager> applications,
-                          ObjectProvider<SnipSpace> space) {
+                          ObjectProvider<SnipSpace> space, ObjectProvider<InitializeDatabase> initializeDatabase) {
     this.components = components;
     this.applications = applications;
     this.space = space;
+    this.initializeDatabase = initializeDatabase;
   }
 
   public void init() throws ServletException {
@@ -289,7 +291,7 @@ public class ConfigureServlet extends HttpServlet {
 
     if (request.getParameter("finish") != null) {
       try {
-        InitializeDatabase.init(config);
+        initializeDatabase.getObject().init(config);
         response.sendRedirect(config.getUrl());
         return null;
       } catch (Exception e) {

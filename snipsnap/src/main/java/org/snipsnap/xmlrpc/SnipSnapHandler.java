@@ -86,15 +86,24 @@ public class SnipSnapHandler extends AuthXmlRpcHandler {
   private AuthenticationService authenticationService;
   private UserManager um;
   private ApplicationManager applicationManager;
+  private final XMLSnipImport snipImport;
+  private final XMLSnipExport snipExport;
+  private final InitializeDatabase initializeDatabase;
 
   public SnipSnapHandler(AuthenticationService authenticationService,
                          SnipSpace space,
                          UserManager manager,
-                         ApplicationManager applicationManager) {
+                         ApplicationManager applicationManager,
+                         XMLSnipImport snipImport,
+                         XMLSnipExport snipExport,
+                         InitializeDatabase initializeDatabase) {
     this.authenticationService = authenticationService;
     this.um = manager;
     this.space = space;
     this.applicationManager = applicationManager;
+    this.snipImport = snipImport;
+    this.snipExport = snipExport;
+    this.initializeDatabase = initializeDatabase;
   }
 
   protected boolean authenticate(String username, String password) {
@@ -211,14 +220,14 @@ public class SnipSnapHandler extends AuthXmlRpcHandler {
   public byte[] dumpXml() throws IOException {
     Configuration config = Application.get().getConfiguration();
     ByteArrayOutputStream exportStream = new ByteArrayOutputStream();
-    XMLSnipExport.store(exportStream, space.getAll(), um.getAll(), null, null, config.getFilePath());
+    snipExport.store(exportStream, space.getAll(), um.getAll(), null, null, config.getFilePath());
     return exportStream.toByteArray();
   }
 
   public byte[] dumpXml(String match) throws IOException {
     Configuration config = Application.get().getConfiguration();
     ByteArrayOutputStream exportStream = new ByteArrayOutputStream();
-    XMLSnipExport.store(exportStream, Arrays.asList(space.match(match)), null, null, null, config.getFilePath());
+    snipExport.store(exportStream, Arrays.asList(space.match(match)), null, null, null, config.getFilePath());
     return exportStream.toByteArray();
   }
 
@@ -229,7 +238,7 @@ public class SnipSnapHandler extends AuthXmlRpcHandler {
   public boolean restoreXml(byte[] xmlData, int flags) throws IOException {
     ByteArrayInputStream importStream = new ByteArrayInputStream(xmlData);
     try {
-      XMLSnipImport.load(importStream, flags);
+      snipImport.load(importStream, flags);
     } catch (Exception e) {
       LOG.error("unable to import snips", e);
       throw new IOException(e.getMessage());
@@ -255,7 +264,7 @@ public class SnipSnapHandler extends AuthXmlRpcHandler {
         }
         config.setPrefix(prefix);
       }
-      appOid = InitializeDatabase.init(config);
+      appOid = initializeDatabase.init(config);
       return configManager.getConfiguration(appOid).getUrl(prefix);
     }
 

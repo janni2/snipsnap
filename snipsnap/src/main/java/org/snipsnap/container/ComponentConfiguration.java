@@ -39,6 +39,7 @@ import org.snipsnap.components.IndexerService;
 import org.snipsnap.components.LuceneIndexerService;
 import org.snipsnap.components.SearchService;
 import org.snipsnap.config.ConfigurationProxy;
+import org.snipsnap.config.InitializeDatabase;
 import org.snipsnap.interceptor.Aspects;
 import org.snipsnap.interceptor.custom.MissingInterceptor;
 import org.snipsnap.interceptor.custom.SnipSpaceACLInterceptor;
@@ -47,7 +48,10 @@ import org.snipsnap.notification.MessageService;
 import org.snipsnap.render.PlainTextRenderEngine;
 import org.snipsnap.render.SnipRenderEngine;
 import org.snipsnap.security.DefaultAccessController;
+import org.snipsnap.snip.HomePage;
 import org.snipsnap.snip.SnipSpaceImpl;
+import org.snipsnap.snip.XMLSnipExport;
+import org.snipsnap.snip.XMLSnipImport;
 import org.snipsnap.snip.attachment.storage.FileAttachmentStorage;
 import org.snipsnap.snip.label.LabelManager;
 import org.snipsnap.snip.storage.JDBCSnipStorage;
@@ -100,7 +104,7 @@ public class ComponentConfiguration {
     SearchService.class, BloggerHandler.class, MetaWeblogHandler.class,
     GeneratorHandler.class, SnipSnapHandler.class, MessageService.class,
     ApplicationManager.class, LabelManager.class, CookbookDifferenceService.class,
-    PostDaemon.class);
+    PostDaemon.class, HomePage.class, XMLSnipImport.class, XMLSnipExport.class, InitializeDatabase.class);
 
   @Bean(Components.DEFAULT_ENGINE)
   SnipRenderEngine snipRenderEngine(AuthenticationService authenticationService, SnipSpace space) {

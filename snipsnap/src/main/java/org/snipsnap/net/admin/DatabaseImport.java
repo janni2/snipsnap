@@ -32,6 +32,7 @@ import org.snipsnap.util.IntHolder;
 import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.snip.XMLSnipImport;
 import org.snipsnap.api.user.User;
+import org.springframework.beans.factory.ObjectProvider;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -44,6 +45,12 @@ import java.util.Map;
 
 public class DatabaseImport implements SetupHandler {
   private static final Logger LOG = LoggerFactory.getLogger(DatabaseImport.class);
+
+  private final ObjectProvider<XMLSnipImport> snipImport;
+
+  public DatabaseImport(ObjectProvider<XMLSnipImport> snipImport) {
+    this.snipImport = snipImport;
+  }
 
   private HashMap<String, Thread> workerThreads = new HashMap<>();
 
@@ -152,7 +159,7 @@ public class DatabaseImport implements SetupHandler {
       status = XMLSnipImport.getStatus();
 
       try {
-        XMLSnipImport.load(file, mask);
+        snipImport.getObject().load(file, mask);
       } catch (Exception e) {
         LOG.error("unable to import snips", e);
         errors = new HashMap<>();

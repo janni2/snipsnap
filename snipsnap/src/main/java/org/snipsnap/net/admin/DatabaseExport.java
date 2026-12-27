@@ -55,10 +55,13 @@ public class DatabaseExport implements SetupHandler {
   private static final Logger LOG = LoggerFactory.getLogger(DatabaseExport.class);
   private final ObjectProvider<SnipSpace> space;
   private final ObjectProvider<UserManager> userManager;
+  private final ObjectProvider<XMLSnipExport> snipExport;
 
-  public DatabaseExport(ObjectProvider<SnipSpace> space, ObjectProvider<UserManager> userManager) {
+  public DatabaseExport(ObjectProvider<SnipSpace> space, ObjectProvider<UserManager> userManager,
+                        ObjectProvider<XMLSnipExport> snipExport) {
     this.space = space;
     this.userManager = userManager;
+    this.snipExport = snipExport;
   }
 
   private HashMap<String, Thread> workerThreads = new HashMap<>();
@@ -148,7 +151,7 @@ public class DatabaseExport implements SetupHandler {
         return errors;
       }
 
-      XMLSnipExport.store(new BufferedOutputStream(out), snips, users, exportIgnore, null, config.getFilePath());
+      snipExport.getObject().store(new BufferedOutputStream(out), snips, users, exportIgnore, null, config.getFilePath());
     } catch (IOException e) {
       errors.put("message", "export.failed");
     }
@@ -208,7 +211,7 @@ public class DatabaseExport implements SetupHandler {
       Application.get().storeObject(Application.OID, appOid);
       Application.get().setUser(user);
       status = XMLSnipExport.getStatus();
-      XMLSnipExport.store(out, snips, users, exportIgnore, null, filePath);
+      snipExport.getObject().store(out, snips, users, exportIgnore, null, filePath);
       try {
         out.close();
       } catch (IOException e) {
