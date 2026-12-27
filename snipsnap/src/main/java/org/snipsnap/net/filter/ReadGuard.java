@@ -28,14 +28,13 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.snipsnap.user.AuthenticationService;
+import org.snipsnap.user.BasicLogin;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.springframework.beans.factory.ObjectProvider;
 import org.snipsnap.api.user.User;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
 import java.util.Set;
 
 /**
@@ -114,19 +113,7 @@ public class ReadGuard {
   }
 
   private static User authenticate(String header, ObjectProvider<AuthenticationService> authentication) {
-    if (header == null || !header.regionMatches(true, 0, "Basic ", 0, 6)) {
-      return null;
-    }
-    String[] credentials;
-    try {
-      byte[] decoded = Base64.getDecoder().decode(header.substring(6).trim());
-      credentials = new String(decoded, StandardCharsets.UTF_8).split(":", 2);
-    } catch (IllegalArgumentException e) {
-      return null;
-    }
-    if (credentials.length < 2) {
-      return null;
-    }
-    return authentication.getObject().authenticate(credentials[0], credentials[1]);
+    BasicLogin login = BasicLogin.of(header);
+    return login == null ? null : authentication.getObject().authenticate(login.login(), login.password());
   }
 }

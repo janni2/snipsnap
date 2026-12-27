@@ -32,7 +32,7 @@ import org.snipsnap.snip.HomePage;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.user.Digest;
 import org.snipsnap.user.UserManager;
-import org.snipsnap.util.Base64;
+import org.snipsnap.user.BasicLogin;
 import org.snipsnap.util.X509NameTokenizer;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
@@ -143,16 +143,8 @@ public class DefaultSessionService implements SessionService {
         }
       } else if ("Basic".equals(Application.get().getConfiguration().getAuth())) {
         // make sure the user is authorized
-        String auth = request.getHeader("Authorization");
-        String login = "", password = "";
-
-        if (auth != null) {
-          auth = new String(Base64.decode(auth.substring(auth.indexOf(' ') + 1)));
-          login = auth.substring(0, auth.indexOf(':'));
-          password = auth.substring(auth.indexOf(':') + 1);
-        }
-
-        user = authService.authenticate(login, password);
+        BasicLogin login = BasicLogin.of(request.getHeader("Authorization"));
+        user = login == null ? null : authService.authenticate(login.login(), login.password());
         if (user == null) {
           response.setHeader("WWW-Authenticate", "Basic realm=\"" + Application.get().getConfiguration().getName() + "\"");
           response.setStatus(HTTP_UNAUTHORIZED);

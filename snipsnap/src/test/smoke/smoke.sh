@@ -262,6 +262,10 @@ hasnt "readers do not see the editor of locked pages" "$(reader "$BASE/exec/edit
 admin -o /dev/null -F name=SnipSnap/config/robots -F "content=$(admin "$BASE/raw/SnipSnap/config/robots") adminword" "$BASE/exec/store"
 has "administrators can" "$(admin "$BASE/raw/SnipSnap/config/robots")" "adminword"
 
+CAL="$BASE/exec/ical/admin/work.ics"
+has "calendar: can be stored" "$(status curl -s -m 30 -u admin:smoke123 -X PUT -H 'Content-Type: text/calendar' -d BEGIN:VCALENDAR "$CAL")" 201
+has "calendar: can be read" "$(curl -s -m 30 -u admin:smoke123 "$CAL")" "BEGIN:VCALENDAR"
+has "calendar: a login that cannot be read is refused" "$(status curl -s -m 30 -H 'Authorization: Basic eA==' "$CAL")" 401
 admin -o /dev/null -F snip=SmokeTest -F name=CopyTest -F copy=1 "$BASE/exec/copy"
 has "page can be copied" "$(anon "$BASE/raw/CopyTest")" "giraffeword"
 has "copied page has the attachment" "$(anon "$BASE/space/CopyTest/note.txt")" "attachmentword"

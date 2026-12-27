@@ -24,7 +24,7 @@
  */
 package org.snipsnap.net;
 
-import org.snipsnap.util.Base64;
+import org.snipsnap.user.BasicLogin;
 import org.snipsnap.xmlrpc.XmlRpcHandler;
 import org.snipsnap.xmlrpc.XmlRpcServer;
 
@@ -56,15 +56,9 @@ public class XmlRpcServlet extends HttpServlet {
 
   public void doGet(HttpServletRequest request, HttpServletResponse response)
     throws IOException, ServletException {
-    String auth = request.getHeader("Authorization");
-    String login = null, password = null;
-
-    if (auth != null) {
-      auth = new String(Base64.decode(auth.substring(auth.indexOf(' ') + 1)));
-      login = auth.substring(0, auth.indexOf(':'));
-      password = auth.substring(auth.indexOf(':') + 1);
-    }
-    byte[] result = xmlrpc.execute(request.getInputStream(), login, password);
+    BasicLogin login = BasicLogin.of(request.getHeader("Authorization"));
+    byte[] result = xmlrpc.execute(request.getInputStream(), login == null ? null : login.login(),
+                                   login == null ? null : login.password());
 
     response.setContentType("text/xml");
     response.setContentLength(result.length);

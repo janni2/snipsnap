@@ -32,16 +32,16 @@ import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.user.AuthenticationService;
-import org.snipsnap.util.Base64;
+import org.snipsnap.user.BasicLogin;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.io.StringWriter;
 
 /**
  * Store an iCalendar.
@@ -71,16 +71,8 @@ public class iCalServlet extends HttpServlet {
     String pathInfo = request.getPathInfo();
 
     // make sure the user is authorized
-    String auth = request.getHeader("Authorization");
-    String login = "", password = "";
-
-    if (auth != null) {
-      auth = new String(Base64.decode(auth.substring(auth.indexOf(' ') + 1)));
-      login = auth.substring(0, auth.indexOf(':'));
-      password = auth.substring(auth.indexOf(':') + 1);
-    }
-
-    User user = authentication.authenticate(login, password);
+    BasicLogin login = BasicLogin.of(request.getHeader("Authorization"));
+    User user = login == null ? null : authentication.authenticate(login.login(), login.password());
     if (user == null) {
       response.setHeader("WWW-Authenticate", "Basic realm=\"SnipSnap\"");
       response.setStatus(WD_UNAUTHORIZED);
@@ -134,20 +126,13 @@ public class iCalServlet extends HttpServlet {
     }
   }
 
-  StringBuffer content = new StringBuffer();
-
   protected void put(String name, String file,
                      HttpServletRequest request, HttpServletResponse response) throws IOException {
     if (space.exists(name)) {
       Snip userSnip = space.load(name);
 
-      BufferedReader r = request.getReader();
-      content.setLength(0);
-      char buffer[] = new char[1024];
-      int l = 0;
-      while ((l = r.read(buffer)) != -1) {
-        content.append(buffer, 0, l);
-      }
+      StringWriter content = new StringWriter();
+      request.getReader().transferTo(content);
       Snip snip = space.create("calendar-" + name + "-" + file, content.toString());
       snip.setParentName(userSnip.getName());
       space.systemStore(snip);
