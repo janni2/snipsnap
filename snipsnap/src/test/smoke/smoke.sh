@@ -40,6 +40,7 @@ CONF="$BASE/admin/configure"
 has "an unconfigured server shows the installation" "$(location anon "$BASE/")" "/admin/configure"
 has "all other pages do so too" "$(location anon "$BASE/space/start")" "/admin/configure"
 hasnt "installation refuses a wrong key" "$(anon "$CONF?key=wrong")" 'name="app.database"'
+hasnt "address is complete without a prefix" "$(anon "$CONF")" "null</li>"
 has "wizard opens with the database step" "$(admin -L "$BASE/?key=$KEY")" 'name="app.database"'
 # the same as the script in database.jsp fills in
 case $DATABASE in
@@ -306,7 +307,7 @@ for url in space/start space/SmokeTest space/snipsnap-index comments/SmokeTest \
     'exec/upload?name=SmokeTest' 'exec/copy?snip=SmokeTest' raw/SmokeTest exec/rsd robots.txt \
     rest/version favicon.ico theme/images/Icon-Comment.png \
     $(for step in theme localization permissions mail moblog proxy expert users import export search \
-      maintenance application; do echo "admin/configure?select=$step"; done); do
+      maintenance application; do echo "admin/configure?select=$step"; done) 'admin/configure?step=theme'; do
   code=$(admin -o /tmp/page -w '%{http_code}' "$BASE/$url")
   if [ "$code" != 200 ]; then fail "$url (status $code)"
   elif grep -qE 'Exception|class="error"|\?\?\?' /tmp/page; then fail "$url ($(grep -oE '.{0,60}(Exception|class="error"|\?\?\?).{0,80}' /tmp/page | head -1))"

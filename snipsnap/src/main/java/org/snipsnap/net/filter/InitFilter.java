@@ -62,7 +62,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.net.URL;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -258,34 +257,7 @@ public class InitFilter implements Filter {
 
     // configure the url (base context path) for the current request
     if (appConfig != null && "true".equals(appConfig.getRealAutodetect())) {
-      // apache proxies provide the host and port of the original request
-      // however, they do not provide the context path
-      String xForwardedHost = request.getHeader("X-Forwarded-Host");
-      if (xForwardedHost != null) {
-        String protocol = appConfig.get(Configuration.APP_REAL_PROTOCOL, "http");
-        String contextPath = appConfig.get(Configuration.APP_REAL_PATH, "");
-
-        int colonIndex = xForwardedHost.indexOf(':');
-        String host = xForwardedHost;
-        if (colonIndex != -1) {
-          host = host.substring(0, colonIndex);
-          int port = Integer.parseInt(xForwardedHost.substring(colonIndex + 1));
-          app.storeObject(Application.URL, new URL(protocol, host, port, contextPath));
-        } else {
-          app.storeObject(Application.URL, new URL(protocol, host, contextPath));
-        }
-      } else {
-        String protocol = new URL(request.getRequestURL().toString()).getProtocol();
-        String host = request.getServerName();
-        int port = request.getServerPort();
-        String contextPath = request.getContextPath() + ("/".equals(prefix) ? "" : prefix);
-
-        if (port != 80) {
-          app.storeObject(Application.URL, new URL(protocol, host, port, contextPath));
-        } else {
-          app.storeObject(Application.URL, new URL(protocol, host, contextPath));
-        }
-      }
+      app.storeObject(Application.URL, RequestAddress.of(request, appConfig, prefix));
     }
 
     // make sure XML-RPC is handled directly after determining the instance and its address

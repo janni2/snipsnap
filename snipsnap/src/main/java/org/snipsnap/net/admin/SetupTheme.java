@@ -71,6 +71,9 @@ public class SetupTheme implements SetupHandler {
 
   public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
     String themeName = request.getParameter(Configuration.APP_THEME);
+    if (null == themeName) {
+      return errors;
+    }
 
     if (config.isConfigured() ) {
       if (request.getParameter("export") != null && ThemeHelper.getInstalledThemes().containsKey(themeName)) {
