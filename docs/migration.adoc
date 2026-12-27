@@ -25,8 +25,8 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Markup |a syntax of its own, 17 filters with regular expressions |Markdown, read by commonmark-java
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
-|Unit tests |never started, `junit.jar` was missing |201
-|Tests over HTTP |none |223 checks, with files and with every database
+|Unit tests |never started, `junit.jar` was missing |207
+|Tests over HTTP |none |224 checks, with files and with every database
 |===
 
 == The rule: every step works
@@ -96,6 +96,9 @@ the library needs one server for clients before that and another one after it, e
 the tools. It also brings libraries for reactive streams and for checking schemas. What SnipSnap needs of the protocol are
 a handful of messages, and `McpServer` answers both generations. The official client for Python
 and Claude Code were the test
+* *A search that knows forms of words.* An agent asks for "decision" when the page says "decisions". Lucene has rules for that in many
+languages. As teams mix them, every page is in the index with the stems of its words in German and in English, and as it was written.
+Lucene stays inside of the program: a search server would be a second service to run, for a size a wiki of a team does not reach
 * *No session.* Every request brings its login, as with XML-RPC. Until then, every such request left a session behind that
 nobody used
 

@@ -16,6 +16,8 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Changed
 
+- The search finds other forms of a word in German and English, like "Entscheidungen" for "Entscheidung", and shows pages with
+  the word in their title first. The index is built again with the first search
 - **Pages are written in Markdown**, see `snipsnap-help` in a new installation. Links to pages are written as `[[page]]` or `[[page|text]]`, macros
   like `{recent-changes}` stay. Existing pages are not converted, they show the old markup as text. These macros are gone, as Markdown has a syntax for
   them: `code`, `table`, `quote`, `link`, `mailto`, `image`, `anchor`, `file-path`. Also gone are `rfc`, `note`, `inter-wiki` and links to other wikis

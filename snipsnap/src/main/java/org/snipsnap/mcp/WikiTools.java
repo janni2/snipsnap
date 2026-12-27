@@ -74,8 +74,8 @@ public class WikiTools {
       "name": "search_pages",
       "title": "Search pages",
       "description": "Finds wiki pages, weblog posts and comments by their words, the best matches first. \
-    Returns names, dates and excerpts, use read_page for the whole text. Words are not translated and only match in \
-    the same form, so try other words if nothing is found.",
+    Returns names, dates and excerpts, use read_page for the whole text. Other forms of German nouns and English words usually match, \
+    but words are not translated and synonyms are not known, so try other words if nothing is found.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -170,7 +170,7 @@ public class WikiTools {
     String lower = text.toLowerCase(Locale.ROOT);
     int start = -1;
     for (String word : query.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+")) {
-      int position = word.length() < 2 ? -1 : lower.indexOf(word);
+      int position = find(word, lower);
       if (position >= 0 && (start < 0 || position < start)) {
         start = position;
       }
@@ -185,6 +185,15 @@ public class WikiTools {
       to++;
     }
     return (from > 0 ? "…" : "") + text.substring(from, to) + (to < text.length() ? "…" : "");
+  }
+
+  /** The text may have another form of the word, usually only the end differs. */
+  private static int find(String word, String text) {
+    int position = word.length() < 2 ? -1 : text.indexOf(word);
+    for (int length = word.length() - 1; position < 0 && length >= Math.max(4, word.length() - 3); length--) {
+      position = text.indexOf(word.substring(0, length));
+    }
+    return position;
   }
 
   private static boolean isBlank(JsonNode node) {

@@ -25,6 +25,11 @@
 
 package org.snipsnap.lucene;
 
+import org.apache.lucene.analysis.Analyzer;
+import org.apache.lucene.analysis.de.GermanAnalyzer;
+import org.apache.lucene.analysis.en.EnglishAnalyzer;
+import org.apache.lucene.analysis.miscellaneous.PerFieldAnalyzerWrapper;
+import org.apache.lucene.analysis.standard.StandardAnalyzer;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.document.Field;
 import org.apache.lucene.document.StringField;
@@ -34,6 +39,9 @@ import org.commonmark.node.CustomNode;
 import org.snipsnap.render.Markdown;
 import org.snipsnap.snip.label.Indexable;
 import org.snipsnap.api.snip.Snip;
+
+import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -45,11 +53,43 @@ public class SnipDocument {
   /** Holds the name of the snip as it is, the other fields are split into words. */
   public final static String ID = "id";
 
+  /** Has to be increased if snips are described in another way, then the index is built again. */
+  public final static String LAYOUT = "2";
+
+  private final static String TITLE = "title";
+  private final static String CONTENT = "content";
+  private final static String GERMAN = ".de";
+  private final static String ENGLISH = ".en";
+
+  /**
+   * Where to search and how much a match counts. The words of a title say more than those of a text, and
+   * a word as it was entered says more than another form of it.
+   */
+  public final static Map<String, Float> SEARCH_FIELDS = Map.of(
+    TITLE, 4f, TITLE + GERMAN, 2f, TITLE + ENGLISH, 2f,
+    CONTENT, 1f, CONTENT + GERMAN, .5f, CONTENT + ENGLISH, .5f);
+
+  /**
+   * Splits a text into words. Teams mix languages, so there is a field for the stems of the words in each of them,
+   * which "Entscheidung" and "Entscheidungen" have in common.
+   */
+  public static Analyzer createAnalyzer() {
+    Analyzer german = new GermanAnalyzer();
+    Analyzer english = new EnglishAnalyzer();
+    return new PerFieldAnalyzerWrapper(new StandardAnalyzer(), Map.of(
+      TITLE + GERMAN, german, CONTENT + GERMAN, german,
+      TITLE + ENGLISH, english, CONTENT + ENGLISH, english));
+  }
+
   public static Document create(Snip snip) {
     Document document = new Document();
     document.add(new StringField(ID, snip.getName(), Field.Store.NO));
-    add(document, "content", snip.getContent());
-    document.add(new TextField("title", snip.getName(), Field.Store.YES));
+    document.add(new TextField(TITLE, snip.getName(), Field.Store.YES));
+    add(document, CONTENT, snip.getContent());
+    for (String language : List.of(GERMAN, ENGLISH)) {
+      add(document, TITLE + language, snip.getName());
+      add(document, CONTENT + language, snip.getContent());
+    }
     add(document, "author", snip.getCUser());
     add(document, "muser", snip.getMUser());
     add(document, "owner", snip.getOwner().getName());

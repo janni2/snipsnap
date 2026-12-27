@@ -398,6 +398,7 @@ fi
 
 # --- search -----------------------------------------------------------------
 has "search finds the page" "$(anon "$BASE/space/snipsnap-search?query=giraffeword")" '<a href="space/SmokeTest">'
+has "search finds other forms of a word" "$(anon "$BASE/space/snipsnap-search?query=giraffewords")" '<a href="space/SmokeTest">'
 has "search reports no hits" "$(anon "$BASE/space/snipsnap-search?query=nosuchword")" "Nothing found"
 
 has "search text is escaped" "$(anon "$BASE/space/snipsnap-search?query=%3Cscript%3Ealert(1)%3C/script%3E")" '&#60;script&#62;alert(1)&#60;/script&#62;'

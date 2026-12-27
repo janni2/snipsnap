@@ -122,7 +122,7 @@ it comments. When somebody stores a snip, the `SnipSpace`
 
 . remembers who did it and when,
 . keeps the text as a new version (`VersionManager`, `LineDiff` compares two of them),
-. updates the search (`IndexerService`, it uses Lucene),
+. updates the search (`IndexerService`, it uses Lucene; `SnipDocument` says what is in the index and how much a match counts),
 . stores the snip and
 . sends the message `SNIP_MODIFIED`, so that others can react.
 
