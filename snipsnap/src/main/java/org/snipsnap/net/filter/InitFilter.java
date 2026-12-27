@@ -32,11 +32,8 @@ import org.snipsnap.app.ApplicationManager;
 import org.snipsnap.config.ConfigurationManager;
 import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.config.Globals;
-import org.snipsnap.net.admin.ThemeHelper;
 import org.snipsnap.container.SessionService;
-import org.snipsnap.user.Digest;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
@@ -55,15 +52,9 @@ import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.net.URI;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -77,7 +68,6 @@ import java.util.Map;
 public class InitFilter implements Filter {
   private static final Logger LOG = LoggerFactory.getLogger(InitFilter.class);
 
-  // private final static String
   private Globals globals = null;
   private final File home;
   private final String configuredKey;
@@ -108,52 +98,7 @@ public class InitFilter implements Filter {
 
   public void init(FilterConfig filterConfig) throws ServletException {
     globals = ConfigurationProxy.getInstance();
-    home.mkdirs();
-    globals.setWebInfDir(home);
-    File configFile = new File(home, "application.conf");
-    LOG.info("SnipSnap {}", globals.getVersion());
-    try (BufferedReader br = new BufferedReader(new InputStreamReader(getClass().getResourceAsStream("/defaults/copyright.txt")))) {
-      br.lines().forEach(LOG::info);
-    } catch (IOException e) {
-      LOG.warn("unable to show the copyright", e);
-    }
-
-    if (configFile.exists()) {
-      try (FileInputStream in = new FileInputStream(configFile)) {
-        globals.loadGlobals(in);
-      } catch (IOException e) {
-        throw new ServletException("unable to load " + configFile, e);
-      }
-      if (globals.isInstalled() && !"file".equals(globals.getDatabase())
-          && String.valueOf(globals.getJdbcDriver()).startsWith("com.mckoi.")) {
-        throw new ServletException(home + " uses the database Mckoi, which is not included anymore. Nothing was changed. "
-            + "Export the content with an older version and import it into a new installation, see README.md");
-      }
-    } else {
-      globals.setGlobal(Globals.APP_PORT, port);
-    }
-
-    String installKey = globals.getInstallKey();
-    if (null == installKey || "".equals(installKey)) {
-      globals.setInstallKey("".equals(configuredKey) ? Digest.createRandomKey() : configuredKey);
-      try {
-        globals.storeGlobals(new FileOutputStream(configFile));
-      } catch (Exception e) {
-        LOG.error("unable to store the installation key", e);
-      }
-    }
-
-    try {
-      ThemeHelper.copyThemes(new File(home, "themes"));
-    } catch (IOException e) {
-      throw new ServletException("unable to create the themes in " + home, e);
-    }
-
-    if (!globals.isInstalled()) {
-      LOG.info("Please finish the installation, visit http://localhost:{}/admin/configure?key={}", port, globals.getInstallKey());
-    } else {
-      loadApplicationContexts();
-    }
+    new Startup(home, configuredKey, port, applications, space).run(globals);
     startUpDone = true;
   }
 
@@ -161,6 +106,32 @@ public class InitFilter implements Filter {
   static String ownImagesOnly(String url) {
     // pages use the configured address, that may be another one than the browser uses
     return "img-src 'self' data: " + URI.create(url).resolve("/");
+  }
+
+  /** The beginning of the path belongs to the wiki, if there is one with this name. */
+  private static String getPrefix(String path, ApplicationManager applications) {
+    if (null != path && null != applications && path.length() > 1) {
+      int end = path.indexOf('/', 1);
+      String prefix = end > 1 ? path.substring(0, end) : path;
+      if (applications.getPrefixes().contains(prefix)) {
+        return prefix;
+      }
+    }
+    return "/";
+  }
+
+  /** What macros and pages can ask for. */
+  private static Map<String, Object> getParameters(HttpServletRequest request, String path, Configuration config) {
+    Map<String, Object> parameters = new HashMap<>();
+    request.getParameterMap().forEach((name, values) -> parameters.put(name, values[0]));
+    String uri = (String) request.getAttribute("URI");
+    if (null == uri) {
+      uri = (path != null ? path : "") + (request.getPathInfo() != null ? request.getPathInfo() : "");
+    }
+    parameters.put("URI", config.getUrl(uri));
+    parameters.put("RSS", config.getUrl("/exec/rss"));
+    parameters.put("request", request);
+    return parameters;
   }
 
   /** Nobody else asks for the components of plugins. */
@@ -173,36 +144,6 @@ public class InitFilter implements Filter {
         }
       }
     }
-  }
-
-  private void loadApplicationContexts() {
-    ApplicationManager appManager = applications.getObject();
-    Collection<String> prefixes = appManager.getPrefixes();
-    Application app = Application.get();
-    int okCount = 0;
-    for (String prefix : prefixes) {
-      String appOid = appManager.getApplication(prefix);
-      app.storeObject(Application.OID, appOid);
-
-      Configuration appConfig = ConfigurationProxy.newInstance();
-      SnipSpace space = this.space.getObject();
-      if (space.exists(Configuration.SNIPSNAP_CONFIG)) {
-        Snip configSnip = space.load(Configuration.SNIPSNAP_CONFIG);
-        String configContent = configSnip.getContent();
-        try {
-          appConfig.load(new ByteArrayInputStream(configContent.getBytes()));
-          okCount++;
-          LOG.info("loaded {}: {}, {}", prefix, appConfig.getName(), appConfig.getUrl());
-        } catch (IOException e) {
-          LOG.error("unable to load the configuration of {}", prefix, e);
-          continue;
-        }
-        ConfigurationManager.getInstance().addConfiguration(appOid, appConfig);
-      } else {
-        LOG.warn("{} is not configured", prefix);
-      }
-    }
-    LOG.info("loaded {} instances, {} not configured", okCount, prefixes.size() - okCount);
   }
 
   public void destroy() {
@@ -235,23 +176,8 @@ public class InitFilter implements Filter {
       appManager = applications.getObject();
     }
 
-    String prefix = "/";
+    String prefix = getPrefix(path, appManager);
     String appOid = null;
-
-    // we need the path again, to make sure it is encoded correctly
-    path = request.getServletPath();
-    if (path != null && path.length() > 1) {
-      int prefixEnd = path.indexOf("/", 1);
-      String checkPrefix = null;
-      if (prefixEnd > 1) {
-        checkPrefix = path.substring(0, prefixEnd);
-      } else {
-        checkPrefix = path;
-      }
-      if (appManager != null && appManager.getPrefixes().contains(checkPrefix)) {
-        prefix = checkPrefix;
-      }
-    }
 
     Configuration appConfig = null;
     // get application manager and application oid is possible
@@ -308,21 +234,7 @@ public class InitFilter implements Filter {
 
       app.setUser(user, session);
 
-      Map<String, Object> paramMap = new HashMap<>();
-      for (String key : request.getParameterMap().keySet()) {
-        paramMap.put(key, request.getParameter(key));
-      }
-      String uri = (String) request.getAttribute("URI");
-      if (uri != null) {
-        paramMap.put("URI", appConfig.getUrl(uri));
-      } else {
-        String pathInfo = request.getPathInfo();
-        paramMap.put("URI", appConfig.getUrl((path != null ? path : "") +
-                (pathInfo != null ? pathInfo : "")));
-      }
-      paramMap.put("RSS", appConfig.getUrl("/exec/rss"));
-      paramMap.put("request", request);
-      app.setParameters(paramMap);
+      app.setParameters(getParameters(request, path, appConfig));
 
       String requested = path + (request.getPathInfo() != null ? request.getPathInfo() : "");
       String target = request.getRequestURI().substring(

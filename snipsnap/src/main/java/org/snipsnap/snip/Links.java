@@ -25,241 +25,99 @@
 
 package org.snipsnap.snip;
 
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.SortedSet;
-import java.util.StringTokenizer;
-import java.net.URL;
-import java.net.MalformedURLException;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
- * Manages links to and from snips. Links can be external to internal
- * and internal to internal.
+ * Links and how often they were used, for example <code>http://www.example.com/:3|http://example.org/:1</code>.
+ * The text is only read when somebody wants to know something about the links.
  *
- * @author stephan
- * @version $Id$
+ * @author Stephan J. Schmidt
  */
-
 public class Links implements Iterable<String> {
   private static final Logger LOG = LoggerFactory.getLogger(Links.class);
 
-  private Map<String, Integer> linkMap;
-  private String cache = null;
-  private SortedSet<String> links;
+  // null if the links were changed
+  private String text;
+  // null until it is needed
+  private Map<String, Integer> counts;
 
   public Links() {
-    cache = "";
+    this("");
   }
 
   public Links(String links) {
-    cache = links;
+    text = links;
   }
 
-  public int getSize() {
-    if (null == linkMap) {
-      linkMap = deserialize(cache);
-    }
-    return linkMap.size();
+  public synchronized int getSize() {
+    return counts().size();
   }
 
-  public void addLink(String url) {
-    if (null == linkMap) {
-      linkMap = deserialize(cache);
-    }
-    cache = null;
-
-    if (linkMap.containsKey(url)) {
-      int currentCount = 0;
-      Integer tmp = linkMap.get(url);
-      if (tmp != null) {
-        currentCount = tmp.intValue();
-      }
-      currentCount++;
-      linkMap.put(url, Integer.valueOf(currentCount));
-    } else {
-      linkMap.put(url, Integer.valueOf(1));
-    }
-
-    // If there is a sorted cached key set, then add url
-    if (null != links) {
-      // remove url first to force resorting
-      if (links.contains(url)) {
-        links.remove(url);
-      }
-      links.add(url);
-    }
+  public synchronized void addLink(String url) {
+    counts().merge(url, 1, Integer::sum);
+    text = null;
   }
 
-  /**
-   * Remove a link using the given regular expression. The regular expression
-   * must match the link fully as defined in String.matches()
-   * @param pattern the regular expression
-   * @return the amount of removed links
-   */
-  public synchronized int removeLinkByPattern(String pattern) {
-    if (null == linkMap) {
-      linkMap = deserialize(cache);
+  /** Returns whether there were such links. */
+  public synchronized boolean removeIf(Predicate<String> condition) {
+    boolean removed = counts().keySet().removeIf(condition);
+    if (removed) {
+      text = null;
     }
-    cache = null;
-    int removedLinks = 0;
-    Iterator<String> linkIt = linkMap.keySet().iterator();
-    while(linkIt.hasNext()) {
-      String url = linkIt.next();
-      if(url.matches(pattern)) {
-        linkIt.remove();
-        removedLinks++;
-      }
-    }
-    return removedLinks;
+    return removed;
   }
 
-  public synchronized int removeLink(String domain) {
-    if (null == linkMap) {
-      linkMap = deserialize(cache);
-    }
-    cache = null;
-    int removedLinks = 0;
-    domain = domain.toLowerCase();
-    Iterator<String> linkIt = linkMap.keySet().iterator();
-    while (linkIt.hasNext()) {
-      String url = linkIt.next();
-      try {
-        String host = new URL(url).getHost().toLowerCase();
-        if(host.endsWith(domain)) {
-          linkIt.remove();
-          removedLinks++;
+  /** The most used link is the first one. */
+  public synchronized Iterator<String> iterator() {
+    List<String> urls = new ArrayList<>(counts().keySet());
+    urls.sort(Comparator.comparing(counts::get, Comparator.reverseOrder()));
+    return urls.iterator();
+  }
+
+  /** Returns -1 if there is no such link. */
+  public synchronized int getIntCount(String url) {
+    return counts().getOrDefault(url, -1);
+  }
+
+  private Map<String, Integer> counts() {
+    if (null == counts) {
+      counts = new HashMap<>();
+      for (String link : null == text ? new String[0] : text.split("\\|")) {
+        // the address contains colons too
+        int end = link.lastIndexOf(':');
+        if (end > 0 && link.chars().noneMatch(c -> c < 0x20 && c != '\n' && c != '\r' && c != '\t')) {
+          counts.put(link.substring(0, end), number(link.substring(end + 1)));
+        } else if (!link.isEmpty()) {
+          LOG.warn("ignoring the link '{}'", link.replaceAll("\\p{Cntrl}", " "));
+          text = null;
         }
-      } catch (MalformedURLException e) {
-        LOG.warn("illegal referrer url found: '{}' {}", url, e.getLocalizedMessage());
-        linkIt.remove();
-        removedLinks++;
       }
     }
-    return removedLinks;
+    return counts;
   }
 
-  /**
-   * Return an iterator to Links. The iterator is sorted
-   * by the count in the linkMap map. The sorted keyset is
-   * only generated on demand.
-   *
-   * @return Iterator over the urls of Links
-   */
-  public Iterator<String> iterator() {
-    if (null == linkMap) {
-      linkMap = deserialize(cache);
-    }
-    List<String> keys = new LinkedList<>(linkMap.keySet());
-    // decreasing order
-    keys.sort(Comparator.comparing(linkMap::get, Comparator.reverseOrder()));
-    return keys.iterator();
-  }
-
-  public int getIntCount(String url) {
-    if (null == linkMap) {
-      linkMap = deserialize(cache);
-    }
-    int currentCount = 0;
-    if (linkMap.containsKey(url)) {
-      currentCount = linkMap.get(url).intValue();
-    } else {
-      currentCount = -1;
-    }
-    return currentCount;
-  }
-
-  public Map<String, Integer> newLinkMap() {
-    return new HashMap<>();
-  }
-
-  public Map<String, Integer> deserialize(String links) {
-    Map<String, Integer> linkcounts = newLinkMap();
-    if (links == null || "".equals(links)) {
-      return linkcounts;
-    }
-
-    boolean errors = false;
-    StringTokenizer tokenizer = new StringTokenizer(links, "|");
-    while (tokenizer.hasMoreTokens()) {
-      String urlString = tokenizer.nextToken();
-      try {
-        Integer count = getCount(urlString);
-        String url = getUrl(urlString);
-        for (int c = 0; c < url.length(); c++) {
-          char ch = urlString.charAt(c);
-          if (ch < 0x20 && !(ch == 0x0a || ch == 0x0d || ch == 0x09)) {
-            errors = true;
-            LOG.warn("ignoring '{}' while deserializing: illegal character", urlString);
-            break;
-          }
-        }
-        linkcounts.put(url, count);
-      } catch (Exception e) {
-        errors = true;
-        LOG.warn("ignoring '{}' while deserializing, format errors", urlString);
-        break;
-      }
-    }
-    // make sure correct data is in the cache
-    if (errors) {
-      cache = null;
-    }
-    return linkcounts;
-  }
-
-  private String serialize() {
-    if (null == linkMap || linkMap.isEmpty()) {
-      return "";
-    }
-
-    StringBuilder linkBuffer = new StringBuilder();
-    Iterator<String> iterator = linkMap.keySet().iterator();
-    while (iterator.hasNext()) {
-      String url = iterator.next();
-      linkBuffer.append(url);
-      linkBuffer.append(":");
-      Integer count = linkMap.get(url);
-      linkBuffer.append(count);
-      if (iterator.hasNext()) {
-        linkBuffer.append("|");
-      }
-    }
-    return linkBuffer.toString();
-  }
-
-  private String after(String string, String delimiter) {
-    // Split at the last delimiter, e.g. "I:want:some:coke:3"
-    // splits "I:want:some:coke" and "3"
-    return string.substring(string.lastIndexOf(delimiter) + 1);
-  }
-
-  private String before(String string, String delimiter) {
-    return string.substring(0, string.lastIndexOf(delimiter));
-  }
-
-  private String getUrl(String rolesString) {
-    return before(rolesString, ":");
-  }
-
-  private Integer getCount(String urlString) {
+  private static int number(String count) {
     try {
-      return Integer.valueOf(after(urlString, ":"));
+      return Integer.parseInt(count);
     } catch (NumberFormatException e) {
-      return Integer.valueOf(1);
+      return 1;
     }
   }
 
-  public String toString() {
-    if (null == cache) {
-      cache = serialize();
+  public synchronized String toString() {
+    if (null == text) {
+      text = counts().entrySet().stream().map(link -> link.getKey() + ":" + link.getValue()).collect(Collectors.joining("|"));
     }
-    return cache;
+    return text;
   }
 }

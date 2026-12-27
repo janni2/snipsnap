@@ -157,88 +157,30 @@ public class TypeLabel extends BaseLabel {
   }
 
   public String getInputProxy() {
-    StringBuilder buffer = new StringBuilder();
-    if (Application.get().getUser().isAdmin()) {
-      buffer.append("<input type=\"hidden\" name=\"label.name\" value=\"");
-      buffer.append(html(name));
-      buffer.append("\"/>");
-      buffer.append("<table border=\"0\" cellpadding=\"0\" cellspacing=\"2\">");
-      buffer.append("<tr>");
-      buffer.append("<td>");
-      buffer.append(ResourceManager.getString("i18n.messages", "label.type.type"));
-      buffer.append("</td>");
-      buffer.append("<td>");
-
-      Iterator<String> iterator = getTypes().iterator();
-      buffer.append("<select name=\"label.type\" size=\"1\">");
-      while (iterator.hasNext()) {
-        String typeString = iterator.next();
-        buffer.append("<option");
-        if (typeString.equals(type)) {
-          buffer.append(" selected=\"selected\"");
-        }
-        buffer.append(">");
-        buffer.append(html(typeString));
-        buffer.append("</option>");
-      }
-      buffer.append("</select>");
-
-      buffer.append("</tr><tr>");
-      buffer.append("<td>");
-      buffer.append(ResourceManager.getString("i18n.messages", "label.type.view"));
-      buffer.append("</td>");
-      buffer.append("<td>");
-
-      Map<String, String> handlers = ServletPluginLoader.getPlugins();
-      // add view handlers
-      buffer.append("<select name=\"label.viewhandler\" size=\"1\">");
-      buffer.append("<option value=\"\">");
-      buffer.append(ResourceManager.getString("i18n.messages", "label.type.nohandler"));
-      buffer.append("</option>");
-      Iterator<String> it = handlers.keySet().iterator();
-      while (it.hasNext()) {
-        String handlername = it.next();
-        buffer.append("<option");
-        if (handlername.equals(getViewHandler())) {
-          buffer.append(" selected=\"selected\"");
-        }
-        buffer.append(">");
-        buffer.append(html(handlername));
-        buffer.append("</option>");
-      }
-
-      buffer.append(handlers);
-      buffer.append("</select>");
-      buffer.append("</td>");
-      buffer.append("</tr><tr>");
-      buffer.append("<td>");
-      buffer.append(ResourceManager.getString("i18n.messages", "label.type.edit"));
-      buffer.append("</td>");
-      buffer.append("<td>");
-
-      // add edit handlers
-      buffer.append("<select name=\"label.edithandler\" size=\"1\">");
-      buffer.append("<option value=\"\">");
-      buffer.append(ResourceManager.getString("i18n.messages", "label.type.nohandler"));
-      buffer.append("</option>");
-      it = handlers.keySet().iterator();
-      while (it.hasNext()) {
-        String handlername = it.next();
-        buffer.append("<option");
-        if (handlername.equals(getEditHandler())) {
-          buffer.append(" selected=\"selected\"");
-        }
-        buffer.append(">");
-        buffer.append(html(handlername));
-        buffer.append("</option>");
-      }
-      buffer.append("</select>");
-      buffer.append("</td></tr></table>");
-    } else {
-      buffer.append(ResourceManager.getString("i18n.messages", "label.type.adminonly"));
+    if (!Application.get().getUser().isAdmin()) {
+      return message("label.type.adminonly");
     }
+    Set<String> plugins = ServletPluginLoader.getPlugins().keySet();
+    String nothing = "<option value=\"\">" + message("label.type.nohandler") + "</option>";
+    return "<input type=\"hidden\" name=\"label.name\" value=\"" + html(name) + "\"/>"
+      + "<table border=\"0\" cellpadding=\"0\" cellspacing=\"2\">"
+      + row("label.type.type", "label.type", "", getTypes(), type)
+      + row("label.type.view", "label.viewhandler", nothing, plugins, getViewHandler())
+      + row("label.type.edit", "label.edithandler", nothing, plugins, getEditHandler())
+      + "</table>";
+  }
 
-    return buffer.toString();
+  private String row(String title, String parameter, String firstOption, Set<String> options, String selected) {
+    StringBuilder row = new StringBuilder("<tr><td>").append(message(title)).append("</td><td>");
+    row.append("<select name=\"").append(parameter).append("\" size=\"1\">").append(firstOption);
+    for (String option : options) {
+      row.append(option.equals(selected) ? "<option selected=\"selected\">" : "<option>").append(html(option)).append("</option>");
+    }
+    return row.append("</select></td></tr>").toString();
+  }
+
+  private static String message(String key) {
+    return ResourceManager.getString("i18n.messages", key);
   }
 
   public String getListProxy() {

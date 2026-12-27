@@ -24,15 +24,21 @@
  */
 package org.snipsnap.date;
 
-import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.SnipSpaceFactory;
+import org.radeox.util.i18n.ResourceManager;
 
 import java.text.DateFormatSymbols;
-import java.util.*;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.temporal.WeekFields;
+import java.util.Calendar;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Object that generates a View of the month
@@ -41,218 +47,106 @@ import java.util.*;
  * @version $Id$
  */
 public class Month {
-
-  private String[] months;
-  private String[] weekDaysShort;
-  private String[] weekDaysLong;
-  private Locale locale;
-
-  /**
-   * The days in each month.
-   */
-  public final static int dom[] = {
-          31, 28, 31, 30, /* jan feb mar apr */
-          31, 30, 31, 31, /* may jun jul aug */
-          30, 31, 30, 31  /* sep oct nov dec */
-  };
-
-  public Month() {
-    locale = ResourceManager.getLocale("i18n.messages");
-    DateFormatSymbols symbols = new DateFormatSymbols(locale);
-    months = symbols.getMonths();
-    weekDaysLong = symbols.getWeekdays();
-    weekDaysShort = symbols.getShortWeekdays();
-  }
+  private final DateFormatSymbols names = new DateFormatSymbols(ResourceManager.getLocale("i18n.messages"));
 
   public static String toKey(Calendar calendar) {
-    return toKey(calendar.get(Calendar.YEAR),
-            calendar.get(Calendar.MONTH) + 1,
-            calendar.get(Calendar.DAY_OF_MONTH));
+    return toKey(calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH) + 1, calendar.get(Calendar.DAY_OF_MONTH));
   }
 
   public static String toKey(int year, int month, int day) {
-    return year + "-" + (month < 10 ? "0" + month : "" + month) + "-" + (day < 10 ? "0" + day : "" + day);
+    return "%d-%02d-%02d".formatted(year, month, day);
   }
 
-  /**
-   * Returns a set of days (String) in yyyy-mm-dd format with
-   * posts in this weblog
-   */
-  public Set<String> getDays(String namespace, int month, int year) {
-    String start = toKey(year, month, 1);
-    String end = toKey(year, month, 31);
-    List<Snip> snips = SnipSpaceFactory.getInstance().getByDate(namespace, start, end);
-    Iterator<Snip> iterator = snips.iterator();
-
-    Set<String> days = new HashSet<>();
-
-    while (iterator.hasNext()) {
-      Snip snip = iterator.next();
-      days.add(snip.getName());
-    }
-    return days;
+  /** The names of the posts in this month, like start/2004-08-01/1 or 2004-08-01 for old ones. */
+  private static Set<String> getPosts(SnipSpace space, String weblog, YearMonth month) {
+    String start = toKey(month.getYear(), month.getMonthValue(), 1);
+    String end = toKey(month.getYear(), month.getMonthValue(), 31);
+    return space.getByDate(weblog, start, end).stream().map(Snip::getName).collect(Collectors.toSet());
   }
 
   public String getView(boolean navigation) {
-    Calendar today = new GregorianCalendar(locale);
-    today.setTime(new Date());
-    return getView(today.get(Calendar.MONTH) + 1, today.get(Calendar.YEAR), navigation);
+    LocalDate today = LocalDate.now();
+    return getView(today.getMonthValue(), today.getYear(), navigation);
   }
 
-  public String getView(int month, int year, boolean navigation) {
-
-    int nextYear = year;
-    int nextMonth = month + 1;
-    if (nextMonth == 13) {
-      nextYear++;
-      nextMonth = 1;
+  /** @param navigation whether there are links to the previous and the next month */
+  public String getView(int monthNumber, int year, boolean navigation) {
+    if (monthNumber < 1 || monthNumber > 12) {
+      throw new IllegalArgumentException("Month " + monthNumber + " bad, must be 1-12");
     }
-    int prevYear = year;
-    int prevMonth = month - 1;
-    if (prevMonth == 0) {
-      prevYear--;
-      prevMonth = 12;
-    }
+    YearMonth month = YearMonth.of(year, monthNumber);
 
     Application app = Application.get();
     Configuration config = app.getConfiguration();
     Snip viewedSnip = (Snip) app.getParameters().get("viewed");
-    String weblogName = (String) app.getParameters().get("weblog");
     String viewed = viewedSnip != null ? viewedSnip.getName() : config.getStartSnip();
-    if (weblogName == null) {
-      weblogName = viewedSnip != null && viewedSnip.isWeblog() ? viewedSnip.getName() : config.getStartSnip();
+    String weblog = (String) app.getParameters().get("weblog");
+    if (weblog == null) {
+      weblog = viewedSnip != null && viewedSnip.isWeblog() ? viewedSnip.getName() : config.getStartSnip();
     }
+    SnipSpace space = SnipSpaceFactory.getInstance();
 
     StringBuilder view = new StringBuilder();
-    view.append("<div class=\"calendar\">");
-    view.append("<table summary=\"");
+    view.append("<div class=\"calendar\"><table summary=\"");
     view.append(ResourceManager.getString("i18n.messages", "month.summary"));
-    view.append("\">");
-    view.append("<caption>");
-
-
+    view.append("\"><caption>");
     if (navigation) {
-      view.append("<a href=\"");
-      view.append(SnipLink.getSpaceRoot()).append("/");
-      view.append(viewed);
-      view.append("?calsnip=");
-      view.append(SnipLink.encode(viewed));
-      view.append("&amp;calmonth=");
-      view.append(prevMonth);
-      view.append("&amp;calyear=");
-      view.append(prevYear);
-      view.append("\">&lt;</a> ");
+      view.append(link(viewed, viewed, month.minusMonths(1), "<")).append(" ");
     }
-    view.append(months[month - 1]);
-    view.append(" ");
-    view.append(year);
-    view.append(" ");
+    view.append(names.getMonths()[monthNumber - 1]).append(" ").append(year).append(" ");
     if (navigation) {
-      view.append("<a href=\"");
-      view.append(SnipLink.getSpaceRoot()).append("/");
-      view.append(viewed);
-      view.append("?calsnip=");
-      view.append(SnipLink.encode(viewed));
-      view.append("&amp;calmonth=");
-      view.append(nextMonth);
-      view.append("&amp;calyear=");
-      view.append(nextYear);
-      view.append("\">&gt;</a>");
+      view.append(link(viewed, viewed, month.plusMonths(1), ">"));
     }
-    if (viewedSnip != null && !weblogName.equals(config.getStartSnip())) {
-      view.append(" (");
-      Snip weblogSnip = SnipSpaceFactory.getInstance().load(weblogName);
-      view.append(weblogSnip.getLink());
-      view.append(")");
+    if (viewedSnip != null && !weblog.equals(config.getStartSnip())) {
+      view.append(" (").append(space.load(weblog).getLink()).append(")");
     }
     view.append("</caption>");
 
-    if (month < 1 || month > 12) {
-      throw new IllegalArgumentException("Month " + month + " bad, must be 1-12");
-    }
+    // the language alone does not say what the first day of a week is
+    WeekFields week = WeekFields.of(config.getLocale());
+    view.append(getHeader(week));
+    view.append("<tr>");
+    int column = month.atDay(1).get(week.dayOfWeek()) - 1;
+    view.append("<td></td>".repeat(column));
 
-    Calendar today = new GregorianCalendar(locale);
-    today.setTime(new Date());
-    int todayNumber = today.get(Calendar.DAY_OF_MONTH);
-
-    GregorianCalendar calendar = new GregorianCalendar(locale);
-    calendar.set(year, month - 1, 1);
-
-    // Compute how much to leave before the first day.
-    // getDay() returns 0 for Sunday, which is just right.
-    int leadGap = calendar.get(Calendar.DAY_OF_WEEK);
-    leadGap = leadGap - calendar.getFirstDayOfWeek();
-    if (leadGap < 0) {
-      leadGap = 6;
-    }
-
-    int daysInMonth = dom[month - 1];
-    if (calendar.isLeapYear(calendar.get(Calendar.YEAR)) && month == 2) {
-      ++daysInMonth;
-    }
-
-    view.append(getHeader(calendar.getFirstDayOfWeek()));
-
-    StringBuffer week = new StringBuffer();
-    // Blank out the labels before 1st day of month
-    for (int i = 0; i < leadGap; i++) {
-      week.append("<td></td>");
-    }
-
-    // Fill in numbers for the day of month.
-    Set<String> days = getDays(weblogName, month, year);
-
-    for (int i = 1; i <= daysInMonth; i++) {
-      String day = "" + i;
-
-      String calBlogOld = toKey(year, month, i);
-      String calBlogNew = weblogName + "/" + calBlogOld + "/1";
-
-      if (days.contains(calBlogNew)) {
-        day = makeLink(SnipLink.encode(calBlogNew) + "?calsnip=" + SnipLink.encode(viewed) + "&amp;calmonth=" + month + "&amp;calyear=" + year, day);
-      } else if (days.contains(calBlogOld)) {
-        day = makeLink(SnipLink.encode(calBlogOld) + "?calsnip=" + SnipLink.encode(viewed) + "&amp;calmonth=" + month + "&amp;calyear=" + year, day);
+    Set<String> posts = getPosts(space, weblog, month);
+    for (int number = 1; number <= month.lengthOfMonth(); number++) {
+      if (column == 7) {
+        view.append("</tr><tr>");
+        column = 0;
       }
-
-      if (i == todayNumber && month == today.get(Calendar.MONTH) + 1 && year == today.get(Calendar.YEAR)) {
+      String day = String.valueOf(number);
+      String oldPost = toKey(year, monthNumber, number);
+      String post = weblog + "/" + oldPost + "/1";
+      if (posts.contains(post)) {
+        day = link(post, viewed, month, day);
+      } else if (posts.contains(oldPost)) {
+        day = link(oldPost, viewed, month, day);
+      }
+      if (month.atDay(number).equals(LocalDate.now())) {
         day = "<span class=\"today\">" + day + "</span>";
       }
-      week.append("<td>");
-      week.append(day);
-      week.append("</td>");
-
-      // wrap if end of line.
-      if ((leadGap + i) % 7 == 0) {
-        view.append("<tr>");
-        view.append(week.toString());
-        week.setLength(0);
-        view.append("</tr>");
-      }
-
+      view.append("<td>").append(day).append("</td>");
+      column++;
     }
-    view.append("<tr>");
-    view.append(week);
-    view.append("</tr>");
-    view.append("</table></div>");
-    return view.toString();
+    return view.append("</tr></table></div>").toString();
   }
 
-  private String getHeader(int offset) {
-    StringBuilder buffer = new StringBuilder();
-    buffer.append("<tr>");
-    for (int i = offset - 1; i < weekDaysShort.length - 2 + offset; i++) {
-      buffer.append("<th abbr=\"");
-      buffer.append(weekDaysLong[i % 7 + 1]);
-      buffer.append("\">");
-      buffer.append(weekDaysShort[i % 7 + 1]);
-      buffer.append("</th>");
+  private String getHeader(WeekFields week) {
+    StringBuilder header = new StringBuilder("<tr>");
+    for (int i = 0; i < 7; i++) {
+      // these names start with Sunday at 1
+      int day = week.getFirstDayOfWeek().plus(i).getValue() % 7 + 1;
+      header.append("<th abbr=\"").append(names.getWeekdays()[day]).append("\">");
+      header.append(names.getShortWeekdays()[day]).append("</th>");
     }
-    buffer.append("</tr>");
-    return buffer.toString();
+    return header.append("</tr>").toString();
   }
 
-  private String makeLink(String snipName, String view) {
-    StringBuffer linkBuffer = new StringBuffer();
-    return SnipLink.appendLinkWithRoot(linkBuffer, SnipLink.getSpaceRoot(), snipName, view).toString();
+  /** @param calendar the snip and the month whose calendar is shown there */
+  private static String link(String snip, String calendar, YearMonth month, String view) {
+    String target = SnipLink.encode(snip) + "?calsnip=" + SnipLink.encode(calendar)
+      + "&amp;calmonth=" + month.getMonthValue() + "&amp;calyear=" + month.getYear();
+    return SnipLink.appendLinkWithRoot(new StringBuffer(), SnipLink.getSpaceRoot(), target, view).toString();
   }
 }

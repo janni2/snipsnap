@@ -107,17 +107,16 @@ public class SnipViewServlet extends HttpServlet {
     request.setAttribute("snip", snip);
 
     if (subname != null && subname.length() > 0) {
-      try {
+      if (FileDownloadServlet.exists(getServletContext(), snip, subname)) {
         request.setAttribute(FileDownloadServlet.FILENAME, subname);
         RequestDispatcher dispatcher =
                 getServletContext().getNamedDispatcher("org.snipsnap.net.FileDownloadServlet");
         dispatcher.forward(request, response);
         return;
-      } catch (ServletException e) {
-        // jump to the not found page
-        name = name + "/" + subname;
-        snip = null;
       }
+      // jump to the not found page
+      name = name + "/" + subname;
+      snip = null;
     }
 
     // stop special processing for HEAD requests

@@ -25,24 +25,11 @@
 
 package org.snipsnap.snip;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.util.ApplicationAwareMap;
-import org.snipsnap.api.container.Components;
-import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
-import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
 
 import jakarta.servlet.http.HttpServletRequest;
-import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.net.MalformedURLException;
-import java.net.URL;
-import java.sql.Timestamp;
 import java.util.*;
 
 /**
@@ -53,67 +40,8 @@ import java.util.*;
  */
 
 public class Access {
-  private static final Logger LOG = LoggerFactory.getLogger(Access.class);
-
-  private final static String BLACKLIST = "SnipSnap/blacklist/referrer";
-
-  // cache of the blacklist
-  private static ApplicationAwareMap<List<String>> blackListCache = new ApplicationAwareMap<>(ArrayList::new);
-  private static Map<String, Timestamp> lastModified = new HashMap<>();
-
-  /**
-   * Get a list of blacklisted referrers as a list of patterns.
-   *
-   * @return the blacklist patterns
-   */
-  public static List<String> getReferrerBlackList() {
-    List<String> cachedBlackList = blackListCache.get();
-
-    SnipSpace space = Components.getComponent(SnipSpace.class);
-    if (space.exists(BLACKLIST)) {
-      Snip blackListSnip = space.load(BLACKLIST);
-      Timestamp mTime = blackListSnip.getMTime();
-      String appOid = (String) Application.get().getObject(Application.OID);
-      Timestamp cachedMTime = lastModified.get(appOid);
-
-      // update blacklist from snip if it does not exist or is new
-      if (null == cachedMTime || cachedMTime.getTime() < mTime.getTime()) {
-        cachedBlackList.clear();
-        lastModified.put(appOid, mTime);
-
-        String content = blackListSnip.getContent();
-        BufferedReader reader =
-                new BufferedReader(new InputStreamReader(new ByteArrayInputStream(content.getBytes())));
-        String line;
-        try {
-          while ((line = reader.readLine()) != null) {
-            if (!line.startsWith("#")) {
-              line = line.trim();
-              if (!"".equals(line)) {
-                cachedBlackList.add(line.trim());
-              }
-            }
-          }
-        } catch (IOException e) {
-          LOG.warn("Referrer Blacklist Error: {}", e.getLocalizedMessage(), e);
-        }
-      }
-    }
-    return cachedBlackList;
-  }
-
   private Links backLinks, snipLinks;
   private int viewCount = 0;
-  private boolean isModified;
-
-  public Access() {
-  }
-
-  public Access(Links backLinks, Links snipLinks, int viewCount) {
-    this.backLinks = backLinks;
-    this.snipLinks = snipLinks;
-    this.viewCount = viewCount;
-  }
 
   // DO NOT store snip in Acess this creates problems with Aspects
   public void handle(String snipName, HttpServletRequest request) {
@@ -123,8 +51,6 @@ public class Access {
 
       String referrer = request.getHeader("REFERER");
       if (null != referrer) {
-        // Decode URL to remove jsessionid for example
-        // referrer =
         String domain = Application.get().getConfiguration().getUrl();
         if (referrer.startsWith(domain)) {
           int index = referrer.indexOf("/space/");
@@ -132,20 +58,8 @@ public class Access {
           // Forget otherwise (e.g. "/exec/login.jsp")
           if (index != -1) {
             String url = referrer.substring(index + "/space/".length());
-            index = url.indexOf("?");
-            if (index != -1) {
-              url = url.substring(0, index);
-            }
-            index = url.indexOf("#");
-            if (index != -1) {
-              url = url.substring(0, index);
-            }
-            // Hack to remove possible jsessionid
-            index = url.indexOf(";jsessionid");
-            if (index != -1) {
-              url = url.substring(0, index);
-            }
-
+            // without parameters, anchor and session
+            url = url.replaceFirst("([?#]|;jsessionid).*", "");
             String name = SnipLink.decode(url);
 
             if (!Application.get().getConfiguration().getStartSnip().equals(name)
@@ -157,7 +71,7 @@ public class Access {
           // do not count localhosts, single hosts and ignored urls. Will
           // not find local network IPs and MacOS X
           // hosts like megid.local
-          if (isValidReferrer(referrer)) {
+          if (ReferrerBlacklist.allows(referrer)) {
             backLinks.addLink(referrer);
           }
         }
@@ -165,12 +79,7 @@ public class Access {
     }
   }
 
-  public boolean isModified() {
-    return isModified;
-  }
-
   public void addLink(String url) {
-    isModified = true;
     snipLinks.addLink(url);
   }
 
@@ -179,7 +88,6 @@ public class Access {
   }
 
   public void setBackLinks(Links backLinks) {
-    isModified = true;
     this.backLinks = backLinks;
   }
 
@@ -188,7 +96,6 @@ public class Access {
   }
 
   public void setSnipLinks(Links snipLinks) {
-    isModified = true;
     this.snipLinks = snipLinks;
   }
 
@@ -197,46 +104,10 @@ public class Access {
   }
 
   public void setViewCount(int viewCount) {
-    isModified = true;
     this.viewCount = viewCount;
   }
 
   public int incViewCount() {
-    isModified = true;
     return ++this.viewCount;
   }
-
-  public static boolean isValidReferrer(String url) {
-    try {
-      URL refURL = new URL(url);
-      if (refURL.getHost().indexOf(".") == -1) {
-        return false;
-      }
-      List<String> blackList = Access.getReferrerBlackList();
-      if (null != blackList && !blackList.isEmpty()) {
-        Iterator<String> blackListIt = blackList.iterator();
-        while (blackListIt.hasNext()) {
-          String entry = blackListIt.next().toLowerCase();
-          if (entry.startsWith("pattern:")) {
-            String pattern = entry.substring("pattern:".length()).trim();
-            if (url.matches(pattern)) {
-              LOG.debug("invalid referrer url '{}' by pattern '{}'", url, pattern);
-              return false;
-            }
-          } else {
-            String host = new URL(url).getHost().toLowerCase();
-            if (host.endsWith(entry.trim())) {
-              LOG.debug("invalid referrer url '{}' by domain '{}'", url, entry);
-              return false;
-            }
-          }
-        }
-      }
-    } catch (MalformedURLException e) {
-      LOG.debug("invalid referrer url '{}': {}", url, e.getMessage());
-      return false;
-    }
-    return true;
-  }
-
 }
