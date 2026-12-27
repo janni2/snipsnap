@@ -39,7 +39,7 @@ changed Java code needs a restart. Warnings about missing files like
 `+http://localhost:8668/space/start+` passes these classes:
 
 . `RequestGuard` refuses changes that come from other web sites
-. `InitFilter` finds the configuration and the user and puts both into `Application`,
+. `InitFilter` finds the configuration and the user (`Startup` has loaded all configurations before) and puts both into `Application`,
 which belongs to the current thread; `ReadGuard` shows the login if the user may not read
 . `SnipViewServlet` loads the snip from the `SnipSpace`
 . `main.jsp` is the frame of all pages, `snip.jsp` shows the snip in it
@@ -67,7 +67,8 @@ In `snipsnap/src/main/java`:
 
 |`org.snipsnap.api` |Interfaces and classes for plugins: `Snip`, `SnipSpace`, `User`, `Application`, `Configuration`
 |`org.snipsnap.net` |Servlets; `filter` guards the requests, `admin` is the installation and setup
-|`org.snipsnap.snip` |Snips, their labels, attachments and storage
+|`org.snipsnap.snip` |Snips, their links, labels, attachments and storage
+|`org.snipsnap.versioning` |Old versions of snips and what changed between them
 |`org.snipsnap.render` |Filters and macros
 |`org.snipsnap.container` |Which components exist and how they are created
 |`org.snipsnap.security` |Who may do what; `acl` reads the rules from `access.acl` in the resources

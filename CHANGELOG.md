@@ -65,12 +65,21 @@ What users and administrators notice. How it was done is told in [docs/migration
   address of the request
 - Posts by mail: images were not shown, a mail without sender stopped all others, mails with only HTML became empty posts
   and with an unreachable server the check could hang forever. A mail that cannot be posted is kept now
+- The comparison of two versions showed lines as changed that were not, from the second comparison after a start on
+- An attached file called `content.txt` or `metadata.properties` replaced the page itself. Such names are refused now
+- Calendars, feeds and weblog clients that sent a broken login got an error page
+- Two bold or struck words in a row, and markup, addresses and dots inside of `{code}`. A line with many `--` could
+  keep the server busy forever
+- The calendar starts the week with the day that is usual in the country of the wiki
+- A mistake in a pattern of `SnipSnap/blacklist/referrer` broke pages that were opened from other sites
+- The maintenance reported links from computers of the local network every time, without removing them
 
 ### Security
 
 - Pages with permissions of their own, for example `Edit:Admin`, could be changed by every user. This includes the
   configuration and the themes, which are pages too. Posts and comments can be changed by their author, editors and
   administrators now
+- Diagrams could load images of other sites, even if the wiki does not allow external images
 - Passwords are stored as salted PBKDF2 hashes, login cookies are signed and expire
 - The administration by XML-RPC accepted any password
 - The installation key was printed at every start, although it still works as a password for XML-RPC

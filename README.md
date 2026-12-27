@@ -32,8 +32,8 @@ above. His alternative grows from below: everybody in the team writes a weblog,
 and the wiki holds what turns out to be structured knowledge.
 
 The code still shows this idea. Pages can be labelled as Person, Technology,
-Meeting, Book, Process or Summary, and there are macros for source code, API
-links, UML and mind maps.
+Meeting, Book, Process or Summary, and there are macros for source code and
+diagrams.
 
 ### How it is meant to work
 

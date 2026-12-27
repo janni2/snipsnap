@@ -24,8 +24,8 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Feeds, RDF |Rome 0.5, Jena |Rome 2, written directly
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
-|Unit tests |never started, `junit.jar` was missing |226
-|Tests over HTTP |none |166 checks, with files and with a database
+|Unit tests |never started, `junit.jar` was missing |287
+|Tests over HTTP |none |206 checks, with files and with every database
 |===
 
 == The rule: every step works
@@ -107,6 +107,11 @@ classes and more that failed or never ended
 configuration and the posts of others. A weblog client that tried it in a test showed it
 * *Weblog clients never saw their posts.* They were told that the weblog is called `0`, and their posts went to a page
 of that name. The page of files they sent would have been a directory and a file at the same time
+* *The comparison of versions remembered everything.* It never forgot the lines of earlier comparisons, so from the second
+one on it showed lines as changed that were not
+* *An attached file could replace its page.* Uploads refused the name `snip.xml`, which belongs to a kind of storage that
+nobody used. The files of a page are called `content.txt` and `metadata.properties`
+* *One line could stop the server.* The time to look for `+--struck--+` text doubled with every letter
 * *Tests depended on the language* of the computer they ran on
 
 == Left behind
@@ -122,6 +127,7 @@ The guide is written in AsciiDoc now and its examples are unit tests
 statistics. The links had stopped working unnoticed, their lists of addresses were not part of the program
 * The library that drew the diagrams, a fifth of all code. It had its own language for trees, mind maps and UML. Mermaid
 is a language many people and AI models know, and draws more kinds of diagrams in the browser
+* Snips stored as XML files and the names of settings from before version 1.0
 * Jabber and jmDNS notifications, Python macros: never connected to the rest
 
 Everything can still be found in the Git history.

@@ -14,9 +14,8 @@ it, to find it again or to look it up can go.
 Still to do:
 
 * Decide about several wikis in one server, each with its own prefix like `/second`. It works, but makes much of the code harder to read
-* Split large classes like `SnipImpl`
 * Labels, snips and pages still use `Components.getComponent`, they are data or created by the server
-* Small mistakes of the filters, see the xref:rendering.adoc[limits of the rendering]
+* Nested lists are not valid HTML, see the xref:rendering.adoc[limits of the rendering]
 
 == Later: ideas
 
