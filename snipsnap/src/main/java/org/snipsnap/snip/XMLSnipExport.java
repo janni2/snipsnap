@@ -32,6 +32,7 @@ import org.dom4j.io.OutputFormat;
 import org.dom4j.io.XMLWriter;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.util.IntHolder;
+import org.snipsnap.util.SafeXml;
 import org.snipsnap.snip.storage.SnipSerializer;
 import org.snipsnap.snip.storage.UserSerializer;
 import org.snipsnap.api.user.User;
@@ -68,7 +69,7 @@ public class XMLSnipExport {
       OutputFormat outputFormat = new OutputFormat();
       outputFormat.setEncoding("UTF-8");
       outputFormat.setNewlines(true);
-      XMLWriter xmlWriter = new XMLWriter(out, outputFormat);
+      XMLWriter xmlWriter = SafeXml.createWriter(out, outputFormat);
       Element root = DocumentHelper.createElement("snipspace");
       xmlWriter.writeOpen(root);
       storeUsers(xmlWriter, users);

@@ -46,6 +46,10 @@ What users and administrators notice. How it was done is told in [docs/migration
 - MySQL and PostgreSQL: lists of pages were sorted in the order of the database, and pages with a
   German sharp s in the name were not found
 - The setup failed with an error page if the driver of the database was missing
+- Export: one page with `]]>` or a control character made the whole file unreadable. An export to the SnipSnap directory
+  had no old versions if pages are stored in files, and failed if the name of the wiki contained a slash
+- Import: old versions came in reverse order and again with every import, with a database they were lost. Versions which
+  are only in the new installation are kept now, and the search finds the imported text
 
 ### Security
 
@@ -60,7 +64,8 @@ What users and administrators notice. How it was done is told in [docs/migration
   Links accept `http`, `https`, `ftp`, `ftps`, `sftp`, `mailto`, `news`, `nntp`, `irc`, `ircs`, `file`, `tel` and
   relative addresses
 - A page that was included with `{!name}` could contain scripts
-- XML with a document type is refused, names cannot leave the storage directory
+- XML with a document type is refused, names cannot leave the storage directory. The same is true for the places of
+  attachments in an imported file
 
 ### Removed
 

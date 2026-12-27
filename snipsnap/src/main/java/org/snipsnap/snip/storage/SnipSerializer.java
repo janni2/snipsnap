@@ -140,7 +140,7 @@ public class SnipSerializer extends SnipDataSerializer {
         snip.setVersion(Integer.parseInt(value));
       } else if (SNIP_APPLICATION.equals(element)) {
         snip.setApplication(value);
-      } else {
+      } else if (!"".equals(value)) {
         LOG.warn("unknown entry in serialized snip: {}='{}'", element, value);
       }
     }

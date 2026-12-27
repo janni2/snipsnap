@@ -24,15 +24,25 @@
  */
 package org.snipsnap.util;
 
+import org.dom4j.io.OutputFormat;
 import org.dom4j.io.SAXReader;
+import org.dom4j.io.XMLWriter;
 import org.xml.sax.SAXException;
 import org.xml.sax.XMLReader;
 
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParserFactory;
+import java.io.BufferedWriter;
+import java.io.FilterWriter;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 
-/** Creates XML readers that refuse document types and thereby external entities. */
+/** Creates XML readers that refuse external entities, and writers whose output can be read again. */
 public class SafeXml {
+  /** Refuses document types and thereby external entities. */
   public static SAXReader createReader() {
     try {
       SAXParserFactory factory = SAXParserFactory.newInstance();
@@ -43,5 +53,36 @@ public class SafeXml {
     } catch (ParserConfigurationException | SAXException e) {
       throw new IllegalStateException("unable to create a safe XML parser", e);
     }
+  }
+
+  /** Writes UTF-8, with a space for every character that XML does not allow. */
+  public static XMLWriter createWriter(OutputStream out, OutputFormat format) {
+    Writer writer = new FilterWriter(new BufferedWriter(new OutputStreamWriter(out, StandardCharsets.UTF_8))) {
+      @Override
+      public void write(int c) throws IOException {
+        out.write(legal((char) c));
+      }
+
+      @Override
+      public void write(char[] text, int start, int length) throws IOException {
+        for (int i = start; i < start + length; i++) {
+          write(text[i]);
+        }
+      }
+
+      @Override
+      public void write(String text, int start, int length) throws IOException {
+        for (int i = start; i < start + length; i++) {
+          write(text.charAt(i));
+        }
+      }
+    };
+    return new XMLWriter(writer, format);
+  }
+
+  /** The character itself or a space if XML does not allow it. */
+  public static char legal(char c) {
+    boolean illegal = c < 0x20 && c != '\t' && c != '\n' && c != '\r' || c == 0xFFFE || c == 0xFFFF;
+    return illegal ? ' ' : c;
   }
 }

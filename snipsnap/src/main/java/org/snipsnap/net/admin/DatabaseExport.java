@@ -73,6 +73,11 @@ public class DatabaseExport implements SetupHandler {
       return errors;
     }
 
+    if (null == request.getParameter("export")) {
+      // only the page was refreshed
+      return errors;
+    }
+
     String output = request.getParameter("export.file");
     request.setAttribute("exportFile", output);
     String exportTypes[] = request.getParameterValues("export.types");
@@ -96,7 +101,7 @@ public class DatabaseExport implements SetupHandler {
       exportIgnore = null;
     }
 
-    for (int i = 0; i < exportTypes.length; i++) {
+    for (int i = 0; exportTypes != null && i < exportTypes.length; i++) {
       if ("users".equals(exportTypes[i])) {
         users = um.getAll();
         request.setAttribute("exportTypeUsers", "true");
@@ -121,7 +126,7 @@ public class DatabaseExport implements SetupHandler {
       if ("webinf".equals(output)) {
         SimpleDateFormat df = new SimpleDateFormat("yyyyMMdd");
         File outFile = new File(config.getWebInfDir(),
-                                config.getName() + "-" + df.format(new Date()) + ".snip");
+                                config.getName().replaceAll("[^\\p{L}\\p{N} ._-]", "_") + "-" + df.format(new Date()) + ".snip");
         workerThread = new ExportThread(new BufferedOutputStream(new FileOutputStream(outFile)), snips, users, exportIgnore, config.getFilePath());
         workerThread.start();
         workerThreads.put(appOid, workerThread);
@@ -166,6 +171,8 @@ public class DatabaseExport implements SetupHandler {
     private List<User> users;
     private String exportIgnore;
     private File filePath;
+    private String appOid = (String) Application.get().getObject(Application.OID);
+    private User user = Application.get().getUser();
 
     private int maxValue = 0;
     private IntHolder status;
@@ -191,6 +198,8 @@ public class DatabaseExport implements SetupHandler {
     }
 
     public void run() {
+      Application.get().storeObject(Application.OID, appOid);
+      Application.get().setUser(user);
       status = XMLSnipExport.getStatus();
       XMLSnipExport.store(out, snips, users, exportIgnore, null, filePath);
       try {

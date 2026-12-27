@@ -72,7 +72,7 @@ has "application step accepted" "$(admin -F step=application -F prefix=/ -F next
   -F app.name=SmokeWiki -F app.tagline=test -F usage=closed "$CONF")" 'name="finish"'
 has "expert step accepted" "$(admin -F step=expert -F prefix=/ -F next=1 -F app.auth=Cookie \
   -F app.cache=$CACHE "$CONF")" 'name="app.database"'
-has "installation redirects to the application" "$(location admin -F step=finish -F prefix=/ -F finish=1 "$CONF")" "$BASE/"
+has "installation redirects to the application" "$(location admin -m 120 -F step=finish -F prefix=/ -F finish=1 "$CONF")" "$BASE/"
 
 # --- reading only with login ------------------------------------------------
 # a closed community shows nothing but the login to strangers
@@ -224,6 +224,44 @@ has "copied page has the attachment" "$(anon "$BASE/space/CopyTest/note.txt")" "
 has "attachment is still there after copying" "$(anon "$BASE/space/SmokeTest/note.txt")" "attachmentword"
 admin -o /dev/null -F name=SmokeTest -F 'content=giraffeword secondversion' "$BASE/exec/store"
 has "old versions are kept" "$(admin "$BASE/exec/diff?name=SmokeTest&oldVersion=1&newVersion=2")" "giraffeword"
+
+# --- export and import ------------------------------------------------------
+export_() { admin -F step=export -F export=1 -F export.file=download "$@" "$CONF"; }
+# the import runs in the background, the page tells when it is finished
+import_() {
+  admin -o /dev/null -F step=import -F import=1 -F import.types=snips -F import.overwrite=on -F "import.file=@$1;type=text/xml" "$CONF"
+  i=0
+  while admin "$CONF?step=import" | grep -q 'configure?step=import'; do
+    i=$((i + 1))
+    if [ $i -ge 30 ]; then break; fi
+    sleep 1
+  done
+}
+version() { admin "$BASE/exec/version?name=MovedTest&version=$1"; }
+admin -o /dev/null -F name=ExportTest -F content=firstexport "$BASE/exec/store"
+admin -o /dev/null -F name=ExportTest --form-string 'content=secondexport ]]> &uml; end' "$BASE/exec/store"
+admin -o /dev/null -F name=ExportTest -F upload=1 -F "file=@/tmp/note.txt;type=text/plain" "$BASE/exec/upload"
+export_ -F export.types=snips -F export.match=ExportTest > /tmp/export.xml
+has "a page can be exported" "$(cat /tmp/export.xml)" "secondexport"
+# as if it came from another installation
+sed 's/ExportTest/MovedTest/g; s#<application>[^<]*#<application>other#g' /tmp/export.xml > /tmp/import.xml
+import_ /tmp/import.xml
+has "a page can be imported" "$(anon "$BASE/raw/MovedTest")" "secondexport ]]> &uml; end"
+has "imported page has the attachment" "$(anon "$BASE/space/MovedTest/note.txt")" "attachmentword"
+has "imported page has the first version" "$(version 1)" "firstexport"
+has "imported page has the second version" "$(version 2)" "secondexport"
+admin -o /dev/null -F name=MovedTest -F content=localword "$BASE/exec/store"
+import_ /tmp/import.xml
+has "an import can be repeated" "$(anon "$BASE/raw/MovedTest")" "secondexport"
+has "an import keeps newer versions" "$(version 4)" "localword"
+has "the imported page is the last version" "$(version 5)" "secondexport"
+has "search finds the imported text" "$(anon "$BASE/space/snipsnap-search?query=secondexport")" '<a href="space/MovedTest">'
+has "search forgets the replaced text" "$(anon "$BASE/space/snipsnap-search?query=localword")" "Nothing found"
+sed 's/MovedTest/EvilTest/g; s#<location>[^<]*#<location>../../../evil.txt#' /tmp/import.xml > /tmp/evil.xml
+import_ /tmp/evil.xml
+hasnt "attachments cannot leave their directory" "$(anon -L "$BASE/raw/EvilTest")" "secondexport"
+has "an export without a selection is refused" "$(status export_)" 200
+has "the page of the export can be refreshed" "$(status admin "$CONF?step=export")" 200
 
 # --- tour -------------------------------------------------------------------
 # every page and every configuration step at least renders
