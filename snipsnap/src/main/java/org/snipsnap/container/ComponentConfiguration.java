@@ -56,8 +56,8 @@ import org.snipsnap.snip.attachment.storage.FileAttachmentStorage;
 import org.snipsnap.snip.label.LabelManager;
 import org.snipsnap.snip.storage.JDBCSnipStorage;
 import org.snipsnap.snip.storage.JDBCUserStorage;
-import org.snipsnap.snip.storage.PropertyFileSnipStorage;
-import org.snipsnap.snip.storage.PropertyFileUserStorage;
+import org.snipsnap.snip.storage.FileSnipStorage;
+import org.snipsnap.snip.storage.FileUserStorage;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.user.DefaultAuthenticationService;
 import org.snipsnap.user.DefaultPermissionManager;
@@ -128,12 +128,12 @@ public class ComponentConfiguration {
 
   @Bean
   UserStorage userStorage(ObjectProvider<DataSource> database) {
-    return usesFiles() ? new PropertyFileUserStorage() : new JDBCUserStorage(database.getObject());
+    return usesFiles() ? new FileUserStorage() : new JDBCUserStorage(database.getObject());
   }
 
   @Bean
   SnipStorage snipStorage(ObjectProvider<DataSource> database) {
-    return usesFiles() ? new PropertyFileSnipStorage() : new JDBCSnipStorage(database.getObject());
+    return usesFiles() ? new FileSnipStorage() : new JDBCSnipStorage(database.getObject());
   }
 
   /** The files of a snip contain its versions, a database has a table for them. */

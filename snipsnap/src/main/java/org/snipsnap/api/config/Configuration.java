@@ -57,7 +57,6 @@ public interface Configuration extends Globals {
   public File getFileStore(String applicationOid);
 
   public File getFilePath(String applicationOid);
-  public File getUserPath(String applicationOid);
 
   public File getFilePath();
   public File getIndexPath();

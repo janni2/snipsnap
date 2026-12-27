@@ -30,7 +30,7 @@ import org.radeox.filter.regex.LocaleRegexReplaceFilter;
  * @version $Id: StrikeThroughFilter.java,v 1.9 2003/08/13 12:37:06 stephan Exp $
  */
 
-public class StrikeThroughFilter extends LocaleRegexReplaceFilter implements CacheFilter {
+public class StrikeThroughFilter extends LocaleRegexReplaceFilter {
   protected String getLocaleKey() {
     return "filter.strikethrough";
   }

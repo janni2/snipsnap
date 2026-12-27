@@ -30,7 +30,7 @@ import org.radeox.filter.regex.LocaleRegexReplaceFilter;
  * @version $Id: ItalicFilter.java,v 1.4 2003/08/13 09:38:35 stephan Exp $
  */
 
-public class ItalicFilter extends LocaleRegexReplaceFilter implements CacheFilter {
+public class ItalicFilter extends LocaleRegexReplaceFilter {
   protected String getLocaleKey() {
     return "filter.italic";
   }

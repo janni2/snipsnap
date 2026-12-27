@@ -74,12 +74,4 @@ public class InterWikiTest extends FilterTestSupport {
     }
     assertEquals("<a href=\"http://www.google.com/search?q=stephan\">StephanAlias</a>", writer.toString());
   }
-
-  @Test
-  public void testCacheable() {
-    RenderContext renderContext = context.getRenderContext();
-    renderContext.setCacheable(false);
-    filter.filter("[stephan@SnipSnap]", context);
-    assertTrue(renderContext.isCacheable(), "InterWiki is cacheable");
-  }
 }

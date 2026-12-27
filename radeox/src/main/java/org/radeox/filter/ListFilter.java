@@ -40,7 +40,7 @@ import java.util.Map;
  * @version $Id: ListFilter.java,v 1.17 2004/04/15 13:56:14 stephan Exp $
  */
 
-public class ListFilter extends LocaleRegexTokenFilter implements CacheFilter {
+public class ListFilter extends LocaleRegexTokenFilter {
   private static final Logger LOG = LoggerFactory.getLogger(ListFilter.class);
 
   private final static Map<Character, String> openList = new HashMap<>();

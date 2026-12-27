@@ -20,7 +20,7 @@ for (Filter filter : activeFilters) {
 }
 ----
 
-That is all `FilterPipe` does, apart from remembering whether the result could be cached. It is short, and a new kind of
+That is all `FilterPipe` does. It is short, and a new kind of
 markup is only one more filter. The price is that *the filters do not know what is text and what is already HTML*.
 Two things make it work anyway:
 
@@ -376,5 +376,4 @@ It needs a running SnipSnap, so there are no checked examples here.
 These follow from the way it works, and all of them are in the code today:
 
 * *Nested lists are not valid HTML.* The inner list is next to the `li`, not in it. Browsers show it correctly nevertheless
-* *Nobody uses the cache.* The filters tell the `RenderContext` whether the result can be cached, but SnipSnap does not
-ask. Every view renders the text again
+* *Nothing is cached.* Every view renders the text again

@@ -2,34 +2,24 @@
 <rect width="720" height="330" fill="#ffffff"/>
 <rect x="290" y="10" width="140" height="40" rx="4" fill="#d6e6f5" stroke="#333333"/>
 <text x="360.0" y="34.5" font-size="13" text-anchor="middle" >SnipSpace</text>
-<rect x="70" y="95" width="200" height="46" rx="4" fill="#ffffff" stroke="#333333"/>
-<text x="170.0" y="114.0" font-size="13" text-anchor="middle" >QuerySnipStorage</text>
-<text x="170.0" y="131.0" font-size="11" text-anchor="middle" >searches in lists of snips</text>
-<rect x="70" y="180" width="200" height="46" rx="4" fill="#ffffff" stroke="#333333"/>
-<text x="170.0" y="199.0" font-size="13" text-anchor="middle" >MemorySnipStorage</text>
-<text x="170.0" y="216.0" font-size="11" text-anchor="middle" >keeps all snips in memory</text>
+<rect x="50" y="150" width="240" height="46" rx="4" fill="#ffffff" stroke="#333333"/>
+<text x="170.0" y="169.0" font-size="13" text-anchor="middle" >MemorySnipStorage</text>
+<text x="170.0" y="186.0" font-size="11" text-anchor="middle" >keeps all snips in memory, searches there</text>
 <rect x="20" y="270" width="200" height="46" rx="4" fill="#ffffff" stroke="#333333"/>
-<text x="120.0" y="289.0" font-size="13" text-anchor="middle" >PropertyFileSnipStorage</text>
+<text x="120.0" y="289.0" font-size="13" text-anchor="middle" >FileSnipStorage</text>
 <text x="120.0" y="306.0" font-size="11" text-anchor="middle" >files, the default</text>
-<rect x="260" y="270" width="200" height="46" rx="4" fill="#ffffff" stroke="#333333" stroke-dasharray="5 3"/>
-<text x="360.0" y="289.0" font-size="13" text-anchor="middle" >XMLFileSnipStorage</text>
-<text x="360.0" y="306.0" font-size="11" text-anchor="middle" >files, not used</text>
 <rect x="500" y="270" width="200" height="46" rx="4" fill="#ffffff" stroke="#333333"/>
 <text x="600.0" y="289.0" font-size="13" text-anchor="middle" >JDBCSnipStorage</text>
 <text x="600.0" y="306.0" font-size="11" text-anchor="middle" >database</text>
-<line x1="330" y1="50" x2="170" y2="95" stroke="#333333"/>
-<polygon points="170,95 178.9,96.1 177.0,89.4" fill="#333333"/>
+<line x1="330" y1="50" x2="170" y2="150" stroke="#333333"/>
+<polygon points="170,150 178.4,146.5 173.7,141.2" fill="#333333"/>
 <line x1="410" y1="50" x2="610" y2="270" stroke="#333333"/>
 <polygon points="610,270 607.0,261.5 601.8,266.2" fill="#333333"/>
 <text x="535" y="150" font-size="11" text-anchor="start">app.cache=cache: the database</text>
 <text x="535" y="166" font-size="11" text-anchor="start">searches, only used snips</text>
 <text x="535" y="182" font-size="11" text-anchor="start">are kept in memory</text>
-<line x1="170" y1="141" x2="170" y2="180" stroke="#333333"/>
-<polygon points="170,180 173.5,171.7 166.5,171.7" fill="#333333"/>
-<line x1="140" y1="226" x2="120" y2="270" stroke="#333333"/>
-<polygon points="120,270 126.6,263.9 120.2,261.0" fill="#333333"/>
-<line x1="210" y1="226" x2="360" y2="270" stroke="#333333" stroke-dasharray="5 3"/>
-<polygon points="360,270 353.0,264.3 351.1,271.0" fill="#333333"/>
-<line x1="250" y1="226" x2="560" y2="270" stroke="#333333"/>
-<polygon points="560,270 552.3,265.4 551.3,272.3" fill="#333333"/>
+<line x1="140" y1="196" x2="120" y2="270" stroke="#333333"/>
+<polygon points="120,270 126.0,263.4 119.5,260.8" fill="#333333"/>
+<line x1="250" y1="196" x2="560" y2="270" stroke="#333333"/>
+<polygon points="560,270 552.8,264.7 551.2,271.5" fill="#333333"/>
 </svg>

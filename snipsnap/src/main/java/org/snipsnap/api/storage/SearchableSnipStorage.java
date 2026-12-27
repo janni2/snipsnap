@@ -23,20 +23,40 @@
  * --LICENSE NOTICE--
  */
 
-package org.snipsnap.snip.storage;
+package org.snipsnap.api.storage;
 
-import java.io.FilenameFilter;
-import java.io.File;
+import org.snipsnap.api.snip.Snip;
+
+import java.sql.Timestamp;
+import java.util.List;
 
 /**
- * Check if a file name is a version file and
- * return the version of the file
- *
- * @author Stephan J. Schmidt
- * @version $Id$
+ * Finds snips as well. Everything without an oid is about the current application.
  */
+public interface SearchableSnipStorage extends SnipStorage {
+  Snip storageLoad(String name);
 
-interface VersionFileNameChecker extends FilenameFilter {
-    public int getVersion(String fileName);
-    public boolean accept(File dir, String name);
+  int storageCount();
+
+  List<Snip> storageAll();
+
+  /** Snips whose name starts with the pattern, upper and lower case are the same. */
+  Snip[] match(String pattern);
+
+  Snip[] match(String start, String end);
+
+  List<Snip> storageByHotness(int size);
+
+  /** Snips which this user created. */
+  List<Snip> storageByUser(String login);
+
+  List<Snip> storageByDateSince(Timestamp date);
+
+  List<Snip> storageByRecent(String applicationOid, int size);
+
+  List<Snip> storageByComments(Snip parent);
+
+  List<Snip> storageByParent(Snip parent);
+
+  List<Snip> storageByDateInName(String nameSpace, String start, String end);
 }

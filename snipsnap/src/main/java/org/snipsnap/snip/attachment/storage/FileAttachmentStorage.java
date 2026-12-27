@@ -25,6 +25,7 @@
 
 package org.snipsnap.snip.attachment.storage;
 
+import org.snipsnap.snip.storage.FileSnipStorage;
 import org.snipsnap.util.SafeFile;
 import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.api.config.Configuration;
@@ -45,7 +46,16 @@ public class FileAttachmentStorage implements AttachmentStorage {
     Configuration config = Application.get().getConfiguration();
     File filePath = config.getFilePath();
 
-    return SafeFile.resolve(filePath, attachment.getLocation());
+    return resolve(filePath, attachment.getLocation());
+  }
+
+  /** The place of an attached file, it can neither be outside of the directory nor replace a file of a snip. */
+  public static File resolve(File directory, String location) {
+    File file = SafeFile.resolve(directory, location);
+    if (FileSnipStorage.isReserved(file.getName())) {
+      throw new IllegalArgumentException("illegal name of an attached file: " + location);
+    }
+    return file;
   }
 
   public boolean exists(Attachment attachment) {

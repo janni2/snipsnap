@@ -34,8 +34,6 @@ import java.util.Map;
  */
 
 public class BaseRenderContext implements RenderContext {
-  private boolean cacheable = true;
-  private boolean tempCacheable = false;
 
   private RenderEngine engine;
   private Map<String, Object> params;
@@ -66,18 +64,5 @@ public class BaseRenderContext implements RenderContext {
 
   public void setRenderEngine(RenderEngine engine) {
     this.engine = engine;
-  }
-
-  public void setCacheable(boolean cacheable) {
-    tempCacheable = cacheable;
-  }
-
-  public void commitCache() {
-    cacheable = cacheable && tempCacheable;
-    tempCacheable = false;
-  }
-
-  public boolean isCacheable() {
-    return cacheable;
   }
 }

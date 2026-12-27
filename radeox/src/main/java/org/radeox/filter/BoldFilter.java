@@ -28,7 +28,7 @@ package org.radeox.filter;
 
 import org.radeox.filter.regex.LocaleRegexReplaceFilter;
 
-public class BoldFilter extends LocaleRegexReplaceFilter implements CacheFilter {
+public class BoldFilter extends LocaleRegexReplaceFilter {
   protected String getLocaleKey() {
     return "filter.bold";
   }

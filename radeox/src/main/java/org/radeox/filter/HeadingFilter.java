@@ -36,7 +36,7 @@ import java.text.MessageFormat;
  * @version $Id: HeadingFilter.java,v 1.8 2004/04/15 13:56:14 stephan Exp $
  */
 
-public class HeadingFilter extends LocaleRegexTokenFilter implements CacheFilter {
+public class HeadingFilter extends LocaleRegexTokenFilter {
   private MessageFormat formatter;
 
 

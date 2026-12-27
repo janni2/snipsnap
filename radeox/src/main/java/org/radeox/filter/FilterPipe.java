@@ -90,26 +90,17 @@ public class FilterPipe {
     return -1;
   }
 
-  /**
-   * Applies all filters. The result can only be cached if every filter that changed something
-   * allows it.
-   */
+  /** Applies all filters, each one gets the result of the previous one. */
   public String filter(String input, FilterContext context) {
     String output = input;
-    RenderContext renderContext = context.getRenderContext();
     for (Filter filter : activeFilters) {
       try {
-        renderContext.setCacheable(filter instanceof CacheFilter);
         String filtered = filter.filter(output, context);
-        if (output.equals(filtered)) {
-          renderContext.setCacheable(true);
-        }
         if (null == filtered) {
           LOG.warn("{} returned nothing", filter);
         } else {
           output = filtered;
         }
-        renderContext.commitCache();
       } catch (Exception e) {
         LOG.warn("unable to apply {}", filter, e);
       }

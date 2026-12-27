@@ -12,7 +12,7 @@
 <rect x="320" y="92" width="130" height="46" rx="4" fill="#ffffff" stroke="#333333"/>
 <text x="385.0" y="119.5" font-size="13" text-anchor="middle" >UserStorage</text>
 <rect x="520" y="40" width="185" height="46" rx="4" fill="#ffffff" stroke="#333333"/>
-<text x="612.5" y="59.0" font-size="13" text-anchor="middle" >PropertyFileUserStorage</text>
+<text x="612.5" y="59.0" font-size="13" text-anchor="middle" >FileUserStorage</text>
 <text x="612.5" y="76.0" font-size="11" text-anchor="middle" >files, the default</text>
 <rect x="520" y="144" width="185" height="46" rx="4" fill="#ffffff" stroke="#333333"/>
 <text x="612.5" y="163.0" font-size="13" text-anchor="middle" >JDBCUserStorage</text>

@@ -27,214 +27,134 @@ package org.snipsnap.snip.storage;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.snipsnap.util.SafeFile;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.user.User;
 import org.snipsnap.api.storage.UserStorage;
+import org.snipsnap.api.user.User;
+import org.snipsnap.util.SafeFile;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.sql.Timestamp;
-import java.util.Date;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 
 /**
- * Storage backend for User data. Users
- * are stored in files.
+ * Stores every user in a file with the name of the login.
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
-
-public abstract class FileUserStorage implements UserStorage {
+public class FileUserStorage implements UserStorage {
   private static final Logger LOG = LoggerFactory.getLogger(FileUserStorage.class);
 
-  /**
-   * Return name of the file to store
-   * user into
-   *
-   * @param login User to get file name for
-   * @return
-   */
-  protected abstract String getFileName(String login);
+  private static final String SUFFIX = ".properties";
 
-  /**
-   * Store the user to the given directory
-   *
-   * @param user User to store
-   * @param out Output stream where the user is stored
-   */
-  protected abstract void storeUser(User user, OutputStream out) throws IOException;
+  private final UserSerializer serializer = UserSerializer.getInstance();
 
-  /**
-   * Load the user data to a map from the given
-   * directory
-   *
-   * @param login Login of the user to load
-   * @param in Input stream from which the user is loaded
-   * @return
-   */
-  protected abstract Map<String, Object> loadUser(String login, InputStream in) throws IOException;
-
-  /**
-   * Return the base directory where all users are stored
-   *
-   * @return
-   */
-  public File getWorkingDir() {
-    Application app = Application.get();
-    return new File(new File(app.getConfiguration().getFileStore()), "users");
-  }
-
-  /**
-   * Return the base directory where all users are stored
-   *
-   * @param applicationOid
-   * @return
-   */
-  public File getWorkingDir(String applicationOid) {
-    Application app = Application.get();
-    return app.getConfiguration().getUserPath(applicationOid);
-  }
-
-  /**
-   * Store an user in to the backend
-   *
-   * @param user User to store
-   */
   public void storageStore(User user) {
-    File userDir = getWorkingDir();
+    File file = file(user.getLogin());
+    rename(file, ".bck");
+    store(user, file);
+  }
 
-    if (!userDir.exists()) {
-      userDir.mkdirs();
+  public User storageCreate(String login, String passwd, String email) {
+    File file = file(login);
+    User user = new User(login, passwd, email);
+    Timestamp now = new Timestamp(System.currentTimeMillis());
+    user.setCTime(now);
+    user.setMTime(now);
+    user.setLastLogin(now);
+    user.setLastAccess(now);
+    user.setLastLogout(now);
+    user.setApplication((String) Application.get().getObject(Application.OID));
+    store(user, file);
+    return user;
+  }
+
+  /** Keeps the file with another name. */
+  public void storageRemove(User user) {
+    rename(file(user.getLogin()), ".removed");
+  }
+
+  public int storageUserCount() {
+    return storageAll().size();
+  }
+
+  public User storageLoad(String login) {
+    if (null == login) {
+      return null;
     }
-
-    File userFile = SafeFile.resolve(userDir, getFileName(user.getLogin()));
-    if (userFile.exists()) {
-      LOG.debug("backing up {}", userFile.getPath());
-      File backup = new File(userFile.getPath() + ".bck");
-      userFile.renameTo(backup);
-    }
-
     try {
-      storeUser(user, new FileOutputStream(userFile));
+      File file = file(login);
+      // quite normal, every link in a page may be the name of a user
+      return file.isFile() ? load(file) : null;
+    } catch (IllegalArgumentException e) {
+      LOG.warn("refused to load a user: {}", String.valueOf(e.getMessage()).replaceAll("\\p{Cntrl}", " "));
+      return null;
+    }
+  }
+
+  public List<User> storageAll() {
+    List<User> users = new ArrayList<>();
+    File[] files = directory().listFiles((directory, name) -> name.endsWith(SUFFIX));
+    if (null != files) {
+      for (File file : files) {
+        User user = load(file);
+        if (null != user) {
+          users.add(user);
+        }
+      }
+    }
+    return users;
+  }
+
+  private static File directory() {
+    return new File(Application.get().getConfiguration().getFileStore(), "users");
+  }
+
+  private static File file(String login) {
+    return SafeFile.resolve(directory(), login + SUFFIX);
+  }
+
+  private User load(File file) {
+    Properties properties = new Properties();
+    try (InputStream in = Files.newInputStream(file.toPath())) {
+      properties.load(in);
+      Map<String, Object> values = new HashMap<>();
+      properties.forEach((name, value) -> values.put((String) name, value));
+      return serializer.deserialize(values, new User());
+    } catch (IOException | RuntimeException e) {
+      LOG.error("cannot load user {}", file.getName(), e);
+      return null;
+    }
+  }
+
+  private void store(User user, File file) {
+    Properties properties = new Properties();
+    properties.putAll(serializer.createUserMap(user));
+    try {
+      Files.createDirectories(file.getParentFile().toPath());
+      try (OutputStream out = Files.newOutputStream(file.toPath())) {
+        properties.store(out, "");
+      }
     } catch (IOException e) {
       LOG.error("cannot store user {}", user.getLogin(), e);
     }
   }
 
-  /**
-   * Create a new user in the backend
-   *
-   * @param login Login name of the user
-   * @param passwd Credential of the user
-   * @param email Email adress of the user
-   * @return
-   */
-  public User storageCreate(String login, String passwd, String email) {
-    File userDir = getWorkingDir();
-
-    if (!userDir.exists()) {
-      userDir.mkdirs();
-    }
-    File userFile = SafeFile.resolve(userDir, getFileName(login));
-
-    User user = new User(login, passwd, email);
-    String applicationOid = (String) Application.get().getObject(Application.OID);
-    Timestamp cTime = new Timestamp(new Date().getTime());
-    user.setCTime(cTime);
-    user.setMTime(cTime);
-    user.setLastLogin(cTime);
-    user.setLastAccess(cTime);
-    user.setLastLogout(cTime);
-    user.setApplication(applicationOid);
-    try {
-      storeUser(user, new FileOutputStream(userFile));
-    } catch (Exception e) {
-      LOG.error("cannot create user {}", login, e);
-    }
-    return user;
-  }
-
-  /**
-   * Remove an user from the backend
-   *
-   * @param user User to remove
-   */
-  public void storageRemove(User user) {
-    removeUser(user, getWorkingDir());
-  }
-
-  /**
-   * Remove user files from directory
-   *
-   * @param user User to remove
-   * @param userDir Directory which contains the user data
-   */
-  protected void removeUser(User user, File userDir) {
-    File userFile = SafeFile.resolve(userDir, getFileName(user.getLogin()));
-    if (userFile.exists()) {
-      File backup = new File(userFile.getPath() + ".removed");
-      userFile.renameTo(backup);
-    }
-  };
-
-  /**
-   * Return the number of users in the backend which
-   * are stored in the file system
-   *
-   * @return
-   */
-  public int storageUserCount() {
-    return storageAll().size();
-  }
-
-  /**
-   * Load a user from the backend. Users are
-   * stored in the file system.
-   *
-   * @param login Login of the user to load
-   * @return
-   */
- public User storageLoad(String login) {
-    if (null == login) {
-      return null;
-    }
-    try {
-      File userFile = SafeFile.resolve(getWorkingDir(), getFileName(login));
-      // quite normal, every link in a page may be the name of a user
-      if (!userFile.isFile()) {
-        return null;
+  private static void rename(File file, String suffix) {
+    if (file.exists()) {
+      try {
+        Files.move(file.toPath(), new File(file.getPath() + suffix).toPath(), StandardCopyOption.REPLACE_EXISTING);
+      } catch (IOException e) {
+        LOG.error("cannot rename {}", file, e);
       }
-      try (FileInputStream in = new FileInputStream(userFile)) {
-        return parseUser(loadUser(login, in));
-      }
-    } catch (IllegalArgumentException e) {
-      LOG.warn("refused to load a user: {}", String.valueOf(e.getMessage()).replaceAll("\\p{Cntrl}", " "));
-      return null;
-    } catch (Exception e) {
-      LOG.error("cannot load user {}", login, e);
-      return null;
     }
-  }
-
-  /**
-   * Return a list of all users from
-   * the file system
-   *
-   * @return
-   */
-  public List<User> storageAll() {
-    // load all users from directory
-    return null;
-  }
-
-  protected User parseUser(Map<String, Object> map) {
-    return UserSerializer.getInstance().deserialize(map, new User());
   }
 }

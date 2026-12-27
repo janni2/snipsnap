@@ -26,7 +26,13 @@
 package org.snipsnap.snip;
 
 import org.snipsnap.interceptor.Aspects;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.label.Labels;
 import org.snipsnap.api.snip.Snip;
+import org.snipsnap.snip.attachment.Attachments;
+import org.snipsnap.user.Permissions;
+
+import java.sql.Timestamp;
 
 
 /**
@@ -39,6 +45,26 @@ import org.snipsnap.api.snip.Snip;
 public class SnipFactory {
   public static Snip createSnip(String name, String content) {
     return new SnipImpl(name, content);
+  }
+
+  /** A snip that has not been there yet, it belongs to the current user and application. */
+  public static Snip createNewSnip(String name, String content) {
+    String login = Application.get().getUser().getLogin();
+    Timestamp now = new Timestamp(System.currentTimeMillis());
+
+    Snip snip = createSnip(name, content);
+    snip.setCTime(now);
+    snip.setMTime(now);
+    snip.setCUser(login);
+    snip.setMUser(login);
+    snip.setOUser(login);
+    snip.setPermissions(new Permissions());
+    snip.setBackLinks(new Links());
+    snip.setSnipLinks(new Links());
+    snip.setLabels(new Labels());
+    snip.setAttachments(new Attachments());
+    snip.setApplication((String) Application.get().getObject(Application.OID));
+    return snip;
   }
 
   public static Snip wrap(Snip snip) {
