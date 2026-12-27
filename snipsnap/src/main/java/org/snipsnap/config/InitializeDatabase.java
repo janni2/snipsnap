@@ -87,10 +87,6 @@ public class InitializeDatabase {
 
       createAdministrator(config);
 
-      // disable pings before loading snips and posting
-      String ping = config.get(Configuration.APP_PERM_WEBLOGSPING);
-      config.set(Configuration.APP_PERM_WEBLOGSPING, "deny");
-
       // load defaults
       InputStream data = getLocalizedResource("i18n.snipsnap", "snip", config.getLocale());
       XMLSnipImport.load(data, XMLSnipImport.OVERWRITE | XMLSnipImport.IMPORT_USERS | XMLSnipImport.IMPORT_SNIPS);
@@ -98,7 +94,6 @@ public class InitializeDatabase {
 
       message("loading defaults into configuration space");
       // load other configurations
-      createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_PING, "/defaults/weblogsping.txt", space);
       createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_ROBOTS, "/defaults/robotdetect.txt", space);
       createConfigSnipFromFile(Configuration.SNIPSNAP_CONFIG_ROBOTS_TXT, "/defaults/robots.txt", space);
 
@@ -107,8 +102,6 @@ public class InitializeDatabase {
                          XMLSnipImport.OVERWRITE | XMLSnipImport.IMPORT_SNIPS);
 
       postFirstBlog(config, space);
-
-      config.set(Configuration.APP_PERM_WEBLOGSPING, ping);
 
       ConfigurationManager configManager = ConfigurationManager.getInstance();
       configManager.addConfiguration(appOid, config);

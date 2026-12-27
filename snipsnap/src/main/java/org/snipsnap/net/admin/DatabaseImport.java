@@ -149,12 +149,6 @@ public class DatabaseImport implements SetupHandler {
       Application.get().storeObject(Application.OID, appOid);
       Application.get().setUser(user);
 
-      Configuration config = Application.get().getConfiguration();
-
-      LOG.info("Disabling weblogs ping ...");
-      String ping = config.get(Configuration.APP_PERM_WEBLOGSPING);
-      config.set(Configuration.APP_PERM_WEBLOGSPING, "deny");
-
       status = XMLSnipImport.getStatus();
 
       try {
@@ -164,9 +158,6 @@ public class DatabaseImport implements SetupHandler {
         errors = new HashMap<>();
         errors.put("message", "import.failed");
       }
-
-      LOG.info("Resetting weblogs ping to config settings ...");
-      config.set(Configuration.APP_PERM_WEBLOGSPING, ping);
     }
   }
 }

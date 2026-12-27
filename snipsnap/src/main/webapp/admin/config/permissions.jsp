@@ -29,14 +29,6 @@
     </td>
   </tr>
   <tr>
-    <td><fmt:message key="config.app.perm.weblogsPing.text"/></td>
-    <td>
-      <fmt:message key="config.app.perm.weblogsPing"/><br/>
-      <input type="checkbox" name="app.perm.weblogsPing" value="allow"
-        <c:if test="${newconfig.permWeblogsPing == 'allow'}">checked="checked"</c:if>>
-    </td>
-  </tr>
-  <tr>
     <td><fmt:message key="config.app.perm.externalImages.text"/></td>
     <td>
       <fmt:message key="config.app.perm.externalImages"/><br/>

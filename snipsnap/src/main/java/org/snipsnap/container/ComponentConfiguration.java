@@ -70,8 +70,6 @@ import org.snipsnap.xmlrpc.BloggerHandler;
 import org.snipsnap.xmlrpc.GeneratorHandler;
 import org.snipsnap.xmlrpc.MetaWeblogHandler;
 import org.snipsnap.xmlrpc.SnipSnapHandler;
-import org.snipsnap.xmlrpc.WeblogHandler;
-import org.snipsnap.xmlrpc.WeblogsPingHandler;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.beans.factory.support.BeanDefinitionBuilder;
@@ -99,8 +97,8 @@ public class ComponentConfiguration {
     DefaultPermissionManager.class, DefaultAccessController.class, DefaultUserManager.class,
     LoginThrottle.class, DefaultAuthenticationService.class, PasswordService.class, DefaultSessionService.class,
     FileAttachmentStorage.class, PlainTextRenderEngine.class, LuceneIndexerService.class,
-    SearchService.class, BloggerHandler.class, MetaWeblogHandler.class, WeblogsPingHandler.class,
-    GeneratorHandler.class, WeblogHandler.class, SnipSnapHandler.class, MessageService.class,
+    SearchService.class, BloggerHandler.class, MetaWeblogHandler.class,
+    GeneratorHandler.class, SnipSnapHandler.class, MessageService.class,
     ApplicationManager.class, LabelManager.class, CookbookDifferenceService.class,
     PostDaemon.class);
 

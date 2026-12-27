@@ -64,7 +64,7 @@ For trying it out on your own computer:
 1. `docker compose up --build`
 2. Open http://localhost:8668/admin/configure?key=local
 3. Choose "File System Storage", create your administrator and choose "Intranet" as
-   usage. A public site tells weblog services on the internet about new posts
+   usage
 4. Finish the installation, log in and write your first post
 
 Only your own computer can reach it. The content survives a restart.

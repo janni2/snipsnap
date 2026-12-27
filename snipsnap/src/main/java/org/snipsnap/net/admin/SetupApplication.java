@@ -107,14 +107,11 @@ public class SetupApplication implements SetupHandler {
       if ("public".equals(usage)) {
         config.setPermRead("allow");
         config.setPermRegister("allow");
-        config.setPermWeblogsPing("allow");
       } else if ("closed".equals(usage)) {
         config.setPermRead("deny");
         config.setPermRegister("deny");
-        config.setPermWeblogsPing("deny");
       } else if ("intranet".equals(usage)) {
         config.setPermRead("deny");
-        config.setPermWeblogsPing("deny");
       }
       request.getSession().setAttribute(ConfigureServlet.ATT_USAGE, usage);
     }

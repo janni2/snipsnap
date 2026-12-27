@@ -40,7 +40,6 @@ import java.io.File;
  */
 public interface Configuration extends Globals {
   public final static String SNIPSNAP_CONFIG = "SnipSnap/config";
-  public final static String SNIPSNAP_CONFIG_PING = "SnipSnap/config/weblogsping";
   public final static String SNIPSNAP_CONFIG_ROBOTS = "SnipSnap/config/robots";
   public final static String SNIPSNAP_CONFIG_ROBOTS_TXT = "SnipSnap/config/robots.txt";
   public final static String SNIPSNAP_THEMES = "SnipSnap/themes";
@@ -155,9 +154,6 @@ public interface Configuration extends Globals {
   public final static String APP_PERM_REGISTER = "app.perm.register";
   public String getPermRegister();
   public String setPermRegister(String value);
-  public final static String APP_PERM_WEBLOGSPING = "app.perm.weblogsPing";
-  public String getPermWeblogsPing();
-  public String setPermWeblogsPing(String value);
   public final static String APP_PREFIX = "app.prefix";
   public String getPrefix();
   public String setPrefix(String value);
