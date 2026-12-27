@@ -26,9 +26,7 @@ package org.snipsnap.render.macro;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.radeox.macro.BaseMacro;
-import org.radeox.macro.parameter.MacroParameter;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.ResourceManager;
 import org.snipsnap.date.Month;
 
 import java.io.IOException;
@@ -41,7 +39,7 @@ import java.io.Writer;
  * @version $Id$
  */
 
-public class CalendarMacro extends BaseMacro {
+public class CalendarMacro extends Macro {
   private static final Logger LOG = LoggerFactory.getLogger(CalendarMacro.class);
 
   public String getName() {

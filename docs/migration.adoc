@@ -25,7 +25,7 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Markup |a syntax of its own, 17 filters with regular expressions |Markdown, read by commonmark-java
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
-|Unit tests |never started, `junit.jar` was missing |251
+|Unit tests |never started, `junit.jar` was missing |192
 |Tests over HTTP |none |207 checks, with files and with every database
 |===
 
@@ -58,9 +58,10 @@ that are looked up at runtime. That fits Spring, and it could be done in small s
 * *Bring back lost sources.* The search, the feeds, the database storage and the access
 control only existed as JAR files bound to libraries of 2004. Without their sources no
 update was possible, so they are part of the project again
-* *Radeox is a module of its own.* The engine that turns wiki markup into HTML is the heart of SnipSnap, but it was a
+* *Bring Radeox home.* The engine that turns wiki markup into HTML is the heart of SnipSnap, but it was a
 JAR as well. Its original sources are still on GitHub. The latest ones have another syntax, so comparing the bytecode
-showed the version that fits. Texts and help pages gave exactly the same HTML before and after
+showed the version that fits. Texts and help pages gave exactly the same HTML before and after. After the switch to
+Markdown less than a third was left of it. That is part of the application now, without its own interfaces for macros, parameters and contexts
 * *Look for sources in old archives.* The library that draws the diagrams was a JAR without sources as well. They turned up
 in the Subversion archive of SnipSnap at SourceForge, which nobody had touched since 2006. Up to 8 classes
 the diagrams are the same pixel by pixel, except for the paragraph sign, which the JAR had in a wrong encoding

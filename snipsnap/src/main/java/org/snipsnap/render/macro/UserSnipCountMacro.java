@@ -27,8 +27,7 @@ package org.snipsnap.render.macro;
 
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.render.macro.parameter.SnipMacroParameter;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.ResourceManager;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -62,7 +61,7 @@ public class UserSnipCountMacro extends ListOutputMacro {
     return ResourceManager.getString("i18n.messages", "macro.usersnips.params").split(";");
   }
 
-  public void execute(Writer writer, SnipMacroParameter params)
+  public void execute(Writer writer, MacroParameter params)
       throws IllegalArgumentException, IOException {
 
     if (params.getLength() == 1) {

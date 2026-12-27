@@ -25,9 +25,7 @@
 
 package org.snipsnap.render.macro;
 
-import org.radeox.macro.BaseMacro;
-import org.radeox.macro.parameter.MacroParameter;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.ResourceManager;
 import org.snipsnap.user.UserManager;
 
 import java.io.IOException;
@@ -40,7 +38,7 @@ import java.io.Writer;
  * @version $Id$
  */
 
-public class UserCountMacro extends BaseMacro {
+public class UserCountMacro extends Macro {
   private final UserManager users;
 
   public UserCountMacro(UserManager users) {

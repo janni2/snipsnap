@@ -1,4 +1,4 @@
-<%@ page import="org.radeox.util.Encoder"%>
+<%@ page import="org.snipsnap.util.Encoder"%>
  <%--
   ** Template for managing Labels
   ** @author Stephan J. Schmidt

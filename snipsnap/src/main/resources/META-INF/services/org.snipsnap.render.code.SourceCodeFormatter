@@ -1,0 +1,3 @@
+org.snipsnap.render.code.JavaCodeFormatter
+org.snipsnap.render.code.SqlCodeFormatter
+org.snipsnap.render.code.XmlCodeFormatter

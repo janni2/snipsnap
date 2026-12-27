@@ -24,9 +24,8 @@
  */
 package org.snipsnap.render.macro;
 
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.ResourceManager;
 import org.snipsnap.render.links.BackLinks;
-import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -51,13 +50,13 @@ public class BackLinkMacro extends ListOutputMacro {
     return ResourceManager.getString("i18n.messages", "macro.backlinks.description");
   }
 
-  public void execute(Writer writer, SnipMacroParameter params)
+  public void execute(Writer writer, MacroParameter params)
       throws IllegalArgumentException, IOException {
     int count = 10;
     if (params.getLength() == 1) {
       count = Integer.parseInt(params.get("0"));
     }
     // Dangerous!!
-    BackLinks.appendTo(writer, params.getSnipRenderContext().getSnip().getAccess().getBackLinks(), count);
+    BackLinks.appendTo(writer, params.getContext().getSnip().getAccess().getBackLinks(), count);
   }
 }

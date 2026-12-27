@@ -2,7 +2,7 @@ package org.snipsnap.feeder.custom;
 
 import org.commonmark.node.Heading;
 import org.commonmark.node.Node;
-import org.radeox.engine.Markdown;
+import org.snipsnap.render.Markdown;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.feeder.FeedEntry;
 

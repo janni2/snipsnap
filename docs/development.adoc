@@ -48,12 +48,7 @@ which belongs to the current thread; `ReadGuard` shows the login if the user may
 
 == Where to find what
 
-There are two Maven modules with the usual directories:
-
-* `radeox`: turns Markdown with links to pages and macros into HTML and knows nothing about SnipSnap
-* `snipsnap`: the application
-
-In addition there are:
+The application is in the Maven module `snipsnap` with the usual directories. In addition there are:
 
 * `docs`: documents. `./mvnw -Pdocs generate-resources` writes them as HTML and PDF to `target/docs`
 * `contrib`: extras that are not part of the application
@@ -68,7 +63,7 @@ In `snipsnap/src/main/java`:
 |`org.snipsnap.net` |Servlets; `filter` guards the requests, `admin` is the installation and setup
 |`org.snipsnap.snip` |Snips, their links, labels, attachments and storage
 |`org.snipsnap.versioning` |Old versions of snips and what changed between them
-|`org.snipsnap.render` |Links, images and macros
+|`org.snipsnap.render` |From Markdown to HTML: links, images, colours for code; `macro` has the macros
 |`org.snipsnap.container` |Which components exist and how they are created
 |`org.snipsnap.security` |Who may do what; `acl` reads the rules from `access.acl` in the resources
 |`org.snipsnap.interceptor` |Permission checks around snips, the space and weblogs
@@ -97,15 +92,14 @@ Create `snipsnap/src/main/java/org/snipsnap/render/macro/GreetMacro.java`:
 ----
 package org.snipsnap.render.macro;
 
-import org.radeox.util.Encoder;
-import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.user.User;
+import org.snipsnap.util.Encoder;
 
 import java.io.IOException;
 import java.io.Writer;
 
-public class GreetMacro extends SnipMacro {
+public class GreetMacro extends Macro {
   public String getName() {
     return "greet";
   }
@@ -114,7 +108,7 @@ public class GreetMacro extends SnipMacro {
     return "Greets the user.";
   }
 
-  public void execute(Writer writer, SnipMacroParameter params) throws IOException {
+  public void execute(Writer writer, MacroParameter params) throws IOException {
     User user = Application.get().getUser();
     writer.write("Hello, " + (user.isGuest() ? "stranger" : Encoder.escape(user.getLogin())) + "!");
   }
@@ -122,7 +116,7 @@ public class GreetMacro extends SnipMacro {
 ----
 
 Add the line `org.snipsnap.render.macro.GreetMacro` to
-`snipsnap/src/main/resources/META-INF/services/org.radeox.macro.Macro`, restart and write
+`snipsnap/src/main/resources/META-INF/services/org.snipsnap.render.macro.Macro`, restart and write
 `+{greet}+` in a snip. The output of a macro is HTML, so escape everything that
 comes from users.
 
@@ -140,8 +134,7 @@ A new installation imports the theme. An existing one keeps its own copies, in `
 
 The frame of all pages is `main.jsp`. Its areas have fixed names like `page-header`, `page-content` and
 `page-portlet-1-wrapper`. All themes rely on them, so keep the names. The setup has a stylesheet of its own,
-`webapp/admin/css/config.css`. Only use ASCII characters in a theme: the length of the stylesheet is sent as the number of
-characters, not bytes.
+`webapp/admin/css/config.css`.
 
 The look of these documents is in `docs/style`.
 
@@ -161,7 +154,7 @@ shows the details
 * Raw types like `List` instead of `List<Snip>` and unchecked casts do not compile
 * Unit tests use the current JUnit (Jupiter), Spring Boot chooses the version
 * The test of a class is in the same package below `src/test/java` and its name ends in `Test`
-* `RenderingDocTest` in `radeox` checks the examples in `docs/rendering.adoc`
+* `RenderingDocTest` checks the examples in `docs/rendering.adoc`
 * `JspTest` compiles all pages, so it finds mistakes in a JSP without a browser
 * `snipsnap/src/test/smoke/smoke.sh` installs SnipSnap and uses it like a browser. Set
 `DATABASE=jdbc.h2` to run it with the bundled database instead of files, and also `CACHE=cache` to not

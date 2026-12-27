@@ -26,9 +26,7 @@
 
 package org.snipsnap.render.macro;
 
-import org.radeox.macro.BaseMacro;
-import org.radeox.macro.parameter.MacroParameter;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.ResourceManager;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.user.AuthenticationService;
@@ -47,7 +45,7 @@ import java.text.MessageFormat;
  * @version $Id$
  */
 
-public class SnipXrefMacro extends BaseMacro {
+public class SnipXrefMacro extends Macro {
   private final SearchService searchService;
   private final SnipSpace space;
   private final AuthenticationService authentication;

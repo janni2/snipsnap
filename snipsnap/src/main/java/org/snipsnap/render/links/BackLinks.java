@@ -27,8 +27,8 @@ package org.snipsnap.render.links;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.radeox.util.Encoder;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.Encoder;
+import org.snipsnap.util.ResourceManager;
 import org.snipsnap.snip.Links;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.util.URLEncoderDecoder;

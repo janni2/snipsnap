@@ -27,7 +27,7 @@ package org.snipsnap.snip;
 
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.ResourceManager;
 
 import java.sql.Date;
 import java.text.ParseException;

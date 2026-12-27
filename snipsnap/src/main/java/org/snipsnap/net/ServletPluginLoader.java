@@ -34,7 +34,7 @@ import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.plugin.ServletPlugin;
 import org.snipsnap.snip.label.TypeLabel;
-import org.radeox.util.Service;
+import org.snipsnap.container.Service;
 
 import java.util.HashMap;
 import java.util.Iterator;

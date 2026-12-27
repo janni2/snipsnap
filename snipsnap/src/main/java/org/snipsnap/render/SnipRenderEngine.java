@@ -25,18 +25,14 @@
 
 package org.snipsnap.render;
 
-import org.radeox.api.engine.context.RenderContext;
-import org.radeox.engine.MarkdownRenderEngine;
-import org.radeox.macro.parameter.MacroParameter;
-import org.radeox.util.Encoder;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.api.render.context.SnipRenderContext;
+import org.snipsnap.util.Encoder;
+import org.snipsnap.util.ResourceManager;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.render.context.SnipRenderContext;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.render.macro.parameter.SnipMacroParameter;
 import org.snipsnap.user.AuthenticationService;
 
 import java.text.MessageFormat;
@@ -85,12 +81,12 @@ public class SnipRenderEngine extends MarkdownRenderEngine {
 
   /** Without a protocol it is an attachment, of this page or with the name of another page in front. */
   @Override
-  protected String imageUrl(String address, RenderContext context) {
+  protected String imageUrl(String address, SnipRenderContext context) {
     if (address.matches("[A-Za-z][A-Za-z0-9+.-]*:.*|//.*")) {
       return Application.get().getConfiguration().allow(Configuration.APP_PERM_EXTERNALIMAGES) ? address : null;
     }
     int slash = address.lastIndexOf('/');
-    Snip snip = ((SnipRenderContext) context).getSnip();
+    Snip snip = context.getSnip();
     if (address.isEmpty() || slash == 0 || slash == -1 && null == snip) {
       return address;
     }
@@ -99,13 +95,8 @@ public class SnipRenderEngine extends MarkdownRenderEngine {
   }
 
   @Override
-  protected MacroParameter createParameter(RenderContext context) {
-    return new SnipMacroParameter(context);
-  }
-
-  @Override
-  public String render(String content, RenderContext context) {
-    Snip snip = ((SnipRenderContext) context).getSnip();
+  public String render(String content, SnipRenderContext context) {
+    Snip snip = context.getSnip();
     if (content.startsWith("BEGIN:VCALENDAR") && null != snip && snip.getName().startsWith(CALENDAR_PREFIX)) {
       return linkToCalendar(snip);
     }

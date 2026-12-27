@@ -27,8 +27,7 @@ package org.snipsnap.render.macro;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.radeox.util.Service;
-import org.snipsnap.render.macro.parameter.SnipMacroParameter;
+import org.snipsnap.container.Service;
 import org.snipsnap.render.macro.list.ListFormatter;
 import org.snipsnap.render.macro.list.SimpleList;
 import org.snipsnap.render.macro.list.Linkable;
@@ -47,7 +46,7 @@ import java.util.Map;
  * @version $Id$
  */
 
-public abstract class ListOutputMacro extends SnipMacro {
+public abstract class ListOutputMacro extends Macro {
   private static final Logger LOG = LoggerFactory.getLogger(ListOutputMacro.class);
 
   private static Map<String, ListFormatter> formatterMap = new HashMap<>();
@@ -80,6 +79,6 @@ public abstract class ListOutputMacro extends SnipMacro {
   }
 
 
-  public abstract void execute(Writer writer, SnipMacroParameter params) throws IllegalArgumentException, IOException;
+  public abstract void execute(Writer writer, MacroParameter params) throws IllegalArgumentException, IOException;
 }
 

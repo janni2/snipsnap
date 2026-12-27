@@ -29,8 +29,7 @@ import org.snipsnap.user.UserManager;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.user.User;
-import org.snipsnap.render.macro.parameter.SnipMacroParameter;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.ResourceManager;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -67,7 +66,7 @@ public class SinceLastVisitMacro extends ListOutputMacro {
     return ResourceManager.getString("i18n.messages", "macro.sincelastvisit.params").split(";");
   }
 
-  public void execute(Writer writer, SnipMacroParameter params)
+  public void execute(Writer writer, MacroParameter params)
       throws IllegalArgumentException, IOException {
     String type = null;
     boolean showSize = true;
@@ -82,7 +81,7 @@ public class SinceLastVisitMacro extends ListOutputMacro {
     if (params.getLength() > 0) {
       User user = users.load(userName);
       Collection<Snip> c = space.getSince(user.getLastLogout());
-      output(writer, params.getSnipRenderContext().getSnip(),
+      output(writer, params.getContext().getSnip(),
              ResourceManager.getString("i18n.messages", "macro.sincelastvisit.title"),
              c, ResourceManager.getString("i18n.messages", "macro.sincelastvisit.nochanges"),
              type, showSize);

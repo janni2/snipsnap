@@ -143,7 +143,7 @@ for each application instead.
 ## Libraries
 
 - **Spring Boot** with embedded Tomcat: web server; Spring also creates the components and intercepts access to snips
-- **Radeox** (in [`radeox`](radeox/README.md)): links to pages and macros in Markdown, which **commonmark-java** reads
+- **commonmark-java**: reads Markdown
 - **Mermaid**: draws diagrams in the browser
 - **Lucene**: full-text search
 - **Spring JDBC** and **HikariCP**: storage in a database; drivers for MySQL and PostgreSQL are included, **H2** is the embedded database
@@ -161,4 +161,5 @@ In 2026 SnipSnap got a major update by janni2 together with
 [Claude](https://claude.com/claude-code), see [how it was modernized](docs/migration.adoc).
 
 SnipSnap is available under the terms and conditions of the GNU General Public
-License, see [LICENSE](LICENSE).
+License, see [LICENSE](LICENSE). The macros and the encoder come from Radeox, the engine that Fraunhofer FIRST published
+under the [Apache License 2.0](licenses/APACHE_LICENSE_2.0), see the headers of the files and the [notice](licenses/RADEOX_NOTICE).

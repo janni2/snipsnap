@@ -27,8 +27,8 @@ package org.snipsnap.api.snip;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.radeox.util.Encoder;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.Encoder;
+import org.snipsnap.util.ResourceManager;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.util.URLEncoderDecoder;
@@ -41,7 +41,6 @@ import java.io.Writer;
 import java.util.List;
 import java.text.MessageFormat;
 
-import org.snipsnap.api.snip.Snip;
 
 /**
  *  Generates links for snips

@@ -25,7 +25,7 @@ package org.snipsnap.api.container;
  * --LICENSE NOTICE--
  */
 
-import org.radeox.util.Service;
+import org.snipsnap.container.Service;
 import org.springframework.beans.factory.ListableBeanFactory;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 

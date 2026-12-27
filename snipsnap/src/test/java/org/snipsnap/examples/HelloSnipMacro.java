@@ -25,10 +25,10 @@
 
 package org.snipsnap.examples;
 
-import org.radeox.util.Encoder;
+import org.snipsnap.util.Encoder;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.render.macro.SnipMacro;
-import org.snipsnap.render.macro.parameter.SnipMacroParameter;
+import org.snipsnap.render.macro.Macro;
+import org.snipsnap.render.macro.MacroParameter;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -39,13 +39,13 @@ import java.io.Writer;
  * @author Stephan J. Schmidt
  */
 // tag::code[]
-public class HelloSnipMacro extends SnipMacro {
+public class HelloSnipMacro extends Macro {
   public String getName() {
     return "hello-snip";
   }
 
-  public void execute(Writer writer, SnipMacroParameter params) throws IOException {
-    Snip snip = params.getSnipRenderContext().getSnip();
+  public void execute(Writer writer, MacroParameter params) throws IOException {
+    Snip snip = params.getContext().getSnip();
     writer.write("Hello, my name is " + Encoder.escape(snip.getName()));
   }
 }

@@ -1,7 +1,7 @@
 <%@ page import="org.snipsnap.api.snip.Snip,
                  java.util.Collection,
                  java.util.Collections,
-                 org.radeox.util.Encoder"%>
+                 org.snipsnap.util.Encoder"%>
  <%--
   ** Template for editing Snips.
   ** @author Matthias L. Jugel

@@ -25,10 +25,9 @@
 
 package org.snipsnap.render.macro;
 
-import org.radeox.util.Encoder;
-import org.snipsnap.render.macro.parameter.SnipMacroParameter;
+import org.snipsnap.util.Encoder;
 import org.snipsnap.api.snip.SnipLink;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.ResourceManager;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -41,7 +40,7 @@ import java.io.Writer;
  * @version $Id$
  */
 
-public class FieldMacro extends SnipMacro {
+public class FieldMacro extends Macro {
   public String getName() {
     return "field";
   }
@@ -57,7 +56,7 @@ public class FieldMacro extends SnipMacro {
   /**
    * {field:id|value|target|button}
    */
-  public void execute(Writer writer, SnipMacroParameter params)
+  public void execute(Writer writer, MacroParameter params)
       throws IllegalArgumentException, IOException {
 
     if (params.getLength() > 0) {
@@ -65,7 +64,7 @@ public class FieldMacro extends SnipMacro {
       if (params.getLength() >= 3) {
         SnipLink.appendUrl(writer, params.get("2"));
       } else {
-        SnipLink.appendUrl(writer, params.getSnipRenderContext().getSnip().getName());
+        SnipLink.appendUrl(writer, params.getContext().getSnip().getName());
       }
       writer.write("\" method=\"get\">");
       writer.write("<input size=\"18\" name=\"");

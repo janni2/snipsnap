@@ -25,7 +25,6 @@
 
 package org.snipsnap.container;
 
-import org.radeox.util.Service;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.storage.SnipStorage;

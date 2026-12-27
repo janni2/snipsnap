@@ -17,6 +17,7 @@
     <start-class>org.snipsnap.SnipSnapApplication</start-class>
     <!-- replaces @VERSION@ in *.conf -->
     <VERSION>1.0</VERSION>
+    <commonmark.version>0.33.0</commonmark.version>
     <mermaid.version>12.3.0</mermaid.version>
   </properties>
 
@@ -102,9 +103,29 @@
       <artifactId>groovy-templates</artifactId>
     </dependency>
     <dependency>
-      <groupId>org.snipsnap</groupId>
-      <artifactId>radeox</artifactId>
-      <version>${project.version}</version>
+      <groupId>org.commonmark</groupId>
+      <artifactId>commonmark</artifactId>
+      <version>${commonmark.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.commonmark</groupId>
+      <artifactId>commonmark-ext-autolink</artifactId>
+      <version>${commonmark.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.commonmark</groupId>
+      <artifactId>commonmark-ext-gfm-strikethrough</artifactId>
+      <version>${commonmark.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.commonmark</groupId>
+      <artifactId>commonmark-ext-gfm-tables</artifactId>
+      <version>${commonmark.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.commonmark</groupId>
+      <artifactId>commonmark-ext-heading-anchor</artifactId>
+      <version>${commonmark.version}</version>
     </dependency>
   </dependencies>
 

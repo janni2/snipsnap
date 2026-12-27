@@ -40,7 +40,7 @@ configuration and the parameters of the request.
 
 == Rendering
 
-The text of a snip is Markdown. The library commonmark-java reads it, and the module `radeox` adds what makes a wiki of it:
+The text of a snip is Markdown. The library commonmark-java reads it, and the package `org.snipsnap.render` adds what makes a wiki of it:
 
 * *Links* to pages like `+[[start]]+`
 * *Macros*, commands with optional parameters like `{user-count}` or `{index:AtoZ}`. They show a list or search
@@ -65,7 +65,7 @@ the snip has a label that names another one.
 
 === Writing macros
 
-A macro extends `SnipMacro`. It writes HTML, so everything that comes from users has to be escaped.
+A macro extends `Macro`. It writes HTML, so everything that comes from users has to be escaped.
 
 ==== The snip that contains the macro
 
@@ -81,7 +81,7 @@ snip above is the portlet. The snip the user is looking at is an attribute of th
 
 [source,java]
 ----
-Snip viewed = (Snip) params.getSnipRenderContext().getAttribute(SnipRenderContext.VIEWED);
+Snip viewed = (Snip) params.getContext().getAttribute(SnipRenderContext.VIEWED);
 ----
 
 It is `null` if no snip is displayed, for example in a feed.
@@ -105,12 +105,12 @@ include::{examples}/MessageSendMacro.java[tag=code]
 
 ==== Registering a macro
 
-Add the name of the class to `snipsnap/src/main/resources/META-INF/services/org.radeox.macro.Macro` and restart SnipSnap.
+Add the name of the class to `snipsnap/src/main/resources/META-INF/services/org.snipsnap.render.macro.Macro` and restart SnipSnap.
 
 === Colouring another language
 
 A block of code can name its language, as in ```` ```sql ````. A class that implements `SourceCodeFormatter` writes the HTML for it, for example
-`JavaCodeFormatter`. Add its name to `META-INF/services/org.radeox.macro.code.SourceCodeFormatter`.
+`JavaCodeFormatter`. Add its name to `META-INF/services/org.snipsnap.render.code.SourceCodeFormatter`.
 
 == Snips
 

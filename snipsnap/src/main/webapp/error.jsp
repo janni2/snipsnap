@@ -4,7 +4,7 @@
   ** @version $Id$
   -->
 
-<%@ page import="java.io.PrintWriter, org.radeox.util.Encoder" %>
+<%@ page import="java.io.PrintWriter, org.snipsnap.util.Encoder" %>
 <%@ page isErrorPage="true" %>
 <%@ page pageEncoding="iso-8859-1" %>
 <%@ taglib uri="jakarta.tags.core" prefix="c" %>

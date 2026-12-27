@@ -25,7 +25,7 @@
 package org.snipsnap.render.macro.list;
 
 import java.util.Collections;
-import org.radeox.util.i18n.ResourceManager;
+import org.snipsnap.util.ResourceManager;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -64,7 +64,7 @@ public class CollationListFormatter implements ListFormatter {
    */
   public void format(Writer writer, Linkable current, String listComment, Collection<?> c, String emptyText, boolean showSize)
           throws IOException {
-    Collator collator = Collator.getInstance(ResourceManager.getLocale("radeox_messages"));
+    Collator collator = Collator.getInstance(ResourceManager.getLocale("i18n.messages"));
 
     if (c.size() > 0) {
       Map<CollationKey, Map<String, String>> atozMap = new TreeMap<>();

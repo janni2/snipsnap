@@ -25,10 +25,10 @@
 
 package org.snipsnap.examples;
 
-import org.radeox.util.Encoder;
+import org.snipsnap.util.Encoder;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.render.macro.SnipMacro;
-import org.snipsnap.render.macro.parameter.SnipMacroParameter;
+import org.snipsnap.render.macro.Macro;
+import org.snipsnap.render.macro.MacroParameter;
 import org.snipsnap.snip.attachment.Attachment;
 
 import java.io.IOException;
@@ -40,13 +40,13 @@ import java.io.Writer;
  * @author Stephan J. Schmidt
  */
 // tag::code[]
-public class ShowAttachmentsMacro extends SnipMacro {
+public class ShowAttachmentsMacro extends Macro {
   public String getName() {
     return "show-attachments";
   }
 
-  public void execute(Writer writer, SnipMacroParameter params) throws IOException {
-    Snip snip = params.getSnipRenderContext().getSnip();
+  public void execute(Writer writer, MacroParameter params) throws IOException {
+    Snip snip = params.getContext().getSnip();
     writer.write("<ul>");
     for (Object entry : snip.getAttachments().getAll()) {
       Attachment attachment = (Attachment) entry;
