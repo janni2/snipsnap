@@ -13,10 +13,10 @@ it, to find it again or to look it up can go.
 
 Still to do:
 
-* Replace the own drawing code of `{graph}`, a fifth of all code, by a diagram language of today like Mermaid
 * Remove what is left of several wikis in one server, which is not supported anymore
 * Split large classes like `SnipImpl` and `ConfigureServlet`, clear up old TODO comments
 * Replace `Components.getComponent` in macros, labels, snips and pages too
+* A diagram can show pictures of other sites, even if the setup does not allow external images
 * Small mistakes of the filters, see the xref:rendering.adoc[limits of the rendering]
 
 == Later: ideas

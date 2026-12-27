@@ -83,7 +83,7 @@ Hello Anna, {search:$name}
 
 Finds `{name:parameters}` and `+{name}...{name}+`, looks for the macro with that name and puts what it writes into the text.
 The parameters are separated by `|` and can have names: `{link:text=Shop|url=http://shop.example}`. Macros in the content of another macro
-run first. If nobody knows the name, the text stays as it is. An error of a macro becomes a message on the page. A `$name` as parameter is
+run first, except in `{code}` and other macros whose content is not wiki text (`VerbatimMacro`). If nobody knows the name, the text stays as it is. An error of a macro becomes a message on the page. A `$name` as parameter is
 replaced here as well.
 
 It also includes other pages: `{!Recipes}` stands for the text of that page. This text comes too late for the `EscapeFilter`,

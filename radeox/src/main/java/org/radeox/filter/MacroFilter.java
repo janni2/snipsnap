@@ -30,6 +30,7 @@ import java.util.regex.MatchResult;
 import org.radeox.macro.LateMacro;
 import org.radeox.macro.Macro;
 import org.radeox.macro.MacroRepository;
+import org.radeox.macro.VerbatimMacro;
 import org.radeox.macro.parameter.MacroParameter;
 import org.radeox.util.StringBufferWriter;
 
@@ -95,7 +96,7 @@ public class MacroFilter extends RegexTokenFilter {
           Macro macro = getMacro(command);
           if (null != macro) {
             // recursively filter macros within macros
-            if (null != mParams.getContent()) {
+            if (null != mParams.getContent() && !(macro instanceof VerbatimMacro)) {
               mParams.setContent(filter(mParams.getContent(), context));
             }
             Writer writer = new StringBufferWriter(buffer);

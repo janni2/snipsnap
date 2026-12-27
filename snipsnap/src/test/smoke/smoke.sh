@@ -88,7 +88,7 @@ has "closed: feed refuses a wrong password" "$(status curl -s -u admin:wrong "$B
 for url in '' space/start space/SecretPage space/SecretPage/secretword.txt 'space/snipsnap-search?query=secretword' \
     space/snipsnap-index comments/SecretPage raw/SecretPage rdf/SecretPage exec/rss 'exec/rss?type=recentlychanged' \
     'exec/history?name=SecretPage' 'exec/version?name=SecretPage&version=1' 'exec/edit?name=SecretPage' \
-    'exec/labels?snipname=SecretPage' 'exec/namespace?name=SecretPage' exec/snip.jsp main.jsp snip.jsp \
+    'exec/labels?snipname=SecretPage' exec/snip.jsp main.jsp snip.jsp \
     'theme/default.css;x/../../space/SecretPage' 'exec/ical/../../raw/SecretPage' '%2e/raw/SecretPage' \
     'theme/default.css?theme=x' no/such/page; do
   : > /tmp/page; : > /tmp/robot
@@ -202,11 +202,9 @@ has "a post is formatted once" "$(anon "$BASE/space/start")" 'Press <span class=
 has "weblog shows a second post on the same day" "$FEED" "secondpost"
 has "caching strategy is kept" "$(admin "$CONF?select=expert" | tr -d '\r\n' | tr -s ' ')" "value=\"$CACHE\" selected"
 
-admin -o /dev/null -F name=GraphTest --form-string 'content={graph:mindmap|100%|ismap}(Root(a)(b[:url:http://example.org])){graph}' "$BASE/exec/store"
-PAGE=$(anon "$BASE/space/GraphTest")
-has "links in a diagram work" "$PAGE" 'href="http://example.org" alt="b"'
-IMAGE=$(echo "$PAGE" | grep -o 'exec/render?[^"]*' | head -1 | sed 's/&amp;/\&/g')
-has "diagrams are drawn" "$(anon "$BASE/$IMAGE" | head -c 4)" "PNG"
+admin -o /dev/null -F name=DiagramTest --form-string 'content={mermaid}graph TD; A[x] --> B{link}{mermaid}' "$BASE/exec/store"
+has "a diagram is in the page as text" "$(anon "$BASE/space/DiagramTest")" '<pre class="mermaid">graph TD&#59; A&#91;x&#93; &#45;&#45;&#62; B&#123;link&#125;</pre>'
+has "the program that draws diagrams is there" "$(anon "$BASE/mermaid/mermaid.min.js" | tail -c 200)" 'globalThis["mermaid"]'
 admin -o /dev/null -F name=CodeTest --form-string 'content={code:njava}public int x = 1; // giraffe <b>{code}' "$BASE/exec/store"
 CODE=$(anon "$BASE/space/CodeTest")
 has "Java code is shown" "$CODE" "public"

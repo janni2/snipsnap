@@ -125,3 +125,5 @@ text {code}a{code} text {table}a|b{table} text
 {link:$x|http://a.b/$1} costs $5 and $1 \$1 {quote}$1 \1{quote} 1 $0 heading
 ====
 1 $1 \1 costs
+====
+{code:none}{quote}a{quote} {hello:x}{code}

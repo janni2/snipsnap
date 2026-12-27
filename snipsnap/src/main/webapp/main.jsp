@@ -125,5 +125,19 @@
    <% } %>
   </div>
   <footer id="page-bottom"><c:if test="${mayRead}"><s:snip name="snipsnap-copyright"/></c:if></footer>
+ <script>
+  // diagrams are described in the page and drawn in the browser
+  if (document.querySelector("pre.mermaid")) {
+    const script = document.createElement("script");
+    script.src = "mermaid/mermaid.min.js";
+    script.onload = () => {
+      const [r, g, b, alpha = 1] = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g).map(Number);
+      const dark = alpha > 0 && r + g + b < 384;
+      mermaid.initialize({startOnLoad: false, securityLevel: "strict", theme: dark ? "dark" : "default"});
+      mermaid.run();
+    };
+    document.body.append(script);
+  }
+ </script>
  </body>
 </html>

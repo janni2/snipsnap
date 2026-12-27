@@ -49,9 +49,8 @@ which belongs to the current thread; `ReadGuard` shows the login if the user may
 
 == Where to find what
 
-There are three Maven modules with the usual directories:
+There are two Maven modules with the usual directories:
 
-* `graph`: draws the diagrams of the macro `{graph}`, link:../graph/README.md[its README] tells where it comes from
 * `radeox`: turns wiki markup into HTML and knows nothing about SnipSnap
 * `snipsnap`: the application
 
