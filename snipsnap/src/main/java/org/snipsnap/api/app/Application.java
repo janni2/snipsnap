@@ -32,12 +32,11 @@ import org.snipsnap.api.container.Components;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.api.user.User;
 import org.snipsnap.user.UserManagerFactory;
-import org.snipsnap.util.ApplicationAwareMap;
 
 import jakarta.servlet.http.HttpSession;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -50,11 +49,10 @@ import java.util.Map;
 public class Application {
   private static final Logger LOG = LoggerFactory.getLogger(Application.class);
 
-  public final static String OID = "_applicationOid";
   public final static String URL = "_url";
   public final static String REMOTE_ADDRESS = "_remoteAddress";
 
-  private static ApplicationAwareMap<Map<HttpSession, User>> currentUsers = new ApplicationAwareMap<>(HashMap::new);
+  private static final Map<HttpSession, User> currentUsers = new ConcurrentHashMap<>();
 
   private static ThreadLocal<Application> instance = new ThreadLocal<>() {
     protected synchronized Application initialValue() {
@@ -126,14 +124,12 @@ public class Application {
   }
 
   public static synchronized void addCurrentUser(User user, HttpSession session) {
-    currentUsers.get().put(session, user);
+    currentUsers.put(session, user);
   }
 
   public static List<User> getCurrentUsers() {
     List<User> users = new ArrayList<>();
-    Iterator<User> iterator = currentUsers.get().values().iterator();
-    while (iterator.hasNext()) {
-      User user = iterator.next();
+    for (User user : currentUsers.values()) {
       if (!(user.isGuest() || user.isNonUser() || users.contains(user))) {
         users.add(user);
       }
@@ -142,34 +138,13 @@ public class Application {
   }
 
   public static synchronized void removeCurrentUser(HttpSession session) {
-    if (null == currentUsers || null == session) {
-      return;
-    }
-
-    String appOid = (String) Application.get().getObject(Application.OID);
-    Map<HttpSession, User> currentUsersMap = null;
-    if (null != appOid) {
-      currentUsersMap = currentUsers.get(appOid);
-    } else {
-      currentUsersMap = currentUsers.getAll().stream().filter(users -> users.containsKey(session)).findFirst().orElse(null);
-    }
-
-    if (null != currentUsersMap && currentUsersMap.containsKey(session)) {
-      User user = currentUsersMap.get(session);
-      AuthenticationService service = Components.getComponent(AuthenticationService.class);
-
-      if (service.isAuthenticated(user)) {
-        LOG.debug("Removing authenticated user from session: {}", user);
-        user.setLastLogout(user.getLastAccess());
-        // we ensure we remove the correct user by setting the OID from the user object
-        Application.get().storeObject(Application.OID, user.getApplication());
-        UserManagerFactory.getInstance().systemStore(user);
-      } else {
-        LOG.debug("Removing unauthenticated user from session: {}", user);
-      }
-      currentUsersMap.remove(session);
-    } else {
+    User user = null == session ? null : currentUsers.remove(session);
+    if (null == user) {
       LOG.debug("nobody to remove from session {}", session);
+    } else if (Components.getComponent(AuthenticationService.class).isAuthenticated(user)) {
+      LOG.debug("Removing authenticated user from session: {}", user);
+      user.setLastLogout(user.getLastAccess());
+      UserManagerFactory.getInstance().systemStore(user);
     }
   }
 

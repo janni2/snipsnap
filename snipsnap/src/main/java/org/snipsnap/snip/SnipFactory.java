@@ -47,7 +47,7 @@ public class SnipFactory {
     return new SnipImpl(name, content);
   }
 
-  /** A snip that has not been there yet, it belongs to the current user and application. */
+  /** A snip that has not been there yet, it belongs to the current user. */
   public static Snip createNewSnip(String name, String content) {
     String login = Application.get().getUser().getLogin();
     Timestamp now = new Timestamp(System.currentTimeMillis());
@@ -63,7 +63,6 @@ public class SnipFactory {
     snip.setSnipLinks(new Links());
     snip.setLabels(new Labels());
     snip.setAttachments(new Attachments());
-    snip.setApplication((String) Application.get().getObject(Application.OID));
     return snip;
   }
 

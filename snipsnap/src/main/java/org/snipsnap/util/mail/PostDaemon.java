@@ -54,10 +54,7 @@ import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Properties;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -89,30 +86,31 @@ public class PostDaemon extends TimerTask implements Component {
   private final ObjectProvider<SnipSpace> space;
   private final UserManager users;
   private final AttachmentStorage attachments;
-  private final Map<String, Long> nextRuns = new HashMap<>();
+  private final ConfigurationManager configurations;
+  private long nextRun = 0;
 
-  /** Starts to look for mails, the interval of each application is checked every minute. */
-  public PostDaemon(ObjectProvider<SnipSpace> space, UserManager users, AttachmentStorage attachments) {
+  /** Starts to look for mails, the interval is checked every minute. */
+  public PostDaemon(ObjectProvider<SnipSpace> space, UserManager users, AttachmentStorage attachments,
+                    ConfigurationManager configurations) {
     this.space = space;
     this.users = users;
     this.attachments = attachments;
+    this.configurations = configurations;
     new Timer("mail to weblog", true).schedule(this, MINUTE, MINUTE);
   }
 
   public void run() {
     try {
-      ConfigurationManager configurations = ConfigurationManager.getInstance();
-      Iterator<String> oids = configurations.getOids();
-      while (oids.hasNext()) {
-        String oid = oids.next();
-        check(oid, configurations.getConfiguration(oid));
+      Configuration config = configurations.get();
+      if (null != config) {
+        check(config);
       }
     } catch (RuntimeException e) { // it would end the timer
       LOG.warn("unable to look for mails", e);
     }
   }
 
-  private void check(String oid, Configuration config) {
+  private void check(Configuration config) {
     String host = config.getMailPop3Host();
     String user = config.getMailPop3User();
     String password = config.getMailBlogPassword();
@@ -120,7 +118,7 @@ public class PostDaemon extends TimerTask implements Component {
       return;
     }
     long now = System.currentTimeMillis();
-    if (now < nextRuns.getOrDefault(oid, 0L)) {
+    if (now < nextRun) {
       return;
     }
     int minutes;
@@ -131,13 +129,12 @@ public class PostDaemon extends TimerTask implements Component {
     }
     if (minutes < MINIMUM_INTERVAL) {
       LOG.warn("no mails are fetched from {}, the interval has to be at least {} minutes", host, MINIMUM_INTERVAL);
-      nextRuns.put(oid, now + 60 * MINUTE);
+      nextRun = now + 60 * MINUTE;
       return;
     }
-    nextRuns.put(oid, now + minutes * MINUTE);
+    nextRun = now + minutes * MINUTE;
 
     Application app = Application.forceGet();
-    app.storeObject(Application.OID, oid);
     app.setConfiguration(config);
     app.setUser(users.load(config.getAdminLogin()));
     try {

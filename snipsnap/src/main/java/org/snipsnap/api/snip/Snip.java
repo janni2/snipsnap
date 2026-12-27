@@ -76,10 +76,6 @@ public interface Snip extends Linkable, Ownable, Nameable, Appendable {
 
   public Permissions getPermissions();
 
-  public void setApplication(String applicationOid);
-
-  public String getApplication();
-
   public String getOUser();
 
   public void setOUser(String oUser);

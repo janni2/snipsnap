@@ -36,7 +36,7 @@ import java.util.List;
  * @author Stephan J. Schmidt
  */
 public interface SnipStorage {
-  List<Snip> storageAll(String applicationOid);
+  List<Snip> storageAll();
 
   void storageStore(List<Snip> snips);
 

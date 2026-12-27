@@ -49,9 +49,8 @@ public class JDBCVersionStorage implements VersionStorage {
   public Snip loadVersion(Snip snip, int version) {
     List<Snip> snips = template.query(
       "SELECT version, content, mTime, mUser, labels, viewCount FROM SnipVersion " +
-      "WHERE name=? AND applicationOid=? AND version=?", (rs, row) -> {
+      "WHERE name=? AND version=?", (rs, row) -> {
         Snip old = new SnipImpl(snip.getName(), "");
-        old.setApplication(snip.getApplication());
         old.setVersion(rs.getInt("version"));
         old.setContent(rs.getString("content"));
         old.setMTime(rs.getTimestamp("mTime"));
@@ -59,19 +58,19 @@ public class JDBCVersionStorage implements VersionStorage {
         old.setLabels(new Labels(old, rs.getString("labels")));
         old.setViewCount(rs.getInt("viewCount"));
         return old;
-      }, snip.getName(), snip.getApplication(), version);
+      }, snip.getName(), version);
     return snips.isEmpty() ? null : snips.get(0);
   }
 
   public void storeVersion(Snip snip) {
     synchronized (snip) {
       // an import can bring its own first version, files are replaced as well
-      template.update("DELETE FROM SnipVersion WHERE name=? AND applicationOid=? AND version=?",
-                      snip.getName(), snip.getApplication(), snip.getVersion());
+      template.update("DELETE FROM SnipVersion WHERE name=? AND version=?",
+                      snip.getName(), snip.getVersion());
       template.update(
-        "INSERT INTO SnipVersion (applicationOid, name, version, content, mTime, mUser, labels, viewCount) " +
-        "VALUES (?,?,?,?,?,?,?,?)",
-        snip.getApplication(), snip.getName(), snip.getVersion(), snip.getContent(),
+        "INSERT INTO SnipVersion (name, version, content, mTime, mUser, labels, viewCount) " +
+        "VALUES (?,?,?,?,?,?,?)",
+        snip.getName(), snip.getVersion(), snip.getContent(),
         snip.getMTime(), snip.getMUser(), snip.getLabels().toString(), snip.getViewCount());
     }
   }
@@ -79,7 +78,7 @@ public class JDBCVersionStorage implements VersionStorage {
   public List<VersionInfo> getVersionHistory(Snip snip) {
     return template.query(
       "SELECT version, mTime, mUser, viewCount, content FROM SnipVersion " +
-      "WHERE name=? AND applicationOid=? ORDER BY version DESC", (rs, row) -> {
+      "WHERE name=? ORDER BY version DESC", (rs, row) -> {
         VersionInfo info = new VersionInfo();
         info.setVersion(rs.getInt("version"));
         info.setMTime(rs.getTimestamp("mTime"));
@@ -87,6 +86,6 @@ public class JDBCVersionStorage implements VersionStorage {
         info.setViewCount(rs.getInt("viewCount"));
         info.setSize(rs.getString("content").length());
         return info;
-      }, snip.getName(), snip.getApplication());
+      }, snip.getName());
   }
 }

@@ -27,11 +27,8 @@ package org.snipsnap.xmlrpc;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.snipsnap.app.ApplicationManager;
-import org.snipsnap.config.ConfigurationManager;
 import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.config.Globals;
-import org.snipsnap.config.InitializeDatabase;
 import org.snipsnap.snip.XMLSnipExport;
 import org.snipsnap.snip.XMLSnipImport;
 import org.snipsnap.util.SafeXml;
@@ -45,7 +42,6 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.Hashtable;
 import java.util.List;
 import java.util.Vector;
 
@@ -70,40 +66,24 @@ public class SnipSnapHandler extends AuthXmlRpcHandler {
     "authenticateUser"
   });
 
-  private final static List<String> PREFIX_METHODS = Arrays.asList(new String[]{
-    "getSnip",
-    "createSnip",
-    "removeSnip",
-    "getSnipAsXml",
-    "dumpXml",
-    "restoreXml",
-    "authenticateUser",
-  });
-
   public static final String API_PREFIX = "snipSnap";
 
   private SnipSpace space;
   private AuthenticationService authenticationService;
   private UserManager um;
-  private ApplicationManager applicationManager;
   private final XMLSnipImport snipImport;
   private final XMLSnipExport snipExport;
-  private final InitializeDatabase initializeDatabase;
 
   public SnipSnapHandler(AuthenticationService authenticationService,
                          SnipSpace space,
                          UserManager manager,
-                         ApplicationManager applicationManager,
                          XMLSnipImport snipImport,
-                         XMLSnipExport snipExport,
-                         InitializeDatabase initializeDatabase) {
+                         XMLSnipExport snipExport) {
     this.authenticationService = authenticationService;
     this.um = manager;
     this.space = space;
-    this.applicationManager = applicationManager;
     this.snipImport = snipImport;
     this.snipExport = snipExport;
-    this.initializeDatabase = initializeDatabase;
   }
 
   protected boolean authenticate(String username, String password) {
@@ -124,24 +104,6 @@ public class SnipSnapHandler extends AuthXmlRpcHandler {
   protected Object execute(String method, Vector<Object> vector, String user, String password) throws Exception {
     if(method.startsWith(API_PREFIX)) {
         method = method.substring(API_PREFIX.length()+1);
-    }
-
-    if (PREFIX_METHODS.contains(method)) {
-      if(Application.get().getObject(Application.OID) == null || Application.get().getConfiguration() == null) {
-        if(!(vector.firstElement() instanceof String)) {
-          throw new Exception("You need to specify a prefix (/) to select an instance.");
-        }
-        String prefix = (String) vector.firstElement();
-        String appOid = applicationManager.getApplication(prefix);
-        Configuration appConfig = ConfigurationManager.getInstance().getConfiguration(appOid);
-        if (appConfig != null) {
-          if(prefix.equals(vector.get(0))) {
-            vector.remove(0);
-          }
-          Application.get().setConfiguration(appConfig);
-          Application.get().storeObject(Application.OID, appOid);
-        }
-      }
     }
 
     if (FREE_METHODS.contains(method)) {
@@ -244,58 +206,6 @@ public class SnipSnapHandler extends AuthXmlRpcHandler {
       throw new IOException(e.getMessage());
     }
     return true;
-  }
-
-  public String install(String prefix, Hashtable<String, Object> appConfig) throws Exception {
-    ConfigurationManager configManager = ConfigurationManager.getInstance();
-    String appOid = applicationManager.getApplication(prefix);
-    Configuration config = configManager.getConfiguration(appOid);
-
-    // only set new values if config does not exits
-    if (null == config) {
-      config = ConfigurationProxy.newInstance();
-      for (String option : appConfig.keySet()) {
-        String value = (String)appConfig.get(option);
-        config.set(option, value);
-      }
-      if (prefix != null && !"".equals(prefix)) {
-        if (!prefix.startsWith("/")) {
-          prefix = "/" + prefix;
-        }
-        config.setPrefix(prefix);
-      }
-      appOid = initializeDatabase.init(config);
-      return configManager.getConfiguration(appOid).getUrl(prefix);
-    }
-
-    return "a configuration for '"+prefix+"' already exists, aborting.";
-  }
-
-  /**
-   * Install a new instance with user name and password. Uses default configuration.
-   * @param prefix the instance prefix
-   * @param adminLogin admin login name
-   * @param passwd admin password
-   */
-  public String install(String prefix, String adminLogin, String passwd) throws Exception {
-    Hashtable<String, Object> appConfig = new Hashtable<>();
-    appConfig.put(Configuration.APP_ADMIN_LOGIN, adminLogin);
-    appConfig.put(Configuration.APP_ADMIN_PASSWORD, passwd);
-    return install(prefix, appConfig);
-  }
-
-  /**
-   * Install a new instance with user name and password. Uses the configuration as
-   * provided in the command line but overrides the admin user/password found in
-   * that file.
-   * @param prefix the instance prefix
-   * @param adminLogin admin login name
-   * @param passwd admin password
-   */
-  public String install(String prefix, String adminLogin, String passwd, Hashtable<String, Object> appConfig) throws Exception{
-    appConfig.put(Configuration.APP_ADMIN_LOGIN, adminLogin);
-    appConfig.put(Configuration.APP_ADMIN_PASSWORD, passwd);
-    return install(prefix, appConfig);
   }
 
 }

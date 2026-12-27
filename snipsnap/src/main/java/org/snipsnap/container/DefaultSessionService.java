@@ -119,10 +119,6 @@ public class DefaultSessionService implements SessionService {
   public User getUser(HttpServletRequest request, HttpServletResponse response) {
     HttpSession session = request.getSession();
     User user = (User) session.getAttribute(ATT_USER);
-    String appOid = (String) Application.get().getObject(Application.OID);
-    if (null != user && !appOid.equals(user.getApplication())) {
-      user = null;
-    }
 
     if (null == user) {
       if ("Cookie".equals(Application.get().getConfiguration().getAuth())) {
@@ -131,7 +127,7 @@ public class DefaultSessionService implements SessionService {
           long now = System.currentTimeMillis();
           String login = LoginToken.getLogin(cookie.getValue(), now);
           user = login != null ? storage.storageLoad(login) : null;
-          if (LoginToken.isValid(cookie.getValue(), user, now) && appOid.equals(user.getApplication())) {
+          if (LoginToken.isValid(cookie.getValue(), user, now)) {
             user = authService.authenticate(login);
             if (null != user) {
               setCookie(request, response, user);
@@ -202,7 +198,6 @@ public class DefaultSessionService implements SessionService {
         } else {
           LOG.debug("User agent of unknown user: '{}'", agent);
           user = new User("Guest", "Guest", "");
-          user.setApplication(appOid);
           user.setGuest(true);
         }
         removeCookie(request, response);

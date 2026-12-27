@@ -52,26 +52,24 @@ public class DatabaseImport implements SetupHandler {
     this.snipImport = snipImport;
   }
 
-  private HashMap<String, Thread> workerThreads = new HashMap<>();
+  private ImportThread workerThread;
 
   public String getName() {
     return "import";
   }
 
   public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
-    String appOid = (String) Application.get().getObject(Application.OID);
-    ImportThread workerThread = (ImportThread) workerThreads.get(appOid);
     if (workerThread != null && workerThread.isAlive()) {
       setRunning(workerThread, request.getSession());
       return errors;
     } else if (workerThread != null) {
-      workerThreads.remove(appOid);
       request.getSession().removeAttribute("running");
       if(workerThread.getErrors() != null) {
         errors.putAll(workerThread.getErrors());
       } else {
         errors.put("message", "import.okay");
       }
+      workerThread = null;
       return errors;
     }
 
@@ -101,7 +99,7 @@ public class DatabaseImport implements SetupHandler {
         } else if (is != null && is.available() > 0) {
           ImportThread importThread = new ImportThread(is, importMask);
           importThread.start();
-          workerThreads.put(appOid, importThread);
+          workerThread = importThread;
           setRunning(importThread, req.getSession());
         } else {
           errors.put("import.file", "import.file");
@@ -126,7 +124,6 @@ public class DatabaseImport implements SetupHandler {
 
   class ImportThread extends Thread {
     private User user;
-    private String appOid;
     private InputStream file;
     private int mask;
 
@@ -148,12 +145,10 @@ public class DatabaseImport implements SetupHandler {
     public ImportThread(InputStream file, int mask) {
       this.file = file;
       this.mask = mask;
-      this.appOid = (String)Application.get().getObject(Application.OID);
       this.user = Application.get().getUser();
     }
 
     public void run() {
-      Application.get().storeObject(Application.OID, appOid);
       Application.get().setUser(user);
 
       status = XMLSnipImport.getStatus();

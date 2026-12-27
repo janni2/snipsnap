@@ -25,8 +25,6 @@
 package org.snipsnap.user;
 
 import org.snipsnap.api.storage.UserStorage;
-import org.snipsnap.util.ApplicationAwareMap;
-import org.snipsnap.util.IntHolder;
 
 import java.sql.Timestamp;
 import java.util.*;
@@ -42,8 +40,8 @@ import org.snipsnap.api.user.User;
  */
 
 public class DefaultUserManager implements UserManager {
-  // Number of users
-  private ApplicationAwareMap<IntHolder> countCache;
+  // Number of users, -1 if it is not known yet
+  private int count = -1;
 
   // List of users that should be stored later
   private List<User> delayed;
@@ -55,8 +53,6 @@ public class DefaultUserManager implements UserManager {
     this.storage = storage;
 
     delayed = new LinkedList<>();
-
-    countCache = new ApplicationAwareMap<>(() -> new IntHolder(-1));
 
     Timer timer = new Timer();
     timer.schedule(new TimerTask() {
@@ -88,14 +84,15 @@ public class DefaultUserManager implements UserManager {
    * Get the number of users in the system
    * @return
    */
-  public int getUserCount() {
-    IntHolder holder = countCache.get();
-    int count = holder.getValue();
+  public synchronized int getUserCount() {
     if (-1 == count) {
       count = storage.storageUserCount();
-      holder.setValue(count);
     }
     return count;
+  }
+
+  private synchronized void forgetCount() {
+    count = -1;
   }
 
   /**
@@ -108,12 +105,7 @@ public class DefaultUserManager implements UserManager {
    */
   public User create(String login, String passwd, String email) {
     User user = storage.storageCreate(login, passwd, email);
-    IntHolder holder = countCache.get();
-    if(holder.getValue() == -1) {
-      holder.setValue(storage.storageUserCount());
-    }
-    holder.inc();
-    // Remove from missing list
+    forgetCount();
     return user;
   }
 
@@ -163,8 +155,7 @@ public class DefaultUserManager implements UserManager {
   public void remove(User user) {
     // Add to missing list
     storage.storageRemove(user);
-    IntHolder holder = countCache.get();
-    holder.dec();
+    forgetCount();
     return;
   }
 

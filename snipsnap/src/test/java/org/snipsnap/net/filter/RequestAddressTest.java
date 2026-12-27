@@ -14,32 +14,26 @@ class RequestAddressTest {
     Map.of(Configuration.APP_REAL_PROTOCOL, "https", Configuration.APP_REAL_PATH, "/wiki");
 
   @Test
-  void firstWikiHasNoPrefix() throws Exception {
-    assertEquals("http://localhost:8668", address(8668, null, "/"));
-    assertEquals("http://localhost:8668", address(8668, null, null));
-  }
-
-  @Test
-  void prefixIsPartOfTheAddress() throws Exception {
-    assertEquals("http://localhost:8668/second", address(8668, null, "/second"));
+  void addressIsThatOfTheRequest() throws Exception {
+    assertEquals("http://localhost:8668", address(8668, null));
   }
 
   @Test
   void usualPortIsLeftOut() throws Exception {
-    assertEquals("http://localhost", address(80, null, "/"));
+    assertEquals("http://localhost", address(80, null));
   }
 
   @Test
   void proxyTellsHostAndPort() throws Exception {
-    assertEquals("https://wiki.example.org/wiki", address(8668, "wiki.example.org", "/"));
-    assertEquals("https://wiki.example.org:8443/wiki", address(8668, "wiki.example.org:8443", "/"));
+    assertEquals("https://wiki.example.org/wiki", address(8668, "wiki.example.org"));
+    assertEquals("https://wiki.example.org:8443/wiki", address(8668, "wiki.example.org:8443"));
   }
 
-  private static String address(int port, String forwardedHost, String prefix) throws MalformedURLException {
+  private static String address(int port, String forwardedHost) throws MalformedURLException {
     HttpServletRequest request = fake(HttpServletRequest.class, Map.of(
       "getRequestURL", new StringBuffer("http://localhost/space/start"), "getServerName", "localhost",
       "getServerPort", port, "getContextPath", ""), forwardedHost);
-    return RequestAddress.of(request, fake(Configuration.class, Map.of(), null), prefix).toExternalForm();
+    return RequestAddress.of(request, fake(Configuration.class, Map.of(), null)).toExternalForm();
   }
 
   private static <T> T fake(Class<T> type, Map<String, Object> answers, String header) {

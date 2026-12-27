@@ -29,7 +29,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
@@ -39,7 +38,6 @@ import org.springframework.beans.factory.ObjectProvider;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -56,7 +54,7 @@ public class Maintenance implements SetupHandler {
   private static final Pattern OLD_POST = Pattern.compile("\\d{4}-\\d\\d-\\d\\d");
 
   private final ObjectProvider<SnipSpace> space;
-  private final Map<String, Worker> workers = new ConcurrentHashMap<>();
+  private volatile Worker worker;
 
   public Maintenance(ObjectProvider<SnipSpace> space) {
     this.space = space;
@@ -67,13 +65,11 @@ public class Maintenance implements SetupHandler {
   }
 
   public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
-    String appOid = (String) Application.get().getObject(Application.OID);
-    Worker worker = workers.get(appOid);
     if (null == worker || !worker.isAlive()) {
       if (request.getParameter("check") != null) {
-        worker = start(appOid, null);
+        start(null);
       } else if (request.getParameter("dorepair") != null && null != worker) {
-        worker = start(appOid, worker);
+        start(worker);
       } else {
         request.getSession().removeAttribute("running");
         if (null != worker) {
@@ -90,11 +86,9 @@ public class Maintenance implements SetupHandler {
     return errors;
   }
 
-  private Worker start(String appOid, Worker found) {
-    Worker worker = new Worker(appOid, found);
+  private void start(Worker found) {
+    worker = new Worker(found);
     worker.start();
-    workers.put(appOid, worker);
-    return worker;
   }
 
   /** The name of the commented snip, null if this is not a comment or if it knows the name. */
@@ -121,19 +115,16 @@ public class Maintenance implements SetupHandler {
     private final List<Snip> spam = new ArrayList<>();
     private final List<Snip> notFixable = new ArrayList<>();
 
-    private final String appOid;
     private final Worker found;
     private volatile int max = 0;
     private volatile int current = 0;
 
     /** @param found the result of the check that is repaired now, null to check */
-    Worker(String appOid, Worker found) {
-      this.appOid = appOid;
+    Worker(Worker found) {
       this.found = found;
     }
 
     public void run() {
-      Application.get().storeObject(Application.OID, appOid);
       SnipSpace space = Maintenance.this.space.getObject();
       if (null == found) {
         List<Snip> snips = space.getAll();

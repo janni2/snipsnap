@@ -28,13 +28,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.radeox.util.i18n.ResourceManager;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.app.ApplicationManager;
 import org.snipsnap.config.ConfigurationManager;
 import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.config.Globals;
 import org.snipsnap.container.SessionService;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
 import org.snipsnap.container.Component;
@@ -45,7 +43,6 @@ import org.springframework.beans.factory.ObjectProvider;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
-import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
@@ -73,7 +70,7 @@ public class InitFilter implements Filter {
   private final String configuredKey;
   private final String port;
   private final ObjectProvider<Component> plugins;
-  private final ObjectProvider<ApplicationManager> applications;
+  private final ObjectProvider<ConfigurationManager> configurations;
   private final ObjectProvider<SnipSpace> space;
   private final ObjectProvider<SessionService> sessions;
   private final ObjectProvider<AuthenticationService> authentication;
@@ -90,7 +87,7 @@ public class InitFilter implements Filter {
     this.configuredKey = installKey;
     this.port = port;
     plugins = components.getBeanProvider(Component.class);
-    applications = components.getBeanProvider(ApplicationManager.class);
+    configurations = components.getBeanProvider(ConfigurationManager.class);
     space = components.getBeanProvider(SnipSpace.class);
     sessions = components.getBeanProvider(SessionService.class);
     authentication = components.getBeanProvider(AuthenticationService.class);
@@ -98,7 +95,7 @@ public class InitFilter implements Filter {
 
   public void init(FilterConfig filterConfig) throws ServletException {
     globals = ConfigurationProxy.getInstance();
-    new Startup(home, configuredKey, port, applications, space).run(globals);
+    new Startup(home, configuredKey, port, configurations, space).run(globals);
     startUpDone = true;
   }
 
@@ -106,18 +103,6 @@ public class InitFilter implements Filter {
   static String ownImagesOnly(String url) {
     // pages use the configured address, that may be another one than the browser uses
     return "img-src 'self' data: " + URI.create(url).resolve("/");
-  }
-
-  /** The beginning of the path belongs to the wiki, if there is one with this name. */
-  private static String getPrefix(String path, ApplicationManager applications) {
-    if (null != path && null != applications && path.length() > 1) {
-      int end = path.indexOf('/', 1);
-      String prefix = end > 1 ? path.substring(0, end) : path;
-      if (applications.getPrefixes().contains(prefix)) {
-        return prefix;
-      }
-    }
-    return "/";
   }
 
   /** What macros and pages can ask for. */
@@ -164,62 +149,45 @@ public class InitFilter implements Filter {
     HttpSession session = request.getSession();
     Application app = Application.forceGet();
     app.storeObject(Application.REMOTE_ADDRESS, request.getRemoteAddr());
-    ConfigurationManager configManager = ConfigurationManager.getInstance();
-    ApplicationManager appManager = null;
 
     // initialize resource manager with the browser locale and fallbacks
     ResourceManager resourceManager = ResourceManager.forceGet();
     resourceManager.setLocale(request.getLocale(), request.getLocales());
 
+    Configuration config = null;
     if (globals.isInstalled()) {
       startPlugins();
-      appManager = applications.getObject();
+      config = configurations.getObject().get();
     }
-
-    String prefix = getPrefix(path, appManager);
-    String appOid = null;
-
-    Configuration appConfig = null;
-    // get application manager and application oid is possible
-    if (globals.isInstalled()) {
-      appOid = appManager.getApplication(prefix);
-      appConfig = configManager.getConfiguration(appOid);
-      app.setConfiguration(appConfig);
-      app.storeObject(Application.OID, appOid);
-    }
+    app.setConfiguration(config);
 
     // configure the url (base context path) for the current request
-    if (appConfig != null && "true".equals(appConfig.getRealAutodetect())) {
-      app.storeObject(Application.URL, RequestAddress.of(request, appConfig, prefix));
+    if (config != null && "true".equals(config.getRealAutodetect())) {
+      app.storeObject(Application.URL, RequestAddress.of(request, config));
     }
 
-    // make sure XML-RPC is handled directly after determining the instance and its address
+    // make sure XML-RPC is handled directly after determining the address
     if (path.startsWith("/RPC2")) {
-      if (globals.isInstalled()) {
+      if (config != null) {
         chain.doFilter(request, response);
       } else {
         ((HttpServletResponse) response).sendError(HttpServletResponse.SC_PRECONDITION_FAILED,
-                "Please finish database installation first.");
+                "Please finish the installation first.");
       }
       return;
     }
 
     // make sure we do not enter the default web application unless it's fully installed
-    if (null == appManager || null == appConfig || !appConfig.isConfigured()) {
+    if (null == config || !config.isConfigured()) {
       if (path == null || !(path.startsWith("/admin") || path.startsWith("/images"))) {
-        String queryString = request.getQueryString();
-        queryString = (null == queryString || "".equals(queryString) ? "" : queryString + "&") + "prefix=" + prefix;
-        ((HttpServletResponse) response).sendRedirect(request.getContextPath() + "/admin/configure?" + queryString);
+        String query = request.getQueryString();
+        ((HttpServletResponse) response).sendRedirect(
+          request.getContextPath() + "/admin/configure" + (null == query ? "" : "?" + query));
         return;
       }
     } else {
-      if (!"/".equals(prefix)) {
-        path = path.substring(prefix.length());
-      }
-
-      request.setAttribute(Configuration.APP_PREFIX, prefix);
-      if (!appConfig.allow(Configuration.APP_PERM_EXTERNALIMAGES)) {
-        ((HttpServletResponse) response).setHeader("Content-Security-Policy", ownImagesOnly(appConfig.getUrl()));
+      if (!config.allow(Configuration.APP_PERM_EXTERNALIMAGES)) {
+        ((HttpServletResponse) response).setHeader("Content-Security-Policy", ownImagesOnly(config.getUrl()));
       }
 
       session.setAttribute("app", app);
@@ -234,25 +202,11 @@ public class InitFilter implements Filter {
 
       app.setUser(user, session);
 
-      app.setParameters(getParameters(request, path, appConfig));
+      app.setParameters(getParameters(request, path, config));
 
       String requested = path + (request.getPathInfo() != null ? request.getPathInfo() : "");
-      String target = request.getRequestURI().substring(
-              request.getContextPath().length() + ("/".equals(prefix) ? 0 : prefix.length()));
+      String target = request.getRequestURI().substring(request.getContextPath().length());
       if (!ReadGuard.check(request, (HttpServletResponse) response, requested, target, authentication)) {
-        return;
-      }
-    }
-
-    if (!"/".equals(prefix)) {
-      if ("".equals(path)) {
-        path = "index.jsp";
-      }
-      path = SnipLink.encode(path);
-      // try to send this request to the real servlets
-      RequestDispatcher dispatcher = request.getRequestDispatcher(path);
-      if (dispatcher != null) {
-        dispatcher.forward(request, response);
         return;
       }
     }

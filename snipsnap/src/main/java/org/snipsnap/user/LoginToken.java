@@ -66,7 +66,7 @@ public class LoginToken {
     try {
       Mac mac = Mac.getInstance("HmacSHA256");
       mac.init(new SecretKeySpec(user.getPasswd().getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-      String data = expires + "\n" + user.getApplication() + "\n" + user.getLogin();
+      String data = expires + "\n" + user.getLogin();
       return Digest.digestToHexString(mac.doFinal(data.getBytes(StandardCharsets.UTF_8)));
     } catch (GeneralSecurityException e) {
       throw new IllegalStateException("unable to sign login token", e);

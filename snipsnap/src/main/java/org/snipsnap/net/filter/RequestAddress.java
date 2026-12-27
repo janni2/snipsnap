@@ -13,10 +13,8 @@ public final class RequestAddress {
   /**
    * A proxy tells the host and port of the original request, but neither the protocol
    * nor the path. These have to be configured.
-   *
-   * @param prefix the prefix of the wiki, "/" or null for the first one
    */
-  public static URL of(HttpServletRequest request, Configuration config, String prefix) throws MalformedURLException {
+  public static URL of(HttpServletRequest request, Configuration config) throws MalformedURLException {
     String forwardedHost = request.getHeader("X-Forwarded-Host");
     if (forwardedHost != null) {
       String protocol = config.get(Configuration.APP_REAL_PROTOCOL, "http");
@@ -30,7 +28,7 @@ public final class RequestAddress {
     }
 
     String protocol = new URL(request.getRequestURL().toString()).getProtocol();
-    String path = request.getContextPath() + (null == prefix || "/".equals(prefix) ? "" : prefix);
+    String path = request.getContextPath();
     int port = request.getServerPort();
     return new URL(protocol, request.getServerName(), port == 80 ? -1 : port, path);
   }

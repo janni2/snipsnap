@@ -54,10 +54,6 @@ public interface Configuration extends Globals {
   // get all properties
   public Properties getProperties();
   public String getDefault(String name);
-  public File getFileStore(String applicationOid);
-
-  public File getFilePath(String applicationOid);
-
   public File getFilePath();
   public File getIndexPath();
 
@@ -152,9 +148,6 @@ public interface Configuration extends Globals {
   public final static String APP_PERM_REGISTER = "app.perm.register";
   public String getPermRegister();
   public String setPermRegister(String value);
-  public final static String APP_PREFIX = "app.prefix";
-  public String getPrefix();
-  public String setPrefix(String value);
   public final static String APP_REAL_AUTODETECT = "app.real.autodetect";
   public String getRealAutodetect();
   public String setRealAutodetect(String value);

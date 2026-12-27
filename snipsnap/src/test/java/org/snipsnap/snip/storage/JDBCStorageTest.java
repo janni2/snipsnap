@@ -4,14 +4,13 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.h2.jdbcx.JdbcDataSource;
-import org.snipsnap.app.JDBCApplicationStorage;
 import org.snipsnap.jdbc.Tables;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.snipsnap.snip.SnipTestSupport;
 import org.snipsnap.user.PasswordHash;
 import org.snipsnap.user.Roles;
 import org.snipsnap.versioning.JDBCVersionStorage;
 import org.snipsnap.versioning.VersionInfo;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.user.User;
@@ -25,16 +24,15 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
-import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class JDBCStorageTest {
   private DataSource dataSource;
-  private Object oldOid;
   private User oldUser;
 
   protected DataSource createDataSource() throws Exception {
@@ -49,9 +47,7 @@ public class JDBCStorageTest {
     dataSource = createDataSource();
     Tables.create(dataSource);
     Application app = Application.get();
-    oldOid = app.getObject(Application.OID);
     oldUser = app.getUser();
-    app.storeObject(Application.OID, "test");
     User admin = new User("admin", "secret", "");
     admin.setRoles(new Roles(Roles.ADMIN));
     app.setUser(admin);
@@ -59,17 +55,16 @@ public class JDBCStorageTest {
 
   @AfterEach
   protected void tearDown() {
-    Application.get().storeObject(Application.OID, oldOid);
     Application.get().setUser(oldUser);
   }
 
   @Test
-  public void testApplications() {
-    JDBCApplicationStorage storage = new JDBCApplicationStorage(dataSource);
-    Properties created = storage.createApplication("Wiki", "/");
-    assertEquals(created, storage.getApplications().get("/"));
-    storage.removeApplication(created.getProperty("OID"));
-    assertTrue(storage.getApplications().isEmpty());
+  public void testTablesForSeveralWikisAreRecognized() {
+    assertFalse(Tables.areOld(dataSource));
+    JdbcTemplate template = new JdbcTemplate(dataSource);
+    template.execute("DROP TABLE Snip");
+    template.execute("CREATE TABLE Snip (name VARCHAR(100), applicationOid VARCHAR(100))");
+    assertTrue(Tables.areOld(dataSource));
   }
 
   @Test
@@ -120,7 +115,7 @@ public class JDBCStorageTest {
     assertSame(snip, storage.storageByHotness(1).get(0));
     assertEquals(3, storage.storageByUser("admin").size());
     assertEquals(3, storage.storageByDateSince(new Timestamp(0)).size());
-    assertEquals(2, storage.storageByRecent("test", 2).size());
+    assertEquals(2, storage.storageByRecent(2).size());
     assertEquals(1, storage.storageByParent(storage.storageLoad("Parent")).size());
     assertEquals(1, storage.match("some_").length, "_ is no wildcard");
     assertEquals(2, storage.match("some").length);
@@ -153,7 +148,6 @@ public class JDBCStorageTest {
     List<Thread> requests = new ArrayList<>();
     for (int i = 0; i < 8; i++) {
       Thread request = new Thread(() -> {
-        Application.get().storeObject(Application.OID, "test");
         try {
           start.await();
         } catch (InterruptedException e) {

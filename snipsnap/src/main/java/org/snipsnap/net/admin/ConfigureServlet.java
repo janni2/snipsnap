@@ -31,7 +31,6 @@ import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.user.Digest;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.user.User;
-import org.snipsnap.app.ApplicationManager;
 import org.snipsnap.config.ConfigurationManager;
 import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.config.InitializeDatabase;
@@ -60,7 +59,6 @@ public class ConfigureServlet extends HttpServlet {
   /** How open the wiki is, preselected in the step "application". */
   final static String ATT_USAGE = "usage";
 
-  private final static String ATT_PREFIX = "prefix";
   private final static String ATT_CONFIG = "newconfig";
   private final static String ATT_ADVANCED = "advanced";
   private final static String ATT_DEFAULTS = "defaults";
@@ -92,19 +90,19 @@ public class ConfigureServlet extends HttpServlet {
 
   // everything else changes something and requires a POST
   private final static Set<String> READ_ONLY_PARAMETERS =
-    Set.of("step", "select", "prefix", "key", "edit", "login", "start", "show", "expert");
+    Set.of("step", "select", "key", "edit", "login", "start", "show", "expert");
 
   private final Map<String, SetupHandler> handlers = new HashMap<>();
   private final AutowireCapableBeanFactory components;
-  private final ObjectProvider<ApplicationManager> applications;
+  private final ObjectProvider<ConfigurationManager> configurations;
   private final ObjectProvider<SnipSpace> space;
   private final ObjectProvider<InitializeDatabase> initializeDatabase;
 
   /** Runs before the installation, when there are no components yet. */
-  public ConfigureServlet(AutowireCapableBeanFactory components, ObjectProvider<ApplicationManager> applications,
+  public ConfigureServlet(AutowireCapableBeanFactory components, ObjectProvider<ConfigurationManager> configurations,
                           ObjectProvider<SnipSpace> space, ObjectProvider<InitializeDatabase> initializeDatabase) {
     this.components = components;
-    this.applications = applications;
+    this.configurations = configurations;
     this.space = space;
     this.initializeDatabase = initializeDatabase;
   }
@@ -130,13 +128,11 @@ public class ConfigureServlet extends HttpServlet {
     }
 
     HttpSession session = request.getSession();
-    String prefix = getPrefix(request);
-    Configuration config = getConfiguration(session, prefix);
-    request.setAttribute(ATT_PREFIX, prefix);
+    Configuration config = getConfiguration(session);
     session.setAttribute(ATT_CONFIG, config);
 
     Application app = Application.get();
-    app.storeObject(Application.URL, RequestAddress.of(request, config, config.getPrefix()));
+    app.storeObject(Application.URL, RequestAddress.of(request, config));
     app.setConfiguration(config);
 
     User user = app.getUser();
@@ -206,22 +202,10 @@ public class ConfigureServlet extends HttpServlet {
     return request;
   }
 
-  /** The prefix of the wiki to set up, null if the request does not name one. */
-  private static String getPrefix(HttpServletRequest request) {
-    String prefix = request.getParameter(ATT_PREFIX);
-    if (null == prefix) {
-      prefix = (String) request.getAttribute(Configuration.APP_PREFIX);
-    }
-    if (isEmpty(prefix)) {
-      return null;
-    }
-    return prefix.startsWith("/") ? prefix : "/" + prefix;
-  }
-
   /** The configuration is a copy as long as it is changed. It is kept in the session until it is complete. */
-  private Configuration getConfiguration(HttpSession session, String prefix) {
+  private Configuration getConfiguration(HttpSession session) {
     Configuration config = (Configuration) session.getAttribute(ATT_CONFIG);
-    if (config != null && (null == prefix || prefix.equals(config.getPrefix()))) {
+    if (config != null) {
       return config;
     }
 
@@ -229,18 +213,13 @@ public class ConfigureServlet extends HttpServlet {
       session.removeAttribute(ATT_USER);
       session.removeAttribute(ATT_STEP);
       session.removeAttribute(ATT_STEPS);
-      String appOid = applications.getObject().getApplication(null == prefix ? "/" : prefix);
-      Configuration existing = ConfigurationManager.getInstance().getConfiguration(appOid);
+      Configuration existing = configurations.getObject().get();
       if (existing != null) {
         return ConfigurationProxy.newInstance(existing);
       }
     }
 
-    config = ConfigurationProxy.newInstance();
-    if (prefix != null) {
-      config.setPrefix(prefix);
-    }
-    return config;
+    return ConfigurationProxy.newInstance();
   }
 
   private static boolean hasInstallKey(HttpServletRequest request, Configuration config) {
@@ -290,15 +269,20 @@ public class ConfigureServlet extends HttpServlet {
     }
 
     if (request.getParameter("finish") != null) {
-      try {
-        initializeDatabase.getObject().init(config);
-        response.sendRedirect(config.getUrl());
-        return null;
-      } catch (Exception e) {
-        LOG.error("unable to create the instance", e);
-        errors.put("fatal", e.getMessage());
-        return step;
+      if (initializeDatabase.getObject().isDone()) {
+        errors.put("exists", "exists");
+      } else {
+        try {
+          initializeDatabase.getObject().init(config);
+          response.sendRedirect(config.getUrl());
+          return null;
+        } catch (Exception e) {
+          LOG.error("unable to create the wiki", e);
+          errors.put("fatal", "fatal");
+        }
       }
+      request.setAttribute(ATT_ERRORS, errors);
+      return step;
     }
     if (request.getParameter("next") != null) {
       return request.getParameter(ATT_ADVANCED) == null

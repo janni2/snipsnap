@@ -31,9 +31,8 @@ import org.snipsnap.snip.SnipFactory;
 import org.snipsnap.snip.SnipPostNameComparator;
 import org.snipsnap.snip.attachment.Attachments;
 import org.snipsnap.user.Permissions;
-import org.snipsnap.util.ApplicationAwareMap;
+import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.storage.SearchableSnipStorage;
@@ -46,7 +45,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Keeps snips in a database.
@@ -55,66 +53,62 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class JDBCSnipStorage implements SearchableSnipStorage {
   private final static String SELECT =
-    "SELECT applicationOid, name, content, cTime, mTime, cUser, mUser, parentSnip, commentSnip, permissions, " +
-    "oUser, backLinks, snipLinks, labels, attachments, viewCount, version FROM Snip WHERE applicationOid=? ";
+    "SELECT name, content, cTime, mTime, cUser, mUser, parentSnip, commentSnip, permissions, " +
+    "oUser, backLinks, snipLinks, labels, attachments, viewCount, version FROM Snip ";
   private final static String INSERT =
     "INSERT INTO Snip (content, cTime, mTime, cUser, mUser, parentSnip, commentSnip, permissions, " +
-    "oUser, backLinks, snipLinks, labels, attachments, viewCount, version, name, applicationOid) " +
-    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+    "oUser, backLinks, snipLinks, labels, attachments, viewCount, version, name) " +
+    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
   private final static String UPDATE =
     "UPDATE Snip SET content=?, cTime=?, mTime=?, cUser=?, mUser=?, parentSnip=?, commentSnip=?, permissions=?, " +
     "oUser=?, backLinks=?, snipLinks=?, labels=?, attachments=?, viewCount=?, version=? " +
-    "WHERE name=? AND applicationOid=?";
+    "WHERE name=?";
 
   // every database has its own order for characters like / and -, so names are always sorted and compared here
   private final static Comparator<Snip> BY_NAME = Comparator.comparing(Snip::getName);
 
   private final JdbcTemplate template;
   // a snip has to be the same object wherever it is used, changes would get lost otherwise
-  private final ApplicationAwareMap<Map<String, Snip>> cache = new ApplicationAwareMap<>(ConcurrentHashMap::new);
+  private final Map<String, Snip> cache = new ConcurrentHashMap<>();
 
   public JDBCSnipStorage(DataSource dataSource) {
     template = new JdbcTemplate(dataSource);
   }
 
   public int storageCount() {
-    return template.queryForObject("SELECT count(*) FROM Snip WHERE applicationOid=?", Integer.class, application());
+    return template.queryForObject("SELECT count(*) FROM Snip", Integer.class);
   }
 
   public List<Snip> storageAll() {
-    return storageAll(application());
-  }
-
-  public List<Snip> storageAll(String applicationOid) {
-    List<Snip> snips = find(Integer.MAX_VALUE, applicationOid, "");
+    List<Snip> snips = find("");
     snips.sort(BY_NAME);
     return snips;
   }
 
   public List<Snip> storageByHotness(int size) {
-    return find(size, application(), "ORDER BY viewCount DESC");
+    return first(size, find("ORDER BY viewCount DESC"));
   }
 
   public List<Snip> storageByUser(String login) {
-    List<Snip> snips = find("AND cUser=?", login);
+    List<Snip> snips = find("WHERE cUser=?", login);
     snips.sort(MemorySnipStorage.nameWithoutPathComparator);
     return snips;
   }
 
   public List<Snip> storageByDateSince(Timestamp date) {
-    return find("AND mTime>=?", date);
+    return find("WHERE mTime>=?", date);
   }
 
-  public List<Snip> storageByRecent(String applicationOid, int size) {
-    return find(size, applicationOid, "ORDER BY mTime DESC");
+  public List<Snip> storageByRecent(int size) {
+    return first(size, find("ORDER BY mTime DESC"));
   }
 
   public List<Snip> storageByComments(Snip parent) {
-    return find("AND commentSnip=? ORDER BY cTime", parent.getName());
+    return find("WHERE commentSnip=? ORDER BY cTime", parent.getName());
   }
 
   public List<Snip> storageByParent(Snip parent) {
-    return find("AND parentSnip=?", parent.getName());
+    return find("WHERE parentSnip=?", parent.getName());
   }
 
   public List<Snip> storageByDateInName(String nameSpace, String start, String end) {
@@ -122,7 +116,7 @@ public class JDBCSnipStorage implements SearchableSnipStorage {
     List<Snip> posts = new ArrayList<>(List.of(match(nameSpace + "/" + start + "/", nameSpace + "/" + end + "/")));
     posts.sort(new SnipPostNameComparator());
     // old posts are only called 2004-08-01
-    List<Snip> old = find("AND parentSnip=?", nameSpace);
+    List<Snip> old = find("WHERE parentSnip=?", nameSpace);
     old.removeIf(snip -> snip.getName().compareTo(start) < 0 || snip.getName().compareTo(end) > 0);
     old.sort(BY_NAME.reversed());
     posts.addAll(old);
@@ -132,7 +126,7 @@ public class JDBCSnipStorage implements SearchableSnipStorage {
   public Snip[] match(String pattern) {
     // wildcards in the pattern find too much, not every database can escape them
     String prefix = pattern.toUpperCase();
-    List<Snip> snips = find("AND UPPER(name) LIKE UPPER(?)", pattern.replace('\\', '_') + "%");
+    List<Snip> snips = find("WHERE UPPER(name) LIKE UPPER(?)", pattern.replace('\\', '_') + "%");
     snips.removeIf(snip -> !snip.getName().toUpperCase().startsWith(prefix));
     snips.sort(BY_NAME);
     return array(snips);
@@ -154,9 +148,9 @@ public class JDBCSnipStorage implements SearchableSnipStorage {
   }
 
   public Snip storageLoad(String name) {
-    Snip snip = cache.get().get(name.toUpperCase());
+    Snip snip = cache.get(name.toUpperCase());
     if (null == snip) {
-      List<Snip> snips = find("AND UPPER(name)=UPPER(?)", name);
+      List<Snip> snips = find("WHERE UPPER(name)=UPPER(?)", name);
       snip = snips.isEmpty() ? null : snips.get(0);
     }
     return snip;
@@ -177,8 +171,8 @@ public class JDBCSnipStorage implements SearchableSnipStorage {
   }
 
   public void storageRemove(Snip snip) {
-    template.update("DELETE FROM Snip WHERE name=? AND applicationOid=?", snip.getName(), snip.getApplication());
-    cache.get(snip.getApplication()).remove(snip.getName().toUpperCase());
+    template.update("DELETE FROM Snip WHERE name=?", snip.getName());
+    cache.remove(snip.getName().toUpperCase());
   }
 
   /** The values for INSERT and UPDATE. */
@@ -189,20 +183,12 @@ public class JDBCSnipStorage implements SearchableSnipStorage {
       snip.getPermissions().toString(), snip.getOUser(),
       snip.getBackLinks().toString(), snip.getSnipLinks().toString(),
       snip.getLabels().toString(), snip.getAttachments().toString(),
-      snip.getViewCount(), snip.getVersion(), snip.getName(), snip.getApplication()
+      snip.getViewCount(), snip.getVersion(), snip.getName()
     };
   }
 
   private List<Snip> find(String condition, Object... arguments) {
-    return find(Integer.MAX_VALUE, application(), condition, arguments);
-  }
-
-  private List<Snip> find(int count, String applicationOid, String condition, Object... arguments) {
-    Object[] all = new Object[arguments.length + 1];
-    all[0] = applicationOid;
-    System.arraycopy(arguments, 0, all, 1, arguments.length);
-    List<Snip> snips = template.query(SELECT + condition, this::createSnip, all);
-    return first(count, snips);
+    return template.query(SELECT + condition, this::createSnip, arguments);
   }
 
   private static List<Snip> first(int count, List<Snip> snips) {
@@ -210,15 +196,13 @@ public class JDBCSnipStorage implements SearchableSnipStorage {
   }
 
   private Snip createSnip(ResultSet rs, int row) throws SQLException {
-    String applicationOid = rs.getString("applicationOid");
     String name = rs.getString("name");
-    Snip known = cache.get(applicationOid).get(name.toUpperCase());
+    Snip known = cache.get(name.toUpperCase());
     if (null != known) {
       return known;
     }
 
     Snip snip = SnipFactory.createSnip(name, rs.getString("content"));
-    snip.setApplication(applicationOid);
     snip.setCTime(rs.getTimestamp("cTime"));
     snip.setMTime(rs.getTimestamp("mTime"));
     snip.setCUser(rs.getString("cUser"));
@@ -237,15 +221,10 @@ public class JDBCSnipStorage implements SearchableSnipStorage {
   }
 
   private Snip cached(Snip snip) {
-    Map<String, Snip> snips = cache.get(snip.getApplication());
     Snip wrapped = (Snip) Aspects.wrap(snip);
     // another request may have loaded it at the same time
-    Snip known = snips.putIfAbsent(snip.getName().toUpperCase(), wrapped);
+    Snip known = cache.putIfAbsent(snip.getName().toUpperCase(), wrapped);
     return null == known ? wrapped : known;
-  }
-
-  private static String application() {
-    return (String) Application.get().getObject(Application.OID);
   }
 
   private static Snip[] array(List<Snip> snips) {

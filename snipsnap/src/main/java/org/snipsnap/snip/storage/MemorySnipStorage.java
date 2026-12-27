@@ -25,7 +25,6 @@
 
 package org.snipsnap.snip.storage;
 
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.storage.SearchableSnipStorage;
 import org.snipsnap.api.storage.SnipStorage;
@@ -36,9 +35,7 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.NavigableMap;
 import java.util.concurrent.ConcurrentSkipListMap;
 
@@ -60,28 +57,22 @@ public class MemorySnipStorage implements SearchableSnipStorage {
 
   private final SnipStorage storage;
 
-  // the snips of every application, sorted by their names in upper case
-  private final Map<String, NavigableMap<String, Snip>> applications = new HashMap<>();
+  // sorted by their names in upper case, null until they are used for the first time
+  private NavigableMap<String, Snip> snips;
 
   public MemorySnipStorage(SnipStorage storage) {
     this.storage = storage;
   }
 
-  /** Loads the snips of an application when it is used for the first time. */
-  private synchronized NavigableMap<String, Snip> snips(String applicationOid) {
-    NavigableMap<String, Snip> snips = applications.get(applicationOid);
+  private synchronized NavigableMap<String, Snip> snips() {
     if (null == snips) {
-      snips = new ConcurrentSkipListMap<>();
-      for (Snip snip : storage.storageAll(applicationOid)) {
-        snips.putIfAbsent(key(snip.getName()), snip);
+      NavigableMap<String, Snip> loaded = new ConcurrentSkipListMap<>();
+      for (Snip snip : storage.storageAll()) {
+        loaded.putIfAbsent(key(snip.getName()), snip);
       }
-      applications.put(applicationOid, snips);
+      snips = loaded;
     }
     return snips;
-  }
-
-  private NavigableMap<String, Snip> snips() {
-    return snips((String) Application.get().getObject(Application.OID));
   }
 
   private static String key(String name) {
@@ -121,7 +112,7 @@ public class MemorySnipStorage implements SearchableSnipStorage {
 
   public void storageRemove(Snip snip) {
     storage.storageRemove(snip);
-    snips(snip.getApplication()).remove(key(snip.getName()));
+    snips().remove(key(snip.getName()));
   }
 
   public int storageCount() {
@@ -130,10 +121,6 @@ public class MemorySnipStorage implements SearchableSnipStorage {
 
   public List<Snip> storageAll() {
     return new ArrayList<>(snips().values());
-  }
-
-  public List<Snip> storageAll(String applicationOid) {
-    return new ArrayList<>(snips(applicationOid).values());
   }
 
   public List<Snip> storageByHotness(int size) {
@@ -148,8 +135,8 @@ public class MemorySnipStorage implements SearchableSnipStorage {
     return QueryKit.query(storageAll(), snip -> date.before(snip.getMTime()));
   }
 
-  public List<Snip> storageByRecent(String applicationOid, int size) {
-    return QueryKit.querySorted(storageAll(applicationOid), mTimeComparatorDesc, size);
+  public List<Snip> storageByRecent(int size) {
+    return QueryKit.querySorted(storageAll(), mTimeComparatorDesc, size);
   }
 
   public List<Snip> storageByComments(final Snip parent) {
