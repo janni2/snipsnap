@@ -56,7 +56,7 @@ public class XmlCodeMacroTest extends MacroTestSupport {
     String sExpected =
       S_CODE +
       S_XML_TAG +
-      S_XML_KEYWORD + "xsl:anytag" + E_XML_KEYWORD + "/" +
+      S_XML_KEYWORD + "xsl&#58;anytag" + E_XML_KEYWORD + "/" +
       E_XML_TAG +
       E_CODE;
     RenderEngine engine = new BaseRenderEngine();
@@ -70,7 +70,7 @@ public class XmlCodeMacroTest extends MacroTestSupport {
     String sExpected =
       S_CODE +
       S_XML_TAG +
-      S_XML_KEYWORD + "xsl:anytag" + E_XML_KEYWORD +
+      S_XML_KEYWORD + "xsl&#58;anytag" + E_XML_KEYWORD +
       " attr=" + S_XML_QUOTE + "1" + E_XML_QUOTE + "/" +
       E_XML_TAG +
       E_CODE;

@@ -214,6 +214,7 @@ has "caching strategy is kept" "$(admin "$CONF?select=expert" | tr -d '\r\n' | t
 
 admin -o /dev/null -F name=DiagramTest --form-string 'content={mermaid}graph TD; A[x] --> B{link}{mermaid}' "$BASE/exec/store"
 has "a diagram is in the page as text" "$(anon "$BASE/space/DiagramTest")" '<pre class="mermaid">graph TD&#59; A&#91;x&#93; &#45;&#45;&#62; B&#123;link&#125;</pre>'
+has "pictures of other sites are not allowed" "$(anon -o /dev/null -D - "$BASE/space/DiagramTest")" "Content-Security-Policy: img-src 'self' data: $BASE/"
 has "the program that draws diagrams is there" "$(anon "$BASE/mermaid/mermaid.min.js" | tail -c 200)" 'globalThis["mermaid"]'
 admin -o /dev/null -F name=CodeTest --form-string 'content={code:njava}public int x = 1; // giraffe <b>{code}' "$BASE/exec/store"
 CODE=$(anon "$BASE/space/CodeTest")

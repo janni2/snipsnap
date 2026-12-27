@@ -22,7 +22,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.radeox.filter.StrikeThroughFilter;
 
+import java.time.Duration;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 public class StrikeThroughFilterTest extends FilterTestSupport {
 
@@ -55,6 +58,18 @@ public class StrikeThroughFilterTest extends FilterTestSupport {
   @Test
   public void testStrikeThrough() {
     assertEquals("Test<strike class=\"strike\">Text</strike>Test", filter.filter("Test--Text--Test", context));
+  }
+
+  @Test
+  public void testSeveralWords() {
+    assertEquals("<strike class=\"strike\">a</strike> <strike class=\"strike\">b</strike>", filter.filter("--a-- --b--", context));
+  }
+
+  /** The time doubled with every letter. */
+  @Test
+  public void testLongTextWithoutEnd() {
+    String text = "--" + "a".repeat(200) + "----";
+    assertTimeoutPreemptively(Duration.ofSeconds(5), () -> assertEquals(text, filter.filter(text, context)));
   }
 
   @Test

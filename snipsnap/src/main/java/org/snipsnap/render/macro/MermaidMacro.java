@@ -24,7 +24,7 @@ public class MermaidMacro extends BaseMacro implements VerbatimMacro {
 
   public void execute(Writer writer, MacroParameter params) throws IllegalArgumentException, IOException {
     if (params.getContent() == null) {
-      throw new IllegalArgumentException("needs a diagram between {mermaid} and {mermaid}");
+      throw new IllegalArgumentException("the end of the diagram is missing");
     }
     writer.write("<pre class=\"mermaid\">");
     writer.write(hideFromFilters(Encoder.unescape(params.getContent()).strip()));
