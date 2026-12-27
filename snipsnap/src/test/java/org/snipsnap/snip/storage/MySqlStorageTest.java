@@ -14,7 +14,6 @@ public class MySqlStorageTest extends JDBCStorageTest {
 
   protected DataSource createDataSource() {
     if (null == shared) {
-      // names the driver like the application does, otherwise the one of Mckoi is asked first
       shared = new HikariDataSource();
       shared.setDriverClassName("com.mysql.cj.jdbc.Driver");
       shared.setJdbcUrl(System.getenv("MYSQL_URL"));

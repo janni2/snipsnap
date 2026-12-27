@@ -124,6 +124,11 @@ public class InitFilter implements Filter {
       } catch (IOException e) {
         throw new ServletException("unable to load " + configFile, e);
       }
+      if (globals.isInstalled() && !"file".equals(globals.getDatabase())
+          && String.valueOf(globals.getJdbcDriver()).startsWith("com.mckoi.")) {
+        throw new ServletException(home + " uses the database Mckoi, which is not included anymore. Nothing was changed. "
+            + "Export the content with an older version and import it into a new installation, see README.md");
+      }
     } else {
       globals.setGlobal(Globals.APP_PORT, port);
     }

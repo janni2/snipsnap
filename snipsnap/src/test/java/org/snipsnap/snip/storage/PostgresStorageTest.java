@@ -14,7 +14,6 @@ public class PostgresStorageTest extends JDBCStorageTest {
 
   protected DataSource createDataSource() {
     if (null == shared) {
-      // names the driver like the application does, otherwise the one of Mckoi is asked first
       shared = new HikariDataSource();
       shared.setDriverClassName("org.postgresql.Driver");
       shared.setJdbcUrl(System.getenv("POSTGRES_URL"));

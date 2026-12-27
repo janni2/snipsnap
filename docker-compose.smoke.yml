@@ -1,6 +1,6 @@
 # Installs a fresh SnipSnap and checks it over HTTP:
 #   docker compose -f docker-compose.smoke.yml up --build --abort-on-container-exit --exit-code-from smoke
-# DATABASE=jdbc.mckoi tests the bundled database instead of files,
+# DATABASE=jdbc.h2 tests the bundled database instead of files,
 # COMPOSE_PROFILES=mysql DATABASE=jdbc.mysql and COMPOSE_PROFILES=postgresql
 # DATABASE=jdbc.postgresql start a database server and use that,
 # CACHE=cache does not keep all snips in memory.

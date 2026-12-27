@@ -3,7 +3,7 @@
 # login, page creation, rendering and search. It only relies on URLs and form
 # fields, so it stays valid while the implementation underneath is replaced.
 #
-# usage: smoke.sh <host> <installation key> [file|jdbc.mckoi|jdbc.mysql|jdbc.postgresql] [full|cache]
+# usage: smoke.sh <host> <installation key> [file|jdbc.h2|jdbc.mysql|jdbc.postgresql] [full|cache]
 # needs an unconfigured server; run it through docker-compose.smoke.yml
 
 HOST=$1
