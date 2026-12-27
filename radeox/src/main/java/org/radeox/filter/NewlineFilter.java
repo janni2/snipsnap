@@ -30,7 +30,7 @@ import org.radeox.filter.regex.LocaleRegexReplaceFilter;
  * @version $Id: NewlineFilter.java,v 1.4 2003/08/13 12:37:05 stephan Exp $
  */
 
-public class NewlineFilter extends LocaleRegexReplaceFilter implements CacheFilter {
+public class NewlineFilter extends LocaleRegexReplaceFilter {
   protected String getLocaleKey() {
     return "filter.newline";
   }

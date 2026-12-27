@@ -71,24 +71,6 @@ public class LinkTestFilterTest extends FilterTestSupport {
   }
 
   @Test
-  public void testLinkCacheable() {
-    RenderContext renderContext = context.getRenderContext();
-    renderContext.setCacheable(false);
-    filter.filter("[SnipSnap]", context);
-    renderContext.commitCache();
-    assertTrue(renderContext.isCacheable(), "Normal link is cacheable");
-  }
-
-  @Test
-  public void testCreateLinkNotCacheable() {
-    RenderContext renderContext = context.getRenderContext();
-    renderContext.setCacheable(false);
-    filter.filter("[Roller]", context);
-    renderContext.commitCache();
-    assertTrue(! renderContext.isCacheable(), "Non existing link is not cacheable");
-  }
-
-  @Test
   public void testLinksWithEscapedChars() {
     assertEquals("'<link>' - '&#60;link&#62;'", filter.filter("[<link>]", context));
   }

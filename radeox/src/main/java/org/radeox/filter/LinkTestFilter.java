@@ -60,10 +60,6 @@ public class LinkTestFilter extends LocaleRegexTokenFilter {
     return "filter.linktest";
   }
 
-  protected void setUp(FilterContext context) {
-    context.getRenderContext().setCacheable(true);
-  }
-
   public void handleMatch(StringBuffer buffer, MatchResult result, FilterContext context) {
     RenderEngine engine = context.getRenderContext().getRenderEngine();
 
@@ -152,9 +148,6 @@ public class LinkTestFilter extends LocaleRegexTokenFilter {
             }
           } else if (wikiEngine.showCreate()) {
             wikiEngine.appendCreateLink(buffer, name, getWikiView(name));
-            // links with "create" are not cacheable because
-            // a missing wiki could be created
-            context.getRenderContext().setCacheable(false);
           } else {
             // cannot display/create wiki, so just display the text
             buffer.append(Encoder.escape(name));

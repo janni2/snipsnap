@@ -38,7 +38,7 @@ import java.text.MessageFormat;
  * @version $Id: UrlFilter.java,v 1.18 2004/04/15 13:56:14 stephan Exp $
  */
 
-public class UrlFilter extends LocaleRegexTokenFilter implements CacheFilter {
+public class UrlFilter extends LocaleRegexTokenFilter {
   private MessageFormat formatter;
 
   protected String getLocaleKey() {

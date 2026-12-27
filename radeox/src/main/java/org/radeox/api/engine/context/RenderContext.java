@@ -74,10 +74,4 @@ public interface RenderContext {
    * @param parameters Map of parameters with name,value pairs
    */
   public void setParameters(Map<String, Object> parameters);
-
-  public void setCacheable(boolean cacheable);
-
-  public void commitCache();
-
-  public boolean isCacheable();
 }

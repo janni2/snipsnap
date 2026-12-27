@@ -32,7 +32,7 @@ import org.radeox.filter.regex.LocaleRegexReplaceFilter;
  * @version $Id: MarkFilter.java,v 1.4 2003/08/13 12:37:05 stephan Exp $
  */
 
-public class MarkFilter extends LocaleRegexReplaceFilter implements CacheFilter {
+public class MarkFilter extends LocaleRegexReplaceFilter {
   protected String getLocaleKey() {
     return "filter.mark";
   }

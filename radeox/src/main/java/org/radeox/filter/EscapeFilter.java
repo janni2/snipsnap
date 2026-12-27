@@ -32,7 +32,7 @@ import org.radeox.util.Encoder;
  * @version $Id: EscapeFilter.java,v 1.13 2004/04/15 13:56:14 stephan Exp $
  */
 
-public class EscapeFilter extends LocaleRegexTokenFilter implements CacheFilter {
+public class EscapeFilter extends LocaleRegexTokenFilter {
   protected String getLocaleKey() {
     return "filter.escape";
   }

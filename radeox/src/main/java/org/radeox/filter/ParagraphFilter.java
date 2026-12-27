@@ -30,7 +30,7 @@ import org.radeox.filter.regex.LocaleRegexReplaceFilter;
  * @version $Id: ParagraphFilter.java,v 1.4 2003/08/13 12:37:06 stephan Exp $
  */
 
-public class ParagraphFilter extends LocaleRegexReplaceFilter implements CacheFilter {
+public class ParagraphFilter extends LocaleRegexReplaceFilter {
 
   protected String getLocaleKey() {
     return "filter.paragraph";

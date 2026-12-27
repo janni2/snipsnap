@@ -29,7 +29,7 @@ package org.radeox.filter;
 
 import org.radeox.filter.regex.RegexReplaceFilter;
 
-public class HtmlRemoveFilter extends RegexReplaceFilter implements CacheFilter {
+public class HtmlRemoveFilter extends RegexReplaceFilter {
 
   public HtmlRemoveFilter() {
     super("<[^>\"]*(\"[^\"]*\"[^>\"]*)*>", "");

@@ -31,7 +31,7 @@ package org.radeox.filter;
 
 import org.radeox.filter.regex.LocaleRegexReplaceFilter;
 
-public class TypographyFilter extends LocaleRegexReplaceFilter implements CacheFilter {
+public class TypographyFilter extends LocaleRegexReplaceFilter {
   protected String getLocaleKey() {
     return "filter.typography";
   }
