@@ -102,7 +102,6 @@ public class BackLinks {
         }
       }
     } catch (UnknownHostException e) {
-      // TODO maybe delete such hosts
       // ignore unknown hosts
     }
 

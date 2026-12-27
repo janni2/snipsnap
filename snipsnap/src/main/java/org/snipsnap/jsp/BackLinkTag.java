@@ -42,7 +42,6 @@ public class BackLinkTag extends TagSupport {
     }
 
     JspWriter out = pageContext.getOut();
-//    Links backLinks = snip.getAccess().getBackLinks();
 
     BackLinks.appendTo(out, snip.getAccess().getBackLinks(), this.count);
     return super.doStartTag();

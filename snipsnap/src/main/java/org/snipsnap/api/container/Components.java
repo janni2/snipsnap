@@ -27,7 +27,6 @@ package org.snipsnap.api.container;
 
 import org.springframework.beans.factory.ListableBeanFactory;
 
-import java.util.Collection;
 
 /**
  * Finds components for everything that is not created by Spring itself: snips, macros, labels and pages.
@@ -51,7 +50,4 @@ public class Components {
     return factory.containsBean(id) ? factory.getBean(id) : null;
   }
 
-  public static <T> Collection<T> findComponents(Class<T> c) {
-    return factory.getBeansOfType(c).values();
-  }
 }

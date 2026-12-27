@@ -87,7 +87,6 @@ public class SnipLabel extends BaseLabel {
   }
 
   private StringBuffer getSnipLink(StringBuffer buffer, String name) {
-    // @TODO: move this to SnipLink or Snip
     AuthenticationService service = Components.getComponent(AuthenticationService.class);
 
     if (SnipSpaceFactory.getInstance().exists(name)) {

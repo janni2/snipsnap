@@ -91,7 +91,6 @@ public class PropertyFileUserStorage extends FileUserStorage {
       }
     });
 
-//    System.out.println("User files="+Arrays.asList(files));
     for (int i = 0; i < files.length; i++) {
       String fileName = files[i];
       String login = fileName.substring(0, fileName.lastIndexOf("."));

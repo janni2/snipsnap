@@ -122,8 +122,6 @@ public class DefaultSessionService implements SessionService {
       user = null;
     }
 
-    // TODO: refactor to several session service modules
-    // TODO: Idea: Basic, Digest or Certificate access and possible guest access (Cookie)
     if (null == user) {
       if ("Cookie".equals(Application.get().getConfiguration().getAuth())) {
         Cookie cookie = getCookie(request, COOKIE_NAME);
@@ -252,7 +250,6 @@ public class DefaultSessionService implements SessionService {
       LOG.warn("Malformed URL: {}", Application.get().getConfiguration().getUrl(), e);
       path = "/";
     }
-//    System.out.println("Cookie path: "+path);
     return path;
   }
 

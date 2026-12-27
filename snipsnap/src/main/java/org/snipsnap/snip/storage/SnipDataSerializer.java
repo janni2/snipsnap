@@ -63,7 +63,6 @@ public class SnipDataSerializer extends SerializerSupport {
   public final static String SNIP_VERSION = "version";
   public final static String SNIP_APPLICATION = "application";
 
-  // TODO deprecated
   public final static String SNIP_COMMENTED = "commentSnip";
   public final static String SNIP_PARENT = "parentSnip";
 
@@ -94,7 +93,6 @@ public class SnipDataSerializer extends SerializerSupport {
     snipElement.addElement(SNIP_VERSION).addText(notNull(snipMap.get(SNIP_VERSION)));
     snipElement.addElement(SNIP_APPLICATION).addText(notNull(snipMap.get(SNIP_APPLICATION)));
 
-    // TODO deprecated
     snipElement.addElement(SNIP_PARENT).addText(notNull(snipMap.get(SNIP_PARENT)));
     snipElement.addElement(SNIP_COMMENTED).addText(notNull(snipMap.get(SNIP_COMMENTED)));
 

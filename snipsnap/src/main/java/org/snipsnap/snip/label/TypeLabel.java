@@ -178,7 +178,6 @@ public class TypeLabel extends BaseLabel {
           buffer.append(" selected=\"selected\"");
         }
         buffer.append(">");
-        // @TODO: Check if type == value
         buffer.append(html(typeString));
         buffer.append("</option>");
       }

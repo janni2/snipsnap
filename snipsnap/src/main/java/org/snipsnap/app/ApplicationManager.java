@@ -29,7 +29,6 @@ import org.snipsnap.api.storage.ApplicationStorage;
 
 import java.util.Collection;
 import java.util.Map;
-import java.util.Iterator;
 import java.util.Properties;
 
 /**
@@ -57,19 +56,6 @@ public class ApplicationManager {
 
   public void removeApplication(String oid) {
     storage.removeApplication(oid);
-  }
-
-  public String getPrefix(String oid) {
-    String result = null;
-    Iterator<String> iterator = prefixMap.keySet().iterator();
-    while (iterator.hasNext()) {
-      String prefix  = iterator.next();
-      String aOid = getApplication(prefix);
-      if (oid.equals(aOid)) {
-        result = prefix;
-      }
-    }
-    return result;
   }
 
   public Collection<String> getPrefixes() {

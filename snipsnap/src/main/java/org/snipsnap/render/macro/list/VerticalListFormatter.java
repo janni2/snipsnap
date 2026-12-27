@@ -105,16 +105,13 @@ public class VerticalListFormatter implements ListFormatter {
       writer.write(" ");
       SnipLink.appendLinkWithRoot(writer, SnipLink.getCommentsRoot(),
                                   SnipLink.encode(commentedSnip.getName()) + "#" + name, realName);
-      //SnipLink.appendLink(writer, name, realName);
       writer.write(" (");
       SnipLink.appendLink(writer, snip.getCUser());
       writer.write(")");
-      // @TODO replace with Type Snip check
     } else if (UserManagerFactory.getInstance().exists(name)) {
       SnipLink.appendImage(writer, "Icon-Person", "");
       writer.write(" ");
       SnipLink.appendLink(writer, ((Nameable) object).getName());
-      //SnipLink.appendLinkWithRoot(writer, SnipLink.getCommentsRoot(), SnipLink.encode(realName) + "#" + name, realName);
     } else {
       SnipLink.appendImage(writer, "Icon-Snip", "");
       writer.write(" ");

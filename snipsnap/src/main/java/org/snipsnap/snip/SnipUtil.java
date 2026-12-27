@@ -50,7 +50,6 @@ public class SnipUtil {
     Configuration config = Application.get().getConfiguration();
 
     int index = dateString.lastIndexOf('/');
-    //@TODO: replace with regex check
     if (index != -1) {
       dateString = dateString.substring(index+1);
     }

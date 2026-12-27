@@ -100,7 +100,6 @@ public class Mail {
   public void sendMail(String recipient, String subject, String content) {
     Collection<String> recipientList = new ArrayList<>();
     recipientList.add(recipient);
-    //@TODO get admin mail / host
     Configuration configuration = Application.get().getConfiguration();
     sendMail("do-not-reply@" + getSenderDomain(configuration), recipientList, subject, content);
   }
@@ -126,23 +125,16 @@ public class Mail {
     try {
       Message mesg = new MimeMessage(session);
       mesg.setFrom(new InternetAddress(sender));
-//       InternetAddress toAddress = null;
       Iterator<String> iterator = recipientList.iterator();
       while (iterator.hasNext()) {
         String recpt = iterator.next();
         mesg.addRecipient(Message.RecipientType.TO, new InternetAddress(recpt));
       }
 
-      // CC Address
-      //InternetAddress ccAddress = new InternetAddress(message_cc);
-      //mesg.addRecipient(Message.RecipientType.CC, ccAddress);
       mesg.setSubject(subject);
 
       // Now the message body.
       Multipart mp = new MimeMultipart();
-
-      //BodyPart textPart = new MimeBodyPart();
-      //textPart.setText(message_body);       // sets type to "text/plain"
 
       BodyPart htmlPart = new MimeBodyPart();
       htmlPart.setContent(content, "text/html");

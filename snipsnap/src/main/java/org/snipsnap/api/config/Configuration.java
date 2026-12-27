@@ -74,7 +74,6 @@ public interface Configuration extends Globals {
   boolean allow(String action);
   boolean deny(String action);
 
-  // TODO remove/replace
   boolean getAllowRegister();
 
   // GENERICS

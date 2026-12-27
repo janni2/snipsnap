@@ -64,8 +64,6 @@ public class LabelSearchMacro extends ListOutputMacro {
   public void execute(Writer writer, SnipMacroParameter params)
           throws IllegalArgumentException, IOException {
 
-    // {label-search:Category=Snip}
-    // Map pairs = params.getParams();
     String type = params.get("type");
     String name = params.get("name");
     String value = params.get("value");
@@ -91,12 +89,6 @@ public class LabelSearchMacro extends ListOutputMacro {
       }
     }
 
-//    String type = null;
-//    boolean showSize = true;
-//    if (params.getLength() > 1) {
-//        type = params.get("1");
-//    }
-//
     if (params.getLength() > 1) {
       MessageFormat mf = new MessageFormat(ResourceManager.getString("i18n.messages", "macro.labelsearch.title"),
                                            ResourceManager.getLocale("i18n.messages"));

@@ -60,9 +60,6 @@ public class LabelManager {
   }
 
    private void addLabelType(String name, String className) {
-    // TODO: check if labeltype with same name exists
-    // additional parameter 'overwrite' or exception or return value?
-    // (decision should to be made by user)
     try {
       Class<?> labelClass = Class.forName(className);
       addLabelType(name, labelClass);
@@ -72,9 +69,6 @@ public class LabelManager {
   }
 
   private void addLabelType(String name, Class<?> labelClass) {
-    // TODO: check if labeltype with same name exists
-    // additional parameter 'overwrite' or exception or return value?
-    // (decision should to be made by user)
     typeMap.put(name, labelClass);
   }
 

@@ -319,15 +319,6 @@ public class ConfigureServlet extends HttpServlet {
           return;
         } else if (errors.size() == 0) {
           if (request.getParameter("finish") != null) {
-//            TODO: What was that for?
-//            Map params = request.getParameterMap();
-//            Iterator<String> iterator = params.keySet().iterator();
-//            Map paramMap = new HashMap();
-//            while (iterator.hasNext()) {
-//              String key = iterator.next();
-//              String[] values = (String[]) params.get(key);
-//              paramMap.put(key, values[0]);
-//            }
 
             try {
               InitializeDatabase.init(config);

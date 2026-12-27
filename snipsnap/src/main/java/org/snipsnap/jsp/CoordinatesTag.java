@@ -44,7 +44,6 @@ public class CoordinatesTag extends TagSupport {
       JspWriter out = pageContext.getOut();
       Application app = Application.get();
       String coordinates = app.getConfiguration().getGeoCoordinates();
-      //Logger.debug("Coordinates="+coordinates);
       if (null != coordinates) {
         out.print("<meta name=\"ICBM\" content=\"");
         out.print(coordinates);
@@ -52,8 +51,6 @@ public class CoordinatesTag extends TagSupport {
         out.print("<meta name=\"geo.position\" content=\"");
         out.print(coordinates.replace(',', ';'));
         out.println("\">");
-//        out.println("<META NAME=\"geo.placename\" CONTENT=\"London, Ontario\">");
-//        out.println("<META NAME=\"geo.region\" CONTENT=\"CA-ON\">");
       }
     } catch (IOException e) {
       LOG.warn("unable print to JSP writer", e);

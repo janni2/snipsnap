@@ -46,13 +46,13 @@ public class ACLInterceptor implements MethodInterceptor {
     Components.getComponent(AccessController.class);
 
   public Object invoke(MethodInvocation invocation) throws Throwable {
-    // hack should a.) also check other methods b.) declare security for every method
+    // other methods are not checked
     String name = invocation.getMethod().getName();
     boolean changes = name.startsWith("set");
     if (changes || "getContent".equals(name) || "getXMLContent".equals(name)) {
       User user = Application.get().getUser();
       Snip snip = (Snip) invocation.getThis();
-      if (user != null && !user.isAdmin()) { // TODO: checking for the admin is a hack
+      if (user != null && !user.isAdmin()) {
         if (changes) {
           if (!controller.checkPermission(user, AccessController.EDIT_SNIP, snip)) {
             throw new GeneralSecurityException(snip.getName() + ": " + user.getLogin() + " is not allowed to modify object");

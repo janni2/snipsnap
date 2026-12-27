@@ -395,7 +395,6 @@ public class CookbookDiff {
    */
   private void showInsert(List<ChangeInfo> result) {
     if (printstatus == change) {
-      // result.add(">>>>     CHANGED TO");
     } else if (printstatus != insert) {
       ChangeInfo info = new ChangeInfo(ChangeInfo.INSERT, printoldline, printoldline);
       setLast(info, result);

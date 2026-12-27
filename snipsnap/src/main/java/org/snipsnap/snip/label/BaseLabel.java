@@ -131,7 +131,6 @@ public abstract class BaseLabel implements Label {
   }
 
   public void index(Document document) {
-    //System.out.println("Label index: " + name + ", " + value);
     SnipDocument.add(document, name, value);
   }
 }

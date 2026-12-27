@@ -129,8 +129,6 @@ public class LoginServlet extends HttpServlet {
     if ("true".equals(request.getParameter("logoff"))) {
       HttpSession session = request.getSession();
       sessions.removeCookie(request, response);
-      // maybe not necessary
-      // Application.removeCurrentUser(session);
       Application.get().setUser(null);
       session.invalidate();
     } else if ("true".equals(request.getParameter("timeout"))) {

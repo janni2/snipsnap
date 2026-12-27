@@ -53,7 +53,6 @@ public class SnipPath {
     this.snip = snip;
   }
 
-  //@TODO: make this a object not static, return object from Snip
   public Writer append(Writer writer, SnipSpace space) {
     try {
       Configuration config = Application.get().getConfiguration();

@@ -218,7 +218,6 @@ public class ConfigurationMap {
           if (newProperty.startsWith("@DUPLICATE")) {
             newProperty = newProperty.substring("@DUPLICATE".length());
             String newValue = properties.getProperty(newProperty);
-            //System.out.println("INFO: "+newProperty+"="+newValue);
             if (null == newValue || "".equals(newValue)) {
               LOG.info("duplicating value of '{}' to '{}'", oldProperty, newProperty);
               properties.setProperty(newProperty, value);
@@ -279,7 +278,6 @@ public class ConfigurationMap {
     return "".equals(value) ? null : value;
   }
 
-  // TODO replace with generic replacement method
   private String replaceTokens(String value) {
     if (value != null) {
       int idx = value.indexOf("%WEBINF%");

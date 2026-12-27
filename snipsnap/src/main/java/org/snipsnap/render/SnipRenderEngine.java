@@ -57,14 +57,11 @@ public class SnipRenderEngine extends BaseRenderEngine
         implements WikiRenderEngine, IncludeRenderEngine, ImageRenderEngine {
   private final SnipSpace space;
 
-//  private SnipSpace space;
   private AuthenticationService authService;
 
   public SnipRenderEngine(AuthenticationService authService, SnipSpace space) {
     this.space = space;
     this.authService = authService;
-    // DOES NOT WORK BECAUSE OF ASPECTS
-//    this.space = space;
   }
 
   public String getName() {

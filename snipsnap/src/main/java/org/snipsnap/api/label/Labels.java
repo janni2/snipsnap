@@ -57,9 +57,6 @@ public class Labels {
   }
 
   public void addLabel(Label label) {
-    // TODO: check if label with same name exists
-    // additional parameter 'overwrite' or exception or return value?
-    // (decision should to be made by user)
     cache = null;
     Map<String, Label> map = this.labels.get(label.getName());
     if (map == null) {
@@ -70,9 +67,6 @@ public class Labels {
   }
 
   public void addLabel(String name, String value) {
-    // TODO: check if label with same name exists
-    // additional parameter 'overwrite' or exception or return value?
-    // (decision should to be made by user)
     cache = null;
     Label label = createDefaultLabel(name, value);
     addLabel(label);
@@ -134,7 +128,6 @@ public class Labels {
   }
 
   private Label createLabel(String type, String name, String value) {
-    // TODO: ? throw an exception (e.g. LabelTypeUnkownException ) ?
     Label label = (Components.getComponent(LabelManager.class)).getLabel(type);
     if (label != null) {
       label.setName(name);
@@ -156,7 +149,6 @@ public class Labels {
     while (tokenizer.hasMoreTokens()) {
       String labelToken = tokenizer.nextToken();
       String[] data = StringUtil.split(labelToken, ":");
-      //System.out.println("Data="+data);
       if (data.length == 3) {
         Label label = createLabel(data[0], data[1], data[2]);
         label.setSnip(snip);
@@ -191,7 +183,6 @@ public class Labels {
         linkBuffer.append("|");
       }
     }
-    //System.out.println("serialize = "+linkBuffer.toString());
     // remove last '|'
     if (linkBuffer.length() > 0) {
       linkBuffer.setLength(linkBuffer.length() - 1);

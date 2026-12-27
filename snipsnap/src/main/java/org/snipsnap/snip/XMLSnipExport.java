@@ -125,7 +125,6 @@ public class XMLSnipExport {
     for (VersionInfo versionInfo : snipVersions) {
       Snip versionSnip = versionManager.loadVersion(snip, versionInfo.getVersion());
       Element versionSnipEl = serializer.serialize(versionSnip);
-//      versionSnipEl.addAttribute("version", "" + versionInfo.getVersion());
       versionsElement.add(versionSnipEl);
     }
   }

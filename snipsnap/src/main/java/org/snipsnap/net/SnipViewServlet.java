@@ -34,7 +34,6 @@ import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
 import org.snipsnap.snip.label.TypeLabel;
 import org.snipsnap.user.AuthenticationService;
-import org.snipsnap.user.Roles;
 import org.snipsnap.util.URLEncoderDecoder;
 
 import jakarta.servlet.RequestDispatcher;
@@ -55,7 +54,6 @@ import java.util.Map;
 public class SnipViewServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(SnipViewServlet.class);
 
-  private final static Roles authRoles = new Roles(Roles.AUTHENTICATED);
   private final AuthenticationService authentication;
   private final SnipSpace space;
 
@@ -90,7 +88,6 @@ public class SnipViewServlet extends HttpServlet {
     if (encodedSpace != null && encodedSpace.length() > 0) {
       name = name.replace(encodedSpace.charAt(0), ' ');
     }
-//    System.out.println("name='"+name+"'");
 
     // load snip and set attributes for request
     Snip snip = space.load(name);
@@ -108,7 +105,6 @@ public class SnipViewServlet extends HttpServlet {
     }
 
     request.setAttribute("snip", snip);
-//    request.setAttribute("URI", request.getRequestURL().toString());
 
     if (subname != null && subname.length() > 0) {
       try {

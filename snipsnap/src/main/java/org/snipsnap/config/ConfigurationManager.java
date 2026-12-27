@@ -52,7 +52,6 @@ public class ConfigurationManager implements Consumer {
 
   // local configuration map
   private Map<String, Configuration> configMap;
-  private Map<String, String> prefixMap;
 
   public static ConfigurationManager getInstance() {
     if (null == configManager) {
@@ -63,7 +62,6 @@ public class ConfigurationManager implements Consumer {
 
   private ConfigurationManager() {
     configMap = new HashMap<>();
-    prefixMap = new HashMap<>();
   }
 
   public Configuration addConfiguration(String oid, Configuration config) {
@@ -73,24 +71,11 @@ public class ConfigurationManager implements Consumer {
       service.register(this);
     }
     configMap.put(oid, config);
-    prefixMap.put(config.getPrefix(), oid);
     return config;
-  }
-
-  public void removeConfiguration(String oid) {
-    Configuration config = configMap.get(oid);
-    if (config != null) {
-      configMap.remove(oid);
-      prefixMap.remove(config);
-    }
   }
 
   public Configuration getConfiguration(String oid) {
     return configMap.get(oid);
-  }
-
-  public String checkForPrefix(String prefix) {
-    return prefixMap.get(prefix);
   }
 
   public Iterator<String> getOids() {

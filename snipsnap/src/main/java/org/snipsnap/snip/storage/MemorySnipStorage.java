@@ -44,7 +44,6 @@ import java.util.*;
  * be used with JDBC...Storage when all Snips are
  * kept in memory.
  *
- //@TODO replace with dynamic proxy.
  * @author Stephan J. Schmidt
  * @version $Id$
  */
@@ -59,22 +58,12 @@ public class MemorySnipStorage implements SnipStorage {
 
   private ApplicationAwareMap<PartialSearcher> cache;
 
-  // @TODO Keep list sorted with comparator
   // This is used to keep an list of all Snips
   // for faster storageAll() operations
   private Map<String, List<Snip>> allList;
 
   public MemorySnipStorage(SnipStorage storage, ApplicationManager manager) {
     this.storage = storage;
-
-//    if (!(storage instanceof CacheableStorage)) {
-//      //@TODO optimize with array
-//      Iterator<Snip> iterator = allList.iterator();
-//      while (iterator.hasNext()) {
-//        Snip snip = iterator.next();
-//        map.put(snip.getName().toUpperCase(), snip);
-//      }
-//    }
 
     cache = new ApplicationAwareMap<>(PartialSearcher::new);
 
@@ -107,10 +96,6 @@ public class MemorySnipStorage implements SnipStorage {
     return cache.get().get(name.toUpperCase());
   }
 
-  public Object loadObject(String name) {
-    return cache.get().get(name.toUpperCase());
-  }
-
   public void storageStore(List<Snip> snips) {
     storage.storageStore(snips);
   }
@@ -120,16 +105,12 @@ public class MemorySnipStorage implements SnipStorage {
   }
 
   public Snip storageCreate(String name, String content) {
+    String applicationOid = (String) Application.get().getObject(Application.OID);
+    // a wiki created while the server is running is not known yet, has to be
+    // loaded first, otherwise the new snip is in the list twice
+    List<Snip> allSnips = allList.computeIfAbsent(applicationOid, storage::storageAll);
+
     Snip snip = storage.storageCreate(name, content);
-
-    // TODO fix this, the allList is not necessarily correctly initialized!
-    String applicationOid = snip.getApplication();
-
-    List<Snip> allSnips = allList.get(applicationOid);
-    if(null == allSnips) {
-      allSnips = storage.storageAll(applicationOid);
-      allList.put(applicationOid, allSnips);
-    }
     allSnips.add(snip);
     cache.get(applicationOid).put(snip.getName().toUpperCase(), snip);
     return snip;

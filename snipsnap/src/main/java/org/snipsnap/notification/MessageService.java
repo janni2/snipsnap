@@ -66,9 +66,4 @@ public class MessageService {
     }
   }
 
-  public synchronized void deregister(Consumer consumer) {
-    if (consumers.contains(consumer)) {
-      consumers.add(consumer);
-    }
-  }
 }

@@ -120,12 +120,6 @@ public class Access {
     User user = Application.get().getUser();
     if (!user.isNonUser()) {
       incViewCount();
-//      preparation for better link statistics
-//      HttpSession session = request.getSession();
-//      if(session != null) {
-//        String lastSnip = (String)session.getAttribute("fromSnip");
-//        session.setAttribute("fromSnip", snipName);
-//      }
 
       String referrer = request.getHeader("REFERER");
       if (null != referrer) {
@@ -137,7 +131,6 @@ public class Access {
           // Does the referrer point to a snip ?
           // Forget otherwise (e.g. "/exec/login.jsp")
           if (index != -1) {
-            // @TODO replace all with regex.
             String url = referrer.substring(index + "/space/".length());
             index = url.indexOf("?");
             if (index != -1) {

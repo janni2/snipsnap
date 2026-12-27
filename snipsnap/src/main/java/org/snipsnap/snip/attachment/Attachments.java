@@ -142,7 +142,7 @@ public class Attachments {
 
   /**
    * Deserialize the attachments from the database string.
-   * TODO: synchronized due to race conditions while starting up
+   * Synchronized, several requests can need them at the same time.
    */
   private synchronized void deserialize() {
     if (null == attachments) {

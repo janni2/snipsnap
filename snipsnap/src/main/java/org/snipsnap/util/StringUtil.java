@@ -39,7 +39,6 @@ public class StringUtil {
   }
 
   public static String[] split(String string, String delimiter) {
-    //@TODO: use Jakarta Commons lang or JDK1.4
     StringTokenizer tokenizer = new StringTokenizer(string, delimiter);
     String[] result = new String[tokenizer.countTokens()];
     int i=0;

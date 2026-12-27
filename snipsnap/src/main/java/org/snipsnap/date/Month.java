@@ -42,16 +42,6 @@ import java.util.*;
  */
 public class Month {
 
-//  private String[] months = {
-//    "Januar", "Februar", "Maerz", "April",
-//    "Mai", "Juni", "Juli", "August",
-//    "September", "Oktober", "November", "Dezember"
-//  };
-//  private String[] monthsValue = {
-//          "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"
-//  };
-
-  // @TODO Use locale
   private String[] months;
   private String[] weekDaysShort;
   private String[] weekDaysLong;
@@ -202,7 +192,6 @@ public class Month {
     }
 
     view.append(getHeader(calendar.getFirstDayOfWeek()));
-    // view.append("<tr><td>Mo</td><td>Di</td><td>Mi</td><td>Do</td><td>Fr</td><td>Sa</td><td>So</td></tr>");
 
     StringBuffer week = new StringBuffer();
     // Blank out the labels before 1st day of month
