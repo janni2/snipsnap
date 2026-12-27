@@ -25,6 +25,8 @@
 
 package org.snipsnap.versioning;
 
+import java.util.List;
+
 
 /**
  * Stores diffs from one source to another
@@ -34,29 +36,21 @@ package org.snipsnap.versioning;
  */
 
 public class ChangeInfo {
-  private int size;
-  private int from;
-  private int to;
-  private String[] lines;
-  private String type;
-  public static final String MOVE="MOVE";
-  public static final String DELETE="DELETE";
-  public static final String INSERT="INSERT";
-  public static final String CHANGE="CHANGE";
+  public static final String MOVE = "MOVE";
+  public static final String DELETE = "DELETE";
+  public static final String INSERT = "INSERT";
+  public static final String CHANGE = "CHANGE";
 
-  public ChangeInfo(String type, int from, int to) {
+  private final String type;
+  private final int from;
+  private final int to;
+  private final List<String> lines;
+
+  public ChangeInfo(String type, int from, int to, List<String> lines) {
     this.type = type;
     this.from = from;
     this.to = to;
-  }
-
-  public void setLines(String[] lines) {
     this.lines = lines;
-    this.size = lines.length;
-  }
-
-  public int getSize() {
-    return size;
   }
 
   public int getFrom() {
@@ -71,7 +65,7 @@ public class ChangeInfo {
     return type;
   }
 
-  public String[] getLines() {
+  public List<String> getLines() {
     return lines;
   }
 }

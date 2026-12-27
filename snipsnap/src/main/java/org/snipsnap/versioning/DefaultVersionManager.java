@@ -40,11 +40,9 @@ import java.util.List;
 
 public class DefaultVersionManager implements VersionManager {
   private VersionStorage storage;
-  private DifferenceService service;
 
-  public DefaultVersionManager(VersionStorage storage, DifferenceService service) {
+  public DefaultVersionManager(VersionStorage storage) {
     this.storage = storage;
-    this.service = service;
   }
 
   public void storeVersion(Snip snip) {
@@ -57,7 +55,7 @@ public class DefaultVersionManager implements VersionManager {
   };
 
   public List<ChangeInfo> diff(Snip snip, int version1, int version2) {
-    return service.diff(loadVersion(snip, version1).getContent(), loadVersion(snip, version2).getContent());
+    return LineDiff.compare(loadVersion(snip, version1).getContent(), loadVersion(snip, version2).getContent());
   }
 
   public List<VersionInfo> getHistory(Snip snip) {
