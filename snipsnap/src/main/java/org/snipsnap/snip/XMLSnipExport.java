@@ -30,7 +30,6 @@ import org.dom4j.DocumentHelper;
 import org.dom4j.Element;
 import org.dom4j.io.OutputFormat;
 import org.dom4j.io.XMLWriter;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.util.IntHolder;
 import org.snipsnap.util.SafeXml;
 import org.snipsnap.snip.storage.SnipSerializer;
@@ -64,7 +63,13 @@ public class XMLSnipExport {
     return instance.get();
   }
 
-  public static void store(OutputStream out, List<Snip> snips, List<User> users, String filter, List<String> ignoreElements, File fileStore) {
+  private final VersionManager versionManager;
+
+  public XMLSnipExport(VersionManager versionManager) {
+    this.versionManager = versionManager;
+  }
+
+  public void store(OutputStream out, List<Snip> snips, List<User> users, String filter, List<String> ignoreElements, File fileStore) {
     try {
       OutputFormat outputFormat = new OutputFormat();
       outputFormat.setEncoding("UTF-8");
@@ -91,7 +96,7 @@ public class XMLSnipExport {
     }
   }
 
-  private static void storeSnips(XMLWriter xmlWriter, List<Snip> snips, String filter, List<String> ignoreElements, File fileStore)
+  private void storeSnips(XMLWriter xmlWriter, List<Snip> snips, String filter, List<String> ignoreElements, File fileStore)
     throws IOException {
     if (snips != null && snips.size() > 0) {
       SnipSerializer snipSerializer = SnipSerializer.getInstance();
@@ -115,10 +120,9 @@ public class XMLSnipExport {
     }
   }
 
-  private static void storeVersions(Element snipEl, Snip snip) {
+  private void storeVersions(Element snipEl, Snip snip) {
     SnipSerializer serializer = SnipSerializer.getInstance();
 
-    VersionManager versionManager = Components.getComponent(VersionManager.class);
     List<VersionInfo> snipVersions = versionManager.getHistory(snip);
 
     Element versionsElement = snipEl.addElement("versions");

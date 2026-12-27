@@ -63,10 +63,12 @@ public class NewUserServlet extends HttpServlet {
   private final static String ERR_NOT_ALLOWED = "login.register.error.not.allowed";
   private final UserManager users;
   private final SessionService sessions;
+  private final HomePage homePage;
 
-  public NewUserServlet(UserManager users, SessionService sessions) {
+  public NewUserServlet(UserManager users, SessionService sessions, HomePage homePage) {
     this.users = users;
     this.sessions = sessions;
+    this.homePage = homePage;
   }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -139,7 +141,7 @@ public class NewUserServlet extends HttpServlet {
         // a session id somebody else may know becomes worthless
         request.changeSessionId();
         Application.get().setUser(user, session);
-        HomePage.create(login);
+        homePage.create(login);
 
         // the session still belongs to the guest who registered
         sessions.setUser(request, response, user);

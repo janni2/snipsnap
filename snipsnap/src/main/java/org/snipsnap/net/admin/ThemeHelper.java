@@ -33,7 +33,6 @@ import org.dom4j.io.SAXReader;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 
@@ -55,8 +54,7 @@ public class ThemeHelper {
   public final static int DOCUMENTS = 1;
   public final static int CONTENT = 2;
 
-  public static Map<String, Object> getInstalledThemes() {
-    SnipSpace space = Components.getComponent(SnipSpace.class);
+  public static Map<String, Object> getInstalledThemes(SnipSpace space) {
     Snip[] themeSnips = space.match(THEME_PREFIX);
     Map<String, Object> themes = new HashMap<>();
     for (int t = 0; t < themeSnips.length; t++) {

@@ -70,12 +70,14 @@ public class DefaultSessionService implements SessionService {
   private UserStorage storage;
   private AuthenticationService authService;
   private final UserManager users;
+  private final HomePage homePage;
 
   public DefaultSessionService(SnipSpace space, UserStorage storage, AuthenticationService authService,
-                               UserManager users) {
+                               UserManager users, HomePage homePage) {
     this.storage = storage;
     this.authService = authService;
     this.users = users;
+    this.homePage = homePage;
 
     try {
       Snip robots = space.load(Configuration.SNIPSNAP_CONFIG_ROBOTS);
@@ -180,7 +182,7 @@ public class DefaultSessionService implements SessionService {
               // a password nobody knows, in case the authentication is switched to Cookie or Basic
               user = users.create(uid, Digest.createRandomKey(), email);
               Application.get().setUser(user, session);
-              HomePage.create(uid);
+              homePage.create(uid);
               user = authService.authenticate(uid);
             }
           }

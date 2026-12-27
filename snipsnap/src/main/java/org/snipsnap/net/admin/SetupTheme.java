@@ -47,9 +47,14 @@ import org.springframework.beans.factory.ObjectProvider;
 public class SetupTheme implements SetupHandler {
   private static final Logger LOG = LoggerFactory.getLogger(SetupTheme.class);
   private final ObjectProvider<SnipSpace> space;
+  private final ObjectProvider<XMLSnipImport> snipImport;
+  private final ObjectProvider<XMLSnipExport> snipExport;
 
-  public SetupTheme(ObjectProvider<SnipSpace> space) {
+  public SetupTheme(ObjectProvider<SnipSpace> space, ObjectProvider<XMLSnipImport> snipImport,
+                    ObjectProvider<XMLSnipExport> snipExport) {
     this.space = space;
+    this.snipImport = snipImport;
+    this.snipExport = snipExport;
   }
 
   public String getName() {
@@ -75,23 +80,24 @@ public class SetupTheme implements SetupHandler {
       return errors;
     }
 
-    if (config.isConfigured() ) {
-      if (request.getParameter("export") != null && ThemeHelper.getInstalledThemes().containsKey(themeName)) {
-        SnipSpace space = this.space.getObject();
+    if (config.isConfigured()) {
+      SnipSpace space = this.space.getObject();
+      boolean installed = ThemeHelper.getInstalledThemes(space).containsKey(themeName);
+      if (request.getParameter("export") != null && installed) {
         List<Snip> snips = Arrays.asList(space.match("SnipSnap/themes/" + themeName));
 
         response.setContentType("text/xml");
         try {
-          XMLSnipExport.store(response.getOutputStream(), snips, null, null, ignoreElements, config.getFilePath());
+          snipExport.getObject().store(response.getOutputStream(), snips, null, null, ignoreElements, config.getFilePath());
           return null;
         } catch (IOException e) {
           errors.put("config.theme.export", "config.theme.export");
           return errors;
         }
-      } else if(!ThemeHelper.getInstalledThemes().containsKey(themeName)) {
+      } else if (!installed) {
         try {
           File themeFile = (File) ThemeHelper.getThemeDocuments(config, ThemeHelper.FILES).get(themeName);
-          XMLSnipImport.load(new FileInputStream(themeFile), XMLSnipImport.OVERWRITE | XMLSnipImport.IMPORT_SNIPS);
+          snipImport.getObject().load(new FileInputStream(themeFile), XMLSnipImport.OVERWRITE | XMLSnipImport.IMPORT_SNIPS);
         } catch (IOException e) {
           errors.put(Configuration.APP_THEME, Configuration.APP_THEME);
           LOG.error("unable to load the theme", e);

@@ -27,7 +27,7 @@
   org.snipsnap.api.config.Configuration conf = (Configuration) session.getAttribute("newconfig");
   Map<String, String> themes = new HashMap<>();
   if (conf.isConfigured()) {
-    Map<String, Object> installedThemes = ThemeHelper.getInstalledThemes();
+    Map<String, Object> installedThemes = ThemeHelper.getInstalledThemes(Components.getComponent(SnipSpace.class));
     for (String themeName : installedThemes.keySet()) {
       themes.put(themeName, ((org.snipsnap.api.snip.Snip)installedThemes.get(themeName)).getContent());
     }
