@@ -80,6 +80,8 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Security
 
+- Everybody who can read could see the password of the mailbox for posts and the hash of the administrator's password in the page
+  `SnipSnap/config`. Passwords are in `application.conf` now. Whoever has set up a mailbox has to enter its password again and should change it
 - Pages with permissions of their own, for example `Edit:Admin`, could be changed by every user. This includes the
   configuration and the themes, which are pages too. Posts and comments can be changed by their author, editors and
   administrators now

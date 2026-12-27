@@ -87,6 +87,13 @@ public interface Globals {
   public final static String APP_JDBC_USER = "app.jdbc.user";
   public String getJdbcUser();
   public String setJdbcUser(String value);
+  // everybody who can read sees the page with the configuration, so passwords are here
+  public final static String APP_MAIL_BLOG_PASSWORD = "app.mail.blog.password";
+  public String getMailBlogPassword();
+  public String setMailBlogPassword(String value);
+  public final static String APP_MAIL_POP3_PASSWORD = "app.mail.pop3.password";
+  public String getMailPop3Password();
+  public String setMailPop3Password(String value);
   public final static String APP_PATH = "app.path";
   public String getPath();
   public String setPath(String value);

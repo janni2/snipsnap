@@ -178,8 +178,8 @@ public class InitializeDatabase {
     admin.getRoles().add(Roles.EDITOR);
     users.store(admin);
 
-    // make sure the encrypted password is stored
-    config.setAdminPassword(admin.getPasswd());
+    // only the user has the password, everybody who can read sees the configuration
+    config.getProperties().remove(Configuration.APP_ADMIN_PASSWORD);
 
     // set current user and create it's homepage
     Application.get().setUser(admin);
