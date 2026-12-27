@@ -166,7 +166,7 @@ A label is a name and a value attached to a snip. The class of a label decides h
 
 === Feeds
 
-A `Feeder` returns a list of snips that changes over time. `+/exec/rss?type=...+` shows it as RSS or Atom.
+A `Feeder` returns a list of entries, mostly snips, that changes over time. `+/exec/rss?type=...+` shows it as RSS or Atom.
 
 [cols="1,2"]
 |===

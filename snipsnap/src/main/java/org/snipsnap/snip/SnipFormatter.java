@@ -27,7 +27,11 @@ package org.snipsnap.snip;
 
 import org.radeox.api.engine.RenderEngine;
 import org.radeox.api.engine.context.RenderContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.snipsnap.api.container.Components;
+import org.snipsnap.api.label.Label;
+import org.snipsnap.api.label.Labels;
 import org.snipsnap.api.render.context.SnipRenderContext;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
@@ -39,14 +43,40 @@ import org.snipsnap.render.PageParameters;
  * @author stephan
  * @version $Id$
  */
-public class SnipFormatter
-{
-	public static String toXML(Snip snip, String content)
-	{
-    //@FIXME: This duplicates SnipImpl.toXML()
-    RenderEngine engine = (RenderEngine) Components.getComponent(Components.DEFAULT_ENGINE);
+public class SnipFormatter {
+  private static final Logger LOG = LoggerFactory.getLogger(SnipFormatter.class);
+
+  /** Formats the content the way the snip wants it, a label can ask for plain text. */
+  public static String toXML(Snip snip, String content) {
+    return render(getEngine(snip), snip, content);
+  }
+
+  /** Formats something that belongs to the snip, but is always wiki text, like a comment. */
+  public static String wikiToXML(Snip snip, String content) {
+    return render(getDefaultEngine(), snip, content);
+  }
+
+  private static String render(RenderEngine engine, Snip snip, String content) {
     RenderContext context = new SnipRenderContext(snip, Components.getComponent(SnipSpace.class));
     context.setParameters(PageParameters.get());
     return engine.render(content, context);
+  }
+
+  private static RenderEngine getEngine(Snip snip) {
+    Labels labels = null == snip ? null : snip.getLabels();
+    Label label = null == labels ? null : labels.getLabel("RenderEngine");
+    if (null == label || Components.DEFAULT_ENGINE.equals(label.getValue())) {
+      return getDefaultEngine();
+    }
+    try {
+      return (RenderEngine) Components.getComponent(Class.forName(label.getValue()));
+    } catch (ClassNotFoundException e) {
+      LOG.error("unknown render engine", e);
+      return getDefaultEngine();
+    }
+  }
+
+  private static RenderEngine getDefaultEngine() {
+    return (RenderEngine) Components.getComponent(Components.DEFAULT_ENGINE);
   }
 }

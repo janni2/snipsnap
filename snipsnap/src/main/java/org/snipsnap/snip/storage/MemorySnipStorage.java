@@ -183,10 +183,6 @@ public class MemorySnipStorage implements SnipStorage {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }
 
-  public List<Snip> storageByParentModifiedOrder(Snip parent, int count) {
-    throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
-  }
-
   public List<Snip> storageByDateInName(String nameSpace, String start, String end) {
     throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
   }

@@ -80,7 +80,7 @@ public class CommentStoreServlet extends HttpServlet {
 
     if (request.getParameter("preview") != null) {
       request.setAttribute("snip", snip);
-      request.setAttribute("preview", SnipFormatter.toXML(snip, content));
+      request.setAttribute("preview", SnipFormatter.wikiToXML(snip, content));
       request.setAttribute("content", content);
       request.setAttribute("comment", name);
       RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/comment.jsp");

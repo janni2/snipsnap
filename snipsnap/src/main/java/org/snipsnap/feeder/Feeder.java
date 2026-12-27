@@ -37,8 +37,8 @@ public interface Feeder {
   /** The type to be requested with /exec/rss?type=... */
   String getName();
 
-  /** The latest snips, not more than count. */
-  List<Snip> getFeed(int count);
+  /** The latest entries, not more than count. */
+  List<FeedEntry> getFeed(int count);
 
   /** The snip the feed belongs to. */
   Snip getContextSnip();

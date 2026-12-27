@@ -37,7 +37,6 @@ import org.snipsnap.snip.Links;
 import org.snipsnap.snip.attachment.Attachments;
 import org.snipsnap.user.Permissions;
 import org.snipsnap.api.label.Labels;
-import org.snipsnap.api.user.User;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
@@ -93,8 +92,6 @@ public interface Snip extends Linkable, Ownable, Nameable, Appendable {
 
   public String getOUser();
 
-  public void setOUser(User oUser);
-
   public void setOUser(String oUser);
 
   public Attachments getAttachments();
@@ -129,13 +126,9 @@ public interface Snip extends Linkable, Ownable, Nameable, Appendable {
 
   public String getCUser();
 
-  public void setCUser(User cUser);
-
   public void setCUser(String cUser);
 
   public String getMUser();
-
-  public void setMUser(User mUser);
 
   public void setMUser(String mUser);
 
@@ -150,8 +143,6 @@ public interface Snip extends Linkable, Ownable, Nameable, Appendable {
   public Comments getComments();
 
   public List<Snip> getChildrenDateOrder();
-
-  public List<Snip> getChildrenModifiedOrder();
 
   /**
    * Add a child snip. Sets the parent of
@@ -179,19 +170,7 @@ public interface Snip extends Linkable, Ownable, Nameable, Appendable {
 
   public Snip getParent();
 
-  public void setDirectParent(Snip parentSnip);
-
   public void setParent(Snip parentSnip);
-
-  /**
-   * Return a short version of the name.
-   * Useful for vertical snip listings, where
-   * the snips should not be to long.
-   * End of snip name will be replaced with "..."
-   *
-   * @return Short name of snip
-   */
-  public String getShortName();
 
   /**
    * Return an encoded version of the name,

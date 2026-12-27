@@ -199,6 +199,15 @@ admin -o /dev/null -F name=start -F post=weblog -F title=Post -F content=secondp
 FEED=$(anon "$BASE/exec/rss")
 has "weblog shows a post" "$FEED" "firstpost"
 admin -o /dev/null -F name=start -F post=weblog -F title=Keys -F "content=Press Ctrl-C" -F save=1 "$BASE/exec/storepost"
+admin -o /dev/null -F name=start -F post=weblog -F title= --form-string "content=1 First part {anchor:one}
+firstpart
+1 Second part
+secondpart" -F save=1 "$BASE/exec/storepost"
+PARTS=$(anon "$BASE/exec/rss")
+has "a post with headings has several entries" "$PARTS" "<title>Second part</title>"
+has "an entry links to its part of the post" "$PARTS" "#one</link>"
+has "the number of entries can be chosen" "$(anon "$BASE/exec/rss?count=1" | grep -c '<item>')" 1
+has "a preview of a plain text page is plain" "$(admin -F name=SnipSnap/config/robots.txt -F preview=1 -F content=__plaintext__ "$BASE/exec/store")" "<pre>__plaintext__"
 has "a post is formatted once" "$(anon "$BASE/space/start")" 'Press <span class="key">Ctrl-C</span>'
 has "weblog shows a second post on the same day" "$FEED" "secondpost"
 has "caching strategy is kept" "$(admin "$CONF?select=expert" | tr -d '\r\n' | tr -s ' ')" "value=\"$CACHE\" selected"

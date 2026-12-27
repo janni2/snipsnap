@@ -25,6 +25,7 @@
 
 package org.snipsnap.feeder.custom;
 
+import org.snipsnap.feeder.FeedEntry;
 import org.snipsnap.feeder.Feeder;
 import org.snipsnap.snip.Blog;
 import org.snipsnap.api.snip.Snip;
@@ -50,9 +51,8 @@ public class BlogFeeder implements Feeder {
     return "blog";
   }
 
-  public List<Snip> getFeed(int count) {
-    List<Snip> posts = blog.getFlatPosts();
-    return posts.subList(0, Math.min(count, posts.size()));
+  public List<FeedEntry> getFeed(int count) {
+    return blog.getPosts(count).stream().flatMap(post -> PostSplitter.split(post).stream()).limit(count).toList();
   }
 
   public Snip getContextSnip() {

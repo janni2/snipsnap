@@ -76,8 +76,6 @@ public interface SnipStorage {
 
   public List<Snip> storageByParentNameOrder(Snip parent, int count);
 
-  public List<Snip> storageByParentModifiedOrder(Snip parent, int count);
-
   public List<Snip> storageByDateInName(String nameSpace, String start, String end);
 
 }

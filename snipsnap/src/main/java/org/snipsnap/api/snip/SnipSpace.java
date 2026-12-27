@@ -76,8 +76,6 @@ public interface SnipSpace  {
 
   public List<Snip> getChildrenDateOrder(Snip snip, int count);
 
-  public List<Snip> getChildrenModifiedOrder(Snip snip, int count);
-
   public void reIndex();
 
 
