@@ -13,7 +13,7 @@ it, to find it again or to look it up can go.
 
 Still to do:
 
-* Remove what is left of several wikis in one server, which is not supported anymore
+* Decide about several wikis in one server, each with its own prefix like `/second`. It works, but makes much of the code harder to read
 * Split large classes like `SnipImpl` and `ConfigureServlet`, clear up old TODO comments
 * Replace `Components.getComponent` in macros, labels, snips and pages too
 * A diagram can show pictures of other sites, even if the setup does not allow external images
