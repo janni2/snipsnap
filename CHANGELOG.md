@@ -32,6 +32,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Fixed
 
+- The setup could be called again for the database after the installation. All content was gone after the next restart
 - Copying a page emptied the attachments of the original
 - Logins failed with the database storage
 - New users are logged in right after they registered
