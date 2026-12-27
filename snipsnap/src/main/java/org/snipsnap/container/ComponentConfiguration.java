@@ -66,10 +66,8 @@ import org.snipsnap.user.LoginThrottle;
 import org.snipsnap.user.PasswordService;
 import org.snipsnap.util.mail.PostDaemon;
 import org.snipsnap.versioning.DefaultVersionManager;
-import org.snipsnap.versioning.DifferenceService;
 import org.snipsnap.versioning.JDBCVersionStorage;
 import org.snipsnap.versioning.VersionManager;
-import org.snipsnap.versioning.cookbook.CookbookDifferenceService;
 import org.snipsnap.xmlrpc.BloggerHandler;
 import org.snipsnap.xmlrpc.GeneratorHandler;
 import org.snipsnap.xmlrpc.MetaWeblogHandler;
@@ -103,7 +101,7 @@ public class ComponentConfiguration {
     FileAttachmentStorage.class, PlainTextRenderEngine.class, LuceneIndexerService.class,
     SearchService.class, BloggerHandler.class, MetaWeblogHandler.class,
     GeneratorHandler.class, SnipSnapHandler.class, MessageService.class,
-    ApplicationManager.class, LabelManager.class, CookbookDifferenceService.class,
+    ApplicationManager.class, LabelManager.class,
     PostDaemon.class, HomePage.class, XMLSnipImport.class, XMLSnipExport.class, InitializeDatabase.class);
 
   @Bean(Components.DEFAULT_ENGINE)
@@ -140,9 +138,9 @@ public class ComponentConfiguration {
 
   /** The files of a snip contain its versions, a database has a table for them. */
   @Bean
-  VersionManager versionManager(SnipStorage snips, ObjectProvider<DataSource> database, DifferenceService differences) {
+  VersionManager versionManager(SnipStorage snips, ObjectProvider<DataSource> database) {
     VersionStorage versions = usesFiles() ? (VersionStorage) snips : new JDBCVersionStorage(database.getObject());
-    return new DefaultVersionManager(versions, differences);
+    return new DefaultVersionManager(versions);
   }
 
   private static boolean usesFiles() {
