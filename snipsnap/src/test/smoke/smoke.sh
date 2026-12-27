@@ -185,6 +185,8 @@ admin -o /dev/null -F name=SmokeTest -F upload=1 -F "file=@/tmp/note.html;type=t
 has "attachment can be downloaded" "$(anon "$BASE/space/SmokeTest/note.txt")" "attachmentword"
 has "HTML attachment is not shown inline" "$(anon -D - "$BASE/space/SmokeTest/note.html")" "Content-Disposition: attachment"
 anon -o /dev/null -F name=SmokeTest -F upload=1 -F "file=@/tmp/note.txt;type=text/plain;filename=anon.txt" "$BASE/exec/upload"
+admin -o /dev/null -F name=SmokeTest -F upload=1 -F "file=@/tmp/note.txt;type=text/plain;filename=content.txt" "$BASE/exec/upload"
+hasnt "attachment cannot have the name of a file of the snip" "$(anon "$BASE/space/SmokeTest/content.txt")" "attachmentword"
 hasnt "anonymous user cannot upload" "$(anon "$BASE/space/SmokeTest")" "anon.txt"
 
 admin -o /dev/null -F snipname=SmokeTest -F labeltype=SnipLabel -F label.name=kind -F label.value=smokelabel "$BASE/exec/storelabel"

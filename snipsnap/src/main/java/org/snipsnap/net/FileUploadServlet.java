@@ -35,7 +35,7 @@ import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.snip.attachment.Attachments;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
-import org.snipsnap.snip.storage.XMLFileSnipStorage;
+import org.snipsnap.snip.storage.FileSnipStorage;
 import org.snipsnap.user.Roles;
 import org.snipsnap.api.user.User;
 import org.snipsnap.security.AccessController;
@@ -205,8 +205,8 @@ public class FileUploadServlet extends HttpServlet {
       fileName = fileName.substring(slashIndex + 1);
     }
 
-    if (fileName.equals(XMLFileSnipStorage.SNIP_XML)) {
-      throw new IOException("illegal file name");
+    if (FileSnipStorage.isReserved(fileName)) {
+      throw new IOException("a file of the snip itself has this name");
     }
 
     return fileName;

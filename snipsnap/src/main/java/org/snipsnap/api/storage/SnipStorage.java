@@ -27,53 +27,22 @@ package org.snipsnap.api.storage;
 
 import org.snipsnap.api.snip.Snip;
 
-import java.sql.Timestamp;
 import java.util.List;
 
 /**
- * Interface that describes SnipStorage backends for SnipSnap
+ * Keeps snips permanently, for example in files. This is all a new storage has to know, the
+ * {@link org.snipsnap.snip.storage.MemorySnipStorage} does the searching for it.
  *
  * @author Stephan J. Schmidt
- * @version $Id: SnipStorage.java 1816 2005-04-06 17:56:22Z stephan $
  */
-
 public interface SnipStorage {
-  // Basic manipulation methods Load,Store,Create,Remove
-  public Snip[] match(String pattern);
+  List<Snip> storageAll(String applicationOid);
 
-  public Snip[] match(String start, String end);
+  void storageStore(List<Snip> snips);
 
-  public Snip storageLoad(String name);
+  void storageStore(Snip snip);
 
-  public void storageStore(List<Snip> snips);
+  Snip storageCreate(String name, String content);
 
-  public void storageStore(Snip snip);
-
-  public Snip storageCreate(String name, String content);
-
-  public void storageRemove(Snip snip);
-
-  // Finder methods
-  public int storageCount();
-
-  public List<Snip> storageAll();
-
-  public List<Snip> storageAll(String applicationOid);
-
-  public List<Snip> storageByHotness(int size);
-
-  // find all Snips with the cUser matching the login
-  public List<Snip> storageByUser(String login);
-
-  public List<Snip> storageByDateSince(Timestamp date);
-
-  public List<Snip> storageByRecent(String applicationOid, int size);
-
-  public List<Snip> storageByComments(Snip parent);
-
-  // find all Snips matching the parent
-  public List<Snip> storageByParent(Snip parent);
-
-  public List<Snip> storageByDateInName(String nameSpace, String start, String end);
-
+  void storageRemove(Snip snip);
 }

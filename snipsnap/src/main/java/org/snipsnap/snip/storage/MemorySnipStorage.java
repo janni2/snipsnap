@@ -25,161 +25,155 @@
 
 package org.snipsnap.snip.storage;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.snipsnap.api.snip.Snip;
-import org.snipsnap.util.PartialSearcher;
-import org.snipsnap.util.ApplicationAwareMap;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.app.ApplicationManager;
-import org.snipsnap.api.storage.ApplicationStorage;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.storage.SearchableSnipStorage;
 import org.snipsnap.api.storage.SnipStorage;
-import org.snipsnap.api.storage.CacheableStorage;
+import org.snipsnap.snip.SnipPostNameComparator;
+import org.snipsnap.snip.storage.query.QueryKit;
 
 import java.sql.Timestamp;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.NavigableMap;
+import java.util.concurrent.ConcurrentSkipListMap;
 
 /**
- * Wrapper with finders for in-memory searching. Can
- * be used with JDBC...Storage when all Snips are
- * kept in memory.
+ * Keeps all snips of another storage in memory and searches there.
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
+public class MemorySnipStorage implements SearchableSnipStorage {
+  static final Comparator<Snip> nameWithoutPathComparator =
+    Comparator.comparing(snip -> snip.getName().substring(snip.getName().lastIndexOf('/') + 1));
 
-public class MemorySnipStorage implements SnipStorage {
-  private static final Logger LOG = LoggerFactory.getLogger(MemorySnipStorage.class);
+  private static final Comparator<Snip> snipPostNameComparator = new SnipPostNameComparator();
+  private static final Comparator<Snip> nameComparatorDesc = Comparator.comparing(Snip::getName).reversed();
+  private static final Comparator<Snip> mTimeComparatorDesc = Comparator.comparing(Snip::getMTime).reversed();
+  private static final Comparator<Snip> cTimeComparator = Comparator.comparing(Snip::getCTime);
+  private static final Comparator<Snip> hotnessComparator =
+    Comparator.comparingInt((Snip snip) -> snip.getAccess().getViewCount()).reversed();
 
-  public static final String NOT_SUPPORTED_EXCEPTION_MSG =
-      "Method not supported, do not call MemorySnipStorage directly";
+  private final SnipStorage storage;
 
-  private SnipStorage storage;
+  // the snips of every application, sorted by their names in upper case
+  private final Map<String, NavigableMap<String, Snip>> applications = new HashMap<>();
 
-  private ApplicationAwareMap<PartialSearcher> cache;
-
-  // This is used to keep an list of all Snips
-  // for faster storageAll() operations
-  private Map<String, List<Snip>> allList;
-
-  public MemorySnipStorage(SnipStorage storage, ApplicationManager manager) {
+  public MemorySnipStorage(SnipStorage storage) {
     this.storage = storage;
-
-    cache = new ApplicationAwareMap<>(PartialSearcher::new);
-
-    if (storage instanceof CacheableStorage cacheableStorage) {
-      cacheableStorage.setCache(cache);
-    }
-
-    // hash of list of snips
-    // applicationOid -> [snip, snip, ...]
-    allList = new HashMap<>();
-
-    //This should also fill the cache
-    for (Properties application : manager.getApplications()) {
-      String oid = application.getProperty(ApplicationStorage.OID);
-      List<Snip> instanceList = storage.storageAll(oid); 
-      allList.put(oid, instanceList);
-    }
   }
 
-  // Basic manipulation methods Load,Store,Create,Remove
+  /** Loads the snips of an application when it is used for the first time. */
+  private synchronized NavigableMap<String, Snip> snips(String applicationOid) {
+    NavigableMap<String, Snip> snips = applications.get(applicationOid);
+    if (null == snips) {
+      snips = new ConcurrentSkipListMap<>();
+      for (Snip snip : storage.storageAll(applicationOid)) {
+        snips.putIfAbsent(key(snip.getName()), snip);
+      }
+      applications.put(applicationOid, snips);
+    }
+    return snips;
+  }
+
+  private NavigableMap<String, Snip> snips() {
+    return snips((String) Application.get().getObject(Application.OID));
+  }
+
+  private static String key(String name) {
+    return name.toUpperCase();
+  }
+
   public Snip[] match(String pattern) {
-    return cache.get().match(pattern.toUpperCase());
+    return match(pattern, pattern + '\uFFFF');
   }
 
   public Snip[] match(String start, String end) {
-    return cache.get().match(start.toUpperCase(), end.toUpperCase());
+    if (key(start).compareTo(key(end)) > 0) {
+      return new Snip[0];
+    }
+    return snips().subMap(key(start), key(end)).values().toArray(new Snip[0]);
   }
 
   public Snip storageLoad(String name) {
-    return cache.get().get(name.toUpperCase());
+    return snips().get(key(name));
   }
 
   public void storageStore(List<Snip> snips) {
     storage.storageStore(snips);
   }
-  
+
   public void storageStore(Snip snip) {
     storage.storageStore(snip);
   }
 
   public Snip storageCreate(String name, String content) {
-    String applicationOid = (String) Application.get().getObject(Application.OID);
-    // a wiki created while the server is running is not known yet, has to be
-    // loaded first, otherwise the new snip is in the list twice
-    List<Snip> allSnips = allList.computeIfAbsent(applicationOid, storage::storageAll);
-
+    // has to be loaded first, otherwise the new snip is loaded a second time
+    NavigableMap<String, Snip> snips = snips();
     Snip snip = storage.storageCreate(name, content);
-    allSnips.add(snip);
-    cache.get(applicationOid).put(snip.getName().toUpperCase(), snip);
+    snips.put(key(name), snip);
     return snip;
   }
 
   public void storageRemove(Snip snip) {
-    String applicationOid = snip.getApplication();
     storage.storageRemove(snip);
-    List<Snip> allSnips = allList.get(applicationOid);
-    if (null != allSnips) {
-      allSnips.remove(snip);
-    } else {
-      LOG.warn("access to unknown oid: {}", snip.getApplication());
-    }
-    cache.get(applicationOid).remove(snip.getName().toUpperCase());
+    snips(snip.getApplication()).remove(key(snip.getName()));
   }
 
   public int storageCount() {
-    String application = (String) Application.get().getObject(Application.OID);
-    List<Snip> allSnips = allList.get(application);
-    return allSnips != null ? allSnips.size() : 0;
-  }
-
-  public List<Snip> storageAll(String applicationOid) {
-    List<Snip> all = allList.get(applicationOid);
-    return all;
+    return snips().size();
   }
 
   public List<Snip> storageAll() {
-    String applicationOid = (String) Application.get().getObject(Application.OID);
-    return storageAll(applicationOid);
+    return new ArrayList<>(snips().values());
   }
 
-  // Finder methods
-  // Those should not be called
-  // MemorySnipStorage should be wrapped with
-  // a Query Storage (e.g. QuerySnipStorage or
-  // a future XPathSnipStorage)
-  public class MethodNotSupportedException extends RuntimeException {
-    public MethodNotSupportedException(String s) {
-      super(s);
-    }
-  };
+  public List<Snip> storageAll(String applicationOid) {
+    return new ArrayList<>(snips(applicationOid).values());
+  }
 
   public List<Snip> storageByHotness(int size) {
-    throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
+    return QueryKit.querySorted(storageAll(), hotnessComparator, size);
   }
 
-  public List<Snip> storageByUser(String login) {
-    throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
+  public List<Snip> storageByUser(final String login) {
+    return QueryKit.querySorted(storageAll(), snip -> login.equals(snip.getCUser()), nameWithoutPathComparator);
   }
 
-  public List<Snip> storageByDateSince(Timestamp date) {
-    throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
+  public List<Snip> storageByDateSince(final Timestamp date) {
+    return QueryKit.query(storageAll(), snip -> date.before(snip.getMTime()));
   }
 
   public List<Snip> storageByRecent(String applicationOid, int size) {
-    throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
+    return QueryKit.querySorted(storageAll(applicationOid), mTimeComparatorDesc, size);
   }
 
-  public List<Snip> storageByComments(Snip parent) {
-    throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
+  public List<Snip> storageByComments(final Snip parent) {
+    return QueryKit.querySorted(storageAll(), snip -> parent.getName().equalsIgnoreCase(snip.getCommentedName()), cTimeComparator);
   }
 
-  public List<Snip> storageByParent(Snip parent) {
-    throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
+  public List<Snip> storageByParent(final Snip parent) {
+    return QueryKit.query(storageAll(), snip -> parent.getName().equalsIgnoreCase(snip.getParentName()));
   }
 
-  public List<Snip> storageByDateInName(String nameSpace, String start, String end) {
-    throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
+  public List<Snip> storageByDateInName(final String nameSpace, final String start, final String end) {
+    final String queryStart = nameSpace + "/" + start + "/";
+    final String queryEnd = nameSpace + "/" + end + "/";
+    List<Snip> blogWithParent = QueryKit.querySorted(storageAll(), snip -> {
+      // Return all Snips with the parent matching like
+      // 2001-01-12 ... and parent "start"
+      String name = snip.getName();
+      return (start.compareTo(name) <= 0 && end.compareTo(name) >= 0 && nameSpace.equals(snip.getParentName()));
+    }, nameComparatorDesc);
+
+    List<Snip> blogWithNameSpace = new ArrayList<>(Arrays.asList(match(queryStart, queryEnd)));
+    blogWithNameSpace.sort(snipPostNameComparator);
+
+    blogWithNameSpace.addAll(blogWithParent);
+    return blogWithNameSpace;
   }
 }

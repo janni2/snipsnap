@@ -36,8 +36,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.storage.CacheableStorage;
-import org.snipsnap.api.storage.SnipStorage;
+import org.snipsnap.api.storage.SearchableSnipStorage;
 
 import javax.sql.DataSource;
 import java.sql.ResultSet;
@@ -54,7 +53,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * @author Stephan J. Schmidt
  */
-public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
+public class JDBCSnipStorage implements SearchableSnipStorage {
   private final static String SELECT =
     "SELECT applicationOid, name, content, cTime, mTime, cUser, mUser, parentSnip, commentSnip, permissions, " +
     "oUser, backLinks, snipLinks, labels, attachments, viewCount, version FROM Snip WHERE applicationOid=? ";
@@ -72,14 +71,10 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
 
   private final JdbcTemplate template;
   // a snip has to be the same object wherever it is used, changes would get lost otherwise
-  private ApplicationAwareMap<? extends Map<String, Snip>> cache = new ApplicationAwareMap<>(ConcurrentHashMap<String, Snip>::new);
+  private final ApplicationAwareMap<Map<String, Snip>> cache = new ApplicationAwareMap<>(ConcurrentHashMap::new);
 
   public JDBCSnipStorage(DataSource dataSource) {
     template = new JdbcTemplate(dataSource);
-  }
-
-  public void setCache(ApplicationAwareMap<? extends Map<String, Snip>> cache) {
-    this.cache = cache;
   }
 
   public int storageCount() {
@@ -102,7 +97,7 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
 
   public List<Snip> storageByUser(String login) {
     List<Snip> snips = find("AND cUser=?", login);
-    snips.sort(QuerySnipStorage.nameWithoutPathComparator);
+    snips.sort(MemorySnipStorage.nameWithoutPathComparator);
     return snips;
   }
 
@@ -176,21 +171,7 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
   }
 
   public Snip storageCreate(String name, String content) {
-    String login = Application.get().getUser().getLogin();
-    Timestamp now = new Timestamp(System.currentTimeMillis());
-
-    Snip snip = SnipFactory.createSnip(name, content);
-    snip.setCTime(now);
-    snip.setMTime(now);
-    snip.setCUser(login);
-    snip.setMUser(login);
-    snip.setOUser(login);
-    snip.setPermissions(new Permissions());
-    snip.setBackLinks(new Links());
-    snip.setSnipLinks(new Links());
-    snip.setLabels(new Labels());
-    snip.setAttachments(new Attachments());
-    snip.setApplication(application());
+    Snip snip = SnipFactory.createNewSnip(name, content);
     template.update(INSERT, values(snip));
     return cached(snip);
   }

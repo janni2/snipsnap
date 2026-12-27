@@ -27,7 +27,7 @@ package org.snipsnap.snip;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.versioning.VersionInfo;
-import org.snipsnap.util.SafeFile;
+import org.snipsnap.snip.attachment.storage.FileAttachmentStorage;
 import org.snipsnap.util.SafeXml;
 import org.apache.commons.codec.binary.Base64;
 import org.dom4j.DocumentException;
@@ -251,14 +251,14 @@ public class XMLSnipImport {
     space.setETag();
   }
 
-  /** Where the attached files belong, a place outside of the directory for attachments is refused. */
+  /** Where the attached files belong, other places are refused. */
   private static Map<Element, File> attachmentFiles(Element snipEl) {
     File attRoot = Application.get().getConfiguration().getFilePath();
     Map<Element, File> files = new LinkedHashMap<>();
     Element attachmentsEl = snipEl.element("attachments");
     if (null != attachmentsEl) {
       for (Element att : attachmentsEl.elements("attachment")) {
-        files.put(att, SafeFile.resolve(attRoot, att.elementTextTrim("location")));
+        files.put(att, FileAttachmentStorage.resolve(attRoot, att.elementTextTrim("location")));
       }
     }
     return files;

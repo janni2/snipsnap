@@ -203,13 +203,11 @@ Files are always kept in memory completely. A changed setting is used after a re
 
 === Files
 
-`FileSnipStorage` creates and removes files and directories and keeps old versions. There are two classes to extend, which only
-need to know how to read and write the streams:
-
-`OneFileSnipStorage`:: one file for each snip. `XMLFileSnipStorage` is an example
-`TwoFileSnipStorage`:: one file for the content and one for everything else. `PropertyFileSnipStorage` is what SnipSnap uses
+`FileSnipStorage` has a directory for each snip: `content.txt` is the text, `metadata.properties` everything else. The
+directory `version` contains the old versions of both. Attached files are in the directory of the snip too, so they cannot have
+one of these names.
 
 === Other storages
 
-Implement `SnipStorage` to store snips somewhere else, `UserStorage` for users, `ApplicationStorage` for the list of
+Implement `SnipStorage` to store snips somewhere else (`SearchableSnipStorage`, if it can search on its own), `UserStorage` for users, `ApplicationStorage` for the list of
 applications and `VersionStorage` for old versions, then write a configuration like `DatabaseStorageConfiguration`.

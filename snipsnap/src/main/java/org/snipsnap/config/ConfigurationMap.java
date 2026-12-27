@@ -51,15 +51,11 @@ public class ConfigurationMap {
   private final static String SERVER_VERSION = "snipsnap.server.version";
   private final static String GLOBALS_CONF = "/org/snipsnap/config/globals.conf";
   private final static String DEFAULTS_CONF = "/org/snipsnap/config/defaults.conf";
-  private final static String TRANSPOSE_MAP = "/org/snipsnap/config/transpose.map";
 
 
   // local settings available for a specific instance
   private Properties properties = null;
   private Properties defaults = null;
-
-  // internal transposition map for old property file versions
-  private Properties transposeMap = null;
 
   // static content, global values
   private static File webInfDir = null;
@@ -146,13 +142,13 @@ public class ConfigurationMap {
   public ConfigurationMap(Configuration init) {
     initDefaults();
     webInfDir = init.getWebInfDir();
-    initialize((Properties) init.getProperties().clone());
+    properties = (Properties) init.getProperties().clone();
   }
 
   public ConfigurationMap() {
     initDefaults();
     // instantiate properties with defaults
-    initialize((Properties) defaults.clone());
+    properties = (Properties) defaults.clone();
   }
 
   private void initDefaults() {
@@ -164,18 +160,6 @@ public class ConfigurationMap {
     }
   }
 
-  private void initialize(Properties initProperties) {
-    properties = initProperties;
-
-    try {
-      transposeMap = new Properties();
-      transposeMap.load(Configuration.class.getResourceAsStream(TRANSPOSE_MAP));
-    } catch (Exception e) {
-      LOG.error("unable to load transposition map: {}", e.getMessage());
-    }
-  }
-
-
   /**
    * Stores the configuration in a properties to the stream given.
    * @param stream the output stream to write the configuration to
@@ -186,74 +170,10 @@ public class ConfigurationMap {
   }
 
   /**
-   * Load configuration from input stream. This method returns true if the load was
-   * successful as is and false if a change has occurred and the configuration should
-   * be stored back in its new form.
-   * @param stream the input stream where properties are contained
-   * @return true for as is loading and false for internally changed content
-   * @throws IOException
+   * Load configuration from input stream.
    */
-  public boolean load(InputStream stream) throws IOException {
+  public void load(InputStream stream) throws IOException {
     properties.load(stream);
-    return !convertOldProperties();
-  }
-
-  private boolean convertOldProperties() {
-    boolean hasChanged = false;
-    for (String oldProperty : transposeMap.stringPropertyNames()) {
-      String newProperty = transposeMap.getProperty(oldProperty);
-      String value = properties.getProperty(oldProperty);
-      if (value != null) {
-        if (newProperty != null) {
-          if (newProperty.startsWith("@DEPRECATED")) {
-            if (convertDeprecatedProperty(oldProperty, value)) {
-              properties.remove(oldProperty);
-              hasChanged = true;
-            } else {
-              LOG.info("Configuration option '{}' is deprecated", oldProperty);
-              LOG.info("{}", newProperty.substring("@DEPRECATED".length()));
-              LOG.info("Please edit configuration file manually.");
-            }
-          }
-          if (newProperty.startsWith("@DUPLICATE")) {
-            newProperty = newProperty.substring("@DUPLICATE".length());
-            String newValue = properties.getProperty(newProperty);
-            if (null == newValue || "".equals(newValue)) {
-              LOG.info("duplicating value of '{}' to '{}'", oldProperty, newProperty);
-              properties.setProperty(newProperty, value);
-              hasChanged = true;
-            }
-          } else {
-            LOG.info("converting '{}' to '{}'", oldProperty, newProperty);
-            properties.remove(oldProperty);
-            properties.setProperty(newProperty, value);
-            hasChanged = true;
-          }
-        }
-      }
-    }
-    return hasChanged;
-  }
-
-  private boolean convertDeprecatedProperty(String oldProperty, String value) {
-    if ("app.domain".equals(oldProperty) || "app.url".equals(oldProperty)) {
-      if (value != null && value.length() > 0) {
-        try {
-          URL url = new URL(value);
-          LOG.info("converting '{}' to 'app.real.*'", oldProperty);
-          properties.setProperty(Configuration.APP_REAL_HOST, url.getHost());
-          if (url.getPort() >= 0 && url.getPort() != 80) {
-            properties.setProperty(Configuration.APP_REAL_PORT, "" + url.getPort());
-          }
-          properties.setProperty(Configuration.APP_REAL_PATH, url.getPath());
-        } catch (MalformedURLException e) {
-          LOG.warn("unable to convert '{}': malformed URL: '{}'", oldProperty, value);
-          return false;
-        }
-      }
-      return true;
-    }
-    return false;
   }
 
   /**
@@ -278,24 +198,8 @@ public class ConfigurationMap {
     return "".equals(value) ? null : value;
   }
 
-  private String replaceTokens(String value) {
-    if (value != null) {
-      int idx = value.indexOf("%WEBINF%");
-      if (idx != -1) {
-        StringBuilder replaced = new StringBuilder();
-        if (idx > 0) {
-          replaced.append(value.substring(0, idx));
-        }
-        replaced.append(getWebInfDir().getPath());
-        int endIdx = idx + "%WEBINF%".length();
-        if (endIdx < value.length()) {
-          replaced.append(value.substring(endIdx));
-        }
-        return replaced.toString();
-      }
-    }
-
-    return value;
+  private static String replaceTokens(String value) {
+    return null != value && value.contains("%WEBINF%") ? value.replace("%WEBINF%", webInfDir.getPath()) : value;
   }
 
   public String get(String name, String defaultValue) {
@@ -325,10 +229,6 @@ public class ConfigurationMap {
 
   public File getIndexPath() {
     return new File(getFileStore(), "index");
-  }
-
-  public File getUserPath(String applicationOid) {
-    return new File(getFileStore(applicationOid), "users");
   }
 
   /**

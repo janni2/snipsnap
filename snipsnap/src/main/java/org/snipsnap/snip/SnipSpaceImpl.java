@@ -37,9 +37,8 @@ import org.snipsnap.api.storage.ApplicationStorage;
 import org.snipsnap.interceptor.Aspects;
 import org.snipsnap.notification.Message;
 import org.snipsnap.notification.MessageService;
-import org.snipsnap.snip.storage.JDBCSnipStorage;
 import org.snipsnap.snip.storage.MemorySnipStorage;
-import org.snipsnap.snip.storage.QuerySnipStorage;
+import org.snipsnap.api.storage.SearchableSnipStorage;
 import org.snipsnap.api.storage.SnipStorage;
 import org.snipsnap.user.Digest;
 import org.snipsnap.util.ApplicationAwareMap;
@@ -77,7 +76,7 @@ public class SnipSpaceImpl implements SnipSpace {
 
   private Timer timer;
   private String eTag;
-  private SnipStorage storage;
+  private final SearchableSnipStorage storage;
   private VersionManager versionManager;
   private IndexerService indexer;
   private final MessageService messages;
@@ -89,7 +88,6 @@ public class SnipSpaceImpl implements SnipSpace {
                        VersionManager versionManager,
                        IndexerService indexer,
                        MessageService messages) {
-    this.storage = storage;
     this.versionManager = versionManager;
     this.indexer = indexer;
     this.messages = messages;
@@ -98,9 +96,8 @@ public class SnipSpaceImpl implements SnipSpace {
     blogs = new ApplicationAwareMap<>(HashMap::new);
 
     // a database can keep the snips that are not used and searches on its own, everything else needs all snips in memory
-    if (!("cache".equals(Application.get().getConfiguration().getCache()) && storage instanceof JDBCSnipStorage)) {
-      this.storage = new QuerySnipStorage(new MemorySnipStorage(storage, manager));
-    }
+    boolean onlyUsed = "cache".equals(Application.get().getConfiguration().getCache());
+    this.storage = onlyUsed && storage instanceof SearchableSnipStorage searchable ? searchable : new MemorySnipStorage(storage);
 
     //This should also fill the cache
     // This should be moved somewhere down, SnipSpace need not know about

@@ -27,396 +27,187 @@ package org.snipsnap.snip.storage;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.snipsnap.util.SafeFile;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.label.Labels;
-import org.snipsnap.interceptor.Aspects;
-import org.snipsnap.snip.Links;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.snip.SnipFactory;
-import org.snipsnap.snip.attachment.Attachments;
 import org.snipsnap.api.storage.SnipStorage;
-import org.snipsnap.api.storage.CacheableStorage;
-import org.snipsnap.user.Permissions;
-import org.snipsnap.util.ApplicationAwareMap;
-import org.snipsnap.versioning.VersionInfo;
 import org.snipsnap.api.storage.VersionStorage;
+import org.snipsnap.snip.SnipFactory;
+import org.snipsnap.util.SafeFile;
+import org.snipsnap.versioning.VersionInfo;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.sql.Timestamp;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Properties;
 
 /**
- * SnipStorage backend that uses files for persisting data. This storage
- * has limitations in the snip name length and possibly characters as well
- * since not all filesystems can store UTF-8 file names.
- *
- * This Storage navigates to the correct directory. Sub classes should
- * then persist the snip to one or several files.
+ * Stores every snip in a directory with its name: the text in one file and everything else in another one. The old
+ * versions are in the directory <code>version</code> next to them, the attached files are there too.
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
-
-public abstract class FileSnipStorage implements CacheableStorage, VersionStorage, SnipStorage {
+public class FileSnipStorage implements SnipStorage, VersionStorage {
   private static final Logger LOG = LoggerFactory.getLogger(FileSnipStorage.class);
 
-  public static final String NOT_SUPPORTED_EXCEPTION_MSG =
-      "Method not supported, do not call FileSnipStorage directly";
+  private static final String METADATA = "metadata.properties";
+  private static final String CONTENT = "content.txt";
+  private static final String VERSIONS = "version";
 
-  protected ApplicationAwareMap<? extends Map<String, Snip>> cache;
+  private final SnipSerializer serializer = SnipSerializer.getInstance();
 
-  private SnipSerializer serializer = SnipSerializer.getInstance();
-
-  // Cacheable Storage
-  public void setCache(ApplicationAwareMap<? extends Map<String, Snip>> cache) {
-    this.cache = cache;
+  /** Whether an attached file with this name would replace a file of the snip itself. */
+  public static boolean isReserved(String fileName) {
+    String name = fileName.toLowerCase(Locale.ROOT);
+    return name.startsWith(METADATA) || name.startsWith(CONTENT) || name.matches(VERSIONS + "[. ]*");
   }
 
-  /**
-   * Return the directory where all snips are stored
-   *
-   * @return
-   */
-  public File getWorkingDir() {
-    Application app = Application.get();
-    return new File(app.getConfiguration().getFileStore(), "snips");
+  public List<Snip> storageAll(String applicationOid) {
+    List<Snip> snips = new ArrayList<>();
+    loadAll(Application.get().getConfiguration().getFilePath(applicationOid), snips);
+    return snips;
   }
 
-  /**
-   * Return the directory where all snips are stored
-   *
-   * @param applicationOid
-   * @return
-   */
-  public File getWorkingDir(String applicationOid) {
-    Application app = Application.get();
-    return app.getConfiguration().getFilePath(applicationOid);
-  }
-
-  public void storageRemove(Snip snip) {
-    File snipDir = SafeFile.resolve(getWorkingDir(), snip.getName());
-    storageRemoveFile(snip, snipDir);
-  }
-
-  /**
-   * Remove one or more files from the given directory.
-   * Subclasses should employ strategies like backup etc.
-   *
-   * @param snip Snip to remove
-   * @param snipDir Directory with the stored snips
-   */
-  protected abstract void storageRemoveFile(Snip snip, File snipDir);
-
-  protected abstract Map<String, Object> createSnipFromFile(File snipDir) throws IOException;
-
-  /**
-   * Load the snip from a directory. Navigate to
-   * the correct directory then load and create
-   * the snip
-   *
-   * @param name Name of Snip to load
-   * @return
-   */
-  public Snip storageLoad(String name) {
-    Snip snip = null;
+  /** The name of a snip can contain slashes, so there can be snips in every directory. */
+  private void loadAll(File directory, List<Snip> snips) {
     try {
-      File snipDir = SafeFile.resolve(getWorkingDir(), name);
-      snip = parseSnip(createSnipFromFile(snipDir));
-    } catch (IOException | IllegalArgumentException e) {
-      LOG.error("unable to load snip", e);
-    }
-    return snip;
-  }
-
-  // VersionStorage
-
-  /**
-   * Store a version of the snip to the
-   * file system with the given directory
-   *
-   * @param snip
-   * @param versionDir
-   */
-  protected abstract void storeVersion(Snip snip, File versionDir);
-
-
-  /**
-   * Stora a version of a snip in the storage.
-   * Navigates to a directory for the version
-   * files, then calls storeVersion() which is
-   * implemented in subclasses.
-   *
-   * @param snip Snip to store
-   */
-  public void storeVersion(Snip snip) {
-    File snipDir = SafeFile.resolve(getWorkingDir(), snip.getName());
-    File versionDir = new File(snipDir, "version");
-    storeVersion(snip, versionDir);
-  }
-
-  /**
-   * Return a list of VersionInfo objects for the
-   * given snip. Objects should be ordered by decreasing version.
-   * Navigates to the directory and scans for versions of snips
-   *
-   * @param snip Snip for which the revision should be loaded
-   * @return
-   */
-  public List<VersionInfo> getVersionHistory(Snip snip) {
-    File snipDir = SafeFile.resolve(getWorkingDir(), snip.getName());
-    File versionDir = new File(snipDir, "version");
-    List<VersionInfo> versions = getVersionHistory(snip, versionDir);
-    return versions;
-  }
-
-  /**
-   * Return the checker object for this file storage.
-   * Depends on the filename that is used by the
-   * storage to store snip versions.
-   *
-   * @return
-   */
-  protected abstract VersionFileNameChecker getVersionFileNameChecker();
-
-  /**
-   * Read snips from the directory and return a list of
-   * VersionInfo objects.
-   *
-   * @param snip Snip to get version history
-   * @param versionDir Directory to read versions from
-   * @return
-   */
-
-  protected List<VersionInfo> getVersionHistory(Snip snip, File versionDir) {
-    VersionFileNameChecker checker = getVersionFileNameChecker();
-
-    String[] files = versionDir.list(checker);
-
-    List<VersionInfo> versions = new ArrayList<>();
-    try {
-      for (int i = 0; i < files.length; i++) {
-        String fileName = files[i];
-        int version = checker.getVersion(fileName);
-        Map<String, Object> map = loadVersion(snip, versionDir, version);
-        VersionInfo info = new VersionInfo();
-        info.setVersion(version);
-        info.setViewCount(Integer.parseInt((String) map.get(SnipSerializer.SNIP_VIEWCOUNT)));
-        info.setMUser((String) map.get(SnipSerializer.SNIP_MUSER));
-        info.setMTime(new Timestamp(Long.parseLong((String) map.get(SnipSerializer.SNIP_MTIME))));
-        info.setSize(((String) map.get(SnipSerializer.SNIP_CONTENT)).length());
-        versions.add(info);
+      Snip snip = load(directory, "");
+      if (null != snip) {
+        snips.add(SnipFactory.wrap(snip));
       }
-    } catch (Exception e) {
-      LOG.error("unable to read version history of snip {}", snip.getName(), e);
+    } catch (IOException | IllegalArgumentException e) {
+      LOG.error("unable to load the snip in {}", directory, e);
     }
-    versions.sort(Comparator.comparingInt(VersionInfo::getVersion).reversed());
 
-    return versions;
-  }
-
-  /**
-   * Load a version of a snip from the file system
-   * and the given directory
-   *
-   * @param snip
-   * @param versionDir
-   * @return
-   */
-  protected abstract Map<String, Object> loadVersion(Snip snip, File versionDir, int version) throws IOException;
-
-  /**
-   * Load a version of a snip from the storage
-   *
-   * @param snip Example of a snip to load
-   * @param version Version number
-   * @return
-   */
-  public Snip loadVersion(Snip snip, int version) {
-    File snipDir = SafeFile.resolve(getWorkingDir(), snip.getName());
-    File versionDir = new File(snipDir, "version");
-    String name = snip.getName();
-    try {
-      Snip newSnip = SnipFactory.createSnip(name, "");
-      return serializer.deserialize(loadVersion(snip, versionDir, version), newSnip);
-    } catch (IOException e) {
-      LOG.error("unable to load version snip {} {}", snip.getName(), version, e);
+    File[] files = directory.listFiles(File::isDirectory);
+    if (null != files) {
+      for (File file : files) {
+        loadAll(file, snips);
+      }
     }
-    return null;
   }
-
-  /**
-   * Store a snip to a given directory. Subclasses should
-   * implement this and store the snip to one or more files.
-   *
-   * @param snip Snip to store
-   * @param snipDir Directory to store the snip in
-   */
-  protected abstract void storeSnip(Snip snip, File snipDir);
 
   public void storageStore(List<Snip> snips) {
-    Iterator<Snip> iterator = snips.iterator();
-    while (iterator.hasNext()) {
-      Snip snip = iterator.next();
-      storageStore(snip);
-    }
+    snips.forEach(this::storageStore);
   }
 
-  /**
-   * Stores a version of a snip in the storage.
-   * Navigates to a directory then calls storeSnip() from
-   * a subclass to store the snip.
-   *
-   * @param snip Snip to store
-   */
   public void storageStore(Snip snip) {
-    File snipDir = SafeFile.resolve(getWorkingDir(), snip.getName());
-    storeSnip(snip, snipDir);
+    File directory = directory(snip);
+    rename(directory, ".bck");
+    store(snip, directory, "");
   }
 
   public Snip storageCreate(String name, String content) {
-    Application app = Application.get();
-    String applicationOid = (String) app.getObject(Application.OID);
-    String login = app.getUser().getLogin();
-
-    Snip snip = SnipFactory.createSnip(name, content);
-    Timestamp cTime = new Timestamp(new Date().getTime());
-    Timestamp mTime = (Timestamp) cTime.clone();
-    snip.setCTime(cTime);
-    snip.setMTime(mTime);
-    snip.setCUser(login);
-    snip.setMUser(login);
-    snip.setOUser(login);
-    snip.setPermissions(new Permissions());
-    snip.setBackLinks(new Links());
-    snip.setSnipLinks(new Links());
-    snip.setLabels(new Labels());
-    snip.setAttachments(new Attachments());
-    snip.setApplication(applicationOid);
+    Snip snip = SnipFactory.createNewSnip(name, content);
     storageStore(snip);
     return SnipFactory.wrap(snip);
   }
 
-  private Snip parseSnip(Map<String, Object> snipMap) {
-    // the application oid is a special for file snip storage
-    String applicationOid = (String) snipMap.get(SnipSerializer.SNIP_APPLICATION);
-    String name = (String) snipMap.get(SnipSerializer.SNIP_NAME);
-    if (cache.get(applicationOid).containsKey(name.toUpperCase())) {
-      return cache.get(applicationOid).get(name.toUpperCase());
-    }
-
-    Snip newSnip = SnipFactory.createSnip(name, (String) snipMap.get(SnipSerializer.SNIP_CONTENT));
-    Snip snip = serializer.deserialize(snipMap, newSnip);
-
-    snip = (Snip) Aspects.wrap(snip);
-    cache.get(applicationOid).put(name.toUpperCase(), snip);
-    return snip;
+  /** Keeps the files with another name. */
+  public void storageRemove(Snip snip) {
+    rename(directory(snip), ".removed");
   }
 
-  // SnipStorage
-  public List<Snip> storageAll() {
-    String applicationOid = (String) Application.get().getObject(Application.OID);
-    return storageAll(applicationOid);
+  public void storeVersion(Snip snip) {
+    store(snip, versions(snip), "-" + snip.getVersion());
   }
 
-  public int storageCount() {
-    Application app = Application.get();
-    File fileStore = new File(app.getConfiguration().getFileStore());
-    return traverseFileStore(fileStore, new ArrayList<>()).size();
-  }
-
-  public List<Snip> storageAll(String applicationOid) {
-    return traverseFileStore(getWorkingDir(applicationOid), new ArrayList<>());
-  }
-
-  private List<Snip> traverseFileStore(File root, List<Snip> list) {
+  public Snip loadVersion(Snip snip, int version) {
     try {
-      Map<String, Object> map = createSnipFromFile(root);
-      if (null != map) {
-        list.add(parseSnip(map));
+      return load(versions(snip), "-" + version);
+    } catch (IOException | IllegalArgumentException e) {
+      LOG.error("unable to load version {} of snip {}", version, snip.getName(), e);
+      return null;
+    }
+  }
+
+  public List<VersionInfo> getVersionHistory(Snip snip) {
+    List<VersionInfo> history = new ArrayList<>();
+    String[] files = versions(snip).list((directory, name) -> name.matches(CONTENT + "-\\d+"));
+    if (null != files) {
+      for (String file : files) {
+        Snip version = loadVersion(snip, Integer.parseInt(file.substring(CONTENT.length() + 1)));
+        if (null != version) {
+          VersionInfo info = new VersionInfo();
+          info.setVersion(version.getVersion());
+          info.setViewCount(version.getViewCount());
+          info.setMUser(version.getMUser());
+          info.setMTime(version.getMTime());
+          info.setSize(version.getContent().length());
+          history.add(info);
+        }
       }
+    }
+    history.sort(Comparator.comparingInt(VersionInfo::getVersion).reversed());
+    return history;
+  }
+
+  private static File directory(Snip snip) {
+    return SafeFile.resolve(Application.get().getConfiguration().getFilePath(), snip.getName());
+  }
+
+  private static File versions(Snip snip) {
+    return new File(directory(snip), VERSIONS);
+  }
+
+  /** Returns null if there is no snip in the directory. */
+  private Snip load(File directory, String suffix) throws IOException {
+    File metadata = new File(directory, METADATA + suffix);
+    File content = new File(directory, CONTENT + suffix);
+    if (!metadata.isFile() || !content.isFile()) {
+      return null;
+    }
+
+    Properties properties = new Properties();
+    try (InputStream in = Files.newInputStream(metadata.toPath())) {
+      properties.load(in);
+    }
+    Map<String, Object> values = new HashMap<>();
+    properties.forEach((name, value) -> values.put((String) name, value));
+    String name = properties.getProperty(SnipSerializer.SNIP_NAME);
+    return serializer.deserialize(values, SnipFactory.createSnip(name, new String(Files.readAllBytes(content.toPath()), charset())));
+  }
+
+  private void store(Snip snip, File directory, String suffix) {
+    Properties properties = new Properties();
+    properties.putAll(serializer.createSnipMap(snip));
+    properties.remove(SnipSerializer.SNIP_CONTENT);
+    try {
+      Files.createDirectories(directory.toPath());
+      try (OutputStream out = Files.newOutputStream(new File(directory, METADATA + suffix).toPath())) {
+        properties.store(out, "Properties for " + snip.getName());
+      }
+      Files.write(new File(directory, CONTENT + suffix).toPath(), String.valueOf(snip.getContent()).getBytes(charset()));
     } catch (IOException e) {
-      // ignored because empty dirs may exist
+      LOG.error("unable to store snip {}", snip.getName(), e);
     }
-
-    File[] files = root.listFiles();
-    for (int entry = 0; files != null && entry < files.length; entry++) {
-      if (files[entry].isDirectory()) {
-        traverseFileStore(files[entry], list);
-      }
-    }
-    return list;
   }
 
-  /** Helper methods
-   */
-
-  protected void close(OutputStream out) {
-    if (out != null) {
-      try {
-        out.close();
-      } catch (IOException e) {
-        // Intentionelly left empty
+  private static void rename(File directory, String suffix) {
+    for (String name : List.of(METADATA, CONTENT)) {
+      File file = new File(directory, name);
+      if (file.exists()) {
+        try {
+          Files.move(file.toPath(), new File(directory, name + suffix).toPath(), StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+          LOG.error("unable to rename {}", file, e);
+        }
       }
     }
   }
 
-  protected void close(InputStream in) {
-    if (in != null) {
-      try {
-        in.close();
-      } catch (IOException e) {
-        // Intentionelly left empty
-      }
-    }
-  }
-
-  /**
-   * Not implemented, should be handled on a higher level
-   * e.g. QuerySnipStorage
-   */
-  public List<Snip> storageByHotness(int size) {
-    throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
-  }
-
-  public List<Snip> storageByUser(final String login) {
-    throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
-  }
-
-  public List<Snip> storageByDateSince(final Timestamp date) {
-    throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
-  }
-
-  public List<Snip> storageByRecent(String applicationOid, int size) {
-    throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG + " : storageByRecent(applicationOid,size)");
-  }
-
-  public List<Snip> storageByComments(final Snip parent) {
-    throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
-  }
-
-  public List<Snip> storageByParent(final Snip parent) {
-    throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
-  }
-
-  public List<Snip> storageByDateInName(String nameSpace, String start, String end) {
-    throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
-  }
-
-  public Snip[] match(String pattern) {
-    throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
-  }
-
-  public Snip[] match(String start, String end) {
-    throw new MethodNotSupportedException(NOT_SUPPORTED_EXCEPTION_MSG);
-  }
-
-  public class MethodNotSupportedException extends RuntimeException {
-    public MethodNotSupportedException(String s) {
-      super(s);
-    }
+  private static Charset charset() {
+    String encoding = Application.get().getConfiguration().getEncoding();
+    return Charset.forName(null == encoding ? "UTF-8" : encoding);
   }
 }
