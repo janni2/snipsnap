@@ -25,12 +25,12 @@
 
 package org.snipsnap.feeder.custom;
 
+import org.snipsnap.feeder.FeedEntry;
 import org.snipsnap.feeder.Feeder;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -41,14 +41,9 @@ abstract class ChangesFeeder implements Feeder {
 
   abstract boolean fits(Snip snip);
 
-  public List<Snip> getFeed(int count) {
-    List<Snip> snips = new ArrayList<>();
-    for (Object changed : SnipSpaceFactory.getInstance().getChanged(CONSIDERED)) {
-      if (snips.size() < count && fits((Snip) changed)) {
-        snips.add((Snip) changed);
-      }
-    }
-    return snips;
+  public List<FeedEntry> getFeed(int count) {
+    return SnipSpaceFactory.getInstance().getChanged(CONSIDERED).stream()
+      .filter(this::fits).limit(count).map(FeedEntry::of).toList();
   }
 
   public Snip getContextSnip() {

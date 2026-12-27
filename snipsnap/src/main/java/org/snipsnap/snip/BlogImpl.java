@@ -27,7 +27,6 @@ package org.snipsnap.snip;
 
 import org.snipsnap.api.app.Application;
 import org.snipsnap.date.Month;
-import org.snipsnap.semanticweb.rss.Rssify;
 import org.snipsnap.user.Permissions;
 import org.snipsnap.user.Roles;
 
@@ -102,10 +101,6 @@ public class BlogImpl implements Blog {
       }
     }
     return max;
-  }
-
-  public List<Snip> getFlatPosts() {
-    return Rssify.rssify(getPosts(10));
   }
 
   public List<Snip> getPosts(int count) {

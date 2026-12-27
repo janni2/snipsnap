@@ -225,10 +225,6 @@ public class SnipSpaceImpl implements SnipSpace {
     return storage.storageByParentNameOrder(snip, count);
   }
 
-  public List<Snip> getChildrenModifiedOrder(Snip snip, int count) {
-    return storage.storageByParentModifiedOrder(snip, count);
-  }
-
   public void reIndex() {
     try {
       indexer.rebuild(getAll());
@@ -264,7 +260,7 @@ public class SnipSpaceImpl implements SnipSpace {
   public void store(Snip snip) {
     Application app = Application.get();
     changed(snip);
-    snip.setMUser(app.getUser());
+    snip.setMUser(app.getUser().getLogin());
     snip.setMTime(new Timestamp(new Date().getTime()));
     synchronized (snip) {
       snip.setVersion(snip.getVersion() + 1);

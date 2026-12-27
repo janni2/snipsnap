@@ -128,10 +128,6 @@ public class JDBCSnipStorage implements SnipStorage, CacheableStorage {
     return first(count, snips);
   }
 
-  public List<Snip> storageByParentModifiedOrder(Snip parent, int count) {
-    return find(count, application(), "AND parentSnip=? ORDER BY mTime DESC", parent.getName());
-  }
-
   public List<Snip> storageByDateInName(String nameSpace, String start, String end) {
     // start/2004-08-01/1
     List<Snip> posts = new ArrayList<>(List.of(match(nameSpace + "/" + start + "/", nameSpace + "/" + end + "/")));

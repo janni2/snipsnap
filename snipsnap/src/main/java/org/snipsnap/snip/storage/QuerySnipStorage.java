@@ -141,12 +141,6 @@ public class QuerySnipStorage implements SnipStorage {
     return list;
   }
 
-  public List<Snip> storageByParentModifiedOrder(Snip parent, int count) {
-    List<Snip> result = storageByParent(parent);
-    result.sort(mTimeComparatorDesc);
-    return result.subList(0, Math.min(count, result.size()));
-  }
-
   public List<Snip> storageByDateInName(final String nameSpace, final String start, final String end) {
     final String queryStart = nameSpace + "/" + start + "/";
     final String queryEnd = nameSpace + "/" + end + "/";

@@ -25,20 +25,14 @@
 package org.snipsnap.snip;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.snipsnap.render.PageParameters;
 import org.snipsnap.security.acl.Principal;
-import org.radeox.api.engine.RenderEngine;
-import org.radeox.api.engine.context.RenderContext;
 import org.snipsnap.api.container.Components;
-import org.snipsnap.api.render.context.SnipRenderContext;
 import org.snipsnap.snip.attachment.Attachments;
 import org.snipsnap.api.label.Labels;
-import org.snipsnap.snip.label.RenderEngineLabel;
 import org.snipsnap.snip.name.NameFormatter;
 import org.snipsnap.snip.name.PathRemoveFormatter;
 import org.snipsnap.snip.name.WeblogNameFormatter;
 import org.snipsnap.user.Permissions;
-import org.snipsnap.api.user.User;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
@@ -178,10 +172,6 @@ public class SnipImpl implements Snip {
     return oUser;
   }
 
-  public void setOUser(User oUser) {
-    this.oUser = oUser.getLogin();
-  }
-
   public void setOUser(String oUser) {
     this.oUser = oUser;
   }
@@ -250,20 +240,12 @@ public class SnipImpl implements Snip {
     return modified.getcUser();
   }
 
-  public void setCUser(User cUser) {
-    this.modified.setcUser(cUser.getLogin());
-  }
-
   public void setCUser(String cUser) {
     this.modified.setcUser(cUser);
   }
 
   public String getMUser() {
     return modified.getmUser();
-  }
-
-  public void setMUser(User mUser) {
-    this.modified.setmUser(mUser.getLogin());
   }
 
   public void setMUser(String mUser) {
@@ -307,10 +289,6 @@ public class SnipImpl implements Snip {
     return SnipSpaceFactory.getInstance().getChildrenDateOrder(proxy, 10);
   }
 
-  public List<Snip> getChildrenModifiedOrder() {
-    return SnipSpaceFactory.getInstance().getChildrenModifiedOrder(proxy, 10);
-  }
-
   /**
    * Add a child snip. Sets the parent of
    * the child to this snip and <b>stores</b> the
@@ -346,18 +324,6 @@ public class SnipImpl implements Snip {
     return parent;
   }
 
-  /**
-   * Directly sets the parent snip, does
-   * not add the snip to the parent.
-   * This is needed for restoring from storage.
-   * Better solution wanted
-   *
-   * @param parentSnip new parent snip of this snip
-   */
-  public void setDirectParent(Snip parentSnip) {
-    this.parent = parentSnip;
-  }
-
   public void setParentName(String name) {
     this.parentName = name;
   }
@@ -371,7 +337,7 @@ public class SnipImpl implements Snip {
   }
 
   public String getCommentedName() {
-    return this.parent == null ? commentedName : this.comment.getName();
+    return this.comment == null ? commentedName : this.comment.getName();
   }
 
   // REMOVE!
@@ -389,18 +355,6 @@ public class SnipImpl implements Snip {
 
   public String getName() {
     return name;
-  }
-
-  /**
-   * Return a short version of the name.
-   * Useful for vertical snip listings, where
-   * the snips should not be to long.
-   * End of snip name will be replaced with "..."
-   *
-   * @return Short name of snip
-   */
-  public String getShortName() {
-    return SnipLink.cutLength(getName(), 20);
   }
 
   /**
@@ -440,28 +394,7 @@ public class SnipImpl implements Snip {
   }
 
   public String toXML() {
-    RenderEngineLabel reLabel =
-            (RenderEngineLabel) getLabels().getLabel("RenderEngine");
-    RenderEngine engine = null;
-    if (reLabel != null) {
-      try {
-        engine = (RenderEngine) Components.getComponent(Class.forName(reLabel.getValue()));
-      } catch (ClassNotFoundException e) {
-        LOG.error("unknown render engine", e);
-      }
-    }
-
-    // make sure we get a render engine
-    if (null == engine) {
-      engine = (RenderEngine) Components.getComponent(Components.DEFAULT_ENGINE);
-    }
-
-
-    RenderContext context = new SnipRenderContext(proxy,
-                                                  Components.getComponent(SnipSpace.class));
-    context.setParameters(PageParameters.get());
-
-    return engine.render(getContent(), context);
+    return SnipFormatter.toXML(null == proxy ? this : proxy, getContent());
   }
 
   // ERRORS SHOULD NOT BE HANDLED IN SNIP

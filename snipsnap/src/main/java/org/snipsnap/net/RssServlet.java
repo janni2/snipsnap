@@ -34,6 +34,7 @@ import com.rometools.rome.feed.synd.SyndFeedImpl;
 import com.rometools.rome.io.FeedException;
 import com.rometools.rome.io.SyndFeedOutput;
 import org.radeox.util.Service;
+import org.snipsnap.feeder.FeedEntry;
 import org.snipsnap.feeder.Feeder;
 import org.snipsnap.feeder.custom.BlogFeeder;
 import org.snipsnap.api.app.Application;
@@ -131,18 +132,18 @@ public class RssServlet extends HttpServlet {
     feed.setLanguage(config.getLocale().getLanguage());
 
     List<SyndEntry> entries = new ArrayList<>();
-    for (Object o : feeder.getFeed(count)) {
-      Snip snip = (Snip) o;
+    for (FeedEntry item : feeder.getFeed(count)) {
+      Snip snip = item.snip();
       SyndEntry entry = new SyndEntryImpl();
-      entry.setTitle(snip.getTitle());
-      entry.setLink(config.getUrl("/space/" + snip.getNameEncoded()));
+      entry.setTitle(item.title());
+      entry.setLink(config.getUrl("/space/" + item.path()));
       entry.setUri(entry.getLink());
       entry.setAuthor(snip.getCUser());
       entry.setPublishedDate(snip.getCTime());
       entry.setUpdatedDate(snip.getMTime());
       SyndContent description = new SyndContentImpl();
       description.setType("text/html");
-      description.setValue(snip.getXMLContent());
+      description.setValue(item.html());
       entry.setDescription(description);
       entries.add(entry);
     }

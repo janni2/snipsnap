@@ -35,6 +35,8 @@ What users and administrators notice. How it was done is told in [docs/migration
 ### Fixed
 
 - The setup showed an address that ends with "null" and failed when the theme step was called without a theme
+- The preview of a page with plain text was shown as wiki text
+- The feed of a weblog never had more than 10 entries, even if more were asked for with `count`
 - The first page of a second wiki, created while the server is running, was listed twice
 - Macros inside of `{code}` are shown and not executed
 - The setup could be called again for the database after the installation. All content was gone after the next restart
