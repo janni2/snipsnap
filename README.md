@@ -4,6 +4,12 @@ A project memory for small software teams: a weblog and a wiki that share the
 same pages, links and search. Written in Java from 2002 to 2006 at Fraunhofer
 FIRST, now running on Java 21 and Spring Boot.
 
+> [!WARNING]
+> **This version is not compatible with the data of older SnipSnap versions, and there is no way to update an existing
+> installation.** Do not start it with old files, databases or exports, their content cannot be taken over: how content is stored
+> has changed, and pages are written in Markdown now instead of the old wiki syntax. Start with a new, empty installation and
+> keep the old version for the old content.
+
 | | |
 |---|---|
 | [docs/introduction.adoc](docs/introduction.adoc) | What it is good for, in five minutes with pictures |
@@ -106,15 +112,10 @@ SnipSnap is a Spring Boot application. Options can be given as arguments
 Who can read is decided during the installation. On an intranet and in a closed
 community only users who are logged in can read, feed readers send the login with
 HTTP Basic authentication. An intranet still lets everybody register. Both can be
-changed later under Setup, Permissions. Existing installations stay readable for
-everybody until "Reading without Login" is switched off there.
+changed later under Setup, Permissions.
 
-The directory of an older version cannot be used directly, SnipSnap refuses to start with it and changes nothing.
-To move the content:
-
-1. Start the older version, one with the database Mckoi needs `git checkout cecdf287`, with a copy of the old directory
-2. Export users and snips under Setup, Export
-3. Install the current version with a new directory and import the file under Setup, Import, with "overwrite"
+The data of an older version cannot be used, see the warning at the top. SnipSnap refuses to start with such a directory or database and
+leaves the content as it is. An old export can technically be imported, but its pages show the old wiki syntax as plain text, and nothing converts them.
 
 The separate installer, the administration port 8574, its command line client
 and several web applications in one server no longer exist. Start one process
@@ -134,7 +135,7 @@ for each application instead.
 ### Writing from elsewhere
 
 - **Weblog clients** use the MetaWeblog API at `/RPC2`, with the login of an editor or administrator.
-  Texts are in the syntax of SnipSnap, and drafts are published at once
+  Texts are in Markdown, and drafts are published at once
 - **Mail**: enter a POP3 mailbox and a password in the setup. Mails with a subject that starts with the
   password are posted to the weblog in the name of the administrator and deleted, all others are left alone. SnipSnap fetches mails
   without encryption, so use a mailbox of its own on a server in your network

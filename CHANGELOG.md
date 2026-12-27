@@ -6,6 +6,8 @@ The entries up to 2006 are those of the original authors.
 
 What users and administrators notice. How it was done is told in [docs/migration.adoc](docs/migration.adoc).
 
+**Not compatible with the data of older versions.** An existing installation cannot be updated, start with a new, empty one.
+
 ### Added
 
 - Reading can be limited to users who are logged in, this is the default for intranets and closed communities
@@ -19,7 +21,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 - Diagrams are written in the language of [Mermaid](https://mermaid.js.org), in a block of code that begins with ```` ```mermaid ````.
   The macro `graph` with its own language is gone
 - New standard theme "Clear Blue" with larger text, a dark mode and a layout for phones. The search is at the top of
-  every page. An existing installation keeps its theme, the new one can be chosen in the setup
+  every page
 - Rare actions of a page like diff, copy and delete are in the menu "more"
 - The setup has the same look
 - The side column of a new installation has no links to weblogs and validators of 2004 anymore
@@ -27,15 +29,13 @@ What users and administrators notice. How it was done is told in [docs/migration
   installations do not get the pages `interwiki`, `apidocs`, `asinservices` and `bookservices` in `SnipSnap/config`,
   which nobody read
 - Needs Java 21 and starts with `java -jar snipsnap.war`; the setup is part of the application
-- The search index of an old installation is built again, passwords are converted at the next login
 - Feeds are at `/exec/rss`, the address every page announces
 - Warnings and errors are in the log of Spring Boot, until now most of them were thrown away. The setting for
   the logger is gone, use `logging.level.org.snipsnap`
 - A server has one wiki. Addresses with a prefix like `/second` and the function `install` of the XML-RPC interface are gone,
-  start one server for each wiki. The content of an existing installation has to be exported and imported, see the README
+  start one server for each wiki.
 - `snipsnap.api` is `org.snipsnap.api`: plugins have to be compiled again
-- The embedded database is H2 instead of Mckoi. Installations with Mckoi do not start anymore, their content has to be
-  exported with the version before and imported again, see the README
+- The embedded database is H2 instead of Mckoi. Installations with Mckoi do not start anymore
 
 ### Fixed
 

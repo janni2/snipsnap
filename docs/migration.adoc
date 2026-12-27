@@ -75,10 +75,9 @@ theme and HTML 5 for the frame were enough. Names of areas and classes stayed, t
 * *Components are created late.* The storage is chosen during the installation, when the web
 server is already running. At first the components therefore had a Spring context of their own. Now
 there is only one, and components and servlets are created when they are needed
-* *Old content can be moved.* Exported pages of older versions can be imported. For most of the way the directory of an old
-installation could even be used directly. That ended with the wikis in one server, as their identifier was part of every
-path and table
-
+* *Old content stays behind.* For most of the way the directory of an old installation could be used directly. That ended with
+the wikis in one server, as their identifier was part of every path and table, and with Markdown. An existing installation
+cannot be updated
 * *Markdown instead of a syntax of 2002.* It was easy to extend, but only SnipSnap knew it, and every filter had to avoid the HTML of those
 before it. People and AI models know Markdown, and a parser that makes a tree has none of these problems. Links to pages are written as
 `+[[page]]+`, like in other wikis. Macros stayed, except for those that Markdown has a syntax for. There was no content that had to be kept, so
