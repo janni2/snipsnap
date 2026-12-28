@@ -1,0 +1,20 @@
+<!--/* A new password for somebody who got a key by mail. */-->
+<div class="snip-wrapper" th:with="key=${param.key}">
+ <div class="snip-title"><h1 class="snip-name" th:text="#{user.password.change.title}"></h1></div>
+ <div class="snip-content">
+  <div th:if="${error != null}" class="error" th:text="#{${error}}"></div>
+  <p th:text="#{user.password.enter}"></p>
+  <form class="form" method="post" action="exec/changepass">
+   <table>
+    <tr th:if="${#strings.isEmpty(key)}"><td><label for="key" th:text="#{user.password.key}"></label></td><td><input id="key" name="key" type="text" size="40" value="" autocomplete="off" tabindex="0"/></td></tr>
+    <tr><td><label for="password" th:text="#{user.password.new}"></label></td><td><input id="password" name="password" type="password" size="20" value="" tabindex="0"/></td></tr>
+    <tr><td><label for="password2" th:text="#{user.password.verify}"></label></td><td><input id="password2" name="password2" type="password" size="20" value="" tabindex="0"/></td></tr>
+    <tr><td class="form-buttons" colspan="2">
+     <input th:value="#{user.passwort.change}" name="ok" type="submit" tabindex="0"/>
+     <input th:value="#{dialog.cancel}" name="cancel" type="submit" tabindex="0"/>
+    </td></tr>
+   </table>
+   <input th:unless="${#strings.isEmpty(key)}" name="key" type="hidden" th:value="${key}"/>
+  </form>
+ </div>
+</div>

@@ -36,6 +36,10 @@
       <artifactId>spring-web</artifactId>
     </dependency>
     <dependency>
+      <groupId>org.thymeleaf</groupId>
+      <artifactId>thymeleaf-spring6</artifactId>
+    </dependency>
+    <dependency>
       <groupId>jakarta.servlet.jsp.jstl</groupId>
       <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
     </dependency>
@@ -211,9 +215,11 @@
         <artifactId>spring-boot-maven-plugin</artifactId>
         <configuration>
           <skip>false</skip>
-          <!-- for spring-boot:run only: changed pages are compiled again without a restart -->
+          <!-- for spring-boot:run only: changed pages are used without a restart -->
+          <addResources>true</addResources>
           <systemPropertyVariables>
             <server.servlet.jsp.init-parameters.development>true</server.servlet.jsp.init-parameters.development>
+            <snipsnap.cache-templates>false</snipsnap.cache-templates>
           </systemPropertyVariables>
         </configuration>
       </plugin>

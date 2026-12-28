@@ -1,0 +1,31 @@
+<!--/* A snip with its title. A weblog has no title, but its owner needs a button to edit it. */-->
+<div th:if="${snip.name != app.configuration.startSnip}" class="snip-path" th:utext="${tools.path(snip)}"></div>
+<div th:unless="${snip.weblog}" class="snip-title">
+ <h1 class="snip-name"><th:block th:text="${snip.title}"/>
+  <span th:if="${snip.comment}" class="snip-commented-snip"><th:block th:utext="${tools.image('commented')}"/>
+   <a th:href="|comments/${snip.commentedSnip.nameEncoded}|" th:text="${snip.commentedSnip.name}"></a></span>
+ </h1>
+ <div class="snip-info">
+  <th:block th:utext="${snip.modified}"/>
+  <th:block th:text="#{snip.viewed(${snip.access.viewCount})}"/>
+  <th:block th:text="#{snip.version(${snip.version})}"/>
+ </div>
+ <div class="snip-buttons" th:insert="~{part/buttons}"></div>
+</div>
+<div th:if="${snip.weblog and tools.may('EDIT_SNIP', snip)}" class="snip-buttons weblog"><span class="sep">[</span><a
+ th:href="|exec/edit?name=${snip.nameEncoded}|" th:text="#{menu.edit}">edit</a><span class="sep">]</span></div>
+<div class="snip-content">
+ <div th:unless="${snip.weblog}" class="snip-meta" th:with="mayEdit=${tools.may('EDIT_SNIP', snip)}">
+  <div class="snip-label">
+   <div><th:block th:if="${mayEdit}"><span class="sep">[</span><a th:href="|exec/labels?snipname=${snip.nameEncoded}|" th:text="#{menu.labels.add}"></a><span class="sep">]</span></th:block></div>
+   <table>
+    <tr th:each="label : ${snip.labels.all}" th:utext="${label.listProxy}"></tr>
+   </table>
+  </div>
+  <div class="snip-attachments">
+   <div><th:block th:if="${mayEdit}"><span class="sep">[</span><a th:href="|exec/upload?name=${snip.nameEncoded}|" th:text="#{menu.attachments.add}"></a><span class="sep">]</span></th:block></div>
+   <th:block th:utext="${snip.attachmentString}"/>
+  </div>
+ </div>
+ <div th:utext="${snip.XMLContent}"></div>
+</div>

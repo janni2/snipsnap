@@ -1,0 +1,19 @@
+<!--/* What can be done with a snip. */-->
+<th:block th:with="name=${snip.nameEncoded}">
+<th:block th:if="${tools.may('EDIT_SNIP', snip)}"><span class="sep">[</span><a class="primary" th:href="|exec/edit?name=${name}|" th:text="#{menu.edit}">edit</a><span class="sep">]</span></th:block>
+<th:block th:if="${snip.version > 1}"><span class="sep">[</span><a th:href="|exec/history?name=${name}|" th:text="#{menu.history}">history</a><span class="sep">]</span></th:block>
+<details class="more">
+ <summary th:text="#{menu.more}">more</summary>
+ <div>
+ <th:block th:if="${snip.version > 1}"><span class="sep">[</span><a th:href="|exec/diff?name=${name}&oldVersion=${snip.version - 1}&newVersion=${snip.version}|" th:text="#{menu.diff}">diff</a><span class="sep">]</span></th:block>
+ <th:block th:if="${tools.may('VIEW_RAW_SNIP', snip)}"><span class="sep">[</span><a th:href="|raw/${name}|" th:text="#{menu.view}">view</a><span class="sep">]</span></th:block>
+ <th:block th:if="${tools.may('CREATE_SNIP', snip)}"><span class="sep">[</span><a th:href="|exec/new?parent=${name}|" th:text="#{menu.new}">new</a><span class="sep">]</span></th:block>
+ <th:block th:if="${tools.may('COPY_SNIP', snip)}"><span class="sep">[</span><a th:href="|exec/copy?snip=${name}|" th:text="#{menu.copy}">copy</a><span class="sep">]</span></th:block>
+ <span class="sep">[</span><a th:href="|rdf/${name}|">rdf</a><span class="sep">]</span>
+ <form th:if="${tools.may('REMOVE_SNIP', snip)}" class="delete" method="post" action="exec/remove" enctype="multipart/form-data"
+       th:data-question="#{dialog.deleteSnipSure}" onsubmit="return confirm(this.dataset.question);"><input
+       type="hidden" name="name" th:value="${snip.name}"/><button type="submit" th:text="#{menu.delete}">delete</button></form>
+ </div>
+</details>
+<div th:if="${tools.may('VIEW_PERMISSIONS', snip)}" class="permissions" th:text="${snip.permissions}"></div>
+</th:block>

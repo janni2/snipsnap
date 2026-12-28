@@ -1,0 +1,34 @@
+<!--/* All versions of a snip. */-->
+<div class="snip-wrapper" th:with="name=${snip.nameEncoded}">
+ <div class="snip-title">
+  <h1 class="snip-name" th:text="|#{snip.history.title} ${snip.name}|"></h1>
+ </div>
+ <div class="snip-content">
+  <table class="wiki-table" cellpadding="0" cellspacing="0" border="0">
+   <tr>
+    <th th:text="#{snip.history.version}"></th>
+    <th th:text="#{snip.history.user}"></th>
+    <th th:text="#{snip.history.date}"></th>
+    <th th:text="#{snip.history.size}"></th>
+    <th th:text="#{snip.history.views}"></th>
+    <th></th>
+   </tr>
+   <tr th:each="info : ${history}">
+    <td><a th:href="|exec/version?name=${name}&version=${info.version}|" th:text="|#${info.version}|"></a></td>
+    <td th:text="${info.MUser}"></td>
+    <td th:text="${tools.date(info.MTime)}"></td>
+    <td th:text="${info.size}"></td>
+    <td th:text="${info.viewCount}"></td>
+    <td><a th:if="${info.version > 1}" th:href="|exec/diff?name=${name}&oldVersion=${info.version - 1}&newVersion=${info.version}|"
+           th:text="#{snip.diff.changes(${info.version - 1}, ${info.version})}"></a></td>
+   </tr>
+   <tr>
+    <td class="form-buttons" colspan="5">
+     <form class="form" name="f" method="get" th:action="|space/${name}|">
+      <input th:value="#{dialog.back.to(${snip.name})}" type="submit"/>
+     </form>
+    </td>
+   </tr>
+  </table>
+ </div>
+</div>

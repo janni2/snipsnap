@@ -24,61 +24,47 @@
  */
 package org.snipsnap.net;
 
-import org.snipsnap.api.app.Application;
-import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.snip.SnipLink;
-
-import jakarta.servlet.RequestDispatcher;
-import jakarta.servlet.ServletConfig;
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
+
 import java.io.IOException;
+import java.util.Set;
 
 /**
- * Layouter and main handler for web sites.
+ * Shows the page a servlet has forwarded to, and those that need no preparation.
+ *
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class Layouter extends HttpServlet {
+  private static final Set<String> PAGES = Set.of("login", "forgot", "changepass", "register", "post");
 
-  public final static String ATT_PAGE = "page";
+  private final Pages pages;
 
-  public void init(ServletConfig config) throws ServletException {
-    super.init(config);
+  public Layouter(Pages pages) {
+    this.pages = pages;
   }
 
-  public void doGet(HttpServletRequest request, HttpServletResponse response)
-    throws IOException, ServletException {
-
-    // page attribute overrides pathinfo
-    String layout = (String) request.getAttribute(ATT_PAGE);
-    if (null == layout) {
-      layout = SnipLink.decode(request.getPathInfo());
-    }
-    Configuration config = Application.get().getConfiguration();
-
-    if (null == layout || "/".equals(layout)) {
+  @Override
+  public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+    String path = request.getPathInfo();
+    if (path == null || "/".equals(path)) {
+      Configuration config = Application.get().getConfiguration();
       response.sendRedirect(config.getUrl("/space/" + config.getStartSnip()));
       return;
     }
-
-    if(layout.endsWith(".jsp")) {
-      request.setAttribute(ATT_PAGE, layout);
-    } else {
-      request.setAttribute(ATT_PAGE, "/plugin"+layout);
-    }
-
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/main.jsp");
-
-    if (dispatcher != null) {
-      dispatcher.forward(request, response);
-    } else {
-      response.sendRedirect(config.getUrl());
+    String page = path.substring(1).replaceFirst("\\.jsp$", "");
+    boolean prepared = request.getDispatcherType() == DispatcherType.FORWARD;
+    if (!prepared && !PAGES.contains(page) || !pages.write(page, request, response)) {
+      response.sendError(HttpServletResponse.SC_NOT_FOUND);
     }
   }
 
+  @Override
   protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
     doGet(request, response);
   }

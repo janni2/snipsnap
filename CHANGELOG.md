@@ -45,6 +45,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Fixed
 
+- Addresses under `/exec` that do not exist led to an internal error, now they are "not found"
 - Names of pages were not always shown as text. Whoever could create pages could run scripts in the browser of others with a name that
   contains HTML
 - Whoever said to be the robot of a search engine could change labels without a login

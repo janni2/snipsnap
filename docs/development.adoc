@@ -22,7 +22,7 @@ log shows the address for the installation. Choose "File System Storage" and
 
 Content and settings are in `snipsnap/data`. Delete this directory to start again.
 
-With `./mvnw spring-boot:run` a changed JSP shows up when you load the page again,
+With `./mvnw spring-boot:run` a changed template or JSP shows up when you load the page again,
 changed Java code needs a restart. Warnings about missing files like
 `jakarta-oro.jar` are harmless, old libraries name files that are not needed.
 
@@ -41,7 +41,7 @@ changed Java code needs a restart. Warnings about missing files like
 . `InitFilter` finds the configuration and the user (`Startup` has loaded all configurations before) and puts both into `Application`,
 which belongs to the current thread; `ReadGuard` shows the login if the user may not read
 . `SnipViewServlet` loads the snip from the `SnipSpace`
-. `main.jsp` is the frame of all pages, `snip.jsp` shows the snip in it
+. `Pages` writes the page with Thymeleaf: `frame.html` is the frame of all pages, `page/snip.html` shows the snip in it
 . `SnipRenderEngine` turns the Markdown of the snip into HTML and calls the macros
 
 `WebConfiguration` lists which servlet answers which address.
@@ -73,8 +73,10 @@ In `snipsnap/src/main/java`:
 |`org.snipsnap.feeder` |Feeds
 |===
 
-In `snipsnap/src/main`: `webapp` holds the pages (JSP), `resources/i18n` the texts and the
-first snips of a new installation, `resources/META-INF/services` the list of
+In `snipsnap/src/main`: `resources/templates` holds the pages: `frame.html` is around every page, `page` has what is in the
+middle and `part` what several pages use. They are written in https://www.thymeleaf.org[Thymeleaf] and can call the methods of `PageTools`
+as `tools`. Use `th:text`, which shows HTML as text, and `th:utext` only for HTML that is meant to be HTML. The pages in `webapp` are still JSPs, they
+move step by step. `resources/i18n` holds the texts and the first snips of a new installation, `resources/META-INF/services` the list of
 macros, labels and other plugins.
 
 Spring creates the components, `ComponentConfiguration` lists them. Components, servlets, macros and
@@ -133,7 +135,7 @@ light and dark
 
 A new installation imports the theme. An existing one keeps its own copies, in `themes` in the data directory and as snips.
 
-The frame of all pages is `main.jsp`. Its areas have fixed names like `page-header`, `page-content` and
+The frame of all pages is `templates/frame.html`. Its areas have fixed names like `page-header`, `page-content` and
 `page-portlet-1-wrapper`. All themes rely on them, so keep the names. The setup has a stylesheet of its own,
 `webapp/admin/css/config.css`.
 

@@ -1,0 +1,17 @@
+<!--/* An old version of a snip. */-->
+<div class="snip-wrapper" th:with="name=${snip.nameEncoded}">
+ <div class="snip-title">
+  <h1 class="snip-name">
+   <th:block th:text="#{snip.version.title(${version}, ${snip.title})}"/>
+   (<th:block th:if="${version > 1}"><a th:href="|exec/version?name=${name}&version=${version - 1}|" th:text="#{snip.version(${version - 1})}"></a> &lt;</th:block>
+   <th:block th:if="${version < maxVersion}"><a th:href="|exec/version?name=${name}&version=${version + 1}|" th:text="#{snip.version(${version + 1})}"></a> &gt;</th:block>
+   ... <a th:href="|space/${name}|" th:text="#{snip.version(${maxVersion})}"></a>)
+  </h1>
+  <div class="snip-info">
+   <th:block th:utext="${snip.modified}"/>.
+   <th:block th:text="#{snip.viewed(${snip.access.viewCount})}"/>
+   <th:block th:text="#{snip.version(${versionSnip.version})}"/>
+  </div>
+ </div>
+ <div class="snip-content" th:utext="${versionSnip.XMLContent}"></div>
+</div>
