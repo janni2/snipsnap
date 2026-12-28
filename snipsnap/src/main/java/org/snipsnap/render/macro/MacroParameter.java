@@ -56,6 +56,13 @@ public class MacroParameter {
     return params.size();
   }
 
+  /** The parameters like {@code name=value}. */
+  public Map<String, String> getNamed() {
+    Map<String, String> named = new HashMap<>(params);
+    named.keySet().removeIf(key -> key.matches("\\d+"));
+    return named;
+  }
+
   /** The parameter with this name, or the one at this position if there is none. */
   public String get(String name, int index) {
     String result = get(name);

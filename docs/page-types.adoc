@@ -3,8 +3,7 @@
 :webfonts!:
 :source-highlighter: rouge
 
-NOTE: This is a concept. Fields, types and forms work, see `Fields`, `PageType` and `PageForm`. Lists and the tools for
-AI agents follow.
+NOTE: All of this works, see `Fields`, `PageType`, `PageForm`, `PageQuery` and `PagesMacro`.
 
 A note is written quickly, as free text. But some things have the same shape every time: a meeting has a date and
 participants, a server has an owner and a state. A page type describes this shape. SnipSnap makes a form of it, shows
@@ -69,8 +68,8 @@ knows the meeting.
 
 == 3. Use the facts
 
-* *People* list all pages of a type as a table, with a macro like `{pages:Meeting}`
-* *AI agents* ask for the types and search by type and field, like "all meetings with Anna". They read the fields together with the text
+* *People* list all pages of a type as a table, with a macro like `{pages:Meeting}` or `{pages:Meeting|Participants=Anna}`. The newest date is at the top
+* *AI agents* ask for the types with `list_types` and use `find_pages` for questions like "all meetings with Anna". They read the fields together with the text
 
 == Why like this
 
@@ -99,4 +98,4 @@ needed, it can be discussed again.
 * The names of the kinds and of the page `Type` are English here. Whether they follow the language of the wiki is not decided
 * The front matter is not strict YAML, because `[[Anna]]` means something else there. Whether to accept quotes and lists
 like other tools write them has to be tried. Today a value is one line, and quotes are shown
-* How the search tells fields and text apart, and which name a field has there
+* How the search for words tells fields and text apart. `{pages}` and `find_pages` do not need it, they read all pages

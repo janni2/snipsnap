@@ -43,7 +43,17 @@ public class McpServerTest extends SnipTestSupport {
     snip.setMUser("ben");
     snip.setCTime(Timestamp.from(Instant.parse("2026-01-02T03:04:05Z")));
     snip.setMTime(Timestamp.from(Instant.parse("2026-02-03T04:05:06.789Z")));
-    SnipSpace space = fake(SnipSpace.class, (method, args) -> "load".equals(method) && "Größe".equals(args[0]) ? snip : null);
+    Map<String, Snip> pages = new HashMap<>(Map.of("Größe", snip));
+    addPage(pages, "Type/Meeting", "|Field|Kind|Details|\n|-|-|-|\n|Date|date|required|\n|With|pages|\n|State|choice|planned, done|");
+    addPage(pages, "Old", "---\nType: Meeting\nDate: 2026-01-01\nWith: [[Anna]], [[Ben|B]]\nState: done\n---\ntext");
+    addPage(pages, "New", "---\nType: meeting\nDate: 2026-02-01\nWith: [[Ben]]\n---\n");
+    addPage(pages, "Plan", "---\nType: Meeting\nState: planned\n---\n");
+    SnipSpace space = fake(SnipSpace.class, (method, args) -> switch (method) {
+      case "load" -> pages.get(args[0]);
+      case "exists" -> pages.containsKey(args[0]);
+      case "getAll" -> List.copyOf(pages.values());
+      default -> null;
+    });
     IndexerService index = fake(IndexerService.class, (method, args) -> {
       limit = (int) args[1];
       if ("broken".equals(args[0])) {
@@ -52,6 +62,10 @@ public class McpServerTest extends SnipTestSupport {
       return "heron".equals(args[0]) ? new SearchResult(List.of("Größe", "deleted"), 2) : SearchResult.EMPTY;
     });
     server = new McpServer(new WikiTools(new SearchService(index), space), "1.2");
+  }
+
+  private static void addPage(Map<String, Snip> pages, String name, String content) {
+    pages.put(name, SnipFactory.createSnip(name, content));
   }
 
   private interface Answers {
@@ -113,13 +127,15 @@ public class McpServerTest extends SnipTestSupport {
   @Test
   public void testTools() {
     JsonNode tools = body(send("tools/list")).get("result").get("tools");
-    assertEquals(2, tools.size());
+    assertEquals(4, tools.size());
     assertEquals(tools, body(old("tools/list", "{}")).get("result").get("tools"));
     for (JsonNode tool : tools) {
       assertTrue(tool.at("/annotations/readOnlyHint").booleanValue());
     }
-    assertEquals(WikiTools.MAX_LIMIT, tools.get(1).at("/inputSchema/properties/limit/maximum").intValue());
-    assertEquals(WikiTools.DEFAULT_LIMIT, tools.get(1).at("/inputSchema/properties/limit/default").intValue());
+    for (int i : new int[]{1, 3}) {
+      assertEquals(WikiTools.MAX_LIMIT, tools.get(i).at("/inputSchema/properties/limit/maximum").intValue());
+      assertEquals(WikiTools.DEFAULT_LIMIT, tools.get(i).at("/inputSchema/properties/limit/default").intValue());
+    }
   }
 
   @Test
@@ -168,6 +184,31 @@ public class McpServerTest extends SnipTestSupport {
     JsonNode nothing = tool("search_pages", "{\"query\":\"stork\"}");
     assertTrue(text(nothing).startsWith("Nothing found"));
     assertFalse(nothing.get("isError").booleanValue());
+  }
+
+  @Test
+  public void testTypes() {
+    assertEquals("Type: Meeting\n  Date (date, required)\n  With (pages)\n  State (choice: planned, done)\n", text(tool("list_types", "{}")));
+  }
+
+  private List<String> find(String arguments) {
+    return text(tool("find_pages", arguments)).lines().filter(line -> line.startsWith("Page: ")).map(line -> line.substring(6)).toList();
+  }
+
+  @Test
+  public void testFindPages() {
+    assertEquals(List.of("New", "Old", "Plan"), find("{\"type\":\"Meeting\"}"));
+    assertEquals(List.of("New", "Old"), find("{\"type\":\"Meeting\",\"fields\":{\"with\":\"ben\"}}"));
+    assertEquals(List.of("Old"), find("{\"type\":\"Meeting\",\"fields\":{\"With\":\"Ben\",\"State\":\"done\"}}"));
+    assertEquals(List.of(), find("{\"type\":\"Meeting\",\"fields\":{\"With\":\"An\"}}"));
+    assertEquals(List.of(), find("{\"type\":\"Server\"}"));
+    String found = text(tool("find_pages", "{\"type\":\"Meeting\",\"limit\":1}"));
+    assertTrue(found.startsWith("3 found, 1 shown\n\nPage: New\n"), found);
+    assertTrue(found.endsWith("Fields:\n  Type: meeting\n  Date: 2026-02-01\n  With: [[Ben]]\n"), found);
+    for (String arguments : List.of("{}", "{\"type\":\"Meeting\",\"limit\":0}", "{\"type\":\"Meeting\",\"fields\":[]}",
+      "{\"type\":\"Meeting\",\"fields\":{\"With\":1}}")) {
+      assertTrue(tool("find_pages", arguments).get("isError").booleanValue(), arguments);
+    }
   }
 
   @Test

@@ -18,3 +18,4 @@ org.snipsnap.render.macro.WeblogMacro
 org.snipsnap.render.macro.LabelSearchMacro
 org.snipsnap.render.macro.SnipXrefMacro
 org.snipsnap.render.macro.MacroListMacro
+org.snipsnap.render.macro.PagesMacro

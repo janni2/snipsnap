@@ -49,6 +49,8 @@ Une page comme `Type/Meeting` décrit un type. Son premier tableau énumère les
 
 Les genres sont `text`, `number`, `date`, `choice`, `yes/no` et `pages`. Les détails peuvent contenir les valeurs d'un choix et le mot `required` (obligatoire).
 
+`{pages:Meeting}` énumère toutes les pages du type, `{pages:Meeting|State=done}` seulement celles qui ont cette valeur.
+
 # Macros disponibles
 
 Une macro écrit quelque chose dans la page, par exemple `{recent-changes}`. Les paramètres suivent après un deux-points et sont séparés par `|`.
