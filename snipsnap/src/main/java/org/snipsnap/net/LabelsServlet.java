@@ -40,7 +40,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import org.snipsnap.security.AccessController;
 
 /**
  * Showing the labels of a snip
@@ -50,12 +49,10 @@ import org.snipsnap.security.AccessController;
 public class LabelsServlet extends HttpServlet {
   private final LabelManager manager;
   private final SnipSpace space;
-  private final AccessController controller;
 
-  public LabelsServlet(LabelManager manager, SnipSpace space, AccessController controller) {
+  public LabelsServlet(LabelManager manager, SnipSpace space) {
     this.manager = manager;
     this.space = space;
-    this.controller = controller;
   }
 
   protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -110,7 +107,7 @@ public class LabelsServlet extends HttpServlet {
       if (!RequestGuard.isPost(request, response)) {
         return;
       }
-      if (!StoreLabelServlet.canEdit(controller, snip)) {
+      if (!StoreLabelServlet.canEdit(snip)) {
         response.sendError(HttpServletResponse.SC_FORBIDDEN);
         return;
       }

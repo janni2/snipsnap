@@ -28,9 +28,8 @@ import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.security.AccessController;
+import org.snipsnap.security.Permission;
 import org.snipsnap.snip.SnipFormatter;
-import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
@@ -50,13 +49,9 @@ import java.io.IOException;
  */
 public class SnipStoreServlet extends HttpServlet {
   private final SnipSpace space;
-  private final AuthenticationService authentication;
-  private final AccessController accessController;
 
-  public SnipStoreServlet(SnipSpace space, AuthenticationService authentication, AccessController accessController) {
+  public SnipStoreServlet(SnipSpace space) {
     this.space = space;
-    this.authentication = authentication;
-    this.accessController = accessController;
   }
 
   protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -112,8 +107,7 @@ public class SnipStoreServlet extends HttpServlet {
     }
 
     User user = Application.get().getUser();
-    if (authentication.isAuthenticated(user)
-        && (snip == null || accessController.checkPermission(user, AccessController.EDIT_SNIP, snip))) {
+    if (Permission.EDIT_SNIP.isAllowed(user, snip)) {
       if (snip != null) {
         snip.setContent(content);
         space.store(snip);

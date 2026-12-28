@@ -298,6 +298,40 @@ hasnt "readers do not see the editor of locked pages" "$(reader "$BASE/exec/edit
 admin -o /dev/null -F name=SnipSnap/config/robots -F "content=$(admin "$BASE/raw/SnipSnap/config/robots") adminword" "$BASE/exec/store"
 has "administrators can" "$(admin "$BASE/raw/SnipSnap/config/robots")" "adminword"
 
+# --- roles --------------------------------------------------------------------
+# a role counts from the next login on
+role() {
+  admin -o /dev/null -F step=users -F save=1 -F config.users.login=reader -F config.users.email= "$@" "$CONF"
+  reader -o /dev/null -F login=reader -F password=reader123 "$BASE/exec/authenticate"
+}
+comment() { reader -o /dev/null -F comment=ReaderPage -F "content=$1" -F save=1 "$BASE/exec/storecomment"; }
+comments() { admin "$BASE/comments/ReaderPage"; }
+label() { "$@" -o /dev/null -F snipname=ReaderPage -F labeltype=SnipLabel -F label.name=word -F label.value=labelword "$BASE/exec/storelabel"; }
+label anon
+label curl -s -m 30 -A Googlebot
+hasnt "guests and robots cannot add labels" "$(admin "$BASE/exec/labels?snipname=ReaderPage")" "labelword"
+label reader
+has "readers can add labels" "$(admin "$BASE/exec/labels?snipname=ReaderPage")" "labelword"
+comment firstcomment
+has "readers can comment" "$(comments)" "firstcomment"
+has "readers do not see how to copy and delete" "$(reader "$BASE/space/ReaderPage" | grep -c 'exec/copy\|exec/remove')" 0
+has "readers cannot post" "$(status reader -F name=start -F title=x -F content=evilword "$BASE/exec/storepost")" 403
+role -F config.users.roles=NoComment
+comment secondcomment
+hasnt "comments can be forbidden for a user" "$(comments)" "secondcomment"
+role -F config.users.roles=Editor
+comment thirdcomment
+has "editors can comment" "$(comments)" "thirdcomment"
+PAGE=$(reader "$BASE/space/ReaderPage")
+has "editors see how to copy" "$PAGE" "exec/copy"
+hasnt "editors do not see how to delete" "$PAGE" "exec/remove"
+reader -o /dev/null -F name=ReaderPage "$BASE/exec/remove"
+has "editors cannot delete" "$(admin "$BASE/raw/ReaderPage")" "readerword"
+role -F config.users.roles=Admin
+has "administrators can post without another role" "$(status reader -F name=start -F title=x -F content=rolepost "$BASE/exec/storepost")" 302
+has "administrators see how to copy and delete" "$(reader "$BASE/space/ReaderPage" | grep -c 'exec/copy\|exec/remove')" 2
+role
+
 CAL="$BASE/exec/ical/admin/work.ics"
 has "calendar: can be stored" "$(status curl -s -m 30 -u admin:smoke123 -X PUT -H 'Content-Type: text/calendar' -d BEGIN:VCALENDAR "$CAL")" 201
 has "calendar: can be read" "$(curl -s -m 30 -u admin:smoke123 "$CAL")" "BEGIN:VCALENDAR"

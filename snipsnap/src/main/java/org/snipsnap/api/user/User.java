@@ -33,12 +33,7 @@ import org.snipsnap.user.PasswordHash;
 
 import java.sql.Timestamp;
 import java.util.Date;
-import java.util.Iterator;
-import java.util.Set;
-import java.util.HashSet;
 
-import org.snipsnap.security.acl.Subject;
-import org.snipsnap.security.acl.Principal;
 
 /**
  * User class.
@@ -47,14 +42,12 @@ import org.snipsnap.security.acl.Principal;
  * @version $Id: User.java 1754 2004-09-16 09:16:06Z stephan $
  */
 public class User implements Linkable {
-  private Subject subject;
 
   private String login;
   private String passwd;
   private String email;
   private String status;
   private Roles roles;
-  private Principal user;
 
   private Timestamp lastLogin, lastAccess, lastLogout;
   private Timestamp cTime, mTime;
@@ -70,28 +63,6 @@ public class User implements Linkable {
     this.login = login;
     setPasswd(passwd);
     setEmail(email);
-    user = new Principal("User");
-  }
-
-  public Subject getSubject() {
-    if (null == subject) {
-      subject = new Subject(this.login);
-      Set<Principal> principals = new HashSet<>();
-      // SECURITY PROBLEM, what if user CALLS himself "EDITOR"?
-      // So add "user::"
-      // Also probably add a "Developer" role for debugging
-      principals.add(new Principal("user::"+this.login));
-      Iterator<String> iterator = getRoles().iterator();
-      while (iterator.hasNext()) {
-        String role = iterator.next();
-        principals.add(new Principal(role));
-      }
-      if (! isGuest()) {
-        principals.add(user);
-      }
-      subject.setPrincipals(principals);
-    }
-    return subject;
   }
 
 

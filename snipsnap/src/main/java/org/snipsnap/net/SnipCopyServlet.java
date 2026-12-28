@@ -27,7 +27,7 @@ package org.snipsnap.net;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.net.filter.RequestGuard;
-import org.snipsnap.security.AccessController;
+import org.snipsnap.security.Permission;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.app.Application;
@@ -51,11 +51,9 @@ import java.util.Arrays;
 public class SnipCopyServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(SnipCopyServlet.class);
   private final SnipSpace space;
-  private final AccessController controller;
 
-  public SnipCopyServlet(SnipSpace space, AccessController controller) {
+  public SnipCopyServlet(SnipSpace space) {
     this.space = space;
-    this.controller = controller;
   }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -80,7 +78,7 @@ public class SnipCopyServlet extends HttpServlet {
         if (!RequestGuard.isPost(request, response)) {
           return;
         }
-        if (!controller.checkPermission(Application.get().getUser(), AccessController.COPY_SNIP, snip)) {
+        if (!Permission.COPY_SNIP.isAllowed(Application.get().getUser(), snip)) {
           response.sendError(HttpServletResponse.SC_FORBIDDEN);
           return;
         }

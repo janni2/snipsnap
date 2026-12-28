@@ -27,9 +27,8 @@ package org.snipsnap.interceptor.custom;
 
 import org.aopalliance.intercept.MethodInterceptor;
 import org.aopalliance.intercept.MethodInvocation;
-import org.snipsnap.security.AccessController;
+import org.snipsnap.security.Permission;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.user.User;
 
@@ -42,9 +41,6 @@ import java.security.GeneralSecurityException;
  * @author stephan
  */
 public class ACLInterceptor implements MethodInterceptor {
-  private final AccessController controller =
-    Components.getComponent(AccessController.class);
-
   public Object invoke(MethodInvocation invocation) throws Throwable {
     // other methods are not checked
     String name = invocation.getMethod().getName();
@@ -54,7 +50,7 @@ public class ACLInterceptor implements MethodInterceptor {
       Snip snip = (Snip) invocation.getThis();
       if (user != null && !user.isAdmin()) {
         if (changes) {
-          if (!controller.checkPermission(user, AccessController.EDIT_SNIP, snip)) {
+          if (!Permission.EDIT_SNIP.isAllowed(user, snip)) {
             throw new GeneralSecurityException(snip.getName() + ": " + user.getLogin() + " is not allowed to modify object");
           }
         } else if ("SnipSnap/config".equals(snip.getName()) || snip.getName().startsWith("SnipSnap/blacklist")) {

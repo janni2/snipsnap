@@ -45,6 +45,9 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Fixed
 
+- Whoever said to be the robot of a search engine could change labels without a login
+- The role "NoComment" had no effect. Administrators need no other role to copy pages and to write posts. Editors do not see a
+  button to delete pages anymore, it never worked for them
 - A search with characters that have a meaning, like `What is (this?`, found nothing. It looks for the words now
 - The list of the macro `snips-by-hotness` had no title
 - A stylesheet with umlauts was cut off at the end

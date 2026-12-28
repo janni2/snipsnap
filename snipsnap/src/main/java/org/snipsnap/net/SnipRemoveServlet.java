@@ -26,6 +26,7 @@ package org.snipsnap.net;
 
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.user.User;
+import org.snipsnap.security.Permission;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
@@ -57,7 +58,7 @@ public class SnipRemoveServlet extends HttpServlet {
     Configuration config = app.getConfiguration();
 
     String name = request.getParameter("name");
-    if (user != null && user.isAdmin()) {
+    if (Permission.REMOVE_SNIP.isAllowed(user, null)) {
       Snip snip = space.load(name);
       if (snip == null) {
         response.sendError(HttpServletResponse.SC_NOT_FOUND);

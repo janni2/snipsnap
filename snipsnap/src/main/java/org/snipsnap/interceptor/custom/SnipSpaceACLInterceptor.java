@@ -27,8 +27,7 @@ package org.snipsnap.interceptor.custom;
 
 import org.aopalliance.intercept.MethodInterceptor;
 import org.aopalliance.intercept.MethodInvocation;
-import org.snipsnap.user.Roles;
-import org.snipsnap.user.Security;
+import org.snipsnap.security.Permission;
 import org.snipsnap.api.app.Application;
 
 import java.security.GeneralSecurityException;
@@ -37,11 +36,9 @@ import java.security.GeneralSecurityException;
  * Only administrators may remove snips.
  */
 public class SnipSpaceACLInterceptor implements MethodInterceptor {
-  private final Roles roles = new Roles(Roles.ADMIN);
-
   public Object invoke(MethodInvocation invocation) throws Throwable {
     if ("remove".equals(invocation.getMethod().getName())
-        && !Security.hasRoles(Application.get().getUser(), null, roles)) {
+        && !Permission.REMOVE_SNIP.isAllowed(Application.get().getUser(), null)) {
       throw new GeneralSecurityException("Not allowed to remove.");
     }
     return invocation.proceed();

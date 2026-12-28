@@ -25,163 +25,58 @@
 
 package org.snipsnap.user;
 
-
-import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
-import java.util.StringTokenizer;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 /**
- * Permissions holds a ACL list with permissions and
- * roles
- *
- * @author stephan
- * @version $Id$
+ * Locks of a snip: the roles that may do something with it. Whatever is not mentioned is not locked.
+ * They are stored with the snip as a text like <code>Edit:Admin,Editor|Attach:Admin</code>.
+ * {@link org.snipsnap.security.Permission} decides with them what a user may do.
  */
-
 public class Permissions {
   public final static String EDIT_SNIP = "Edit";
   public final static String ATTACH_TO_SNIP = "Attach";
-  public final static String POST_TO_SNIP = "Post";
 
-  private Map<String, Roles> permissions;
+  private final Map<String, Roles> permissions = new TreeMap<>();
 
   public Permissions() {
   }
 
-  public Permissions(Map<String, Roles> permissions) {
-    this.permissions = permissions;
-  }
-
-  public Permissions(String permissions) {
-    this.permissions = deserialize(permissions);
-  }
-
-  private void init() {
-    if (null == permissions) {
-      permissions = new HashMap<>();
-    }
-  }
-
-  public String toString() {
-    return serialize();
-  }
-
-  public boolean empty() {
-    return null == permissions || permissions.isEmpty();
-  }
-
-  public void remove(String permission, String role) {
-    init();
-    if (permissions.containsKey(permission)) {
-      Roles roles = permissions.get(permission);
-      roles.remove(role);
-      // remove permission if there are no more roles
-      if (roles.isEmpty()) {
-        permissions.remove(permission);
+  public Permissions(String text) {
+    if (text != null) {
+      for (String entry : text.split("\\|")) {
+        if (!entry.isEmpty()) {
+          String[] parts = entry.split(":", 2);
+          // without roles only administrators have the permission
+          permissions.put(parts[0], parts.length > 1 ? new Roles(parts[1], ",") : new Roles());
+        }
       }
-    }
-  }
-
-  public void add(String permission) {
-    init();
-    if (!permissions.containsKey(permission)) {
-      permissions.put(permission, new Roles());
     }
   }
 
   public void add(String permission, String role) {
-    init();
-    if (!permissions.containsKey(permission)) {
-      permissions.put(permission, new Roles());
-    }
-    permissions.get(permission).add(role);
-    return;
+    permissions.computeIfAbsent(permission, key -> new Roles()).add(role);
   }
 
-  public void add(String permission, Roles roles) {
-    init();
-    if (!permissions.containsKey(permission)) {
-      permissions.put(permission, new Roles());
-    }
-    permissions.get(permission).addAll(roles);
-    return;
+  /** Removes the lock with the last role. */
+  public void remove(String permission, String role) {
+    permissions.computeIfPresent(permission, (key, roles) -> {
+      roles.remove(role);
+      return roles.isEmpty() ? null : roles;
+    });
   }
 
-  public boolean exists(String permission, Roles roles) {
-    // if no permission is set, then return false
-    if (null == permissions || !permissions.containsKey(permission)) { return false; }
-    Roles permRoles = permissions.get(permission);
-    return permRoles.containsAny(roles);
-  }
-
+  /** Is there no lock, or is one of the roles allowed? */
   public boolean check(String permission, Roles roles) {
-    // Policy: If no permission is set, everything is allowed
-    if (null == permissions || !permissions.containsKey(permission)) { return true; }
-    Roles permRoles = permissions.get(permission);
-    return permRoles.containsAny(roles);
+    Roles allowed = permissions.get(permission);
+    return allowed == null || allowed.containsAny(roles);
   }
 
-  public Map<String, Roles> deserialize(String permissions) {
-    Map<String, Roles> perms = new HashMap<>();
-    if (permissions == null || "".equals(permissions)) { return perms; }
-
-    StringTokenizer tokenizer = new StringTokenizer(permissions, "|");
-    while (tokenizer.hasMoreTokens()) {
-      String permission = tokenizer.nextToken();
-      Roles roles = getRoles(permission);
-      permission = getPermission(permission);
-      perms.put(permission, roles);
-    }
-
-    return perms;
+  @Override
+  public String toString() {
+    return permissions.entrySet().stream()
+      .map(entry -> entry.getKey() + ":" + entry.getValue().join(","))
+      .collect(Collectors.joining("|"));
   }
-
-  private String serialize() {
-    if (null == permissions || permissions.isEmpty()) { return ""; }
-
-    StringBuilder permBuffer = new StringBuilder();
-    Iterator<String> iterator = permissions.keySet().iterator();
-    while (iterator.hasNext()) {
-      String permission = iterator.next();
-      permBuffer.append(permission);
-      permBuffer.append(":");
-      Roles roles = permissions.get(permission);
-      Iterator<String> rolesIterator = roles.iterator();
-      while (rolesIterator.hasNext()) {
-        String role = rolesIterator.next();
-        permBuffer.append(role);
-        if (rolesIterator.hasNext()) {
-          permBuffer.append(",");
-        }
-      }
-      if (iterator.hasNext()) {
-        permBuffer.append("|");
-      }
-    }
-    return permBuffer.toString();
-  }
-
-  private String after(String string, String delimiter) {
-    return string.substring(string.indexOf(delimiter) + 1);
-  }
-
-  private String before(String string, String delimiter) {
-    return string.substring(0, string.indexOf(delimiter));
-  }
-
-  private String getPermission(String rolesString) {
-    return before(rolesString, ":");
-  }
-
-  private Roles getRoles(String rolesString) {
-    Roles roles = new Roles();
-    StringTokenizer tokenizer = new StringTokenizer(after(rolesString, ":"), ",");
-    while (tokenizer.hasMoreTokens()) {
-      String role = tokenizer.nextToken();
-      roles.add(role);
-    }
-    return roles;
-  }
-
 }

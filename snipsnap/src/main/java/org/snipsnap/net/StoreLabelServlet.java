@@ -24,7 +24,7 @@
  */
 package org.snipsnap.net;
 
-import org.snipsnap.security.AccessController;
+import org.snipsnap.security.Permission;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.label.Label;
@@ -50,12 +50,10 @@ import java.util.Map;
  */
 public class StoreLabelServlet extends HttpServlet {
   private final LabelManager manager;
-  private final AccessController controller;
   private final SnipSpace space;
 
-  public StoreLabelServlet(LabelManager manager, AccessController controller, SnipSpace space) {
+  public StoreLabelServlet(LabelManager manager, SnipSpace space) {
     this.manager = manager;
-    this.controller = controller;
     this.space = space;
   }
 
@@ -81,7 +79,7 @@ public class StoreLabelServlet extends HttpServlet {
       String labelType = request.getParameter("labeltype");
 
       Label label = null;
-      if (null != labelType && canEdit(controller, snip)) {
+      if (null != labelType && canEdit(snip)) {
         label = manager.getLabel(labelType);
         if (null == label) {
           response.sendError(HttpServletResponse.SC_BAD_REQUEST, "unknown label type");
@@ -96,8 +94,8 @@ public class StoreLabelServlet extends HttpServlet {
     response.sendRedirect(config.getUrl("/exec/labels?snipname=" + SnipLink.encode(snipName)));
   }
 
-  static boolean canEdit(AccessController controller, Snip snip) {
-    return snip != null && controller.checkPermission(Application.get().getUser(), AccessController.EDIT_SNIP, snip);
+  static boolean canEdit(Snip snip) {
+    return snip != null && Permission.EDIT_SNIP.isAllowed(Application.get().getUser(), snip);
   }
 
   private void handleLabel(Label label, HttpServletRequest request) {

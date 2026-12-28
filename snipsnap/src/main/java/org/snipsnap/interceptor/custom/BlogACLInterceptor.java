@@ -25,13 +25,10 @@
 
 package org.snipsnap.interceptor.custom;
 
-import org.snipsnap.security.acl.Permission;
-import org.snipsnap.security.acl.OwnerAccessContext;
+import org.snipsnap.security.Permission;
 import org.aopalliance.intercept.MethodInterceptor;
 import org.aopalliance.intercept.MethodInvocation;
-import org.snipsnap.security.AccessController;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.container.Components;
 
 import java.security.GeneralSecurityException;
 
@@ -39,12 +36,9 @@ import java.security.GeneralSecurityException;
  * Checks if the current user may post to a weblog.
  */
 public class BlogACLInterceptor implements MethodInterceptor {
-  private final AccessController access =
-    Components.getComponent(AccessController.class);
-
   public Object invoke(MethodInvocation invocation) throws Throwable {
     if (invocation.getMethod().getName().startsWith("post")
-        && !access.checkPermission(Application.get().getUser(), new Permission("POST_BLOG"), new OwnerAccessContext(null))) {
+        && !Permission.POST_BLOG.isAllowed(Application.get().getUser(), null)) {
       throw new GeneralSecurityException("Not allowed to post.");
     }
     return invocation.proceed();
