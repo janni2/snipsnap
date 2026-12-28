@@ -111,6 +111,15 @@ public class LuceneIndexerServiceTest extends SnipTestSupport {
   }
 
   @Test
+  public void testThemesAreNotFound() {
+    add("SnipSnap/themes/Clear Blue/css", "a { order: 1 }");
+    add("SnipSnap/themes", "The order of the themes");
+    SearchResult found = index.search("order", 10);
+    assertEquals(List.of("SnipSnap/themes"), found.getNames());
+    assertEquals(1, found.getCount());
+  }
+
+  @Test
   public void testChangesAreFound() {
     Snip snip = add("A", "first");
     index.index(snip);

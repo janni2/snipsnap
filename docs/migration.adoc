@@ -25,7 +25,7 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Markup |a syntax of its own, 17 filters with regular expressions |Markdown, read by commonmark-java
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
-|Unit tests |never started, `junit.jar` was missing |229
+|Unit tests |never started, `junit.jar` was missing |230
 |Tests over HTTP |none |285 checks, with files and with every database
 |===
 
@@ -98,7 +98,8 @@ a handful of messages, and `McpServer` answers both generations. The official cl
 and Claude Code were the test
 * *A search that knows forms of words.* An agent asks for "decision" when the page says "decisions". Lucene has rules for that in many
 languages. As teams mix them, every page is in the index with the stems of its words in German and in English, and as it was written.
-Lucene stays inside of the program: a search server would be a second service to run, for a size a wiki of a team does not reach
+A trial with Claude and a small wiki of a team showed that the search also found the style sheet of the theme, because CSS has words
+like "order". Themes are left out since then. Lucene stays inside of the program: a search server would be a second service to run, for a size a wiki of a team does not reach
 * *Templates that show text as text.* JSPs write HTML unless told otherwise, and that was forgotten more than once. Thymeleaf does it
 the other way round. Both ran next to each other while the pages moved in three steps, and a script compared the HTML of more than 200 requests before and after.
 With the JSPs went Java code inside of pages and four dependencies. The program is 7 MB smaller
