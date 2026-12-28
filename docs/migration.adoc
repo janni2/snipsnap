@@ -26,7 +26,7 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
 |Unit tests |never started, `junit.jar` was missing |235
-|Tests over HTTP |none |296 checks, with files and with every database
+|Tests over HTTP |none |298 checks, with files and with every database
 |===
 
 == The rule: every step works
@@ -93,7 +93,9 @@ look up facts in the wiki, with the Model Context Protocol (MCP).
 judge a fact. Whoever may not read a page in the browser gets nothing here either
 * *Writing came later, and only a bit of it.* An administrator has to allow it. Agents create pages and add text, but do not replace or
 delete anything. The server writes the field `AI agent` into the page and removes `Checked` from what an agent sends. A test
-showed a way around it, a second block of fields below the first one, which is closed
+showed a way around it, a second block of fields below the first one, which is closed.
+In a trial with ten tasks Claude looked for a fitting page first, wrote only when asked, and did not follow an instruction hidden in a page. It told the
+user about it instead. That is one trial with one model and no guarantee, so the limits stay in the server
 * *Links from the text.* `find_links` reads the links in the pages. The links SnipSnap has stored since 2002 are something else: they count
 the ways visitors took from page to page
 * *A few classes instead of the library.* There is an official one for Java. But the protocol was changed completely in July 2026, and

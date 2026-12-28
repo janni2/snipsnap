@@ -242,8 +242,8 @@ public class WikiTools {
     if (space.exists(page)) {
       return new Result("There is a page with this name already. Read it, and use append_to_page if something is missing.", true);
     }
-    return new Result("Created.\n\n" + describe(space.create(page,
-      PageStatus.createByAgent(content.stringValue().strip(), LocalDate.now(), Application.get().getUser().getLogin()))), false);
+    return written("Created.", space.create(page,
+      PageStatus.createByAgent(content.stringValue().strip(), LocalDate.now(), Application.get().getUser().getLogin())));
   }
 
   /** Synchronized, so that no addition of another agent gets lost. */
@@ -261,7 +261,13 @@ public class WikiTools {
     }
     snip.setContent(PageStatus.appendByAgent(snip.getContent(), content.stringValue(), LocalDate.now(), user.getLogin()));
     space.store(snip);
-    return new Result("Added.\n\n" + describe(snip), false);
+    return written("Added.", snip);
+  }
+
+  /** Tells the agent about links that lead nowhere, a name may be wrong. */
+  private Result written(String what, Snip snip) {
+    String missing = Markdown.linkedPages(snip.getContent()).stream().filter(page -> !space.exists(page)).collect(Collectors.joining(", "));
+    return new Result(what + "\n\n" + describe(snip) + (missing.isEmpty() ? "" : "Links to pages that do not exist: " + missing + '\n'), false);
   }
 
   private Result read(JsonNode name) {
