@@ -4,7 +4,8 @@
 A team learns something every day: why the search was slow, what was decided in the meeting, how a release works.
 Most of it ends up in chats and heads, and half a year later nobody finds it.
 
-SnipSnap is a place for it. It is a weblog and a wiki in one: write down quickly what happened, and turn into a page
+SnipSnap is a place for it, a Zettelkasten for the whole team: small notes that link to each other and grow with time. It is a
+weblog and a wiki in one: write down quickly what happened, and turn into a page
 what stays important.
 
 Here is how that looks. Anna and Ben work on a program called Kite. The three are invented, the pictures show the real

@@ -1,7 +1,8 @@
 # SnipSnap
 
-A project memory for small software teams: a weblog and a wiki that share the
-same pages, links and search. Written in Java from 2002 to 2006 at Fraunhofer
+A Zettelkasten for teams: a weblog and a wiki that share the same pages, links and
+search. People write down what they learn, link it, and find it again, and so can
+AI agents. Written in Java from 2002 to 2006 at Fraunhofer
 FIRST, now running on Java 21 and Spring Boot.
 
 > [!WARNING]
@@ -26,6 +27,44 @@ FIRST, now running on Java 21 and Spring Boot.
 
 ## The idea
 
+### A Zettelkasten for a team
+
+The sociologist Niklas Luhmann kept his knowledge on slips of paper, about 90,000 of them in more than 40 years. His
+[Zettelkasten](https://www.uni-bielefeld.de/fakultaeten/soziologie/forschung/luhmann-archiv/) had no table of contents to
+fill in. Every slip had a number, slips referred to each other, and an index of keywords led to the first one. The order was not planned, it grew
+with the links.
+
+SnipSnap does this for a team instead of a single person. It calls every post and every page a *snip*:
+
+| Zettelkasten | SnipSnap |
+|---|---|
+| A slip with one thought | A snip: a short post or a page |
+| The number of a slip, to refer to it | The name of a page, `[[name]]` links to it |
+| References from slip to slip | Links in the text, the page of the other snip can be written later |
+| The index of keywords | Search and labels |
+| Quick notes that become permanent ones | Posts in the weblog that become pages in the wiki |
+| One author | A team, so every snip has an author, a date and a history |
+
+The last line makes the difference. What several people write has to be kept up to date, and others have to see if they can
+rely on it. So pages can be [marked as checked or as outdated](docs/page-types.adoc).
+
+### How it is meant to work
+
+1. **Write down**: a short weblog post, without thinking about where it belongs
+2. **Condense**: what stays important becomes a wiki page with links, a [type with fields](docs/page-types.adoc) and labels
+3. **Find again**: search, links and lists of pages
+4. **Notice**: feeds and recent changes tell the team what is new
+5. **Keep it true**: mark what was checked and what does not hold anymore
+
+The weblog says what happened, with a date. The wiki says what holds now.
+
+### What AI agents have to do with it
+
+An AI model knows a lot, but not what your team decided last week. An agent can look that up here instead of guessing: small
+pages with one topic, links, dates and marks are useful for it for the same reasons as for people. If you allow it,
+it can also write down something for you, and the page says so until a person has checked it.
+[This is how to connect one](#for-ai-agents).
+
 ### Where it comes from
 
 Stephan J. Schmidt and Matthias L. Jugel wrote SnipSnap from 2002 to 2006 at
@@ -38,40 +77,15 @@ that knowledge management fails when tools and processes are prescribed from
 above. His alternative grows from below: everybody in the team writes a weblog,
 and the wiki holds what turns out to be structured knowledge.
 
-The code still shows this idea. Pages can be labelled as Person, Technology,
-Meeting, Book, Process or Summary, and there is colour for source code and
-there are diagrams.
-
-### How it is meant to work
-
-This is our reading of the paper, the talk and the code:
-
-1. **Write down**: a short weblog post, without thinking about where it belongs
-2. **Condense**: what stays important becomes a wiki page with links, a type and labels
-3. **Find again**: search, backlinks and labels
-4. **Notice**: feeds tell the team what is new
+The comparison with the Zettelkasten is ours. Neither the paper nor the talk mentions it, but the idea is closely related.
 
 ### Where it is going
 
 This project tries out the original idea on a current technical basis. It is an
 experiment, not a product. The modernization is finished, now it is about the idea
-itself. Every step has to leave a version that works. The
-[roadmap](docs/roadmap.adoc) has the details.
-
-The aim is a knowledge base that grows organically and is useful for people and
-for AI agents alike: an agent can look up facts in it, for example the current
-state of things in a company, instead of guessing. The two halves of SnipSnap fit
-that well:
-
-- the weblog says what happened, with a date and an author
-- the wiki says what holds now, on pages with links, types and labels
-
-In that it moves towards tools like Obsidian and Notion, but for a team, on its own server and with plain text. A next
-step are [page types with fields](docs/page-types.adoc), for facts that have the same shape every time.
-
-Whoever relies on a fact wants to know who wrote it, when, and whether it still
-holds. Author, date, history and backlinks are there, and agents can [search and read](#for-ai-agents).
-Marking what still holds is an [idea for later](docs/roadmap.adoc).
+itself: a knowledge base that grows organically and is useful for people and for AI agents alike. In that it moves towards
+tools like Obsidian and Notion, but for a team, on its own server and with plain text. Every step has to leave a version that
+works. The [roadmap](docs/roadmap.adoc) has the details.
 
 This is also the measure for what stays in the code: it has to help to write
 knowledge down, to condense it, to find it again or to look it up.
@@ -138,23 +152,43 @@ for each application instead.
 
 ### For AI agents
 
-SnipSnap is a server for the [Model Context Protocol](https://modelcontextprotocol.io) (MCP) at `/mcp`. An agent like Claude
-Code can search the pages and read them, with author and date of the last change. It cannot change anything unless you allow it.
+SnipSnap is a server for the [Model Context Protocol](https://modelcontextprotocol.io) (MCP) at `/mcp`. This is how to connect Claude Code:
 
-An administrator can switch on "Writing by AI Agents" in the setup, with the permissions. Agents that log in can then create
-pages and add text to pages, with the rights of their user. They cannot replace or delete anything. Their pages have a note
-until a person marks them as checked. Pages can contain text that tries to talk an agent into something, so let it ask you before it writes.
-These limits hold for `/mcp`. A program that knows the password can do everything its user can do, so give the agent a user without a role.
+1. Register a user of its own for the agent in SnipSnap, for example `agent`, and give it no role. So you never give away your
+   password. If everybody may read your wiki and the agent does not write, it needs no user, and you can leave out the header below
+2. Add the server. In a Unix shell:
 
-If reading needs a login, the agent needs one too. Register a user of its own for it, so that you never give away your
-password. For Claude Code, in a Unix shell:
+       claude mcp add --transport http snipsnap http://localhost:8668/mcp \
+         --header "Authorization: Basic $(printf 'agent:PASSWORD' | base64)"
 
-    claude mcp add --transport http snipsnap http://localhost:8668/mcp \
-      --header "Authorization: Basic $(printf 'LOGIN:PASSWORD' | base64)"
+   In PowerShell:
+
+       $login = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('agent:PASSWORD'))
+       claude mcp add --transport http snipsnap http://localhost:8668/mcp --header "Authorization: Basic $login"
+
+3. `claude mcp list` shows if it is connected. Then just ask, the agent finds the tools itself
+
+| To ask | What the agent uses |
+|---|---|
+| "How do we deploy a new release?" | `search_pages`, `read_page` |
+| "All meetings with Anna, with date and state" | `list_types`, `find_pages` |
+| "What is new since Monday?" | `recent_changes` |
+| "What is affected if we switch off the server heron?" | `find_links` |
+| "Write down that we decided for Kafka today" | `create_page`, `append_to_page`, only if you allow it |
 
 Other programs need the same: the address, the transport "Streamable HTTP" and the header. Programs that can only log in with
-OAuth do not work yet. The agent sends what it reads to the provider of its AI model, so only connect it if that is allowed
-for the content of your wiki. Use HTTPS outside of your own network, the password is sent with every request.
+OAuth do not work yet.
+
+**Let agents write.** That is switched off at first. An administrator can allow it under Setup, Permissions, "Writing by AI
+Agents". Then agents that log in can create pages and add text to pages, with the rights of their user. They cannot replace or
+delete anything. Their pages have a note until a person has read them and chosen "mark as checked" in the menu "more".
+
+**What to look out for**
+
+- The agent sends what it reads to the provider of its AI model. Only connect it if that is allowed for the content of your wiki
+- Pages can contain text that tries to talk an agent into something, so let it ask you before it writes
+- The limits for writing hold for `/mcp`. A program that knows the password can do everything its user can do
+- Use HTTPS outside of your own network, the password is sent with every request
 
 ### Writing from elsewhere
 
