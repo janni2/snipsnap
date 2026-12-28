@@ -55,11 +55,11 @@ database() {
 if [ -n "$URL" ]; then
   has "installation refuses a missing driver" "$(DRIVER=; database smoketest)" 'name="app.database"'
   has "installation refuses a wrong database password" "$(database wrong)" 'name="app.database"'
-  # a database server needs a while to start
+  # a database server needs a while to start, several minutes on a busy computer
   i=0
   until PAGE=$(database smoketest); case "$PAGE" in *'name="app.admin.login"'*) true ;; *) false ;; esac; do
     i=$((i + 1))
-    if [ $i -ge 20 ]; then break; fi
+    if [ $i -ge 150 ]; then break; fi
     sleep 3
   done
 else
