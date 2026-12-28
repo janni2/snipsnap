@@ -199,7 +199,7 @@ public class WikiTools {
   private static final Result WRONG_LIMIT = new Result("The argument \"limit\" has to be a number from 1 to " + MAX_LIMIT + ".", true);
 
   private static final Result NOT_ALLOWED = new Result("You may only read in this wiki. An administrator can allow agents to write, "
-    + "and you have to be logged in.", true);
+    + "and you have to be logged in, with a key that allows it.", true);
 
   private final SearchService search;
   private final SnipSpace space;

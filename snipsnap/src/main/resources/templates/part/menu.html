@@ -4,6 +4,7 @@
  th:unless="${snip?.name == config.startSnip}" th:href="${'space/' + config.startSnip}" th:text="#{menu.start}">start</a><span class="sep"> | </span><a
  href="space/snipsnap-index" th:text="#{menu.index}">index</a><span class="sep"> | </span>
 <th:block th:unless="${app.user.guest}"><span class="user" th:utext="#{menu.loggedIn(${#strings.escapeXml(app.user.login)})}"></span><span class="sep"> | </span><a
+ href="exec/keys" th:text="#{menu.keys}">keys</a><span class="sep"> | </span><a
  href="exec/authenticate?logoff=true" th:text="#{menu.logoff}">logoff</a></th:block>
 <th:block th:if="${app.user.guest}"><a href="exec/login.jsp" th:text="#{menu.login}">login</a>
  <th:block th:if="${config.allowRegister}"><span class="sep" th:text="|#{menu.or} |">or </span><a href="exec/register.jsp" th:text="#{menu.register}">register</a></th:block></th:block>

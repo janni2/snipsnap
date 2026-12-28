@@ -35,7 +35,7 @@ import org.snipsnap.snip.Blog;
 import org.snipsnap.snip.BlogKit;
 import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
-import org.snipsnap.user.AuthenticationService;
+import org.snipsnap.security.ProgramLogin;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -63,8 +63,8 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
   private final AttachmentStorage attachmentStorage;
   private final SnipSpace space;
 
-  public MetaWeblogHandler(AuthenticationService authenticationService, AttachmentStorage attachmentStorage, SnipSpace space) {
-    this.authenticationService = authenticationService;
+  public MetaWeblogHandler(ProgramLogin logins, AttachmentStorage attachmentStorage, SnipSpace space) {
+    this.logins = logins;
     this.attachmentStorage = attachmentStorage;
     this.space = space;
   }

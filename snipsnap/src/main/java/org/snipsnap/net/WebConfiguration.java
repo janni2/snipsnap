@@ -122,6 +122,7 @@ public class WebConfiguration {
     servlets.add(ChangePasswordServlet.class, "/exec/changepass");
     servlets.add(MailPasswordKeyServlet.class, "/exec/mailkey");
     servlets.add(LoginServlet.class, "/exec/authenticate");
+    servlets.add(KeysServlet.class, "/exec/keys");
     servlets.add(NewUserServlet.class, "/exec/newuser");
     servlets.add(iCalServlet.class, "/exec/ical/*");
     servlets.add(RobotServlet.class, "/robots.txt");

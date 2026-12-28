@@ -26,8 +26,8 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
 |Login |own code for cookies, sessions and certificates |Spring Security
-|Unit tests |never started, `junit.jar` was missing |239
-|Tests over HTTP |none |325 checks, with files and with every database
+|Unit tests |never started, `junit.jar` was missing |247
+|Tests over HTTP |none |353 checks, with files and with every database
 |===
 
 == The rule: every step works
@@ -114,6 +114,8 @@ With the JSPs went Java code inside of pages and four dependencies. The program 
 * *Spring Security below the same login.* It finds out who somebody is, and what they may do stays in SnipSnap. Three things needed care: the
 users are in a storage that is only chosen during the installation, long after Spring Security has started. Users are loaded again for each
 request. And Spring Security refuses addresses with special characters, but names of pages may contain them. The setup had also offered digest authentication for years, without any code behind it
+* *Keys instead of passwords.* A key belongs to one program, so it can be taken away alone. It is long and random, which makes a fast hash enough: slow
+hashes like PBKDF2 protect passwords that people can remember. That matters, because an agent logs in with every single request
 * *No session.* Every request brings its login, as with XML-RPC. Until then, every such request left a session behind that
 nobody used
 

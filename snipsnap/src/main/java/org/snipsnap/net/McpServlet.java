@@ -37,8 +37,8 @@ import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.mcp.McpServer;
 import org.snipsnap.mcp.WikiTools;
 import org.snipsnap.net.filter.ReadGuard;
-import org.snipsnap.user.AuthenticationService;
-import org.snipsnap.user.BasicLogin;
+import org.snipsnap.security.AccessKey;
+import org.snipsnap.security.ProgramLogin;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -47,11 +47,11 @@ import java.nio.charset.StandardCharsets;
 public class McpServlet extends HttpServlet {
   private static final int MAX_LENGTH = 100_000;
 
-  private final AuthenticationService authentication;
+  private final ProgramLogin logins;
   private final McpServer server;
 
-  public McpServlet(AuthenticationService authentication, SearchService search, SnipSpace space) {
-    this.authentication = authentication;
+  public McpServlet(ProgramLogin logins, SearchService search, SnipSpace space) {
+    this.logins = logins;
     server = new McpServer(new WikiTools(search, space), ConfigurationProxy.getInstance().getVersion());
   }
 
@@ -89,15 +89,14 @@ public class McpServlet extends HttpServlet {
     }
   }
 
-  /** A wrong password is always refused, so that nobody wonders why pages are missing. */
+  /** A wrong password or key is always refused, so that nobody wonders why pages are missing. */
   private boolean isAllowed(String authorization) {
     Application app = Application.get();
     Configuration config = app.getConfiguration();
     if (authorization == null) {
       return ReadGuard.mayRead(config, null) && !"Basic".equals(config.getAuth());
     }
-    BasicLogin login = BasicLogin.of(authorization);
-    User user = login == null ? null : authentication.authenticate(login.login(), login.password());
+    User user = logins.authenticate(authorization, AccessKey.Purpose.AGENT);
     if (user == null) {
       return false;
     }

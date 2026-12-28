@@ -7,7 +7,7 @@ import org.snipsnap.user.Roles;
 
 /**
  * What users may do. This is the only place that decides it:
- * guests and robots may change nothing, administrators may do everything, and a snip
+ * guests, robots and programs with a key for reading may change nothing, administrators may do everything, and a snip
  * can have {@link Permissions} that lock it for some users.
  */
 public enum Permission {
@@ -31,7 +31,7 @@ public enum Permission {
    * @param snip the snip to work with, null if there is none
    */
   public boolean isAllowed(User user, Snip snip) {
-    if (user == null || user.isGuest() || user.isNonUser()) {
+    if (user == null || user.isGuest() || user.isNonUser() || user.isReadOnly() && this != VIEW_RAW_SNIP) {
       return false;
     }
     if (user.isAdmin()) {

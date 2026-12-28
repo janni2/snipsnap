@@ -29,7 +29,8 @@ package org.snipsnap.xmlrpc;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.user.AuthenticationService;
+import org.snipsnap.security.AccessKey;
+import org.snipsnap.security.ProgramLogin;
 import org.snipsnap.api.user.User;
 
 /**
@@ -45,7 +46,7 @@ import org.snipsnap.api.user.User;
 public abstract class XmlRpcSupport implements XmlRpcHandler {
   private static final Logger LOG = LoggerFactory.getLogger(XmlRpcSupport.class);
 
-   protected AuthenticationService authenticationService;
+   protected ProgramLogin logins;
 
    public static final int    AUTHORIZATION_EXCEPTION = 0001;
    public static final String AUTHORIZATION_EXCEPTION_MSG = "Invalid Username and/or Password";
@@ -68,8 +69,9 @@ public abstract class XmlRpcSupport implements XmlRpcHandler {
    */
 
   protected User authenticate(String username, String password) throws XmlRpcException {
-    User user = authenticationService.authenticate(username, password);
-    if (user != null) {
+    User user = logins.authenticate(username, password, AccessKey.Purpose.PROGRAM);
+    // weblog clients are there to write
+    if (user != null && !user.isReadOnly()) {
       Application.get().setUser(user);
       return user;
     }

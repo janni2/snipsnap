@@ -50,6 +50,8 @@ import org.snipsnap.snip.XMLSnipExport;
 import org.snipsnap.snip.XMLSnipImport;
 import org.snipsnap.snip.attachment.storage.FileAttachmentStorage;
 import org.snipsnap.snip.label.LabelManager;
+import org.snipsnap.snip.storage.FileAccessKeyStorage;
+import org.snipsnap.snip.storage.JDBCAccessKeyStorage;
 import org.snipsnap.snip.storage.JDBCSnipStorage;
 import org.snipsnap.snip.storage.JDBCUserStorage;
 import org.snipsnap.snip.storage.FileSnipStorage;
@@ -67,7 +69,10 @@ import org.snipsnap.xmlrpc.BloggerHandler;
 import org.snipsnap.xmlrpc.GeneratorHandler;
 import org.snipsnap.xmlrpc.MetaWeblogHandler;
 import org.snipsnap.xmlrpc.SnipSnapHandler;
+import org.snipsnap.security.AccessKeyStorage;
+import org.snipsnap.security.AccessKeys;
 import org.snipsnap.security.Logins;
+import org.snipsnap.security.ProgramLogin;
 import org.snipsnap.security.Visitors;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.config.BeanDefinition;
@@ -95,6 +100,7 @@ public class ComponentConfiguration {
   private static final List<Class<?>> COMPONENTS = List.of(
     DefaultUserManager.class,
     LoginThrottle.class, DefaultAuthenticationService.class, PasswordService.class, Logins.class, Visitors.class,
+    AccessKeys.class, ProgramLogin.class,
     FileAttachmentStorage.class, PlainTextRenderEngine.class, LuceneIndexerService.class,
     SearchService.class, BloggerHandler.class, MetaWeblogHandler.class,
     GeneratorHandler.class, SnipSnapHandler.class,
@@ -120,6 +126,11 @@ public class ComponentConfiguration {
   @Bean
   UserStorage userStorage(ObjectProvider<DataSource> database) {
     return usesFiles() ? new FileUserStorage() : new JDBCUserStorage(database.getObject());
+  }
+
+  @Bean
+  AccessKeyStorage accessKeyStorage(ObjectProvider<DataSource> database) {
+    return usesFiles() ? new FileAccessKeyStorage() : new JDBCAccessKeyStorage(database.getObject());
   }
 
   @Bean

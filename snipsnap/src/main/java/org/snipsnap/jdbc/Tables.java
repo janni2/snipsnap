@@ -51,20 +51,38 @@ public class Tables {
       "login VARCHAR(100) NOT NULL, " +
       "cTime TIMESTAMP NULL, mTime TIMESTAMP NULL, " +
       "lastLogin TIMESTAMP NULL, lastAccess TIMESTAMP NULL, lastLogout TIMESTAMP NULL, " +
-      "passwd VARCHAR(100), email VARCHAR(100), status VARCHAR(50), roles VARCHAR(200)"}
+      "passwd VARCHAR(100), email VARCHAR(100), status VARCHAR(50), roles VARCHAR(200)"},
+    {"AccessKey",
+      "id VARCHAR(16) NOT NULL PRIMARY KEY, login VARCHAR(100) NOT NULL, name VARCHAR(100), hash VARCHAR(64) NOT NULL, " +
+      "purpose VARCHAR(20), mayWrite INTEGER, created VARCHAR(10), expires VARCHAR(10), lastUsed VARCHAR(10)"}
   };
 
   /** Creates empty tables, existing ones are dropped. */
   public static void create(DataSource dataSource) {
     JdbcTemplate template = new JdbcTemplate(dataSource);
-    String product = template.execute((ConnectionCallback<String>) connection -> connection.getMetaData().getDatabaseProductName());
-    boolean mysql = "MySQL".equals(product) || "MariaDB".equals(product);
+    boolean mysql = isMySql(template);
     template.execute("DROP TABLE IF EXISTS Application");
     for (String[] table : TABLES) {
       template.execute("DROP TABLE IF EXISTS " + table[0]);
       String create = "CREATE TABLE " + table[0] + " (" + table[1] + ")";
       template.execute(mysql ? forMySql(create) : create);
     }
+  }
+
+  /** Creates a table that did not exist in earlier versions. */
+  public static void createMissing(DataSource dataSource, String name) {
+    JdbcTemplate template = new JdbcTemplate(dataSource);
+    for (String[] table : TABLES) {
+      if (table[0].equals(name)) {
+        String create = "CREATE TABLE IF NOT EXISTS " + name + " (" + table[1] + ")";
+        template.execute(isMySql(template) ? forMySql(create) : create);
+      }
+    }
+  }
+
+  private static boolean isMySql(JdbcTemplate template) {
+    String product = template.execute((ConnectionCallback<String>) connection -> connection.getMetaData().getDatabaseProductName());
+    return "MySQL".equals(product) || "MariaDB".equals(product);
   }
 
   /** Whether the tables are those of a version that kept several wikis in them. */

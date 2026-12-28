@@ -31,6 +31,7 @@ import java.util.Date;
 import java.util.List;
 
 import org.snipsnap.api.user.User;
+import org.snipsnap.security.AccessKeyStorage;
 
 /**
  * User manager handles all register, creation and authentication of users.
@@ -46,9 +47,11 @@ public class DefaultUserManager implements UserManager {
 
   // Storage from where to load users
   private UserStorage storage;
+  private final AccessKeyStorage keys;
 
-  public DefaultUserManager(UserStorage storage) {
+  public DefaultUserManager(UserStorage storage, AccessKeyStorage keys) {
     this.storage = storage;
+    this.keys = keys;
   }
 
   /**
@@ -128,6 +131,8 @@ public class DefaultUserManager implements UserManager {
   public void remove(User user) {
     // Add to missing list
     storage.storageRemove(user);
+    // somebody else may get the same name later
+    keys.loadAll(user.getLogin()).forEach(key -> keys.remove(key.id()));
     forgetCount();
     return;
   }
