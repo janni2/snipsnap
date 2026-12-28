@@ -12,7 +12,7 @@
 <div class="snip-wrapper">
  <div class="snip-title"><h1 class="snip-name"><fmt:message key="weblog.post.title"/> <c:out value="${snip.name}"/></h1></div>
  <div class="snip-content">
-  <s:check name="${param.snip}" permission="POST_BLOG">
+  <s:check permission="POST_BLOG">
   <c:if test="${not empty preview}">
    <div class="preview"><div class="snip-content"><c:out value="${preview}" escapeXml="false"/></div></div>
   </c:if>

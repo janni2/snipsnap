@@ -25,7 +25,6 @@
 package org.snipsnap.snip;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.snipsnap.security.acl.Principal;
 import org.snipsnap.snip.attachment.Attachments;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.snip.name.NameFormatter;
@@ -105,10 +104,6 @@ public class SnipImpl implements Snip {
    */
   public boolean isWeblog() {
     return getContent().indexOf("{weblog") != -1;
-  }
-
-  public Principal getOwner() {
-    return new Principal(getCUser());
   }
 
   public void addPermission(String permission, String role) {

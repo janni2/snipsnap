@@ -65,7 +65,7 @@ In `snipsnap/src/main/java`:
 |`org.snipsnap.versioning` |Old versions of snips and what changed between them
 |`org.snipsnap.render` |From Markdown to HTML: links, images, colours for code; `macro` has the macros
 |`org.snipsnap.container` |Which components exist and how they are created
-|`org.snipsnap.security` |Who may do what; `acl` reads the rules from `access.acl` in the resources
+|`org.snipsnap.security` |Who may do what: `Permission` is the only place that decides it
 |`org.snipsnap.interceptor` |Permission checks around snips, the space and weblogs
 |`org.snipsnap.user` |Users, passwords, sessions, roles
 |`org.snipsnap.components` |Search

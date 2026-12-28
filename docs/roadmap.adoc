@@ -21,10 +21,10 @@ Left as it is:
 * *Forms of words* in the search for German and English: done, see `SnipDocument`. German verbs are only found in some of their forms
 * *Remove the plugin system* that executed Groovy code from wiki pages: done. The types of pages stay
 * *Replace own code* for uploads, addresses and events by what Java, Tomcat and Spring offer: done
+* *One system for permissions* instead of three next to each other: done, see `Permission`
 
 == Next
 
-. *One system for permissions* instead of three next to each other
 . *Thymeleaf instead of JSP.* JSP is still maintained but gets no new functions, and Spring Boot advises against it. Both can run
 next to each other, so the pages can move in several steps
 . *Page types with fields*: forms and tables for meetings, people or servers, described in a wiki page. See the

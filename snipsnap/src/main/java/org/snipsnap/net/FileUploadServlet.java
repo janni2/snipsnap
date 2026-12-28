@@ -35,12 +35,10 @@ import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.snip.attachment.Attachments;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
 import org.snipsnap.snip.storage.FileSnipStorage;
-import org.snipsnap.user.Roles;
 import org.snipsnap.api.user.User;
-import org.snipsnap.security.AccessController;
+import org.snipsnap.security.Permission;
 
 import jakarta.servlet.RequestDispatcher;
-import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -61,21 +59,12 @@ import java.util.Date;
 public class FileUploadServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(FileUploadServlet.class);
 
-  private Roles roles = new Roles();
   private final SnipSpace space;
   private final AttachmentStorage attachmentStorage;
-  private final AccessController controller;
 
-  public FileUploadServlet(SnipSpace space, AttachmentStorage attachmentStorage, AccessController controller) {
+  public FileUploadServlet(SnipSpace space, AttachmentStorage attachmentStorage) {
     this.space = space;
     this.attachmentStorage = attachmentStorage;
-    this.controller = controller;
-  }
-
-  public void init(ServletConfig servletConfig) throws ServletException {
-    super.init(servletConfig);
-    roles.add("Editor");
-    roles.add("Admin");
   }
 
   public void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -107,7 +96,7 @@ public class FileUploadServlet extends HttpServlet {
     if (change && !RequestGuard.isPost(request, response)) {
       return;
     }
-    if (controller.checkPermission(user, AccessController.ADD_ATTACHMENT, snip)) {
+    if (Permission.ADD_ATTACHMENT.isAllowed(user, snip)) {
       if (request.getParameter("upload") != null) {
         try {
           uploadFile(request, snip, attachmentStorage, space);

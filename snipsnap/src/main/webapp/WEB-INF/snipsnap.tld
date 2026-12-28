@@ -113,7 +113,7 @@
 
   <tag>
     <name>check</name>
-    <tag-class>org.snipsnap.jsp.NewCheckPermission</tag-class>
+    <tag-class>org.snipsnap.jsp.CheckTag</tag-class>
     <body-content>JSP</body-content>
     <attribute>
       <description>permission to check</description>
@@ -125,12 +125,6 @@
       <name>context</name>
       <rtexprvalue>true</rtexprvalue>
       <type>org.snipsnap.api.snip.Snip</type>
-    </attribute>
-    <attribute>
-      <description>name of snip to check roles against</description>
-      <name>name</name>
-      <rtexprvalue>true</rtexprvalue>
-      <type>java.lang.String</type>
     </attribute>
     <attribute>
       <description>invert the check</description>

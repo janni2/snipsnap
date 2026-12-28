@@ -27,7 +27,6 @@ package org.snipsnap.api.snip;
 
 import org.snipsnap.render.macro.list.Linkable;
 import org.snipsnap.render.macro.list.Nameable;
-import org.snipsnap.security.acl.Ownable;
 import org.snipsnap.serialization.Appendable;
 import org.snipsnap.snip.Access;
 import org.snipsnap.snip.Comments;
@@ -48,7 +47,7 @@ import java.sql.Timestamp;
  * @version $Id: Snip.java 1706 2004-07-08 08:53:20Z stephan $
  */
 
-public interface Snip extends Linkable, Ownable, Nameable, Appendable {
+public interface Snip extends Linkable, Nameable, Appendable {
 
   // HACK: looks like java beans framework does not find Nameable
   public String getName();

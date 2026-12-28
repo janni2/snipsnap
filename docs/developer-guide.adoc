@@ -56,7 +56,7 @@ xref:rendering.adoc[From Markdown to HTML] explains it with examples.
 
 . `InitFilter` finds the configuration and the user and puts them into `Application`.
 . `SnipViewServlet` finds the name of the snip in the address, loads it from the `SnipSpace` and forwards to the JSPs.
-Interceptors around the `SnipSpace` and the snips check the permissions.
+Interceptors around the `SnipSpace` and the snips ask `Permission` if the user may do that.
 . `util/snip-base.jsp` asks the snip for its HTML with `getXMLContent()`.
 . `SnipImpl.toXML()` creates a `SnipRenderContext` and calls the engine. This is the `SnipRenderEngine`, unless
 the snip has a label that names another one.

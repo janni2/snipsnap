@@ -29,7 +29,7 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.security.AccessController;
+import org.snipsnap.security.Permission;
 import org.snipsnap.user.Permissions;
 import org.snipsnap.user.Roles;
 import org.snipsnap.api.user.User;
@@ -49,11 +49,9 @@ public class SnipLockServlet extends HttpServlet {
   private final static Roles ALLOWED_ROLES = new Roles("Admin:Editor");
   private final SnipSpace space;
 
-  private final AccessController controller;
 
-  public SnipLockServlet(SnipSpace space, AccessController controller) {
+  public SnipLockServlet(SnipSpace space) {
     this.space = space;
-    this.controller = controller;
   }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -63,7 +61,7 @@ public class SnipLockServlet extends HttpServlet {
 
     User user = Application.get().getUser();
     if (user != null && user.getRoles().containsAny(ALLOWED_ROLES)
-        && controller.checkPermission(user, AccessController.EDIT_SNIP, snip)) {
+        && Permission.EDIT_SNIP.isAllowed(user, snip)) {
       String role = Roles.EDITOR;
       if(user.getRoles().contains(Roles.ADMIN)) {
         role = Roles.ADMIN;

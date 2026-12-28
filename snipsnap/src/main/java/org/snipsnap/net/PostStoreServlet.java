@@ -32,8 +32,7 @@ import org.snipsnap.snip.BlogKit;
 import org.snipsnap.snip.SnipFormatter;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.user.Roles;
-import org.snipsnap.user.Security;
+import org.snipsnap.security.Permission;
 import org.snipsnap.api.user.User;
 
 import jakarta.servlet.RequestDispatcher;
@@ -50,13 +49,6 @@ import java.io.IOException;
  * @version $Id$
  */
 public class PostStoreServlet extends HttpServlet {
-  private static Roles REQUIRED_ROLES;
-
-  static {
-    REQUIRED_ROLES = new Roles();
-    REQUIRED_ROLES.add(Roles.OWNER);
-    REQUIRED_ROLES.add(Roles.EDITOR);
-  }
   private final SnipSpace space;
 
   public PostStoreServlet(SnipSpace space) {
@@ -92,7 +84,7 @@ public class PostStoreServlet extends HttpServlet {
         User user = Application.get().getUser();
         Blog blog = space.getBlog(snipName);
 
-        if (Security.hasRoles(user, blog.getSnip(), REQUIRED_ROLES)) {
+        if (Permission.POST_BLOG.isAllowed(user, blog.getSnip())) {
           if (null == title || "".equals(title)) {
             blog.post(content);
           } else {
@@ -100,6 +92,7 @@ public class PostStoreServlet extends HttpServlet {
           }
         } else {
           response.sendError(HttpServletResponse.SC_FORBIDDEN);
+          return;
         }
       }
     }

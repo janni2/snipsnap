@@ -25,133 +25,96 @@
 
 package org.snipsnap.user;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
- * User roleSet
- *
- * @author stephan
- * @version $Id$
+ * The roles of a user, or the roles a permission is given to. They are stored as a text, separated by colons.
  */
-
 public class Roles {
-  private Set<String> roleSet;
-
-  public final static String AUTHENTICATED = "Authenticated";
+  /** Whoever created a snip, and all editors. Nobody is given this role, it is only used in {@link Permissions}. */
   public final static String OWNER = "Owner";
   public final static String ADMIN = "Admin";
   public final static String EDITOR = "Editor";
   public final static String NOCOMMENT = "NoComment";
 
-  private static Set<String> ROLES = null;
+  // the roles an administrator can give to users
+  private static final Set<String> ALL = Collections.unmodifiableSet(new TreeSet<>(Set.of(EDITOR, ADMIN, NOCOMMENT)));
 
-  public static Set<String> allRoles() {
-    if (ROLES == null) {
-      ROLES = new TreeSet<>();
-      ROLES.add(EDITOR);
-      ROLES.add(ADMIN);
-      ROLES.add(NOCOMMENT);
-      ROLES = Collections.unmodifiableSet(ROLES);
-    }
-    return ROLES;
-  }
-
-  public Set<String> getAllRoles() {
-    return Roles.allRoles();
-  }
-
-  public Roles(Roles roles) {
-    roleSet = new HashSet<>(roles.roleSet);
-  }
-
-  public Roles(String roleString) {
-    this.roleSet = deserialize(roleString);
-  }
+  private final Set<String> roles = new TreeSet<>();
 
   public Roles() {
-    roleSet = new HashSet<>();
   }
 
-  public Roles(Set<String> roleSet) {
-    this.roleSet = new HashSet<>(roleSet);
+  public Roles(Roles other) {
+    roles.addAll(other.roles);
   }
 
-  public boolean isEmpty() {
-    return roleSet.isEmpty();
+  public Roles(Set<String> roles) {
+    this.roles.addAll(roles);
   }
 
-  public void remove(String role) {
-    if (roleSet.contains(role)) {
-      roleSet.remove(role);
+  public Roles(String text) {
+    this(text, ":");
+  }
+
+  Roles(String text, String separator) {
+    if (text != null) {
+      Arrays.stream(text.split(separator)).filter(role -> !role.isEmpty()).forEach(roles::add);
     }
   }
 
-  public void add(String role) {
-    roleSet.add(role);
+  public static Set<String> allRoles() {
+    return ALL;
   }
 
-  public void addAll(Roles roles) {
-    this.roleSet.addAll(roles.getRoleSet());
-  }
-
-  public Iterator<String> iterator() {
-    return roleSet.iterator();
-  }
-
-  public boolean contains(String role) {
-    return roleSet.contains(role);
-  }
-
-  public boolean containsAny(Roles r1) {
-    // Optimize to use the smaller set
-    Roles r2 = this;
-    Iterator<String> iterator = r1.iterator();
-    while (iterator.hasNext()) {
-      String s = iterator.next();
-      if (r2.contains(s)) { return true; }
-    }
-    return false;
+  // for the setup page
+  public Set<String> getAllRoles() {
+    return ALL;
   }
 
   public Set<String> getRoleSet() {
-    return Collections.unmodifiableSet(roleSet);
+    return Collections.unmodifiableSet(roles);
   }
 
+  public boolean isEmpty() {
+    return roles.isEmpty();
+  }
+
+  public void add(String role) {
+    roles.add(role);
+  }
+
+  public void remove(String role) {
+    roles.remove(role);
+  }
+
+  public boolean contains(String role) {
+    return roles.contains(role);
+  }
+
+  public boolean containsAny(Roles other) {
+    return !Collections.disjoint(roles, other.roles);
+  }
+
+  String join(String separator) {
+    return String.join(separator, roles);
+  }
+
+  @Override
   public String toString() {
-    return serialize(roleSet);
+    return join(":");
   }
 
-  private String serialize(Set<String> roles) {
-    if (null == roles || roles.isEmpty()) { return ""; }
-
-    StringBuilder buffer = new StringBuilder();
-    Iterator<String> iterator = roles.iterator();
-    while (iterator.hasNext()) {
-      String role = iterator.next();
-      buffer.append(role);
-      if (iterator.hasNext()) { buffer.append(":"); }
-    }
-    return buffer.toString();
+  @Override
+  public boolean equals(Object other) {
+    return other instanceof Roles that && roles.equals(that.roles);
   }
 
-  private Set<String> deserialize(String roleString) {
-    if (null == roleString || "".equals(roleString)) { return new HashSet<>(); }
-
-    StringTokenizer st = new StringTokenizer(roleString, ":");
-    Set<String> roles = new HashSet<>();
-
-    while (st.hasMoreTokens()) {
-      roles.add(st.nextToken());
-    }
-
-    return roles;
-  }
-
+  @Override
   public int hashCode() {
-    return getRoleSet().hashCode();
-  }
-
-  public boolean equals(Roles obj) {
-    return getRoleSet().equals(obj.getRoleSet());
+    return roles.hashCode();
   }
 }

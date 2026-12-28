@@ -25,8 +25,8 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Markup |a syntax of its own, 17 filters with regular expressions |Markdown, read by commonmark-java
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
-|Unit tests |never started, `junit.jar` was missing |210
-|Tests over HTTP |none |229 checks, with files and with every database
+|Unit tests |never started, `junit.jar` was missing |212
+|Tests over HTTP |none |241 checks, with files and with every database
 |===
 
 == The rule: every step works
@@ -129,6 +129,10 @@ never seen. The program uses SLF4J now
 classes and more that failed or never ended
 * *Locked pages were not locked.* Pages say who may change them, but nobody asked: every user could write the
 configuration and the posts of others. A weblog client that tried it in a test showed it
+* *Three systems for permissions* stood next to each other and contradicted each other. Whoever said to be the robot of a search engine
+could change labels without a login, editors saw a button to delete that did nothing, and administrators without the role of an editor could neither
+copy a page nor write a post. The role `NoComment` could be given but forbade nothing. Now `Permission` decides, in about 60 lines
+instead of 740
 * *Everybody could read passwords.* The configuration is a page like any other, and it contained the password of the mailbox. That
 only stood out when the question was what an AI agent should get to see
 * *Weblog clients never saw their posts.* They were told that the weblog is called `0`, and their posts went to a page

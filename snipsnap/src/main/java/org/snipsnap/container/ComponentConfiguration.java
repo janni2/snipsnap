@@ -42,7 +42,6 @@ import org.snipsnap.interceptor.custom.SnipSpaceACLInterceptor;
 import org.snipsnap.jdbc.ConnectionManager;
 import org.snipsnap.render.PlainTextRenderEngine;
 import org.snipsnap.render.SnipRenderEngine;
-import org.snipsnap.security.DefaultAccessController;
 import org.snipsnap.snip.HomePage;
 import org.snipsnap.snip.SnipSpaceImpl;
 import org.snipsnap.snip.XMLSnipExport;
@@ -55,7 +54,6 @@ import org.snipsnap.snip.storage.FileSnipStorage;
 import org.snipsnap.snip.storage.FileUserStorage;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.user.DefaultAuthenticationService;
-import org.snipsnap.user.DefaultPermissionManager;
 import org.snipsnap.user.DefaultUserManager;
 import org.snipsnap.user.LoginThrottle;
 import org.snipsnap.user.PasswordService;
@@ -91,7 +89,7 @@ import java.util.List;
 @Import(ComponentConfiguration.Registrar.class)
 public class ComponentConfiguration {
   private static final List<Class<?>> COMPONENTS = List.of(
-    DefaultPermissionManager.class, DefaultAccessController.class, DefaultUserManager.class,
+    DefaultUserManager.class,
     LoginThrottle.class, DefaultAuthenticationService.class, PasswordService.class, DefaultSessionService.class,
     FileAttachmentStorage.class, PlainTextRenderEngine.class, LuceneIndexerService.class,
     SearchService.class, BloggerHandler.class, MetaWeblogHandler.class,

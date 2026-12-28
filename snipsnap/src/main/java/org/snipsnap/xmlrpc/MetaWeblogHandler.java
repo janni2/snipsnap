@@ -30,7 +30,7 @@ import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.net.FileUploadServlet;
-import org.snipsnap.security.AccessController;
+import org.snipsnap.security.Permission;
 import org.snipsnap.snip.Blog;
 import org.snipsnap.snip.BlogKit;
 import org.snipsnap.snip.attachment.Attachment;
@@ -60,14 +60,11 @@ import java.util.Vector;
 public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
   public static final String API_PREFIX = "metaWeblog";
 
-  private final AccessController accessController;
   private final AttachmentStorage attachmentStorage;
   private final SnipSpace space;
 
-  public MetaWeblogHandler(AuthenticationService authenticationService, AccessController accessController,
-                           AttachmentStorage attachmentStorage, SnipSpace space) {
+  public MetaWeblogHandler(AuthenticationService authenticationService, AttachmentStorage attachmentStorage, SnipSpace space) {
     this.authenticationService = authenticationService;
-    this.accessController = accessController;
     this.attachmentStorage = attachmentStorage;
     this.space = space;
   }
@@ -159,7 +156,7 @@ public class MetaWeblogHandler extends XmlRpcSupport implements MetaWeblogAPI {
     authenticate(username, password);
     String postId = (String) file.get("postid");
     Snip snip = postId == null || postId.isEmpty() ? getBlog(blogid).getSnip() : load(postId);
-    if (!accessController.checkPermission(Application.get().getUser(), AccessController.ADD_ATTACHMENT, snip)) {
+    if (!Permission.ADD_ATTACHMENT.isAllowed(Application.get().getUser(), snip)) {
       throw new XmlRpcException(0, "Do not have write access to this snip");
     }
 

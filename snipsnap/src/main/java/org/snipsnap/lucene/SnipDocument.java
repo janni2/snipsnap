@@ -92,7 +92,7 @@ public class SnipDocument {
     }
     add(document, "author", snip.getCUser());
     add(document, "muser", snip.getMUser());
-    add(document, "owner", snip.getOwner().getName());
+    add(document, "owner", snip.getCUser());
     for (Object label : snip.getLabels().getAll()) {
       ((Indexable) label).index(document);
     }

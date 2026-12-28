@@ -32,7 +32,7 @@ import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.user.User;
 import org.snipsnap.snip.SnipFormatter;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.user.AuthenticationService;
+import org.snipsnap.security.Permission;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -49,11 +49,9 @@ import java.io.IOException;
  * @version $Id$
  */
 public class CommentStoreServlet extends HttpServlet {
-  private final AuthenticationService authentication;
   private final SnipSpace space;
 
-  public CommentStoreServlet(AuthenticationService authentication, SnipSpace space) {
-    this.authentication = authentication;
+  public CommentStoreServlet(SnipSpace space) {
     this.space = space;
   }
 
@@ -78,7 +76,7 @@ public class CommentStoreServlet extends HttpServlet {
       if (session != null) {
         User user = Application.get().getUser();
 
-        if (snip != null && authentication.isAuthenticated(user)) {
+        if (snip != null && Permission.POST_COMMENT.isAllowed(user, snip)) {
           snip.getComments().postComment(content);
         } else {
           response.sendError(HttpServletResponse.SC_FORBIDDEN);
