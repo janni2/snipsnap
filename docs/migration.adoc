@@ -25,8 +25,8 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Markup |a syntax of its own, 17 filters with regular expressions |Markdown, read by commonmark-java
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
-|Unit tests |never started, `junit.jar` was missing |216
-|Tests over HTTP |none |267 checks, with files and with every database
+|Unit tests |never started, `junit.jar` was missing |213
+|Tests over HTTP |none |270 checks, with files and with every database
 |===
 
 == The rule: every step works

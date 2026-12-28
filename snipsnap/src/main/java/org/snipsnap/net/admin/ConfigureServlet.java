@@ -144,7 +144,8 @@ public class ConfigureServlet extends HttpServlet {
 
     @SuppressWarnings("unchecked")
     List<String> steps = (List<String>) session.getAttribute(ATT_STEPS);
-    if (steps == null) {
+    boolean finished = config.isConfigured() && session.getAttribute(ATT_USER) == null;
+    if (steps == null || finished) { // the steps of the installation are no use anymore
       if (config.isConfigured() && null != user && user.isAdmin()) {
         steps = SetupSteps.forAdministrator();
         session.setAttribute(ATT_ADVANCED, "true");

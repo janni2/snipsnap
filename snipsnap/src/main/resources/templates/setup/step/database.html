@@ -49,7 +49,7 @@
    showRows(select);
    if (select.value.startsWith("jdbc") && select.value !== "jdbc.h2") {
      const name = select.value === "jdbc" ? "driver" : select.value.substring(5);
-     document.getElementById("driver").value = select.selectedOptions[0].dataset.driver;
+     document.getElementById("driver").value = select.selectedOptions[0].dataset.driver ?? "";
      document.getElementById("url").value = "jdbc:" + name + "://server/snipsnapdb";
    }
  }
