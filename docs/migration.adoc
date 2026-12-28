@@ -101,7 +101,7 @@ languages. As teams mix them, every page is in the index with the stems of its w
 Lucene stays inside of the program: a search server would be a second service to run, for a size a wiki of a team does not reach
 * *Templates that show text as text.* JSPs write HTML unless told otherwise, and that was forgotten more than once. Thymeleaf does it
 the other way round. Both ran next to each other while the pages moved in three steps, and a script compared the HTML of more than 200 requests before and after.
-With the JSPs went Java code inside of pages, four libraries and 11 MB
+With the JSPs went Java code inside of pages and four dependencies. The program is 7 MB smaller
 * *No session.* Every request brings its login, as with XML-RPC. Until then, every such request left a session behind that
 nobody used
 
