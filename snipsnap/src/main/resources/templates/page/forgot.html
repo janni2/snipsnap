@@ -1,0 +1,18 @@
+<!--/* Asks for the user who has forgotten the password. */-->
+<div class="snip-wrapper">
+ <div class="snip-title"><h1 class="snip-name" th:text="#{login.forgot.title}"></h1></div>
+ <p th:utext="#{login.forgot.text}"></p>
+ <div th:if="${error != null}" class="error" th:text="#{${error}}"></div>
+ <div class="snip-content">
+  <form class="form" method="post" action="exec/mailkey">
+   <table>
+    <tr><td><label for="login" th:text="#{login.user.name}"></label></td><td><input id="login" name="login" type="text" size="20" value="" th:value="${param.login} ?: _"/></td></tr>
+    <tr><td class="form-buttons" colspan="2">
+     <input th:value="#{login.forgot.dialog.mailit}" name="mail" type="submit"/>
+     <input th:value="#{dialog.cancel}" name="cancel" type="submit"/>
+    </td></tr>
+   </table>
+  </form>
+  <p><a href="exec/changepass.jsp" th:text="#{login.forgot.enter.key}"></a></p>
+ </div>
+</div>

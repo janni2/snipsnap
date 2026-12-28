@@ -1,0 +1,10 @@
+<!--/* Shows a snip. */-->
+<div class="snip-wrapper" th:with="config=${app.configuration}">
+ <th:block th:insert="~{part/snip}"/>
+ <div th:unless="${snip.weblog}" class="snip-post-comments" th:with="comments=${(snip.comment ? snip.commentedSnip : snip).comments}">
+  <th:block th:utext="${comments}"/> |
+  <th:block th:utext="${comments.postString}"/>
+ </div>
+ <div th:if="${config.featureSniplinksShow == 'true'}" class="snip-sniplinks" th:utext="${tools.snipLinks(snip)}"></div>
+ <div th:if="${config.featureReferrerShow == 'true'}" class="snip-backlinks" th:utext="${tools.backLinks(snip)}"></div>
+</div>

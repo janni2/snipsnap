@@ -1,0 +1,24 @@
+<!--/* The form for new users. */-->
+<div class="snip-wrapper" th:with="errors=${session.errors}">
+ <div class="snip-title"><h1 class="snip-name" th:text="#{login.register.title}"></h1></div>
+ <div th:each="error : ${errors}" class="error" th:text="#{${error.value}}"></div>
+ <div class="snip-content">
+  <form class="form" method="post" action="exec/newuser" enctype="multipart/form-data">
+   <table>
+    <tr th:class="${errors?.get('login') != null} ? 'error-position'">
+     <td><label for="login" th:text="#{login.user.name}"></label></td><td><input id="login" name="login" type="text" size="20" value="" th:value="${param.login} ?: _"/></td></tr>
+    <tr th:class="${errors?.get('email') != null} ? 'error-position'">
+     <td><label for="email" th:text="#{login.user.email}"></label></td><td><input id="email" name="email" type="text" size="20" value="" th:value="${param.email} ?: _"/></td></tr>
+    <tr th:class="${errors?.get('password') != null} ? 'error-position'">
+     <td><label for="password" th:text="#{login.password}"></label></td><td><input id="password" name="password" type="password" size="20" value=""/></td></tr>
+    <tr th:class="${errors?.get('password') != null} ? 'error-position'">
+     <td><label for="password2" th:text="#{login.password.again}"></label></td><td><input id="password2" name="password2" type="password" size="20" value=""/></td></tr>
+    <tr><td class="form-buttons" colspan="2">
+     <input th:value="#{login.register}" name="register" type="submit"/>
+     <input th:value="#{dialog.cancel}" name="cancel" type="submit"/>
+    </td></tr>
+   </table>
+   <input name="referer" type="hidden" th:value="${tools.referer}"/>
+  </form>
+ </div>
+</div>

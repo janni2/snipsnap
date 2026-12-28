@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--/* The frame of all pages. "page" is the name of the template in the middle, or "jsp" its HTML. */-->
+<html th:lang="${app.configuration.locale.language}" th:with="config=${app.configuration}">
+ <head>
+  <!-- base of this document to make all links relative -->
+  <base th:href="${config.url + '/'}"/>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="generator" th:content="${'SnipSnap/' + config.version}"/>
+  <th:block th:if="${config.geoCoordinates != null}">
+   <meta name="ICBM" th:content="${config.geoCoordinates}"/>
+   <meta name="geo.position" th:content="${#strings.replace(config.geoCoordinates, ',', ';')}"/>
+  </th:block>
+  <!-- aggregrator related info -->
+  <link rel="EditURI" type="application/rsd+xml" title="RSD" th:href="${config.url + '/exec/rsd'}"/>
+  <link rel="alternate" type="application/rss+xml" title="RSS" th:href="${config.url + '/exec/rss' + (snip != null and snip.weblog ? '?snip=' + snip.nameEncoded : '')}"/>
+  <link rel="index" th:href="${config.url + '/space/snipsnap-index'}"/>
+  <!-- icons and stylesheet -->
+  <link rel="shortcut icon" th:href="${config.url + '/favicon.ico'}"/>
+  <link rel="icon" th:href="${config.url + '/favicon.ico'}"/>
+  <link rel="stylesheet" th:href="${config.url + '/theme/default.css'}"/>
+  <title th:text="${(config.name ?: 'SnipSnap') + ' :: ' + (snip?.name ?: '')}">SnipSnap</title>
+ </head>
+ <body>
+ <header id="page-header">
+  <div id="page-logo" th:with="atStart=${!mayRead or snip?.name == config.startSnip}, logo=${mayRead and !#strings.isEmpty(config.logo)}">
+   <a th:href="${config.url}" accesskey="1" th:remove="${atStart ? 'tag' : 'none'}"><th:block
+      th:if="${logo}" th:utext="${tools.logo()}"/><th:block th:unless="${logo}" th:text="${config.name ?: 'SnipSnap'}"/></a>
+  </div>
+  <div id="page-title">
+   <div id="page-tagline" th:text="${config.tagline}"></div>
+   <nav id="page-buttons" th:insert="~{part/menu}"></nav>
+   <form th:if="${mayRead}" id="page-search" role="search" method="get" action="space/snipsnap-search">
+    <input type="search" name="query" th:value="${param.query} ?: _" value="" th:aria-label="#{menu.search}" th:placeholder="#{menu.search}"/>
+    <button type="submit" th:text="#{menu.search}">search</button>
+   </form>
+  </div>
+ </header>
+  <div id="page-wrapper">
+   <main id="page-content">
+    <th:block th:if="${jsp == null}"><th:block th:insert="~{${'page/' + page}}"/></th:block>
+    <th:block th:if="${jsp != null}" th:utext="${jsp}"/>
+   </main>
+   <!--/* the login page must not show any content to somebody who may not read */-->
+   <th:block th:if="${mayRead}">
+    <aside th:each="portlet : ${tools.portlets}" th:id="${'page-portlet-' + portletStat.count + '-wrapper'}">
+     <div th:id="${'page-portlet-' + portletStat.count}" th:utext="${portlet.XMLContent}"></div>
+    </aside>
+   </th:block>
+  </div>
+  <footer id="page-bottom" th:utext="${mayRead ? tools.content('snipsnap-copyright') : ''}"></footer>
+ <script>
+  // diagrams are described in the page and drawn in the browser
+  if (document.querySelector("pre.mermaid")) {
+    const script = document.createElement("script");
+    script.src = "mermaid/mermaid.min.js";
+    script.onload = () => {
+      const [r, g, b, alpha = 1] = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g).map(Number);
+      const dark = alpha > 0 && r + g + b < 384;
+      mermaid.initialize({startOnLoad: false, securityLevel: "strict", theme: dark ? "dark" : "default"});
+      mermaid.run();
+    };
+    document.body.append(script);
+  }
+ </script>
+ </body>
+</html>

@@ -1,0 +1,116 @@
+package org.snipsnap.net;
+
+import org.snipsnap.api.app.Application;
+import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.api.user.User;
+import org.snipsnap.render.links.BackLinks;
+import org.snipsnap.render.links.SnipLinks;
+import org.snipsnap.security.Permission;
+import org.snipsnap.util.Encoder;
+import org.snipsnap.util.ResourceManager;
+
+import java.io.IOException;
+import java.io.StringWriter;
+import java.text.DateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * What templates can call as <code>tools</code>. Methods that return HTML are for <code>th:utext</code>.
+ */
+public class PageTools {
+  private final SnipSpace space;
+  private final User user;
+  private final String referer;
+
+  PageTools(SnipSpace space, User user, String referer) {
+    this.space = space;
+    this.user = user;
+    this.referer = referer;
+  }
+
+  /** The address the user came from. */
+  public String getReferer() {
+    return referer == null ? "" : referer;
+  }
+
+  public Locale getLocale() {
+    return ResourceManager.getLocale("i18n.messages");
+  }
+
+  /** @param permission name of a {@link Permission} */
+  public boolean may(String permission, Snip snip) {
+    return Permission.valueOf(permission).isAllowed(user, snip);
+  }
+
+  public String date(Date date) {
+    return date == null ? "" : DateFormat.getDateTimeInstance(DateFormat.LONG, DateFormat.SHORT, getLocale()).format(date);
+  }
+
+  /** The pages for the column at the side. */
+  public List<Snip> getPortlets() {
+    List<Snip> portlets = new ArrayList<>();
+    for (int i = 1; ; i++) {
+      Snip snip = load("snipsnap-portlet-" + i);
+      if (snip == null) {
+        snip = load("SnipSnap/portlet/" + i);
+      }
+      if (snip == null) {
+        return portlets;
+      }
+      portlets.add(snip);
+    }
+  }
+
+  private Snip load(String name) {
+    return space.exists(name) ? space.load(name) : null;
+  }
+
+  /** HTML of a page, nothing if it does not exist. */
+  public String content(String name) {
+    Snip snip = load(name);
+    return snip == null ? "" : snip.getXMLContent();
+  }
+
+  /** HTML of an image of the theme. */
+  public String image(String name) throws IOException {
+    return SnipLink.appendImage(new StringWriter(), name, null).toString();
+  }
+
+  /** HTML of the logo, which is attached to the configuration. */
+  public String logo() throws IOException {
+    var config = Application.get().getConfiguration();
+    return SnipLink.appendImageWithRoot(new StringWriter(), SnipLink.getSpaceRoot() + "/SnipSnap/config",
+      config.getLogo(), config.getName(), null, null).toString();
+  }
+
+  /** HTML of links to the pages above. */
+  public String path(Snip snip) throws IOException {
+    StringWriter writer = new StringWriter();
+    snip.getPath().append(writer, space);
+    return writer.toString();
+  }
+
+  /** HTML of a link to an old version. */
+  public String versionLink(Snip snip, int version) {
+    return "<a href=\"exec/version?name=" + Encoder.escapeAttribute(snip.getNameEncoded()) + "&amp;version=" + version + "\">#" + version + "</a>";
+  }
+
+  /** HTML of links to where readers went from here. */
+  public String snipLinks(Snip snip) {
+    StringWriter writer = new StringWriter();
+    SnipLinks.appendTo(writer, snip.getAccess().getSnipLinks(), 4, "#ffffff", "#b0b0b0");
+    return writer.toString();
+  }
+
+  /** HTML of links to where readers came from. */
+  public String backLinks(Snip snip) {
+    StringWriter writer = new StringWriter();
+    BackLinks.appendTo(writer, snip.getAccess().getBackLinks(), 15);
+    return writer.toString();
+  }
+}

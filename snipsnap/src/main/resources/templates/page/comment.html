@@ -1,0 +1,40 @@
+<!--/* A snip with its comments and a form for a new one. */-->
+<div class="snip-wrapper">
+ <th:block th:insert="~{part/snip}"/>
+ <div class="snip-comments">
+  <th:block th:each="comment : ${snip.comments.comments}">
+   <div class="comment-title">
+    <a th:name="${comment.name}"></a>
+    <h2 class="comment-name">
+     <a th:href="|raw/${comment.nameEncoded}|" th:utext="${tools.image('Icon-Comment')}"></a> <th:block th:utext="${comment.modified.short}"/>
+     <a th:href="|comments/${snip.nameEncoded}#${comment.name}|" th:utext="${tools.image('Icon-Permalink')}"></a>
+    </h2>
+    <div th:if="${tools.may('EDIT_COMMENT', comment)}" class="comment-buttons">[<a th:href="|exec/edit?name=${comment.nameEncoded}|" th:text="#{menu.edit}">edit</a>]
+     <th:block th:if="${tools.may('REMOVE_COMMENT', comment)}">
+      [<form style="display:inline" method="post" action="exec/remove" enctype="multipart/form-data"
+        th:data-question="#{dialog.deleteSnipSure}" onsubmit="return confirm(this.dataset.question);"><input
+        type="hidden" name="name" th:value="${comment.name}"/><button type="submit" style="background:none;border:0;padding:0;margin:0;width:auto;font:inherit;color:inherit;text-decoration:underline;cursor:pointer" th:text="#{menu.delete}">delete</button></form>]
+     </th:block>
+    </div>
+   </div>
+   <div class="comment-content" th:utext="${comment.XMLContent}"></div>
+  </th:block>
+  <div th:if="${tools.may('POST_COMMENT', snip)}" class="comment-input">
+   <a name="post"></a>
+   <div th:unless="${#strings.isEmpty(preview)}" class="preview"><div class="comment-content" th:utext="${preview}"></div></div>
+   <form class="form" name="f" method="post" action="exec/storecomment#post" enctype="multipart/form-data">
+    <table>
+     <tr><td><textarea name="content" cols="80" rows="20" tabindex="0" th:text="${content}"></textarea></td></tr>
+     <tr><td class="form-buttons">
+      <input th:value="#{dialog.preview}" name="preview" type="submit"/>
+      <input th:value="#{post.comment}" name="save" type="submit"/>
+      <input th:value="#{dialog.cancel}" name="cancel" type="submit"/>
+     </td></tr>
+    </table>
+    <input name="comment" type="hidden" th:value="${snip.name}"/>
+    <input name="referer" type="hidden" th:value="${tools.referer}"/>
+   </form>
+  </div>
+  <th:block th:unless="${tools.may('POST_COMMENT', snip)}" th:utext="#{login.please(#{post.comment})}"/>
+ </div>
+</div>

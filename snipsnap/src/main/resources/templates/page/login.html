@@ -1,0 +1,23 @@
+<!--/* The login. */-->
+<div class="snip-wrapper">
+ <div class="snip-title"><h1 class="snip-name" th:text="#{login.title}">Login</h1></div>
+ <div class="snip-content">
+  <th:block th:if="${error != null}">
+   <div class="error" th:text="${blocked} ? #{login.error.blocked} : #{login.error}"></div>
+   <div><b><th:block th:text="#{login.password.forgot}"/> <a th:href="@{exec/forgot.jsp(login=${tmpLogin})}" th:text="#{login.password.reset}"></a></b></div>
+   <div th:if="${app.configuration.allowRegister}"><b><th:block th:text="#{login.not.registered}"/> <a th:href="@{exec/register.jsp(login=${tmpLogin})}" th:text="#{login.register.now}"></a></b></div>
+   <p></p>
+  </th:block>
+  <form class="form" method="post" action="exec/authenticate" enctype="multipart/form-data">
+   <table>
+    <tr><td><label for="login" th:text="#{login.user.name}"></label></td><td><input id="login" name="login" type="text" size="20" value="" th:value="${tmpLogin} ?: _" tabindex="0"/></td></tr>
+    <tr><td><label for="password" th:text="#{login.password}"></label></td><td><input id="password" name="password" type="password" size="20" value="" tabindex="0"/></td></tr>
+    <tr><td class="form-buttons" colspan="2">
+     <input th:value="#{login.dialog.login}" name="ok" type="submit" tabindex="0"/>
+     <input th:value="#{dialog.cancel}" name="cancel" type="submit" tabindex="0"/>
+    </td></tr>
+   </table>
+   <input name="referer" type="hidden" th:value="${referer ?: tools.referer}"/>
+  </form>
+ </div>
+</div>
