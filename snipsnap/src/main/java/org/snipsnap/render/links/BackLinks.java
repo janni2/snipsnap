@@ -34,12 +34,7 @@ import org.snipsnap.api.snip.SnipLink;
 
 import java.io.IOException;
 import java.io.Writer;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
-import java.net.URL;
-import java.net.InetAddress;
-import java.net.UnknownHostException;
 
 /**
  * Renders backlinks
@@ -50,17 +45,6 @@ import java.net.UnknownHostException;
 
 public class BackLinks {
   private static final Logger LOG = LoggerFactory.getLogger(BackLinks.class);
-
-  private static UrlFormatter formatter = new CutLengthFormatter();
-  private static InetAddress googleHost;
-
-  static {
-    try {
-      googleHost = InetAddress.getByName("www.google.com");
-    } catch (UnknownHostException e) {
-      LOG.warn("unable to resolve google.com", e);
-    }
-  }
 
   public static void appendTo(Writer writer, Links backLinks, int count) {
     Iterator<String> iterator = backLinks.iterator();
@@ -80,7 +64,7 @@ public class BackLinks {
           writer.write(" <span class=\"content\"><a href=\"");
           writer.write(Encoder.escape(url));
           writer.write("\">");
-          renderView(writer, url);
+          writer.write(Encoder.escape(SnipLink.cutLength(url, 90)));
           writer.write("</a></span></li>\n");
         }
         writer.write("</ul>");
@@ -89,39 +73,5 @@ public class BackLinks {
       LOG.warn("unable write to writer", e);
     }
 
-  }
-
-  private static void renderView(Writer writer, String url) throws IOException {
-    URL urlInfo = new URL(url);
-    String info = null;
-    try {
-      if(googleHost != null && googleHost.equals(InetAddress.getByName(urlInfo.getHost()))) {
-        info = getQuery(urlInfo.getQuery(), "q");
-        if(info != null) {
-          info = urlInfo.getHost() + ": " + info;
-        }
-      }
-    } catch (UnknownHostException e) {
-      // ignore unknown hosts
-    }
-
-    if(null == info) {
-      info = url;
-    }
-
-    writer.write(Encoder.toEntity(info.charAt(0)));
-    writer.write(Encoder.escape(SnipLink.cutLength(info.substring(1), 90)));
-  }
-
-  private static String getQuery(String query, String id) {
-    if(null != query) {
-      String vars[] = query.split("&");
-      for(int v = 0; v < vars.length; v++) {
-        if(vars[v].startsWith(id+"=")) {
-          return URLDecoder.decode(vars[v].substring(id.length() + 1), StandardCharsets.UTF_8);
-        }
-      }
-    }
-    return null;
   }
 }

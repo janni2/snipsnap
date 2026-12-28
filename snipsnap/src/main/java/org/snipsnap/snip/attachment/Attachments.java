@@ -40,6 +40,7 @@ import org.snipsnap.snip.attachment.storage.AttachmentStorage;
 import org.snipsnap.api.snip.SnipLink;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -203,12 +204,7 @@ public class Attachments {
       LOG.warn("unable to serialize", e);
     }
     
-    try {
-      String enc = Application.get().getConfiguration().getEncoding();
-      return out.toString(enc == null ? "UTF-8" : enc);
-    } catch (UnsupportedEncodingException e) {
-      return out.toString();
-    }
+    return out.toString(StandardCharsets.UTF_8);
   }
 
   public String getLinks(String name) {
