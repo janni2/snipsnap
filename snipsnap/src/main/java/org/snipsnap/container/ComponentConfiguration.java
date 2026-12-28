@@ -28,6 +28,7 @@ package org.snipsnap.container;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.net.Pages;
+import org.snipsnap.net.Templates;
 import org.snipsnap.api.storage.SnipStorage;
 import org.snipsnap.api.storage.UserStorage;
 import org.snipsnap.api.storage.VersionStorage;
@@ -96,7 +97,7 @@ public class ComponentConfiguration {
     SearchService.class, BloggerHandler.class, MetaWeblogHandler.class,
     GeneratorHandler.class, SnipSnapHandler.class,
     ConfigurationManager.class, LabelManager.class,
-    PostDaemon.class, Pages.class, HomePage.class, XMLSnipImport.class, XMLSnipExport.class, InitializeDatabase.class);
+    PostDaemon.class, Pages.class, Templates.class, HomePage.class, XMLSnipImport.class, XMLSnipExport.class, InitializeDatabase.class);
 
   @Bean(Components.DEFAULT_ENGINE)
   SnipRenderEngine snipRenderEngine(AuthenticationService authenticationService, SnipSpace space) {

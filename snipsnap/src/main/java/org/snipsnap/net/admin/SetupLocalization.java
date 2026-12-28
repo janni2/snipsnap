@@ -36,6 +36,11 @@ import java.util.Locale;
 import java.util.Date;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.TimeZone;
+import java.util.function.UnaryOperator;
+import org.snipsnap.util.ResourceManager;
 
 public class SetupLocalization implements SetupHandler {
   public String getName() {
@@ -44,6 +49,40 @@ public class SetupLocalization implements SetupHandler {
 
   private final static List<String> countries = Arrays.asList(Locale.getISOCountries());
   private final static List<String> languages = Arrays.asList(Locale.getISOLanguages());
+
+  @Override
+  public Map<String, Object> getValues(HttpServletRequest request, Configuration config) {
+    Locale shown = ResourceManager.getLocale("i18n.setup");
+    return Map.of("countries", options(countries, code -> Locale.of("", code).getDisplayCountry(shown)),
+      "languages", options(languages, code -> Locale.of(code).getDisplayLanguage(shown)),
+      "timezones", timezones(), "date", example(config));
+  }
+
+  /** Codes and their names, sorted by the names. */
+  private static Map<String, String> options(List<String> codes, UnaryOperator<String> name) {
+    Map<String, String> options = new LinkedHashMap<>();
+    codes.stream().sorted(Comparator.comparing(name)).forEach(code -> options.put(code, name.apply(code)));
+    return options;
+  }
+
+  private static Map<String, String> timezones() {
+    Map<String, String> timezones = new LinkedHashMap<>();
+    for (int offset = -11; offset <= 12; offset++) {
+      String name = "GMT%+03d".formatted(offset);
+      timezones.put(name + ":00", ResourceManager.getString("i18n.setup", name));
+    }
+    return timezones;
+  }
+
+  private static String example(Configuration config) {
+    try {
+      DateFormat format = new SimpleDateFormat(config.getWeblogDateFormat(), config.getLocale());
+      format.setTimeZone(TimeZone.getTimeZone(config.getTimezone()));
+      return format.format(new Date());
+    } catch (Exception e) {
+      return "???";
+    }
+  }
 
   public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
     String country = request.getParameter(Configuration.APP_COUNTRY);

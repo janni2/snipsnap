@@ -1,0 +1,28 @@
+<table th:if="${running?.containsKey('import')}">
+ <tr>
+  <td th:utext="|#{config.import.running} #{config.refresh.text}|"></td>
+  <td><th:block th:text="#{config.import.status(${running.current})}"/><br/>
+   <a href="configure?step=import" th:text="#{config.refresh}"></a></td>
+ </tr>
+</table>
+<table th:unless="${running?.containsKey('import')}">
+ <tr>
+  <td th:utext="#{config.import.file.text}"></td>
+  <td><label for="file" th:text="#{config.import.file}"></label><br/>
+   <input type="file" id="file" name="import.file" accept="text/xml"/>
+   <th:block th:replace="~{setup/fields :: error('import.file')}"/></td>
+ </tr>
+ <tr>
+  <td th:utext="#{config.import.types.text}"></td>
+  <td>
+   <th:block th:replace="~{setup/fields :: error('import.types')}"/>
+   <label><input type="checkbox" name="import.types" value="snips" th:checked="${importTypes == null or importTypeSnips == 'true'}"/> <th:block th:text="#{config.import.types.snips}"/></label><br/>
+   <label><input type="checkbox" name="import.types" value="users" th:checked="${importTypes == null or importTypeUsers == 'true'}"/> <th:block th:text="#{config.import.types.users}"/></label>
+  </td>
+ </tr>
+ <tr>
+  <td th:utext="#{config.import.overwrite.text}"></td>
+  <td><label><input type="checkbox" name="import.overwrite" th:checked="${importOverwrite == null or importOverwrite == 'true'}"/> <th:block th:text="#{config.import.overwrite}"/></label></td>
+ </tr>
+ <tr><td></td><td><input type="submit" name="import" th:value="#{config.import}"/></td></tr>
+</table>

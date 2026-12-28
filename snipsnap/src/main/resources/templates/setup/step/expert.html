@@ -1,0 +1,6 @@
+<table>
+ <tr th:replace="~{setup/fields :: select('app.auth', ${config.auth}, ${ {Cookie: #messages.msg('config.app.auth.cookie'), Basic: #messages.msg('config.app.auth.basic'), Digest: #messages.msg('config.app.auth.digest'), Certificate: #messages.msg('config.app.auth.certificate')} })}"></tr>
+ <tr th:replace="~{setup/fields :: text('app.start.snip', ${config.startSnip})}"></tr>
+ <tr th:replace="~{setup/fields :: permission('app.perm.createSnip', ${config.permCreateSnip})}"></tr>
+ <tr th:replace="~{setup/fields :: select('app.cache', ${config.cache}, ${ {full: #messages.msg('config.caching.full'), cache: #messages.msg('config.caching.cache')} })}"></tr>
+</table>

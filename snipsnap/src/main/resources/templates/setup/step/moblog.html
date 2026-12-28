@@ -1,0 +1,12 @@
+<table>
+ <tr th:replace="~{setup/fields :: text('app.mail.blog.password', ${config.mailBlogPassword})}"></tr>
+ <tr th:replace="~{setup/fields :: text('app.mail.pop3.host', ${config.mailPop3Host})}"></tr>
+ <tr th:replace="~{setup/fields :: text('app.mail.pop3.user', ${config.mailPop3User})}"></tr>
+ <tr>
+  <td th:utext="#{config.app.mail.pop3.password.text}"></td>
+  <td><label for="password" th:text="#{config.app.mail.pop3.password}"></label><br/>
+   <input type="password" id="password" name="app.mail.pop3.password" value="" th:value="${config.mailPop3Password} ?: _"/>
+   <th:block th:replace="~{setup/fields :: error('app.mail.pop3.password')}"/></td>
+ </tr>
+ <tr th:replace="~{setup/fields :: text('app.mail.pop3.interval', ${config.mailPop3Interval})}"></tr>
+</table>

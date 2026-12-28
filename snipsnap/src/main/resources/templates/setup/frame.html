@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!--/* The installation and the setup. The middle is a template of the directory "step". */-->
+<html th:with="title=#{${'config.step.' + step}}">
+ <head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta th:if="${running?.containsKey(step)}" http-equiv="refresh" th:content="|2; URL=configure?step=${step}|"/>
+  <title th:text="|#{config.title} :: ${title}|"></title>
+  <link href="css/config.css" rel="stylesheet"/>
+  <script>
+   // shows the rows that belong to the selected option
+   function showRows(select) {
+     document.querySelectorAll("tr[data-for]").forEach(row => row.hidden = !row.dataset.for.split("|").includes(select.value));
+   }
+  </script>
+ </head>
+ <body>
+  <div class="header">
+   <div class="info">
+    <ul>
+     <li th:text="${config.name}"></li>
+     <li th:text="${config.url}"></li>
+     <li th:text="|${config.country}(${config.language}) ${config.timezone}|"></li>
+     <li th:text="${config.theme}"></li>
+     <li th:text="${(config.adminLogin ?: '') + (#strings.isEmpty(config.adminEmail) ? '' : ' (' + config.adminEmail + ')')}"></li>
+    </ul>
+   </div>
+   <img src="images/snipsnap-logo.png" alt="SnipSnap"/>
+  </div>
+  <div class="content">
+   <form action="configure" method="POST" enctype="multipart/form-data">
+    <table class="configuration">
+     <tr>
+      <td rowspan="2" class="guide">
+       <div class="guide-menu">
+        <div th:if="${step != 'login'}" class="guide-title" th:text="${admin} ? #{config.guide.setup} : #{config.guide.title(${steps.size()})}"></div>
+        <ul>
+         <li th:each="current : ${steps}" th:class="${current == step} ? 'current-step'"><a th:href="|configure?select=${current}|"
+          th:remove="${admin and current != step ? 'none' : 'tag'}" th:text="#{${'config.step.' + current}}"></a></li>
+        </ul>
+        <ul th:if="${admin}"><li><a href="../space/start" th:text="#{config.step.back}"></a></li></ul>
+       </div>
+       <div class="step-info" th:utext="#{${'config.guide.' + step}}"></div>
+      </td>
+      <td class="edit">
+       <div class="step" th:text="${title}"></div>
+       <div th:unless="${#maps.isEmpty(errors)}" class="errors">
+        <th:block th:unless="${errors.containsKey('message')}" th:text="#{config.errors}"/>
+        <ul>
+         <li th:each="error : ${errors}" th:with="value=${config.properties[error.key]}"
+             th:utext="${#strings.isEmpty(value)} ? #{${'config.error.' + error.value}} : #{${'config.error.' + error.value}(${#strings.escapeXml(value)})}"></li>
+        </ul>
+       </div>
+       <th:block th:insert="~{${'setup/step/' + step}}"/>
+      </td>
+     </tr>
+     <tr><td class="navigation">
+      <input type="hidden" name="step" th:value="${step}"/>
+      <input th:if="${admin and not #lists.contains({'import', 'export', 'users', 'search', 'maintenance'}, step)}" type="submit" name="save" th:value="#{config.nav.save}"/>
+      <th:block th:unless="${admin}">
+       <input th:if="${step != 'database' and step != 'login'}" type="submit" name="previous" th:value="#{config.nav.previous}"/>
+       <input th:if="${step != 'finish'}" type="submit" name="next" th:value="#{config.nav.next}"/>
+       <th:block th:if="${step == 'finish' and advanced == null}">
+        <input type="hidden" name="advanced" value="true"/>
+        <input disabled="disabled" id="submit.advanced" type="submit" name="next" th:value="#{config.nav.advanced}"/>
+       </th:block>
+      </th:block>
+     </td></tr>
+    </table>
+   </form>
+  </div>
+  <div class="version" th:text="|SnipSnap ${config.version}|"></div>
+ </body>
+</html>

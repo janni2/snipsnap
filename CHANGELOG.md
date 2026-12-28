@@ -28,7 +28,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 - New standard theme "Clear Blue" with larger text, a dark mode and a layout for phones. The search is at the top of
   every page
 - Rare actions of a page like diff, copy and delete are in the menu "more"
-- The setup has the same look
+- The setup has the same look. It does not offer to choose an encoding anymore, that never had an effect
 - The side column of a new installation has no links to weblogs and validators of 2004 anymore
 - The setup does not offer settings without effect anymore: notification by Jabber and one snip per day. New
   installations do not get the pages `interwiki`, `apidocs`, `asinservices` and `bookservices` in `SnipSnap/config`,
@@ -45,7 +45,9 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Fixed
 
-- Addresses under `/exec` that do not exist led to an internal error, now they are "not found"
+- Addresses under `/exec` that do not exist led to an internal error, now they are "not found". So are the history, versions, files and labels of
+  pages that do not exist
+- An internal error showed details of the program to everybody. They are only in the log now
 - Names of pages were not always shown as text. Whoever could create pages could run scripts in the browser of others with a name that
   contains HTML
 - Whoever said to be the robot of a search engine could change labels without a login

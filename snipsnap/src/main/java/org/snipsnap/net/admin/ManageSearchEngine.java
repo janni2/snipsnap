@@ -30,7 +30,6 @@ import org.snipsnap.api.snip.SnipSpace;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.util.HashMap;
 import java.util.Map;
 import org.springframework.beans.factory.ObjectProvider;
 
@@ -47,24 +46,15 @@ public class ManageSearchEngine implements SetupHandler {
 
   private Thread indexerThread;
 
+  @Override
+  public Map<String, Object> getValues(HttpServletRequest request, Configuration config) {
+    return Map.of("indexing", indexerThread != null && indexerThread.isAlive());
+  }
+
   public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
-    if (request.getParameter("reset") != null) {
-      if (indexerThread != null && indexerThread.isAlive()) {
-        if (request.getSession().getAttribute("running") == null) {
-          request.getSession().setAttribute("running", new HashMap<>());
-        }
-        return errors;
-      } else if (indexerThread != null) {
-        request.getSession().removeAttribute("running");
-      }
-      indexerThread = new Thread() {
-        public void run() {
-          space.getObject().reIndex();
-        }
-      };
+    if (request.getParameter("reset") != null && (indexerThread == null || !indexerThread.isAlive())) {
+      indexerThread = new Thread(() -> space.getObject().reIndex());
       indexerThread.start();
-      request.getSession().setAttribute("indexerThread", indexerThread);
-      request.getSession().setAttribute("running", new HashMap<>());
     }
 
     return errors;

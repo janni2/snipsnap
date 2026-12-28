@@ -78,12 +78,10 @@ input[name=next]:disabled { border-color: var(--line); background: var(--panel);
 .users table { width: 100%; border-collapse: collapse; }
 .users th { text-align: left; }
 .users th, .users td { padding: 6px 10px 6px 0; }
-.users-even { background: var(--panel); }
+.users tr:nth-child(odd) td { background: var(--panel); }
+.users button { padding: 0; border: 0; background: none; color: var(--error); font: inherit; text-decoration: underline; cursor: pointer; }
 .users-pages { margin-bottom: 8px; }
 
-.statusbar { table-layout: fixed; width: 240px; border-spacing: 2px; }
-.statusbar td { height: 12px; padding: 0; background: var(--line); }
-.statusbar td.completed { background: var(--link); }
 
 @media (max-width: 820px) {
   .configuration > tbody { grid-template-columns: minmax(0, 1fr); }

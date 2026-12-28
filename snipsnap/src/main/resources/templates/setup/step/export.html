@@ -1,0 +1,25 @@
+<table th:if="${running?.containsKey('export')}">
+ <tr th:replace="~{setup/fields :: running(#{config.export.running})}"></tr>
+</table>
+<table th:unless="${running?.containsKey('export')}">
+ <tr>
+  <td th:utext="#{config.export.file.text}"></td>
+  <td>
+   <label><input type="radio" name="export.file" value="download" th:checked="${exportFile == null or exportFile == 'download'}"/> <th:block th:text="#{config.export.download}"/></label>
+   <th:block th:replace="~{setup/fields :: error('export.file')}"/>
+   <label><input type="radio" name="export.file" value="webinf" th:checked="${exportFile == 'webinf'}"/> <th:block th:text="#{config.export.webinf}"/></label>
+   <div class="hint" th:text="|(${config.webInfDir})|"></div>
+  </td>
+ </tr>
+ <tr>
+  <td th:utext="#{config.export.types.text}"></td>
+  <td>
+   <th:block th:replace="~{setup/fields :: error('export.types')}"/>
+   <label><input type="checkbox" name="export.types" value="snips" th:checked="${exportTypes == null or exportTypeSnips == 'true'}"/> <th:block th:text="#{config.export.types.snips}"/></label><br/>
+   <label for="match" th:text="#{config.export.match}"></label><br/><input type="text" id="match" name="export.match" value="" th:value="${exportMatch} ?: _"/><br/>
+   <label for="ignore" th:text="#{config.export.ignore}"></label><br/><input type="text" id="ignore" name="export.ignore" value="" th:value="${exportIgnore} ?: _"/><br/>
+   <label><input type="checkbox" name="export.types" value="users" th:checked="${exportTypes == null or exportTypeUsers == 'true'}"/> <th:block th:text="#{config.export.types.users}"/></label>
+  </td>
+ </tr>
+ <tr><td></td><td><input type="submit" name="export" th:value="#{config.export}"/></td></tr>
+</table>

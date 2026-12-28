@@ -1,0 +1,17 @@
+<table>
+ <tr th:replace="~{setup/fields :: text('app.name', ${config.name})}"></tr>
+ <tr th:replace="~{setup/fields :: text('app.tagline', ${config.tagline})}"></tr>
+ <tr>
+  <td th:utext="#{config.app.logo.text}"></td>
+  <td><label for="file" th:text="#{config.app.logo}"></label><br/>
+   <input type="file" id="file" name="file" accept="image/*"/>
+   <th:block th:replace="~{setup/fields :: error('app.logo')}"/></td>
+ </tr>
+ <tr th:unless="${config.configured}">
+  <td th:utext="#{config.usage.text}"></td>
+  <td>
+   <div th:each="kind : ${ {'public', 'closed', 'intranet', 'custom'} }"><label><input type="radio" name="usage" th:value="${kind}" th:checked="${kind == usage}"/>
+    <th:block th:text="#{${'config.usage.' + kind}}"/></label></div>
+  </td>
+ </tr>
+</table>

@@ -34,6 +34,7 @@ import org.snipsnap.jdbc.Tables;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -44,6 +45,18 @@ public class SetupDatabase implements SetupHandler {
 
   public String getName() {
     return "database";
+  }
+
+  @Override
+  public Map<String, Object> getValues(HttpServletRequest request, Configuration config) {
+    Map<String, String> drivers = new LinkedHashMap<>();
+    drivers.put("file", "");
+    drivers.put("jdbc.h2", "org.h2.Driver");
+    drivers.put("jdbc.postgresql", "org.postgresql.Driver");
+    drivers.put("jdbc.mysql", "com.mysql.cj.jdbc.Driver");
+    drivers.put("jdbc", "");
+    return Map.of("databases", drivers, "jdbcUrl", config.getGlobals().getProperty(Globals.APP_JDBC_URL),
+      "fileStore", config.getGlobals().getProperty(Globals.APP_FILE_STORE));
   }
 
   /**

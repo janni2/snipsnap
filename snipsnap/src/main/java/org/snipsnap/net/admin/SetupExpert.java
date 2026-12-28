@@ -43,8 +43,6 @@ public class SetupExpert implements SetupHandler {
     config.setPermCreateSnip(allowDeny(request.getParameter(Configuration.APP_PERM_CREATESNIP)));
     String cache = request.getParameter(Configuration.APP_CACHE);
     config.setCache(cache != null && cache.length() > 0 ? cache : "full");
-    String encoding = request.getParameter(Configuration.APP_ENCODING);
-    config.setEncoding(encoding != null && encoding.length() > 0 ? encoding : "UTF-8");
 
     return errors;
   }

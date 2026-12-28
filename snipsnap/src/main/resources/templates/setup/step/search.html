@@ -1,0 +1,7 @@
+<table>
+ <tr>
+  <td th:utext="#{config.search.reset.text}"></td>
+  <td><input type="submit" name="reset" th:value="#{config.search.reset}" th:disabled="${indexing}"/>
+   <div th:if="${indexing}" class="hint" th:text="#{config.search.running}"></div></td>
+ </tr>
+</table>

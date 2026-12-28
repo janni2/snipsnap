@@ -1,0 +1,26 @@
+<th:block th:if="${edit != null}" th:insert="~{setup/user}"/>
+<div th:if="${edit == null}" class="users">
+ <div class="users-pages"><th:block th:text="#{config.users.page}"/>
+  <th:block th:each="number : ${#numbers.sequence(1, pages)}"><a th:href="|configure?select=users&page=${number}|"
+   th:remove="${number == page ? 'tag' : 'none'}" th:text="${number}"></a>&#32;</th:block>
+ </div>
+ <table>
+  <tr>
+   <th th:text="#{config.users.login}"></th>
+   <th th:text="#{config.users.email}"></th>
+   <th th:text="#{config.users.roles}"></th>
+   <th th:text="#{config.users.lastlogin}"></th>
+   <th colspan="2" th:text="#{config.users.action}"></th>
+  </tr>
+  <tr><td colspan="6">[<a href="configure?step=users&amp;edit=true&amp;login=" th:text="#{config.users.create}"></a>]</td></tr>
+  <tr th:each="user : ${users}">
+   <td><b><a th:href="@{../space/{name}(name=${user.login})}" th:text="${user.login}"></a></b>
+    <th:block th:unless="${#strings.isEmpty(user.status) or user.status == 'not set'}"><br/><th:block th:text="#{config.users.status}"/> <i th:text="${user.status}"></i></th:block></td>
+   <td><a th:unless="${#strings.isEmpty(user.email)}" th:href="|mailto:${user.email}|" th:text="${user.email}"></a></td>
+   <td th:text="${user.roles}"></td>
+   <td th:text="${#dates.format(user.lastLogin, 'yyyy-MM-dd HH:mm')}"></td>
+   <td>[<a th:href="@{configure(step=users,edit=true,login=${user.login})}" th:text="#{config.users.edit}"></a>]</td>
+   <td><button th:if="${user.login != app.user.login}" type="submit" name="remove" th:value="${user.login}" th:text="#{config.users.remove}"></button></td>
+  </tr>
+ </table>
+</div>

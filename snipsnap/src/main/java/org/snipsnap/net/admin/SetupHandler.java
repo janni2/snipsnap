@@ -54,4 +54,9 @@ public interface SetupHandler {
    * @param errors a map of errors to be set by the handler
    */
   public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors);
+
+  /** What the page of this step needs besides the configuration. */
+  default Map<String, Object> getValues(HttpServletRequest request, Configuration config) {
+    return Map.of();
+  }
 }

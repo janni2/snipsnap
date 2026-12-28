@@ -1,0 +1,18 @@
+<table>
+ <tr>
+  <td th:utext="#{config.app.real.autodetect.text}"></td>
+  <td><input type="checkbox" id="autodetect" name="app.real.autodetect" th:checked="${config.realAutodetect == 'true'}"
+    onclick="for (const id of ['app.real.host', 'app.real.port']) { document.getElementById(id).disabled = this.checked; }"/>
+   <label for="autodetect" th:text="#{config.app.real.autodetect}"></label>
+   <div class="hint" th:text="|(#{config.detected}: ${config.url})|"></div></td>
+ </tr>
+ <tr th:replace="~{setup/fields :: select('app.real.protocol', ${config.properties['app.real.protocol']}, ${ {http: 'http', https: 'https'} })}"></tr>
+ <tr th:replace="~{setup/fields :: text('app.real.host', ${config.properties['app.real.host']})}"></tr>
+ <tr th:replace="~{setup/fields :: text('app.real.port', ${config.properties['app.real.port']})}"></tr>
+ <tr th:replace="~{setup/fields :: text('app.real.path', ${config.properties['app.real.path']})}"></tr>
+</table>
+<script>
+ for (const id of ["app.real.host", "app.real.port"]) {
+   document.getElementById(id).disabled = document.getElementById("autodetect").checked;
+ }
+</script>

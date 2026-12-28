@@ -1,0 +1,41 @@
+<!--/* Changes or creates a user. */-->
+<table>
+ <tr>
+  <td th:utext="#{config.users.login.text}"></td>
+  <td><label for="login" th:text="#{config.users.login}"></label><br/>
+   <input type="text" id="login" name="config.users.login" value="" th:value="${editUser?.login} ?: _" th:readonly="${create == null}"/>
+   <th:block th:replace="~{setup/fields :: error('users.login')}"/></td>
+ </tr>
+ <tr>
+  <td th:utext="#{config.users.password.text}"></td>
+  <td>
+   <label for="password" th:text="#{config.users.password}"></label><br/>
+   <input type="password" id="password" name="config.users.password" value="" autocomplete="new-password"/>
+   <th:block th:replace="~{setup/fields :: error('users.password')}"/><br/>
+   <label for="password2" th:text="#{config.users.password.vrfy}"></label><br/>
+   <input type="password" id="password2" name="config.users.password.vrfy" value="" autocomplete="new-password"/>
+   <div th:unless="${#strings.isEmpty(editUser?.passwd)}" class="hint" th:text="#{config.password.set}"></div>
+  </td>
+ </tr>
+ <tr>
+  <td th:utext="#{config.users.email.text}"></td>
+  <td><label for="email" th:text="#{config.users.email}"></label><br/>
+   <input type="text" id="email" name="config.users.email" value="" th:value="${editUser?.email} ?: _"/>
+   <th:block th:replace="~{setup/fields :: error('users.email')}"/></td>
+ </tr>
+ <tr>
+  <td th:utext="#{config.users.roles.text}"></td>
+  <td><th:block th:text="#{config.users.roles}"/>
+   <div th:each="role : ${roles}"><label><input type="checkbox" name="config.users.roles" th:value="${role}" th:checked="${editUser?.roles?.contains(role)}"/> <th:block th:text="${role}"/></label></div></td>
+ </tr>
+ <tr>
+  <td th:utext="#{config.users.status.text}"></td>
+  <td><label for="status" th:text="#{config.users.status}"></label><br/>
+   <input type="text" id="status" name="config.users.status" size="20" value="" th:value="${editUser?.status} ?: _"/></td>
+ </tr>
+ <tr>
+  <td></td>
+  <td><input type="submit" th:name="${create == null ? 'save' : 'create'}" th:value="${create == null} ? #{config.users.save} : #{config.users.create}"/>
+   <input type="submit" name="cancel" th:value="#{config.users.cancel}"/></td>
+ </tr>
+</table>
