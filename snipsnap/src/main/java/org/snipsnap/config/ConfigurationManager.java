@@ -29,24 +29,18 @@ import java.io.IOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.notification.Consumer;
-import org.snipsnap.api.snip.Snip;
-import org.snipsnap.notification.Message;
-import org.snipsnap.notification.MessageService;
+import org.snipsnap.api.snip.SnipEvent;
+import org.springframework.context.event.EventListener;
 
 /**
  * Knows the configuration of the wiki and loads it again when its snip is changed.
  *
  * @author Matthias L. Jugel
  */
-public class ConfigurationManager implements Consumer {
+public class ConfigurationManager {
   private static final Logger LOG = LoggerFactory.getLogger(ConfigurationManager.class);
 
   private volatile Configuration configuration;
-
-  public ConfigurationManager(MessageService messages) {
-    messages.register(this);
-  }
 
   /** @return null until the installation is finished */
   public Configuration get() {
@@ -57,12 +51,13 @@ public class ConfigurationManager implements Consumer {
     this.configuration = configuration;
   }
 
-  public void consume(Message message) {
-    if (null != configuration && Message.SNIP_MODIFIED.equals(message.getType())
-        && message.getValue() instanceof Snip snip && Configuration.SNIPSNAP_CONFIG.equals(snip.getName())) {
+  @EventListener
+  public void reload(SnipEvent event) {
+    if (configuration != null && event.type() == SnipEvent.Type.CHANGED
+        && Configuration.SNIPSNAP_CONFIG.equals(event.snip().getName())) {
       try {
         LOG.info("reloading the configuration");
-        configuration.load(new ByteArrayInputStream(snip.getContent().getBytes()));
+        configuration.load(new ByteArrayInputStream(event.snip().getContent().getBytes()));
       } catch (IOException e) {
         LOG.error("unable to reload the configuration", e);
       }
