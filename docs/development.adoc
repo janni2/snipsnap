@@ -38,8 +38,10 @@ changed Java code needs a restart. Warnings about missing files like
 `+http://localhost:8668/space/start+` passes these classes:
 
 . `RequestGuard` refuses changes that come from other web sites
-. `InitFilter` finds the configuration and the user (`Startup` has loaded all configurations before) and puts both into `Application`,
-which belongs to the current thread; `ReadGuard` shows the login if the user may not read
+. `InitFilter` finds the configuration (`Startup` has loaded all configurations before) and puts it into `Application`,
+which belongs to the current thread
+. Spring Security finds the user, see `SecurityConfiguration`
+. `UserFilter` puts the user into `Application`; `ReadGuard` shows the login if the user may not read
 . `SnipViewServlet` loads the snip from the `SnipSpace`
 . `Pages` writes the page with Thymeleaf: `frame.html` is the frame of all pages, `page/snip.html` shows the snip in it
 . `SnipRenderEngine` turns the Markdown of the snip into HTML and calls the macros
@@ -65,9 +67,9 @@ In `snipsnap/src/main/java`:
 |`org.snipsnap.versioning` |Old versions of snips and what changed between them
 |`org.snipsnap.render` |From Markdown to HTML: links, images, colours for code; `macro` has the macros
 |`org.snipsnap.container` |Which components exist and how they are created
-|`org.snipsnap.security` |Who may do what: `Permission` is the only place that decides it
+|`org.snipsnap.security` |Who somebody is: `SecurityConfiguration`, and who may do what: `Permission` is the only place that decides it
 |`org.snipsnap.interceptor` |Permission checks around snips, the space and weblogs
-|`org.snipsnap.user` |Users, passwords, sessions, roles
+|`org.snipsnap.user` |Users, passwords, roles
 |`org.snipsnap.components` |Search
 |`org.snipsnap.mcp` |What AI agents can do: `McpServer` speaks the protocol, `WikiTools` searches and reads
 |`org.snipsnap.feeder` |Feeds

@@ -25,8 +25,9 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Markup |a syntax of its own, 17 filters with regular expressions |Markdown, read by commonmark-java
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
+|Login |own code for cookies, sessions and certificates |Spring Security
 |Unit tests |never started, `junit.jar` was missing |239
-|Tests over HTTP |none |305 checks, with files and with every database
+|Tests over HTTP |none |324 checks, with files and with every database
 |===
 
 == The rule: every step works
@@ -110,6 +111,9 @@ like "order". Themes are left out since then. Lucene stays inside of the program
 * *Templates that show text as text.* JSPs write HTML unless told otherwise, and that was forgotten more than once. Thymeleaf does it
 the other way round. Both ran next to each other while the pages moved in three steps, and a script compared the HTML of more than 200 requests before and after.
 With the JSPs went Java code inside of pages and four dependencies. The program is 7 MB smaller
+* *Spring Security below the same login.* It finds out who somebody is, and what they may do stays in SnipSnap. Three things needed care: the
+users are in a storage that is only chosen during the installation, long after Spring Security has started. Users are loaded again for each
+request. And Spring Security refuses addresses with special characters, but names of pages may contain them. The setup had also offered digest authentication for years, without any code behind it
 * *No session.* Every request brings its login, as with XML-RPC. Until then, every such request left a session behind that
 nobody used
 

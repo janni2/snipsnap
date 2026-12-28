@@ -26,7 +26,7 @@
 package org.snipsnap.net.admin;
 
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.container.SessionService;
+import org.snipsnap.security.Logins;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.api.user.User;
 import org.snipsnap.user.Roles;
@@ -46,13 +46,13 @@ public class ManageUsers implements SetupHandler {
 
   private final ObjectProvider<UserManager> users;
   private final ObjectProvider<HomePage> homePage;
-  private final ObjectProvider<SessionService> sessions;
+  private final ObjectProvider<Logins> logins;
 
   public ManageUsers(ObjectProvider<UserManager> users, ObjectProvider<HomePage> homePage,
-                     ObjectProvider<SessionService> sessions) {
+                     ObjectProvider<Logins> logins) {
     this.users = users;
     this.homePage = homePage;
-    this.sessions = sessions;
+    this.logins = logins;
   }
 
   public String getName() {
@@ -115,8 +115,8 @@ public class ManageUsers implements SetupHandler {
       if (update(request, errors, user)) {
         um.store(user);
         if (user.equals(Application.get().getUser())) {
-          // a new password ends the other sessions, but not this one
-          sessions.getObject().setUser(request, response, user);
+          // a new password ends the other logins, but not this one
+          logins.getObject().login(request, response, user);
         }
       }
       request.setAttribute("editUser", user);

@@ -25,7 +25,7 @@
 package org.snipsnap.net;
 
 import org.snipsnap.net.filter.RequestGuard;
-import org.snipsnap.container.SessionService;
+import org.snipsnap.security.Logins;
 import org.snipsnap.snip.HomePage;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.api.app.Application;
@@ -57,12 +57,12 @@ public class NewUserServlet extends HttpServlet {
   private final static String ERR_PASSWORD_TOO_SHORT = "login.register.error.password.short";
   private final static String ERR_NOT_ALLOWED = "login.register.error.not.allowed";
   private final UserManager users;
-  private final SessionService sessions;
+  private final Logins logins;
   private final HomePage homePage;
 
-  public NewUserServlet(UserManager users, SessionService sessions, HomePage homePage) {
+  public NewUserServlet(UserManager users, Logins logins, HomePage homePage) {
     this.users = users;
-    this.sessions = sessions;
+    this.logins = logins;
     this.homePage = homePage;
   }
 
@@ -129,7 +129,7 @@ public class NewUserServlet extends HttpServlet {
         homePage.create(login);
 
         // the session still belongs to the guest who registered
-        sessions.setUser(request, response, user);
+        logins.login(request, response, user);
 
         response.sendRedirect(config.getUrl("/space/" + SnipLink.encode(login)));
         return;

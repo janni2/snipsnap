@@ -25,6 +25,8 @@ Left as it is:
 * *Thymeleaf instead of JSP*, which gets no new functions anymore and which Spring Boot advises against: done
 * *Page types with fields*: forms and tables for meetings, people or servers, described in a wiki page: done, see xref:page-types.adoc[page types]
 * *What still holds*: users mark a page as checked or as outdated, people and agents see it: done, see `PageStatus`
+* *Spring Security* finds out who somebody is: done, see `SecurityConfiguration`. It is the base for keys of single programs, a login with
+the account of a company (OpenID Connect) and OAuth for agents
 
 == Later: ideas
 
@@ -34,7 +36,7 @@ Not planned yet, only written down:
 * *Posting by mail with encryption*: mails are fetched with POP3 at port 110, most providers only offer POP3 over TLS
 * *Weblog clients*: drafts, categories and texts with HTML. Today a draft is published at once, and tags are shown as text
 * *Search by meaning*, so that "Where does our CI run?" finds the page "Buildserver". That needs an AI model for texts, on the server or at a provider
-* *More for agents*: writing posts, a login with OAuth. They can write pages, see `WikiTools`
+* *More for agents*: writing posts. They can write pages, see `WikiTools`
 * *AI*: help with condensing notes into linked pages, and answers based on them
 
 From the todo list of the original authors:

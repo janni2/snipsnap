@@ -27,6 +27,7 @@ package org.snipsnap;
 
 import org.snipsnap.container.ComponentConfiguration;
 import org.snipsnap.net.WebConfiguration;
+import org.snipsnap.security.SecurityConfiguration;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -39,7 +40,7 @@ import org.springframework.context.annotation.Import;
  */
 @SpringBootConfiguration
 @EnableAutoConfiguration
-@Import({WebConfiguration.class, ComponentConfiguration.class})
+@Import({WebConfiguration.class, SecurityConfiguration.class, ComponentConfiguration.class})
 public class SnipSnapApplication {
   public static void main(String[] args) {
     SpringApplication.run(SnipSnapApplication.class, args);

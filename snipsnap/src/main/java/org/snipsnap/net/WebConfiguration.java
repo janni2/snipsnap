@@ -35,11 +35,15 @@ import org.snipsnap.jdbc.ConnectionManager;
 import org.snipsnap.net.admin.ConfigureServlet;
 import org.snipsnap.net.filter.InitFilter;
 import org.snipsnap.net.filter.RequestGuard;
+import org.snipsnap.net.filter.UserFilter;
 import org.snipsnap.user.SessionListener;
+import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
+import org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterProperties;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletContextInitializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -51,24 +55,40 @@ import java.io.File;
  */
 @Configuration(proxyBeanMethods = false)
 public class WebConfiguration {
-  /**
-   * @param home       the directory for configuration and content
-   * @param installKey required to set up SnipSnap, a random one is created if it is empty
-   */
   @Bean
-  public ServletContextInitializer web(@Value("${snipsnap.home}") File home,
-                                       @Value("${snipsnap.install-key}") String installKey,
-                                       @Value("${server.port}") String port,
-                                       ConfigurableListableBeanFactory components) {
+  public ServletContextInitializer web(ConfigurableListableBeanFactory components) {
     Components.setFactory(components);
     return context -> {
       context.setRequestCharacterEncoding("UTF-8");
       context.setResponseCharacterEncoding("UTF-8");
       context.addListener(new SessionListener());
-      add(context, new RequestGuard());
-      add(context, new InitFilter(home.getAbsoluteFile(), installKey, port, components));
       addServlets((servlet, patterns) -> add(context, components, servlet, patterns));
     };
+  }
+
+  /** The filters run in this order, Spring Security adds its own between the second and the third. */
+  @Bean
+  FilterRegistrationBean<RequestGuard> requestGuard() {
+    return register(new RequestGuard(), SecurityFilterProperties.DEFAULT_FILTER_ORDER - 2);
+  }
+
+  @Bean
+  FilterRegistrationBean<InitFilter> initFilter(@Value("${snipsnap.home}") File home,
+                                                @Value("${snipsnap.install-key}") String installKey,
+                                                @Value("${server.port}") String port, BeanFactory components) {
+    return register(new InitFilter(home.getAbsoluteFile(), installKey, port, components),
+      SecurityFilterProperties.DEFAULT_FILTER_ORDER - 1);
+  }
+
+  @Bean
+  FilterRegistrationBean<UserFilter> userFilter(BeanFactory components) {
+    return register(new UserFilter(components), SecurityFilterProperties.DEFAULT_FILTER_ORDER + 1);
+  }
+
+  private static <T extends Filter> FilterRegistrationBean<T> register(T filter, int order) {
+    FilterRegistrationBean<T> registration = new FilterRegistrationBean<>(filter);
+    registration.setOrder(order);
+    return registration;
   }
 
   static void addServlets(Servlets servlets) {
@@ -107,10 +127,6 @@ public class WebConfiguration {
     servlets.add(RobotServlet.class, "/robots.txt");
     servlets.add(ConfigureServlet.class, "/admin/configure");
     servlets.add(org.snipsnap.net.admin.ThemeImageServlet.class, "/admin/themeimage");
-  }
-
-  private static void add(ServletContext context, Filter filter) {
-    context.addFilter(filter.getClass().getName(), filter).addMappingForUrlPatterns(null, true, "/*");
   }
 
   interface Servlets {

@@ -22,6 +22,8 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Changed
 
+- Logging in works with Spring Security. Everybody has to log in once more, because the login cookie looks different. The setting for
+  digest authentication is gone, it never did anything
 - The labels for type, category and taxonomy are gone, page types with fields replace them. Pages keep the labels they have, as simple ones
 - Plugins written in Groovy inside of wiki pages are gone, and with them views and forms of their own for a type of page. Page types with fields
   replace them without programs. Pages with the label `Type: Template` are no templates anymore, the new types have one
