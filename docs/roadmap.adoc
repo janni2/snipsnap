@@ -34,7 +34,7 @@ Not planned yet, only written down:
 * *Posting by mail with encryption*: mails are fetched with POP3 at port 110, most providers only offer POP3 over TLS
 * *Weblog clients*: drafts, categories and texts with HTML. Today a draft is published at once, and tags are shown as text
 * *Search by meaning*, so that "Where does our CI run?" finds the page "Buildserver". That needs an AI model for texts, on the server or at a provider
-* *More for agents*: recent changes and backlinks, writing posts, a login with OAuth
+* *More for agents*: writing posts, a login with OAuth
 * *AI*: help with condensing notes into linked pages, and answers based on them
 
 From the todo list of the original authors:

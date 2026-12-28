@@ -2,6 +2,7 @@ package org.snipsnap.render;
 
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -65,6 +66,21 @@ public final class Markdown {
   /** The address of a heading on its page. */
   public static String headingId(String heading) {
     return IdGenerator.builder().build().generateId(heading);
+  }
+
+  /** The pages a text links to, also in its fields. */
+  public static Set<String> linkedPages(String text) {
+    Set<String> pages = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+    parse(text).accept(new AbstractVisitor() {
+      @Override
+      public void visit(CustomNode custom) {
+        if (custom instanceof PageLink link) {
+          pages.add(link.getPage());
+        }
+        super.visit(custom);
+      }
+    });
+    return pages;
   }
 
   /** The text below a node without any markup. */
