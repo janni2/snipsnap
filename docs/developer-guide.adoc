@@ -168,7 +168,7 @@ include::{examples}/MapAttachmentStorage.java[tag=code]
 === Labels
 
 A label is a name and a value attached to a snip. The class of a label decides how it is entered and shown, for example
-`TypeLabel` for the type of a snip or `CategoryLabel`. New ones extend `BaseLabel` and are registered in
+`SnipLabel` with a link to a snip or `BooleanLabel`. New ones extend `BaseLabel` and are registered in
 `META-INF/services/org.snipsnap.api.label.Label`.
 
 === Feeds

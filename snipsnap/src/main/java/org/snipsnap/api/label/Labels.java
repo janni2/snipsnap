@@ -128,13 +128,13 @@ public class Labels {
 
   private Label createLabel(String type, String name, String value) {
     Label label = (Components.getComponent(LabelManager.class)).getLabel(type);
-    if (label != null) {
-      label.setName(name);
-      label.setValue(value);
-
-    } else {
-      LOG.warn("Label not found: {}", type);
+    if (label == null) {
+      // the kind of label is gone, but what it says is worth keeping
+      LOG.debug("unknown type of label: {}", type);
+      return createDefaultLabel(name, value);
     }
+    label.setName(name);
+    label.setValue(value);
     return label;
   }
 

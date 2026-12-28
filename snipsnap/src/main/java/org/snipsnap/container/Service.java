@@ -84,8 +84,7 @@ public class Service {
     return classes;
   }
 
-  /** The lines as they are, they do not have to be names of classes. */
-  public static List<String> providerNames(Class<?> service) {
+  private static List<String> providerNames(Class<?> service) {
     List<String> lines = new ArrayList<>();
     try {
       for (URL file : Collections.list(service.getClassLoader().getResources("META-INF/services/" + service.getName()))) {

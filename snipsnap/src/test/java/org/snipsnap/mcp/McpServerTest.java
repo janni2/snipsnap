@@ -42,7 +42,7 @@ public class McpServerTest extends SnipTestSupport {
   public void createServer() {
     startComponents();
     Snip snip = SnipFactory.createSnip("Größe", "The server is called **heron**.");
-    snip.setLabels(new Labels(snip, "TypeLabel:Type:Server"));
+    snip.setLabels(new Labels(snip, "SnipLabel:Type:Server"));
     snip.setCUser("anna");
     snip.setMUser("ben");
     snip.setCTime(Timestamp.from(Instant.parse("2026-01-02T03:04:05Z")));

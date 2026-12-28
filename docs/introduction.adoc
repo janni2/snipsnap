@@ -38,8 +38,9 @@ improve it, and older versions are kept.
 
 image::images/intro-page.png[The page Search with the steps to repair it and the reason for a decision]
 
-The page also says _why_ there is no search server, with a link to the meeting where that was decided. The yellow box
-holds the labels. This page has the type _Technology_, others are a _Meeting_, a _Process_ or a _Person_.
+The page also says _why_ there is no search server, with a link to the meeting where that was decided. The table at
+the top holds the facts. This page has the type _Technology_, others are a _Meeting_, a _Process_ or a _Person_. The team describes these
+types itself, see xref:page-types.adoc[page types with fields].
 
 == 4. Find it again
 

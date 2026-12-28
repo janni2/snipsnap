@@ -48,10 +48,10 @@ public class LabelsTest extends SnipTestSupport {
     startComponents();
     m_aSnip = new SnipImpl("Labeled Snip", "Test Content");
     m_emptyLabels = new Labels();
-    m_filledLabels = new Labels(m_aSnip, "TypeLabel:Type:Template"
-        + "|CategoryLabel:Category:zz"
-        + "|CategoryLabel:Category:yy"
-        + "|CategoryLabel:Category:xx"
+    m_filledLabels = new Labels(m_aSnip, "SnipLabel:Type:Template"
+        + "|SnipLabel:Category:zz"
+        + "|SnipLabel:Category:yy"
+        + "|SnipLabel:Category:xx"
     );
     m_numberOfLabels = 4;
     super.setUp();
@@ -74,34 +74,29 @@ public class LabelsTest extends SnipTestSupport {
 
   @Test
   public void testAddLabel() {
-    Label label = new DefaultLabel();
+    Label label = new SnipLabel();
     m_emptyLabels.addLabel(label);
     m_filledLabels.addLabel(label);
     assertEquals(1, m_emptyLabels.getAll().size());
     assertEquals(m_numberOfLabels + 1, m_filledLabels.getAll().size());
   }
 
-// Searching by Value is not supported
-//
-//  public void testGetLabel() {
-//    String value = "testcategory";
-//    Label label = new CategoryLabel(value);
-//    m_emptyLabels.addLabel(label);
-//    assertEquals(label, m_emptyLabels.getLabel(value));
-//
-//    m_filledLabels.addLabel(label);
-//    m_filledLabels.addLabel(label);
-//    assertEquals(label, m_filledLabels.getLabel(value));
-//  }
+  @Test
+  public void testLabelsOfAnUnknownTypeAreKept() {
+    Labels labels = new Labels(m_aSnip, "TypeLabel:Type:Meeting|SnipLabel:word:value");
+    assertEquals("Meeting", labels.getLabel("Type").getValue());
+    assertEquals("SnipLabel", labels.getLabel("Type").getType());
+    assertEquals(2, new Labels(m_aSnip, labels.toString()).getAll().size());
+  }
 
   protected void getLabels(Labels aLabels, String name) {
     int before = aLabels.getAll().size();
 
-    Label c1 = new CategoryLabel("1");
-    Label c2 = new CategoryLabel("2");
-    Label c3 = new CategoryLabel("3");
-    Label t1 = new TypeLabel("1");
-    Label t2 = new TypeLabel("2");
+    Label c1 = new SnipLabel("Category", "1");
+    Label c2 = new SnipLabel("Category", "2");
+    Label c3 = new SnipLabel("Category", "3");
+    Label t1 = new SnipLabel("Type", "1");
+    Label t2 = new SnipLabel("Type", "2");
 
     aLabels.addLabel(c1);
     aLabels.addLabel(c2);
@@ -128,9 +123,9 @@ public class LabelsTest extends SnipTestSupport {
   protected void removeLabels(Labels aLabels, String name) {
     int before = aLabels.getAll().size();
 
-    Label c1 = new CategoryLabel("1");
-    Label c2 = new CategoryLabel("2");
-    Label t1 = new TypeLabel("1");
+    Label c1 = new SnipLabel("Category", "1");
+    Label c2 = new SnipLabel("Category", "2");
+    Label t1 = new SnipLabel("Type", "1");
 
     aLabels.addLabel(c1);
     aLabels.addLabel(c2);
@@ -160,7 +155,7 @@ public class LabelsTest extends SnipTestSupport {
 
     int before = aLabels.getAll().size();
 
-    Label c1 = new CategoryLabel("1");
+    Label c1 = new SnipLabel("Category", "1");
     aLabels.addLabel(c1);
 
     aLabels.removeLabel(c1.getName(), c1.getValue());

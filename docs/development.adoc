@@ -30,7 +30,7 @@ changed Java code needs a restart. Warnings about missing files like
 
 * *Snip*: a page. Weblog posts, comments, users' homepages, themes and even the configuration are snips
 * *SnipSpace*: all snips; load, store and search them here
-* *Label*: a name and a value attached to a snip, for example its type
+* *Label*: a name and a value attached to a snip, for example a keyword
 * *Macro*: `+{name:parameter}+` in the text of a snip, runs Java code
 
 == What happens when a page is shown

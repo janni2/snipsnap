@@ -89,8 +89,8 @@ work without anything new, and a page stays readable without SnipSnap. The notat
 * *A type is a page.* Everybody who may edit pages can describe one, there is a history, and there is nothing to install. An
 administrator can lock it like any other page
 * *Data and no program.* Nothing in a page is executed. Who needs logic of their own writes a macro in Java
-* *One way instead of three.* It replaces the pages that were only templates. The label for the type is still there, but
-nothing depends on it
+* *One way instead of three.* It replaces the pages that were only templates and the labels for type, category and
+taxonomy. A field with a link to a page, like `Topic: [[Search]]`, does the work of a category: the page lists what links to it
 
 == Rules
 
