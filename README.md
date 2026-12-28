@@ -201,6 +201,7 @@ delete anything. Their pages have a note until a person has read them and chosen
 ## Libraries
 
 - **Spring Boot** with embedded Tomcat: web server; Spring also creates the components and intercepts access to snips
+- **Spring Security**: finds out who somebody is
 - **commonmark-java**: reads Markdown
 - **Mermaid**: draws diagrams in the browser
 - **Lucene**: full-text search

@@ -54,7 +54,7 @@ xref:rendering.adoc[From Markdown to HTML] explains it with examples.
 
 === What happens when a snip is shown
 
-. `InitFilter` finds the configuration and the user and puts them into `Application`.
+. `InitFilter` finds the configuration, Spring Security the user, and `UserFilter` puts them into `Application`.
 . `SnipViewServlet` finds the name of the snip in the address, loads it from the `SnipSpace` and forwards to the page. `Pages` writes it with the templates.
 Interceptors around the `SnipSpace` and the snips ask `Permission` if the user may do that.
 . `part/snip.html` asks the snip for its HTML with `getXMLContent()`.
@@ -193,9 +193,14 @@ Feeders are registered in `META-INF/services/org.snipsnap.feeder.Feeder`.
 image::users.svg[AuthenticationService, UserManager and PasswordService use the UserStorage,width=90%]
 
 `AuthenticationService` checks passwords for all ways to log in, so it is also the place that slows down guessing
-(`LoginThrottle`). Passwords are only stored as salted PBKDF2 hashes, see `PasswordHash`. `SessionService` finds the user of a
-request in the session or by the signed cookie. It loads the user again for each request, so changes by an administrator count at once,
-and a new password ends all other sessions.
+(`LoginThrottle`). Passwords are only stored as salted PBKDF2 hashes, see `PasswordHash`.
+
+Spring Security finds the user of a request, `SecurityConfiguration` tells it how. An administrator chooses one of three ways in the
+setup, each is a chain of filters: a login page with a signed cookie (`RememberMe`), the question for a password by the browser, or a
+client certificate (`Certificates`). `SessionUsers` keeps the user in the session. It loads them again for each request, so changes by an
+administrator count at once, and a new password ends all other sessions. Whoever is not logged in is one of the `Visitors`.
+
+What a user may do is not decided by Spring Security, but by `Permission` and `ReadGuard`, because it depends on the page and on settings of the wiki.
 
 == Storages
 

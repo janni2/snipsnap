@@ -492,6 +492,29 @@ has "forgotten password: a key can be entered" "$(anon "$BASE/exec/changepass.js
 has "forgotten password: the answer does not tell who exists" "$(anon -d login=nobody "$BASE/exec/mailkey")" "Check your inbox"
 has "forgotten password: a wrong key is refused" "$(anon -d key=wrong -d password=evil123 -d password2=evil123 "$BASE/exec/changepass")" "tampered"
 
+# --- login cookie and login of the browser -----------------------------------
+for COOKIE in x YTpiOmM "YTo5OTk5OTk5OTk5OTk5OnjDpDp4" JXp6OjE6Mg 41646D696E:9999999999999:00; do
+  PAGE=$(curl -s -m 30 -w '%{http_code}' -b "SnipSnapUser=$COOKIE" "$BASE/space/SmokeTest")
+  has "a damaged login cookie does not hurt: $COOKIE" "$PAGE" "giraffeword"
+  hasnt "a damaged login cookie is no login: $COOKIE" "$PAGE" "logoff=true"
+done
+TOKEN=$(awk '$6 == "SnipSnapUser" { print $7 }' $JAR)
+has "the login cookie is enough to log in" "$(curl -s -m 30 -b "SnipSnapUser=$TOKEN" "$BASE/space/SmokeTest")" "logoff=true"
+admin -o /dev/null --form-string "name=odd;x%y..z" -F content=oddword "$BASE/exec/store"
+has "names of pages may contain special characters" "$(anon "$BASE/space/odd%3Bx%25y..z")" "oddword"
+has "two slashes at the start of an address do not matter" "$(anon "$BASE//space/SmokeTest")" "giraffeword"
+expert() { "$@" -o /dev/null -F step=expert -F save=1 -F app.cache=$CACHE "$CONF"; }
+expert admin -F app.auth=Basic
+has "browser login: everybody is asked" "$(curl -s -m 30 -i "$BASE/space/SmokeTest")" 'WWW-Authenticate: Basic realm="SmokeWiki"'
+has "browser login: refused without a password" "$(status curl -s -m 30 "$BASE/space/SmokeTest")" 401
+has "browser login: refused with a wrong one" "$(status curl -s -m 30 -u admin:wrong "$BASE/space/SmokeTest")" 401
+has "browser login: works" "$(curl -s -m 30 -u admin:smoke123 "$BASE/space/SmokeTest")" "logoff=true"
+has "browser login: agents still use their own way" "$(status mcp -u admin:smoke123 -d '{"jsonrpc":"2.0","id":1,"method":"ping"}')" 200
+expert curl -s -m 30 -u admin:smoke123 -F app.auth=Certificate
+has "certificates: without one everybody is a guest" "$(status curl -s -m 30 "$BASE/space/SmokeTest")" 200
+expert admin -F app.auth=Cookie
+has "the usual login is back" "$(anon "$BASE/space/SmokeTest")" "giraffeword"
+
 # --- restart ----------------------------------------------------------------
 has "login cookie is not readable by scripts" "$(grep SnipSnapUser $JAR)" "#HttpOnly_"
 if [ -d /ctl ]; then

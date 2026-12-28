@@ -28,7 +28,7 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.user.User;
 import org.snipsnap.user.PasswordService;
-import org.snipsnap.container.SessionService;
+import org.snipsnap.security.Logins;
 import org.snipsnap.api.config.Configuration;
 
 import jakarta.servlet.RequestDispatcher;
@@ -49,11 +49,11 @@ import java.io.IOException;
 public class ChangePasswordServlet extends HttpServlet {
   private final static String ERR_PASSWORD = "User name and password do not match!";
   private final PasswordService passwordService;
-  private final SessionService sessions;
+  private final Logins logins;
 
-  public ChangePasswordServlet(PasswordService passwordService, SessionService sessions) {
+  public ChangePasswordServlet(PasswordService passwordService, Logins logins) {
     this.passwordService = passwordService;
-    this.sessions = sessions;
+    this.logins = logins;
   }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -81,7 +81,7 @@ public class ChangePasswordServlet extends HttpServlet {
         request.changeSessionId();
         Application.get().setUser(user, session);
 
-        sessions.setUser(request, response, user);
+        logins.login(request, response, user);
         response.sendRedirect(config.getUrl("/space/"+SnipLink.encode(user.getLogin())));
       } else {
         request.setAttribute("error", "user.password.error.keymismatch");

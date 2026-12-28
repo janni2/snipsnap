@@ -28,7 +28,7 @@ import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.user.User;
-import org.snipsnap.container.SessionService;
+import org.snipsnap.security.Logins;
 import org.snipsnap.user.AuthenticationService;
 
 import jakarta.servlet.RequestDispatcher;
@@ -49,11 +49,11 @@ public class LoginServlet extends HttpServlet {
   private final static String ERR_PASSWORD = "";
   private final static int TOO_MANY_REQUESTS = 429;
   private final AuthenticationService authentication;
-  private final SessionService sessions;
+  private final Logins logins;
 
-  public LoginServlet(AuthenticationService authentication, SessionService sessions) {
+  public LoginServlet(AuthenticationService authentication, Logins logins) {
     this.authentication = authentication;
-    this.sessions = sessions;
+    this.logins = logins;
   }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -85,7 +85,7 @@ public class LoginServlet extends HttpServlet {
       session.removeAttribute("referer");
       Application.get().setUser(user, session);
 
-      sessions.setUser(request, response, user);
+      logins.login(request, response, user);
     }
 
     config = Application.get().getConfiguration();
@@ -109,7 +109,7 @@ public class LoginServlet extends HttpServlet {
 
     if ("true".equals(request.getParameter("logoff"))) {
       HttpSession session = request.getSession();
-      sessions.removeCookie(request, response);
+      logins.logout(request, response);
       Application.get().setUser(null);
       session.invalidate();
     } else if ("true".equals(request.getParameter("timeout"))) {

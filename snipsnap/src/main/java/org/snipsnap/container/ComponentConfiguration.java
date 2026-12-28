@@ -67,6 +67,8 @@ import org.snipsnap.xmlrpc.BloggerHandler;
 import org.snipsnap.xmlrpc.GeneratorHandler;
 import org.snipsnap.xmlrpc.MetaWeblogHandler;
 import org.snipsnap.xmlrpc.SnipSnapHandler;
+import org.snipsnap.security.Logins;
+import org.snipsnap.security.Visitors;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.beans.factory.support.BeanDefinitionBuilder;
@@ -92,7 +94,7 @@ import java.util.List;
 public class ComponentConfiguration {
   private static final List<Class<?>> COMPONENTS = List.of(
     DefaultUserManager.class,
-    LoginThrottle.class, DefaultAuthenticationService.class, PasswordService.class, DefaultSessionService.class,
+    LoginThrottle.class, DefaultAuthenticationService.class, PasswordService.class, Logins.class, Visitors.class,
     FileAttachmentStorage.class, PlainTextRenderEngine.class, LuceneIndexerService.class,
     SearchService.class, BloggerHandler.class, MetaWeblogHandler.class,
     GeneratorHandler.class, SnipSnapHandler.class,

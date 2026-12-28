@@ -31,12 +31,9 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.config.ConfigurationManager;
 import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.config.Globals;
-import org.snipsnap.container.SessionService;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.user.User;
 import org.snipsnap.container.Component;
-import org.snipsnap.user.AuthenticationService;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.ObjectProvider;
 
@@ -48,12 +45,9 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import java.io.File;
 import java.io.IOException;
 import java.net.URI;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * A ServletFilter that takes care of uninstalled web applications and creating the
@@ -64,6 +58,7 @@ import java.util.Map;
  */
 public class InitFilter implements Filter {
   private static final Logger LOG = LoggerFactory.getLogger(InitFilter.class);
+  private static final String NEEDS_USER = InitFilter.class.getName() + ".needsUser";
 
   private Globals globals = null;
   private final File home;
@@ -72,8 +67,6 @@ public class InitFilter implements Filter {
   private final ObjectProvider<Component> plugins;
   private final ObjectProvider<ConfigurationManager> configurations;
   private final ObjectProvider<SnipSpace> space;
-  private final ObjectProvider<SessionService> sessions;
-  private final ObjectProvider<AuthenticationService> authentication;
   private boolean startUpDone = false;
   private volatile boolean pluginsStarted = false;
 
@@ -89,8 +82,6 @@ public class InitFilter implements Filter {
     plugins = components.getBeanProvider(Component.class);
     configurations = components.getBeanProvider(ConfigurationManager.class);
     space = components.getBeanProvider(SnipSpace.class);
-    sessions = components.getBeanProvider(SessionService.class);
-    authentication = components.getBeanProvider(AuthenticationService.class);
   }
 
   public void init(FilterConfig filterConfig) throws ServletException {
@@ -105,17 +96,9 @@ public class InitFilter implements Filter {
     return "img-src 'self' data: " + URI.create(url).resolve("/");
   }
 
-  /** What macros and pages can ask for. */
-  private static Map<String, Object> getParameters(HttpServletRequest request, String path, Configuration config) {
-    Map<String, Object> parameters = new HashMap<>();
-    request.getParameterMap().forEach((name, values) -> parameters.put(name, values[0]));
-    String uri = (String) request.getAttribute("URI");
-    if (null == uri) {
-      uri = (path != null ? path : "") + (request.getPathInfo() != null ? request.getPathInfo() : "");
-    }
-    parameters.put("URI", config.getUrl(uri));
-    parameters.put("request", request);
-    return parameters;
+  /** Not before the installation, and other programs send their login with every request. */
+  public static boolean needsUser(ServletRequest request) {
+    return request.getAttribute(NEEDS_USER) != null;
   }
 
   /** Nobody else asks for the components of plugins. */
@@ -175,8 +158,6 @@ public class InitFilter implements Filter {
       return;
     }
 
-    HttpSession session = request.getSession();
-
     // make sure we do not enter the default web application unless it's fully installed
     if (null == config || !config.isConfigured()) {
       if (path == null || !(path.startsWith("/admin") || path.startsWith("/images"))) {
@@ -190,25 +171,7 @@ public class InitFilter implements Filter {
         ((HttpServletResponse) response).setHeader("Content-Security-Policy", ownImagesOnly(config.getUrl()));
       }
 
-      session.setAttribute("app", app);
-      session.setAttribute("space", space.getObject());
-
-      // check for a logged in user
-      User user = sessions.getObject().getUser(request, (HttpServletResponse) response);
-      if(null == user) {
-        // someone else did something and is responsible for status codes       
-        return;
-      }
-
-      app.setUser(user, session);
-
-      app.setParameters(getParameters(request, path, config));
-
-      String requested = path + (request.getPathInfo() != null ? request.getPathInfo() : "");
-      String target = request.getRequestURI().substring(request.getContextPath().length());
-      if (!ReadGuard.check(request, (HttpServletResponse) response, requested, target, authentication)) {
-        return;
-      }
+      request.setAttribute(NEEDS_USER, Boolean.TRUE);
     }
 
     // apply the chain

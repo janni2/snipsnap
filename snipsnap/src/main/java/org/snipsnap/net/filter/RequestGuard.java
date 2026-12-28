@@ -31,7 +31,9 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.MappingMatch;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -49,10 +51,15 @@ public class RequestGuard implements Filter {
   }
 
   public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain) throws IOException, ServletException {
-    HttpServletRequest request = (HttpServletRequest) req;
+    HttpServletRequest request = withoutDoubleSlash((HttpServletRequest) req);
     HttpServletResponse response = (HttpServletResponse) res;
     response.setHeader("X-Content-Type-Options", "nosniff");
     response.setHeader("X-Frame-Options", "SAMEORIGIN");
+
+    if (isDisguised(request)) {
+      response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+      return;
+    }
 
     // XML-RPC clients are no browsers and send their credentials with each call
     boolean rpc = request.getServletPath() != null && request.getServletPath().startsWith("/RPC2");
@@ -61,6 +68,29 @@ public class RequestGuard implements Filter {
       return;
     }
     chain.doFilter(request, response);
+  }
+
+  /** Links have two slashes if somebody has entered "/" as the path of a proxy in the setup. */
+  private static HttpServletRequest withoutDoubleSlash(HttpServletRequest request) {
+    if (!request.getRequestURI().startsWith("//")) {
+      return request;
+    }
+    String uri = request.getRequestURI().replaceFirst("^/+", "/");
+    return new HttpServletRequestWrapper(request) {
+      @Override
+      public String getRequestURI() {
+        return uri;
+      }
+    };
+  }
+
+  /**
+   * The server also understands /x/../space/start or /%73pace/start. Browsers never send that, and Spring Security would
+   * fail with an error, because the address does not begin with the path of the servlet.
+   */
+  private static boolean isDisguised(HttpServletRequest request) {
+    return request.getHttpServletMapping().getMappingMatch() == MappingMatch.PATH
+      && !request.getRequestURI().startsWith(request.getContextPath() + request.getServletPath());
   }
 
   /** To be used by servlets before changing anything; answers the request if it is no POST. */
