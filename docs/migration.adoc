@@ -148,6 +148,8 @@ one on it showed lines as changed that were not
 nobody used. The files of a page are called `content.txt` and `metadata.properties`
 * *One line could stop the server.* The time to look for `+--struck--+` text doubled with every letter
 * *Two languages had broken pages.* The first pages in Italian and Swedish were stored in another encoding than they said, so umlauts and accents were lost
+* *H2 lost pages after two crashes.* A test server was killed, and pages stored long before were gone. It was no error of SnipSnap: version
+2.5.252 of the database forgets committed data if it was not closed properly the time before. 2.6.260 does not
 * *Tests depended on the language* of the computer they ran on
 
 == Left behind
