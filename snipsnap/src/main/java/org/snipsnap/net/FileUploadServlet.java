@@ -29,7 +29,6 @@ import org.slf4j.LoggerFactory;
 import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.snip.attachment.Attachment;
@@ -46,6 +45,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.Part;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -86,16 +86,6 @@ public class FileUploadServlet extends HttpServlet {
   public void doPost(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
     Configuration config = Application.get().getConfiguration();
-
-    // If this is not a multipart/form-data request continue
-    String type = request.getHeader("Content-Type");
-    if (type != null && type.startsWith("multipart/form-data")) {
-      try {
-        request = new MultipartWrapper(request, config.getEncoding() != null ? config.getEncoding() : "UTF-8");
-      } catch (IllegalArgumentException e) {
-        LOG.warn("multipart/form-data wrapper: {}", e.getMessage());
-      }
-    }
 
     String snipName = request.getParameter("name");
 
@@ -153,26 +143,37 @@ public class FileUploadServlet extends HttpServlet {
     dispatcher.forward(request, response);
   }
 
+  /** @return a file of a form, or null if there is none with this name */
+  public static Part getFile(HttpServletRequest request, String name) throws IOException {
+    String type = request.getContentType();
+    if (type == null || !type.startsWith("multipart/form-data")) {
+      return null;
+    }
+    try {
+      Part part = request.getPart(name);
+      return part == null || part.getSubmittedFileName() == null ? null : part;
+    } catch (ServletException e) {
+      throw new IOException(e);
+    }
+  }
+
   public static String uploadFile(HttpServletRequest request, Snip snip, AttachmentStorage attachmentStorage,
                                   SnipSpace space) throws IOException {
-    MultipartWrapper wrapper = (MultipartWrapper) request;
-    String fileName = wrapper.getParameter("filename");
-    String contentType = wrapper.getParameter("mimetype");
-    if (null == contentType || contentType.length() == 0) {
-      contentType = wrapper.getFileContentType("file");
+    Part file = getFile(request, "file");
+    if (file == null) {
+      return null;
     }
-    // make sure the file name does not contain slashes or backslashes
-    if (null == fileName || fileName.length() == 0) {
-      fileName = getCanonicalFileName(wrapper.getFileName("file"));
-    } else {
-      fileName = getCanonicalFileName(fileName);
+    String fileName = request.getParameter("filename");
+    if (fileName == null || fileName.isEmpty()) {
+      fileName = file.getSubmittedFileName();
     }
-
-    InputStream fileInputStream = wrapper.getFileInputStream("file");
-
-    if (fileInputStream != null && fileName != null && fileName.length() > 0 && contentType != null) {
-
-      attach(snip, fileName, contentType, fileInputStream, attachmentStorage);
+    String contentType = request.getParameter("mimetype");
+    if (contentType == null || contentType.isEmpty()) {
+      contentType = file.getContentType();
+    }
+    fileName = getCanonicalFileName(fileName);
+    if (!fileName.isEmpty()) {
+      attach(snip, fileName, contentType == null ? "application/octet-stream" : contentType, file.getInputStream(), attachmentStorage);
       space.store(snip);
       return fileName;
     }

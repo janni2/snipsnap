@@ -29,10 +29,10 @@ import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
+import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
 import org.snipsnap.user.AuthenticationService;
-import org.snipsnap.util.URLEncoderDecoder;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -125,7 +125,7 @@ public class SnipViewServlet extends HttpServlet {
     // Snip does not exist
     if (null == snip) {
       if (config.allow(Configuration.APP_PERM_CREATESNIP)) {
-        response.sendRedirect(config.getUrl("/exec/edit?name=" + URLEncoderDecoder.encode(name, config.getEncoding())));
+        response.sendRedirect(config.getUrl("/exec/edit?name=" + SnipLink.encode(name)));
       } else {
         if ("snipsnap-notfound".equals(name)) {
           response.sendError(HttpServletResponse.SC_NOT_FOUND,
@@ -133,7 +133,7 @@ public class SnipViewServlet extends HttpServlet {
                              + "This may indicate that either the installation has failed or the Database is corrupted.");
           return;
         }
-        response.sendRedirect(config.getUrl("/space/snipsnap-notfound?name=" + URLEncoderDecoder.encode(name, config.getEncoding())));
+        response.sendRedirect(config.getUrl("/space/snipsnap-notfound?name=" + SnipLink.encode(name)));
       }
       return;
     }

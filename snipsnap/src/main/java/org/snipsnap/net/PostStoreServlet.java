@@ -25,8 +25,6 @@ package org.snipsnap.net;
  * --LICENSE NOTICE--
  */
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.snip.Blog;
@@ -37,7 +35,6 @@ import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.user.Roles;
 import org.snipsnap.user.Security;
 import org.snipsnap.api.user.User;
-import org.snipsnap.net.filter.MultipartWrapper;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -53,8 +50,6 @@ import java.io.IOException;
  * @version $Id$
  */
 public class PostStoreServlet extends HttpServlet {
-  private static final Logger LOG = LoggerFactory.getLogger(PostStoreServlet.class);
-
   private static Roles REQUIRED_ROLES;
 
   static {
@@ -71,16 +66,6 @@ public class PostStoreServlet extends HttpServlet {
   public void doPost(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
     Configuration config = Application.get().getConfiguration();
-    // If this is not a multipart/form-data request continue
-    String type = request.getHeader("Content-Type");
-    if (type != null && type.startsWith("multipart/form-data")) {
-      try {
-        request = new MultipartWrapper(request, config.getEncoding() != null ? config.getEncoding() : "UTF-8");
-      } catch (IllegalArgumentException e) {
-        LOG.warn("multipart/form-data wrapper: {}", e.getMessage());
-      }
-    }
-
     String title = request.getParameter("title");
     String content = request.getParameter("content");
     String snipName = request.getParameter("name");

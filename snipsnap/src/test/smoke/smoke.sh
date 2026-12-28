@@ -196,6 +196,14 @@ has "HTML attachment is not shown inline" "$(anon -D - "$BASE/space/SmokeTest/no
 anon -o /dev/null -F name=SmokeTest -F upload=1 -F "file=@/tmp/note.txt;type=text/plain;filename=anon.txt" "$BASE/exec/upload"
 admin -o /dev/null -F name=SmokeTest -F upload=1 -F "file=@/tmp/note.txt;type=text/plain;filename=content.txt" "$BASE/exec/upload"
 hasnt "attachment cannot have the name of a file of the snip" "$(anon "$BASE/space/SmokeTest/content.txt")" "attachmentword"
+head -c 3000000 /dev/urandom > /tmp/large.bin
+LONG=Ü$(printf '%0200d' 0).bin
+admin -o /dev/null -F name=SmokeTest -F upload=1 -F "file=@/tmp/large.bin;type=application/octet-stream;filename=\"$LONG\"" "$BASE/exec/upload"
+has "large file with a long name can be uploaded" \
+  "$(anon "$BASE/space/SmokeTest/%C3%9C$(printf '%0200d' 0).bin" | cksum)" "$(cksum < /tmp/large.bin)"
+FIELDS=$(i=0; while [ $i -lt 100 ]; do printf -- '-F field%s=x ' $i; i=$((i + 1)); done)
+admin -o /dev/null $FIELDS -F name=FormTest -F "content=umlaut Ärger über Größe" -F save=1 "$BASE/exec/store"
+has "form with many fields and umlauts" "$(anon "$BASE/raw/FormTest")" "umlaut Ärger über Größe"
 hasnt "anonymous user cannot upload" "$(anon "$BASE/space/SmokeTest")" "anon.txt"
 
 admin -o /dev/null -F snipname=SmokeTest -F labeltype=SnipLabel -F label.name=kind -F label.value=smokelabel "$BASE/exec/storelabel"

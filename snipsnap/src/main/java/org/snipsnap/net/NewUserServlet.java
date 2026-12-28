@@ -24,11 +24,8 @@
  */
 package org.snipsnap.net;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.container.SessionService;
-import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.snip.HomePage;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.api.app.Application;
@@ -53,8 +50,6 @@ import java.util.Map;
  * @version $Id$
  */
 public class NewUserServlet extends HttpServlet {
-  private static final Logger LOG = LoggerFactory.getLogger(NewUserServlet.class);
-
   private final static String ERR_EXISTS = "login.register.error.user.exists";
   private final static String ERR_TOO_SHORT = "login.register.error.user.short";
   private final static String ERR_ILLEGAL = "login.register.error.user.illegal";
@@ -74,16 +69,6 @@ public class NewUserServlet extends HttpServlet {
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
     Configuration config = Application.get().getConfiguration();
-
-    // If this is not a multipart/form-data request continue
-    String type = request.getHeader("Content-Type");
-    if (type != null && type.startsWith("multipart/form-data")) {
-      try {
-        request = new MultipartWrapper(request, config.getEncoding() != null ? config.getEncoding() : "UTF-8");
-      } catch (IllegalArgumentException e) {
-        LOG.warn("multipart/form-data wrapper: {}", e.getMessage());
-      }
-    }
 
     HttpSession session = request.getSession();
     session.removeAttribute("errors");

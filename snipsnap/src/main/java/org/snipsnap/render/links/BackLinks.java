@@ -31,11 +31,11 @@ import org.snipsnap.util.Encoder;
 import org.snipsnap.util.ResourceManager;
 import org.snipsnap.snip.Links;
 import org.snipsnap.api.snip.SnipLink;
-import org.snipsnap.util.URLEncoderDecoder;
 
 import java.io.IOException;
 import java.io.Writer;
-import java.io.UnsupportedEncodingException;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 import java.net.URL;
 import java.net.InetAddress;
@@ -118,12 +118,7 @@ public class BackLinks {
       String vars[] = query.split("&");
       for(int v = 0; v < vars.length; v++) {
         if(vars[v].startsWith(id+"=")) {
-          try {
-            String value = URLEncoderDecoder.decode(vars[v].substring(id.length()+1), "UTF-8");
-            return value.replace('+', ' ');
-          } catch (UnsupportedEncodingException e) {
-            return null;
-          }
+          return URLDecoder.decode(vars[v].substring(id.length() + 1), StandardCharsets.UTF_8);
         }
       }
     }

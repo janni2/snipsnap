@@ -26,6 +26,7 @@
 package org.snipsnap.net;
 
 import jakarta.servlet.Filter;
+import jakarta.servlet.MultipartConfigElement;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletRegistration;
 import jakarta.servlet.http.HttpServlet;
@@ -123,7 +124,9 @@ public class WebConfiguration {
   /** The names of the servlets are used to dispatch requests. */
   private static void add(ServletContext context, AutowireCapableBeanFactory components,
                           Class<? extends HttpServlet> servlet, String... patterns) {
-    ServletRegistration registration = context.addServlet(servlet.getName(), new LazyServlet(servlet, components));
+    ServletRegistration.Dynamic registration = context.addServlet(servlet.getName(), new LazyServlet(servlet, components));
+    // the files of a form are kept on the disk if they are not small
+    registration.setMultipartConfig(new MultipartConfigElement(null, -1, -1, 100_000));
     if (patterns.length > 0) {
       registration.addMapping(patterns);
     }

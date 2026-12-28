@@ -32,14 +32,15 @@ import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.config.InitializeDatabase;
 import org.snipsnap.net.FileUploadServlet;
-import org.snipsnap.net.filter.MultipartWrapper;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.Part;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.Map;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
 import org.springframework.beans.factory.ObjectProvider;
@@ -62,8 +63,9 @@ public class SetupApplication implements SetupHandler {
   public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {
     config.setName(request.getParameter(Configuration.APP_NAME));
     config.setTagline(request.getParameter(Configuration.APP_TAGLINE));
-    if (request instanceof MultipartWrapper mpRequest) {
-      try {
+    try {
+      Part logo = FileUploadServlet.getFile(request, "file");
+      if (logo != null && !logo.getSubmittedFileName().isEmpty()) {
         if (config.isConfigured()) {
           SnipSpace space = this.space.getObject();
           Snip snip = space.load(Configuration.SNIPSNAP_CONFIG);
@@ -72,34 +74,24 @@ public class SetupApplication implements SetupHandler {
             config.setLogo(logoName);
           }
         } else {
-          String fileName = mpRequest.getFileName("file");
-          if (fileName != null && !"".equals(fileName)) {
-            String logoFileName = FileUploadServlet.getCanonicalFileName(mpRequest.getFileName("file"));
-            String logoFileType = mpRequest.getFileContentType("file");
-            if (logoFileType.startsWith("image")) {
-              InputStream logoFileIs = mpRequest.getFileInputStream("file");
-              File logoFile = File.createTempFile("SnipSnapLogo", null);
-              FileOutputStream imageOut = new FileOutputStream(logoFile);
-              byte buffer[] = new byte[8192];
-              int len = 0;
-              while ((len = logoFileIs.read(buffer)) != -1) {
-                imageOut.write(buffer, 0, len);
-              }
-              imageOut.close();
-              logoFileIs.close();
-              config.setLogo(logoFileName);
-              config.set(InitializeDatabase.LOGO_FILE, logoFile.getPath());
-              config.set(InitializeDatabase.LOGO_FILE_TYPE, logoFileType);
-            } else {
-              errors.put(Configuration.APP_LOGO, Configuration.APP_LOGO + ".type");
+          String logoFileName = FileUploadServlet.getCanonicalFileName(logo.getSubmittedFileName());
+          String logoFileType = logo.getContentType();
+          if (logoFileType != null && logoFileType.startsWith("image")) {
+            File logoFile = File.createTempFile("SnipSnapLogo", null);
+            try (InputStream in = logo.getInputStream()) {
+              Files.copy(in, logoFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
+            config.setLogo(logoFileName);
+            config.set(InitializeDatabase.LOGO_FILE, logoFile.getPath());
+            config.set(InitializeDatabase.LOGO_FILE_TYPE, logoFileType);
+          } else {
+            errors.put(Configuration.APP_LOGO, Configuration.APP_LOGO + ".type");
           }
-
         }
-      } catch (IOException e) {
-        errors.put(Configuration.APP_LOGO, Configuration.APP_LOGO);
-        LOG.error("unable to store the logo", e);
       }
+    } catch (IOException e) {
+      errors.put(Configuration.APP_LOGO, Configuration.APP_LOGO);
+      LOG.error("unable to store the logo", e);
     }
 
     if (!config.isConfigured()) {

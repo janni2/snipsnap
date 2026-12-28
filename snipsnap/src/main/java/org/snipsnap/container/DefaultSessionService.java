@@ -33,7 +33,6 @@ import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.user.Digest;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.user.BasicLogin;
-import org.snipsnap.util.X509NameTokenizer;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
@@ -49,8 +48,10 @@ import java.io.BufferedReader;
 import java.io.StringReader;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.security.Principal;
 import java.security.cert.X509Certificate;
+import javax.naming.InvalidNameException;
+import javax.naming.ldap.LdapName;
+import javax.security.auth.x500.X500Principal;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -157,12 +158,10 @@ public class DefaultSessionService implements SessionService {
         if (certs != null) {
           X509Certificate clientCert = certs[0];
           if (clientCert != null) {
-            // Get the Distinguised Name for the user.
-            Principal userDN = clientCert.getSubjectDN();
-            String dn = userDN.toString();
-            // Get uid, which is the username we will use
-            String uid = getPartFromDN(dn, "UID");
-            String email = getPartFromDN(dn, "emailAddress");
+            // the uid is the name of the user
+            X500Principal owner = clientCert.getSubjectX500Principal();
+            String uid = getPart(owner, "UID");
+            String email = getPart(owner, "emailAddress");
             // Create users home page if it does not exist
             user = authService.authenticate(uid);
             // create a user and home page for new logins
@@ -267,23 +266,15 @@ public class DefaultSessionService implements SessionService {
    * @param dnpart String specifying which part of the DN to get, should be "CN" or "OU" etc.
    * @return String containing dnpart or null if dnpart is not present
    */
-  private String getPartFromDN(String dn, String dnpart) {
-    String part = null;
-    if ((dn != null) && (dnpart != null)) {
-      String o;
-      dnpart += "="; // we search for 'CN=' etc.
-      X509NameTokenizer xt = new X509NameTokenizer(dn);
-      while (xt.hasMoreTokens()) {
-        o = xt.nextToken();
-        if ((o.length() > dnpart.length()) &&
-                o.substring(0, dnpart.length()).equalsIgnoreCase(dnpart)) {
-          part = o.substring(dnpart.length());
-          break;
-        }
-      }
+  static String getPart(X500Principal owner, String type) {
+    try {
+      String name = owner.getName(X500Principal.RFC2253, Map.of("1.2.840.113549.1.9.1", "emailAddress"));
+      return new LdapName(name).getRdns().reversed().stream()
+        .filter(part -> part.getType().equalsIgnoreCase(type))
+        .map(part -> part.getValue().toString()).findFirst().orElse(null);
+    } catch (InvalidNameException e) {
+      LOG.warn("the name in the certificate is not valid", e);
+      return null;
     }
-    return part;
-  } //getPartFromDN
-
-
+  }
 }

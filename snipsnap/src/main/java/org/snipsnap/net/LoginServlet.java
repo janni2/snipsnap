@@ -24,14 +24,11 @@
  */
 package org.snipsnap.net;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.user.User;
 import org.snipsnap.container.SessionService;
-import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.user.AuthenticationService;
 
 import jakarta.servlet.RequestDispatcher;
@@ -49,8 +46,6 @@ import java.io.IOException;
  * @version $Id$
  */
 public class LoginServlet extends HttpServlet {
-  private static final Logger LOG = LoggerFactory.getLogger(LoginServlet.class);
-
   private final static String ERR_PASSWORD = "";
   private final static int TOO_MANY_REQUESTS = 429;
   private final AuthenticationService authentication;
@@ -64,16 +59,6 @@ public class LoginServlet extends HttpServlet {
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
     Configuration config = Application.get().getConfiguration();
-
-    // If this is not a multipart/form-data request continue
-    String type = request.getHeader("Content-Type");
-    if (type != null && type.startsWith("multipart/form-data")) {
-      try {
-        request = new MultipartWrapper(request, config.getEncoding() != null ? config.getEncoding() : "UTF-8");
-      } catch (IllegalArgumentException e) {
-        LOG.warn("multipart/form-data wrapper: {}", e.getMessage());
-      }
-    }
 
     String login = request.getParameter("login");
     String password = request.getParameter("password");

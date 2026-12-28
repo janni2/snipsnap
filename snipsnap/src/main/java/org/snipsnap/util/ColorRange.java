@@ -47,7 +47,7 @@ public class ColorRange {
     int g = (int) (dg * step + g1);
     int b = (int) (db * step + b1);
 
-    return "#" + Integer.toHexString(r) + Integer.toHexString(g) + Integer.toHexString(b);
+    return "#%02x%02x%02x".formatted(r, g, b);
   }
 
 }

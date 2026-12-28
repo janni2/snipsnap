@@ -35,7 +35,6 @@ import org.snipsnap.snip.Blog;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.snip.SnipUtil;
-import org.snipsnap.util.StringUtil;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -121,7 +120,7 @@ public class WeblogMacro extends Macro {
       Object object = iterator.next();
       Snip entry = (Snip) object;
 
-      String[] entryName = StringUtil.split(entry.getName(), "/");
+      String[] entryName = entry.getName().split("/");
       int slashOffset = entryName.length - 3;
       String day = (entryName.length > 1 ? entryName[slashOffset + DAY_INDEX] : entryName[0]);
       if (!lastDay.equals(day)) {
