@@ -63,7 +63,7 @@ public class SnipStoreServlet extends HttpServlet {
     Configuration config = Application.get().getConfiguration();
     String name = request.getParameter("name");
     String parent = request.getParameter("parent");
-    String content = request.getParameter("content");
+    String content = PageForm.read(request);
 
     // cancel pressed, return to snip or referer
     if (request.getParameter("cancel") != null) {
@@ -99,8 +99,8 @@ public class SnipStoreServlet extends HttpServlet {
       return;
     }
 
-    // handle template copy requests (done by the edit servlet!)
-    if (request.getParameter("copy.template") != null) {
+    // another type has other fields (done by the edit servlet!)
+    if (request.getParameter("choose.type") != null) {
       dispatcher = request.getRequestDispatcher("/exec/edit");
       dispatcher.forward(request, response);
       return;

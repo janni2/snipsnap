@@ -23,6 +23,32 @@ Il testo di una pagina è scritto in [Markdown](https://commonmark.org/help/). U
 
 Tre accenti gravi prima e dopo più linee le mostrano come codice sorgente, a colori se segue il nome del linguaggio, come ```` ```java ````. Con ```` ```mermaid ```` vengono disegnate come [diagramma](https://mermaid.js.org). Una barra rovesciata davanti ad un carattere speciale mostra il carattere stesso.
 
+# Campi e tipi di pagina
+
+In cima a una pagina possono stare dei fatti. Sono mostrati come tabella:
+
+```
+---
+Type: Meeting
+Date: 2026-12-28
+Participants: [[Anna]], [[Ben]]
+---
+```
+
+Una pagina come `Type/Meeting` descrive un tipo. La prima tabella elenca i campi, il testo sotto è il modello per le nuove pagine. Il tipo si può poi scegliere quando si modifica una pagina:
+
+```
+| Field        | Kind   | Details       |
+|--------------|--------|---------------|
+| Date         | date   | required      |
+| Participants | pages  | Person        |
+| State        | choice | planned, done |
+
+## Decisions
+```
+
+I generi sono `text`, `number`, `date`, `choice`, `yes/no` e `pages`. I dettagli possono contenere i valori di una scelta e la parola `required` (obbligatorio).
+
 # Macro disponibili
 
 Una macro scrive qualcosa nella pagina, per esempio `{recent-changes}`. I parametri seguono dopo due punti e sono separati da `|`.

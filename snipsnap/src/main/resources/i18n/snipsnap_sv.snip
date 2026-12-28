@@ -23,6 +23,32 @@ Texten på en sida skrivs i [Markdown](https://commonmark.org/help/). En tom rad
 
 Tre grava accenter före och efter flera rader visar dem som källkod, i färg om språkets namn följer, som ```` ```java ````. Med ```` ```mermaid ```` ritas de som [diagram](https://mermaid.js.org). Ett omvänt snedstreck framför ett specialtecken visar själva tecknet.
 
+# Fält och sidtyper
+
+Fakta kan stå högst upp på en sida. De visas som en tabell:
+
+```
+---
+Type: Meeting
+Date: 2026-12-28
+Participants: [[Anna]], [[Ben]]
+---
+```
+
+En sida som `Type/Meeting` beskriver en typ. Den första tabellen räknar upp fälten, texten under den är mallen för nya sidor. Sedan kan typen väljas när en sida redigeras:
+
+```
+| Field        | Kind   | Details       |
+|--------------|--------|---------------|
+| Date         | date   | required      |
+| Participants | pages  | Person        |
+| State        | choice | planned, done |
+
+## Decisions
+```
+
+Slagen är `text`, `number`, `date`, `choice`, `yes/no` och `pages`. Under detaljer kan värdena för ett val stå och ordet `required` (obligatoriskt).
+
 # Befintliga makron
 
 Ett makro skriver något på sidan, till exempel `{recent-changes}`. Parametrar följer efter ett kolon och skiljs åt med `|`.

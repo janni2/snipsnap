@@ -20,14 +20,29 @@
        <span th:if="${error == 'snip.name.empty'}" class="error" th:text="#{snip.name.empty}"></span></td>
      </tr>
     </table>
+    <table class="form-fields" th:unless="${form.types.empty and form.inputs.empty}">
+     <tr th:unless="${form.types.empty}">
+      <td><label for="type" th:text="#{field.type}"></label></td>
+      <td><select id="type" name="type" size="1">
+        <option value="" th:text="#{field.type.none}"></option>
+        <option th:each="type : ${form.types}" th:value="${type}" th:selected="${type == form.type}" th:text="${type}"></option>
+       </select>
+       <input th:value="#{field.type.choose}" name="choose.type" type="submit"/></td>
+     </tr>
+     <tr th:each="input, i : ${form.inputs}" th:with="id=${'field' + i.index}">
+      <td><label th:for="${id}" th:text="${input.name + (input.required ? ' *' : '')}"></label>
+       <input name="field.name" th:value="${input.name}" type="hidden"/><input name="field.kind" th:value="${input.kind}" type="hidden"/></td>
+      <td><select th:if="${input.kind == 'choice'}" th:id="${id}" name="field.value" size="1">
+        <option value=""></option>
+        <option th:each="option : ${input.options}" th:value="${option}" th:selected="${option == input.value}" th:text="${option}"></option>
+       </select>
+       <input th:unless="${input.kind == 'choice'}" th:id="${id}" name="field.value" th:value="${input.value}" th:type="${input.kind == 'number' or input.kind == 'date' ? input.kind : 'text'}" th:step="${input.kind == 'number' ? 'any' : null}" th:placeholder="${input.kind == 'pages'} ? #{field.pages} : null"/>
+       <span th:if="${input.hint != null and (snip != null or input.hint != 'required')}" class="field-hint" th:text="#{${'field.hint.' + input.hint}}"></span></td>
+     </tr>
+    </table>
     <table>
-     <tr><td><textarea name="content" cols="80" rows="20" th:text="${content}"></textarea></td></tr>
+     <tr><td><textarea name="content" cols="80" rows="20" th:text="${form.text}"></textarea></td></tr>
      <tr><td class="form-buttons">
-      <th:block th:unless="${#lists.isEmpty(templates)}">
-       <th:block th:text="#{snip.template}"/>
-       <select name="template" size="1"><option th:each="template : ${templates}" th:text="${template}"></option></select>
-       <input th:value="#{dialog.copy.template}" name="copy.template" type="submit"/>
-      </th:block>
       <input th:value="#{snip.edit.help}" onclick="const help = document.getElementById('help'); help.hidden = !help.hidden;" type="button"/>
       <input th:value="#{dialog.preview}" name="preview" type="submit"/>
       <input th:value="#{dialog.save}" name="save" type="submit"/>

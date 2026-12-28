@@ -25,8 +25,7 @@
 package org.snipsnap.net;
 
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.label.Label;
-import org.snipsnap.api.label.Labels;
+import org.snipsnap.snip.PageType;
 import org.snipsnap.api.snip.Snip;
 
 import jakarta.servlet.RequestDispatcher;
@@ -35,10 +34,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Iterator;
-import java.util.List;
 
 /**
  * Load a snip to edit. Loads the snip into the request context. In case
@@ -63,14 +58,14 @@ public class SnipEditServlet extends HttpServlet {
           throws IOException, ServletException {
 
     String name = request.getParameter("name");
-    String content = request.getParameter("content");
+    String content = PageForm.read(request);
 
     Snip snip = null;
     if (name != null && space.exists(name)) {
       snip = space.load(name);
     } else {
 
-      // handle new snips (they can get a parent and a template)
+      // handle new snips (they can get a parent)
       String parent = request.getParameter("parent");
       String parentBefore = request.getParameter("parentBefore");
       if (null == parentBefore) {
@@ -78,26 +73,22 @@ public class SnipEditServlet extends HttpServlet {
       }
       request.setAttribute("parent", parent);
       request.setAttribute("parentBefore", parentBefore);
-      request.setAttribute("templates", getTemplates());
-    }
-
-    // copy a template into the content if it was requested
-    String template = request.getParameter("template");
-    boolean copyTemplate = request.getParameter("copy.template") != null;
-    if (copyTemplate && template != null) {
-      Snip templateSnip = space.load(template);
-      content = (content != null ? content : "") + templateSnip.getContent();
     }
 
     // set the attributes to transport snip and snip name (used when nonexisting snip)
     request.setAttribute("snip", snip);
     request.setAttribute("snip_name", name);
 
-    if (null != content) {
-      request.setAttribute("content", content);
-    } else {
-      request.setAttribute("content", snip != null ? snip.getContent() : "");
+    if (null == content) {
+      content = snip != null ? snip.getContent() : "";
     }
+    PageForm form = PageForm.of(content, space);
+    boolean started = snip == null && request.getParameter("content") == null;
+    if (form.text().isBlank() && (started || request.getParameter("choose.type") != null)) {
+      String template = PageType.load(space, form.type()).map(PageType::template).orElse("");
+      form = new PageForm(form.type(), form.types(), form.inputs(), template);
+    }
+    request.setAttribute("form", form);
 
     String referer = sanitize(request.getParameter("referer"));
     if (null == referer && request.getHeader("REFERER") != null) {
@@ -107,31 +98,6 @@ public class SnipEditServlet extends HttpServlet {
 
     RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/edit.jsp");
     dispatcher.forward(request, response);
-  }
-
-  private List<String> getTemplates() {
-    List<String> templates = new ArrayList<>();
-
-    List<Snip> snipList = space.getAll();
-
-    Iterator<Snip> iterator = snipList.iterator();
-    while (iterator.hasNext()) {
-      Snip snip = iterator.next();
-      Labels labels = snip.getLabels();
-      boolean noLabelsAll = labels.getAll().isEmpty();
-
-      if (!noLabelsAll) {
-        Collection<Label> labelsCat = labels.getLabels("TypeLabel");
-        if (!labelsCat.isEmpty()) {
-          for (Label label : labelsCat) {
-            if (label.getValue().equals("Template")) {
-              templates.add(snip.getName());
-            }
-          }
-        }
-      }
-    }
-    return templates;
   }
 
   private String sanitize(String parameter) {

@@ -37,6 +37,15 @@ class FieldsTest {
   }
 
   @Test
+  void written() {
+    List<Field> fields = List.of(new Field("Type", "Meeting"), new Field("Empty", " "), new Field("a:b", "x"), new Field("State", "a\r\nb"));
+    assertEquals("---\nType: Meeting\nState: a b\n---\ntext", Fields.write(fields, "text"));
+    assertEquals("---\nType: Meeting\nState: a b\nTime: 10:30\n---\n# Decisions\n", Fields.write(fields, MEETING));
+    assertEquals("text", Fields.write(List.of(new Field("Type", "")), "text"));
+    assertEquals(MEETING, Fields.write(List.of(), MEETING));
+  }
+
+  @Test
   void otherTextStaysText() {
     for (String text : new String[]{"", "---", "---\n---", "---\nA: b", "---\nA: b\nsome text\n---\n", "---\nhttp://example.org\n---",
         "----\nA: b\n---", "--- x\nA: b\n---", "\n---\nA: b\n---", "A: b\n---\n", "---\n: b\n---"}) {

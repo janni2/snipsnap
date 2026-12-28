@@ -3,8 +3,8 @@
 :webfonts!:
 :source-highlighter: rouge
 
-NOTE: This is a concept. The first step is done: fields at the top of a page are shown as a table, see `Fields`. Types, forms, lists
-and the tools for AI agents follow.
+NOTE: This is a concept. Fields, types and forms work, see `Fields`, `PageType` and `PageForm`. Lists and the tools for
+AI agents follow.
 
 A note is written quickly, as free text. But some things have the same shape every time: a meeting has a date and
 participants, a server has an owner and a state. A page type describes this shape. SnipSnap makes a form of it, shows
@@ -43,9 +43,9 @@ the template for new pages.
 |`text` |One line of text
 |`number` |A number
 |`date` |A day, written like 2026-12-28
-|`choice` |One of the values in the details
+|`choice` |One of the values in the details. The word `required` can stand next to them
 |`yes/no` |A tick
-|`pages` |Links to other pages. The details can name the type they should have
+|`pages` |Links to other pages. In the form the names are enough, with commas between them. The details can name the type they should have
 |===
 
 == 2. Fill in a page
@@ -79,12 +79,14 @@ work without anything new, and a page stays readable without SnipSnap. The notat
 * *A type is a page.* Everybody who may edit pages can describe one, there is a history, and there is nothing to install. An
 administrator can lock it like any other page
 * *Data and no program.* Nothing in a page is executed. Who needs logic of their own writes a macro in Java
-* *One way instead of three.* The label for the type and the pages that are only templates are replaced by it
+* *One way instead of three.* It replaces the pages that were only templates. The label for the type is still there, but
+nothing depends on it
 
 == Rules
 
-* A missing or wrong value gives a hint, the page is stored anyway. An incomplete note is better than none
+* A missing or wrong value gives a hint in the form, the page is stored anyway. An incomplete note is better than none
 * If a type changes, its pages stay as they are. Fields that the type does not know are kept and shown
+* Fields without a value are not stored
 * A page without a type works as before. Nobody has to use types
 
 == What it cannot do

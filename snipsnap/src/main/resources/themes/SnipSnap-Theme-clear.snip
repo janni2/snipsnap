@@ -162,7 +162,7 @@ p:empty { margin: 0; }
   background: var(--back); color: var(--text); font: 15px/1.6 system-ui, "Segoe UI", Roboto, sans-serif; text-decoration: none; cursor: pointer; }
 .snip-title .snip-buttons &gt; a::first-letter, .more a::first-letter { text-transform: uppercase; }
 .snip-title .snip-buttons &gt; a:hover, summary:hover, input[type=submit]:hover, input[type=button]:hover { background: var(--panel); }
-.snip-title .snip-buttons &gt; a.primary, input[name=save], input[name=ok], #page-content form input[type=submit]:only-of-type {
+.snip-title .snip-buttons &gt; a.primary, input[name=save], input[name=ok], #page-content form input[type=submit]:only-of-type:not([name="choose.type"]) {
   border-color: var(--link); background: var(--link); color: var(--on-link); font-weight: 600; }
 .snip-title .snip-buttons &gt; a.primary:hover, input[name=save]:hover, input[name=ok]:hover { background: var(--link); filter: brightness(1.12); }
 
@@ -217,6 +217,8 @@ textarea { width: 100%; min-height: 300px; font: 16px/1.6 var(--mono); resize: v
 .form td:last-child { padding-right: 0; }
 .form input[name=title] { width: 100%; margin-top: 6px; }
 .form-buttons input { margin: 0 4px 8px 0; }
+.form-fields td:first-child { width: 25%; }
+.field-hint { margin-left: 8px; color: var(--error); }
 .preview { margin-bottom: 28px; padding: 18px 22px; border: 1px dashed var(--field); border-radius: 6px; background: var(--panel); }
 .snip-help { margin-top: 24px; }
 

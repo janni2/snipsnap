@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
  */
 public record Fields(List<Field> all, int end) {
   private static final Pattern FIELD = Pattern.compile("([^\\s:][^:]*):(?:\\s+(.*))?");
+  private static final Pattern NAME = Pattern.compile("[^\\s:][^:\\r\\n]*");
   private static final String LIMIT = "---";
   private static final Fields NONE = new Fields(List.of(), 0);
 
@@ -44,6 +45,29 @@ public record Fields(List<Field> all, int end) {
       start = next;
     }
     return NONE;
+  }
+
+  /**
+   * Puts the fields on top of the text. Those without a value are left out, and those that the text already has at its top
+   * are kept unless there is a new value.
+   */
+  public static String write(List<Field> fields, String text) {
+    if (fields.isEmpty()) {
+      return text;
+    }
+    Fields old = of(text);
+    List<Field> all = new ArrayList<>(fields);
+    old.all().stream().filter(field -> fields.stream().noneMatch(other -> other.name().equalsIgnoreCase(field.name()) && !other.value().isBlank()))
+        .forEach(all::add);
+    StringBuilder result = new StringBuilder();
+    for (Field field : all) {
+      String name = field.name().strip();
+      if (NAME.matcher(name).matches() && !field.value().isBlank()) {
+        result.append(name).append(": ").append(field.value().strip().replaceAll("\\s*\\R\\s*", " ")).append('\n');
+      }
+    }
+    String below = text.substring(old.end());
+    return result.isEmpty() ? below : LIMIT + '\n' + result + LIMIT + '\n' + below;
   }
 
   /** The value of the first field with this name, in upper or lower case. */
