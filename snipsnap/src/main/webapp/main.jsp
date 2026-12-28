@@ -8,10 +8,7 @@
                  org.snipsnap.api.app.Application,
                  org.snipsnap.api.container.Components,
                  org.snipsnap.api.snip.Snip,
-                 java.util.Collection,
-                 org.snipsnap.api.label.Label,
-                 org.snipsnap.net.filter.ReadGuard,
-                 org.snipsnap.snip.label.TypeLabel"%>
+                 org.snipsnap.net.filter.ReadGuard"%>
 <%@ page pageEncoding="iso-8859-1" %>
 <%-- the login page must not show any content to somebody who may not read --%>
 <% boolean mayRead = ReadGuard.mayRead(Application.get().getConfiguration(), Application.get().getUser());
@@ -82,44 +79,10 @@
          snip = space.load("SnipSnap/portlet/" + i);
        }
        pageContext.setAttribute("portlet", snip);
-       pageContext.removeAttribute("view_handler");
-       pageContext.removeAttribute("mime_type");
-
-           String viewHandler;
-           String type;
-           Collection<Label> mimeTypes = snip.getLabels().getLabels("TypeLabel");
-           if (!mimeTypes.isEmpty()) {
-             for (Label label : mimeTypes) {
-               TypeLabel typeLabel = (TypeLabel) label;
-               viewHandler = typeLabel.getViewHandler();
-               // search for default handler if non found
-               if (null == viewHandler) {
-                 viewHandler = TypeLabel.getViewHandler(typeLabel.getTypeValue());
-               }
-
-               if (null != viewHandler) {
-                 type = typeLabel.getTypeValue();
-                 pageContext.setAttribute("view_handler", viewHandler);
-                 pageContext.setAttribute("mime_type", type);
-                 break;
-               }
-             }
-           }
-
    %>
     <aside id="page-portlet-<%=i%>-wrapper">
      <div id="page-portlet-<%=i%>">
-       <%-- if there is a special view handler, use it, else display standard page --%>
-       <c:choose>
-         <c:when test="${not empty(view_handler)}">
-           <c:catch var="error">
-             <c:import url="/plugin/${view_handler}"/>
-           </c:catch>
-         </c:when>
-         <c:otherwise>
-           <c:out value="${portlet.XMLContent}" escapeXml="false" />
-         </c:otherwise>
-       </c:choose>
+       <c:out value="${portlet.XMLContent}" escapeXml="false" />
      </div>
     </aside>
    <% } %>

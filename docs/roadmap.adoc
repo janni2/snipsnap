@@ -19,10 +19,10 @@ Left as it is:
 
 * *Search and read* with the Model Context Protocol: done, see `McpServer`
 * *Forms of words* in the search for German and English: done, see `SnipDocument`. German verbs are only found in some of their forms
+* *Remove the plugin system* that executed Groovy code from wiki pages: done. The types of pages stay
 
 == Next
 
-. *Remove the plugin system* that executes Groovy code from wiki pages. The types of pages stay
 . *Replace own code* for uploads, encoding and events by what Java, Tomcat and Spring offer
 . *One system for permissions* instead of three next to each other
 . *Thymeleaf instead of JSP.* JSP is still maintained but gets no new functions, and Spring Boot advises against it. Both can run

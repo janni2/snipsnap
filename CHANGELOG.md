@@ -16,6 +16,8 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Changed
 
+- Plugins written in Groovy inside of wiki pages are gone, and with them views and forms of their own for a type of page. The types stay. A
+  replacement without programs is planned, see [page types with fields](docs/page-types.adoc)
 - The search finds other forms of a word in German and English, like "Entscheidungen" for "Entscheidung", and shows pages with
   the word in their title first. The index is built again with the first search
 - **Pages are written in Markdown**, see `snipsnap-help` in a new installation. Links to pages are written as `[[page]]` or `[[page|text]]`, macros

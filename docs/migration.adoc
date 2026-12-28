@@ -26,7 +26,7 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
 |Unit tests |never started, `junit.jar` was missing |207
-|Tests over HTTP |none |224 checks, with files and with every database
+|Tests over HTTP |none |227 checks, with files and with every database
 |===
 
 == The rule: every step works
@@ -148,6 +148,9 @@ nobody used. The files of a page are called `content.txt` and `metadata.properti
 it. Start several processes instead
 * Feeds and macros written in Groovy inside of wiki pages: every user who could
 create such a page could have run code on the server
+* The plugin system, the last place where Groovy ran from wiki pages. It let an administrator give a type of page its own form and view,
+but none was ever delivered. xref:page-types.adoc[Page types with fields] are to do the same with data instead of programs. The program
+is 8 MB smaller without it
 * DAML export
 * The way to the PDF of the developer guide: a Ruby script copied the examples into XML, XSLT made LaTeX of it.
 The guide is written in AsciiDoc now and its examples are unit tests

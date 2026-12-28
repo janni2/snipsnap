@@ -26,13 +26,11 @@ package org.snipsnap.net;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.snipsnap.api.label.Label;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
-import org.snipsnap.snip.label.TypeLabel;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.util.URLEncoderDecoder;
 
@@ -42,7 +40,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.Collection;
 import java.util.Map;
 
 /**
@@ -139,27 +136,6 @@ public class SnipViewServlet extends HttpServlet {
         response.sendRedirect(config.getUrl("/space/snipsnap-notfound?name=" + URLEncoderDecoder.encode(name, config.getEncoding())));
       }
       return;
-    }
-
-    String viewHandler = null;
-    String type = null;
-    Collection<Label> mimeTypes = snip.getLabels().getLabels("TypeLabel");
-    if (!mimeTypes.isEmpty()) {
-      for (Label label : mimeTypes) {
-        TypeLabel typeLabel = (TypeLabel) label;
-        viewHandler = typeLabel.getViewHandler();
-        // search for default handler if non found
-        if (null == viewHandler) {
-          viewHandler = TypeLabel.getViewHandler(typeLabel.getTypeValue());
-        }
-
-        if (null != viewHandler) {
-          type = typeLabel.getTypeValue();
-          request.setAttribute("view_handler", viewHandler);
-          request.setAttribute("mime_type", type);
-          break;
-        }
-      }
     }
 
     Application app = Application.get();

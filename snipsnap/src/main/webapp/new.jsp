@@ -45,8 +45,6 @@
           <input value="<fmt:message key="dialog.cancel"/>" name="cancel" type="submit"/>
         </td></tr>
        </table>
-       <input name="mime_type" type="hidden" value="<c:out value="${mime_type}"/>"/>
-       <input name="edit_handler" type="hidden" value="<c:out value="${edit_handler}"/>"/>
        <input name="name" type="hidden" value="<c:out value="${snip_name}"/>"/>
        <input name="referer" type="hidden" value="<c:out value="${header.referer}"/>"/>
       </div>

@@ -43,7 +43,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 
 /**
@@ -126,34 +125,14 @@ public class SnipStoreServlet extends HttpServlet {
       return;
     }
 
-    // handle requests that store using their own handler and forward (plugin)
-    HttpSession session = request.getSession();
-    if (session != null) {
-      User user = Application.get().getUser();
-      String storeHandler = request.getParameter("store_handler");
-      if (authentication.isAuthenticated(user) && (null == snip
-                                            || accessController.checkPermission(Application.get().getUser(), AccessController.EDIT_SNIP, snip))) {
-        if (null != storeHandler) {
-          dispatcher = request.getRequestDispatcher("/plugin/" + storeHandler);
-          try {
-            dispatcher.forward(request, response);
-          } catch (Exception e) {
-            LOG.warn("error while forwarding to store handler", e);
-            request.setAttribute("error", "snip.store.handler.error");
-            request.setAttribute("error_msg", e.getLocalizedMessage());
-            dispatcher = request.getRequestDispatcher("/exec/edit");
-            dispatcher.forward(request, response);
-          }
-          return;
-        } else {
-          // default storage handling
-          if (snip != null) {
-            snip.setContent(content);
-            space.store(snip);
-          } else {
-            snip = space.create(name, content);
-          }
-        }
+    User user = Application.get().getUser();
+    if (authentication.isAuthenticated(user)
+        && (snip == null || accessController.checkPermission(user, AccessController.EDIT_SNIP, snip))) {
+      if (snip != null) {
+        snip.setContent(content);
+        space.store(snip);
+      } else {
+        snip = space.create(name, content);
       }
     }
 

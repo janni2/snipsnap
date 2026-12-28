@@ -13,7 +13,7 @@ That is close to what tools like Obsidian and Notion do with properties, here fo
 
 == What was there before
 
-The original authors had the same goal. A page can have a type like Person, Meeting or Book, and an administrator could give a
+The original authors had the same goal. A page can have a type like Person, Meeting or Book, and until 2026 an administrator could give a
 type its own view and its own form. These were programs: Groovy templates, stored in pages of the wiki. No form or view
 was ever delivered for a type, only two tests that were switched off.
 
