@@ -332,6 +332,20 @@ has "administrators can post without another role" "$(status reader -F name=star
 has "administrators see how to copy and delete" "$(reader "$BASE/space/ReaderPage" | grep -c 'exec/copy\|exec/remove')" 2
 role
 
+# --- names with characters of HTML ---------------------------------------------
+EVIL='Evil "><evil>name</evil>/Below <evil>it</evil>'
+EVILURL='Evil%20%22%3E%3Cevil%3Ename%3C/evil%3E/Below%20%3Cevil%3Eit%3C/evil%3E'
+admin -o /dev/null -F "name=$EVIL" -F content=evilone "$BASE/exec/store"
+admin -o /dev/null -F "name=$EVIL" -F content=eviltwo "$BASE/exec/store"
+for url in "space/$EVILURL" "comments/$EVILURL" space/snipsnap-index "space/snipsnap-search?query=eviltwo" "exec/edit?name=$EVILURL" \
+    "exec/new?parent=$EVILURL" "exec/copy?snip=$EVILURL" "exec/history?name=$EVILURL" "exec/version?name=$EVILURL&version=1" \
+    "exec/diff?name=$EVILURL&oldVersion=1&newVersion=2" "exec/upload?name=$EVILURL" "exec/labels?snipname=$EVILURL" \
+    "exec/labels?snipname=$EVILURL&add=1&labeltype=SnipLabel"; do
+  PAGE=$(admin "$BASE/$url")
+  has "names are text: $url is there" "$PAGE" "Below"
+  hasnt "names are text: $url" "$PAGE" "<evil>"
+done
+
 CAL="$BASE/exec/ical/admin/work.ics"
 has "calendar: can be stored" "$(status curl -s -m 30 -u admin:smoke123 -X PUT -H 'Content-Type: text/calendar' -d BEGIN:VCALENDAR "$CAL")" 201
 has "calendar: can be read" "$(curl -s -m 30 -u admin:smoke123 "$CAL")" "BEGIN:VCALENDAR"

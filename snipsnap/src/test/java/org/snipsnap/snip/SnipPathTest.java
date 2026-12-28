@@ -35,6 +35,7 @@ import java.io.IOException;
 import java.lang.reflect.Proxy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.fail;
 
 public class SnipPathTest extends SnipTestSupport {
@@ -64,5 +65,11 @@ public class SnipPathTest extends SnipTestSupport {
         "Path without existing snips");
   }
 
+  @Test
+  public void testNamesAreText() throws IOException {
+    new SnipImpl("<b>one</b>/<i>two</i>", "text").getPath().append(writer, emptySpace);
+    String html = writer.toString().replaceFirst("<a href=\"space/start\">start</a>", "");
+    assertFalse(html.contains("<"), html);
+  }
 }
 

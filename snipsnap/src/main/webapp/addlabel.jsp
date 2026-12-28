@@ -16,14 +16,14 @@
       <c:choose>
        <c:when test="${empty(edit)}">
         <fmt:message key="snip.labels.add.title">
-         <fmt:param value="${snip.name}"/>
-         <fmt:param value="${label.type}"/>
+         <fmt:param><c:out value="${snip.name}"/></fmt:param>
+         <fmt:param><c:out value="${label.type}"/></fmt:param>
         </fmt:message>
        </c:when>
        <c:otherwise>
         <fmt:message key="snip.labels.edit.title">
-         <fmt:param value="${snip.name}"/>
-         <fmt:param value="${label.type}"/>
+         <fmt:param><c:out value="${snip.name}"/></fmt:param>
+         <fmt:param><c:out value="${label.type}"/></fmt:param>
         </fmt:message>
        </c:otherwise>
       </c:choose>
@@ -52,7 +52,7 @@
                   </c:otherwise>
                 </c:choose>
                 <input value="<fmt:message key='dialog.cancel'/>" name="back" type="submit"/>
-                <input value="<fmt:message key='dialog.back.to'><fmt:param value='${snip.name}'/></fmt:message>" name="cancel" type="submit"/>
+                <input value="<fmt:message key='dialog.back.to'><fmt:param><c:out value="${snip.name}"/></fmt:param></fmt:message>" name="cancel" type="submit"/>
               </td>
             </tr>
           </table>

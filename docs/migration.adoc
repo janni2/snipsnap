@@ -25,8 +25,8 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Markup |a syntax of its own, 17 filters with regular expressions |Markdown, read by commonmark-java
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
-|Unit tests |never started, `junit.jar` was missing |212
-|Tests over HTTP |none |241 checks, with files and with every database
+|Unit tests |never started, `junit.jar` was missing |216
+|Tests over HTTP |none |267 checks, with files and with every database
 |===
 
 == The rule: every step works
@@ -133,6 +133,8 @@ configuration and the posts of others. A weblog client that tried it in a test s
 could change labels without a login, editors saw a button to delete that did nothing, and administrators without the role of an editor could neither
 copy a page nor write a post. The role `NoComment` could be given but forbade nothing. Now `Permission` decides, in about 60 lines
 instead of 740
+* *Names of pages were HTML.* The path above every page, the history, the versions and other pages wrote the name as it is. A script in the
+name of a page ran in the browser of everybody who looked at it. The texts of pages were checked before, nobody had thought of the names
 * *Everybody could read passwords.* The configuration is a page like any other, and it contained the password of the mailbox. That
 only stood out when the question was what an AI agent should get to see
 * *Weblog clients never saw their posts.* They were told that the weblog is called `0`, and their posts went to a page

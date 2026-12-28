@@ -25,6 +25,7 @@
 
 package org.snipsnap.snip;
 
+import org.snipsnap.util.Encoder;
 import org.snipsnap.util.ResourceManager;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.user.UserManager;
@@ -101,8 +102,8 @@ public class Modified {
 
     UserManager um = Components.getComponent(UserManager.class);
     return mf.format(new Object[]{
-      um.exists(cUser) ? SnipLink.createLink(cUser) : cUser,
-      um.exists(mUser) ? SnipLink.createLink(mUser) : mUser,
+      um.exists(cUser) ? SnipLink.createLink(cUser) : Encoder.escape(String.valueOf(cUser)),
+      um.exists(mUser) ? SnipLink.createLink(mUser) : Encoder.escape(String.valueOf(mUser)),
       getNiceTime(mTime)
     });
   }
@@ -116,7 +117,7 @@ public class Modified {
                                          ResourceManager.getLocale("i18n.messages"));
     UserManager um = Components.getComponent(UserManager.class);
     return mf.format(new Object[] {
-      um.exists(cUser) ? SnipLink.createLink(cUser) : cUser,
+      um.exists(cUser) ? SnipLink.createLink(cUser) : Encoder.escape(String.valueOf(cUser)),
       getNiceTime(mTime)
     });
   }
