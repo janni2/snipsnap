@@ -235,9 +235,8 @@ hasnt "anonymous user cannot upload" "$(anon "$BASE/space/SmokeTest")" "anon.txt
 admin -o /dev/null -F snipname=SmokeTest -F labeltype=SnipLabel -F label.name=kind -F label.value=smokelabel "$BASE/exec/storelabel"
 has "label can be added" "$(admin "$BASE/exec/labels?snipname=SmokeTest")" "smokelabel"
 admin -o /dev/null -F snipname=SmokeTest -F labeltype=SnipLabel -F label.name=x --form-string "label.value=<script>alert(1)</script>" "$BASE/exec/storelabel"
-has "type of a page can be chosen" "$(admin "$BASE/exec/labels?snipname=SmokeTest&add=1&labeltype=TypeLabel")" "<option>Meeting</option>"
-admin -o /dev/null -F snipname=SmokeTest -F labeltype=TypeLabel -F label.name=Type -F label.value=Meeting "$BASE/exec/storelabel"
-has "page shows its type" "$(anon "$BASE/space/SmokeTest")" "<td>Type</td><td>Meeting</td>"
+has "page shows its labels" "$(anon "$BASE/space/SmokeTest")" "<td>kind</td><td>smokelabel</td>"
+has "unknown kinds of labels are refused" "$(status admin "$BASE/exec/labels?snipname=SmokeTest&add=1&labeltype=TypeLabel")" 400
 has "wiki pages are not executed" "$(status admin "$BASE/plugin/SmokeTest")" 404
 hasnt "labels are escaped" "$(admin "$BASE/exec/labels?snipname=SmokeTest")" "<script>alert(1)"
 has "anonymous user cannot remove labels" \

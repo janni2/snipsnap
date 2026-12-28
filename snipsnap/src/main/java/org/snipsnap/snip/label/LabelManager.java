@@ -46,25 +46,13 @@ public class LabelManager {
   private static final Logger LOG = LoggerFactory.getLogger(LabelManager.class);
 
   private Map<String, Class<?>> typeMap;
-  private String defaultName;
-  private static LabelManager instance = null;
 
   public LabelManager() {
     typeMap = new HashMap<>();
-    defaultName = "DefaultLabel";
     Iterator<Label> labelTypes = Service.providers(Label.class).iterator();
     while (labelTypes.hasNext()) {
       Label label = labelTypes.next();
       addLabelType(label.getType(), label.getClass());
-    }
-  }
-
-   private void addLabelType(String name, String className) {
-    try {
-      Class<?> labelClass = Class.forName(className);
-      addLabelType(name, labelClass);
-    } catch (ClassNotFoundException e) {
-      LOG.warn("label class {} not found and therefore not registered.", className, e);
     }
   }
 
@@ -90,8 +78,9 @@ public class LabelManager {
     return label;
   }
 
+  /** The label for a name and a value without anything special. */
   public Label getDefaultLabel() {
-    return getLabel(defaultName);
+    return new SnipLabel();
   }
 
   public Set<String> getTypes() {

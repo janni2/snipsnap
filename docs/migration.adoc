@@ -25,8 +25,8 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Markup |a syntax of its own, 17 filters with regular expressions |Markdown, read by commonmark-java
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
-|Unit tests |never started, `junit.jar` was missing |238
-|Tests over HTTP |none |305 checks, with files and with every database
+|Unit tests |never started, `junit.jar` was missing |239
+|Tests over HTTP |none |304 checks, with files and with every database
 |===
 
 == The rule: every step works
@@ -175,6 +175,8 @@ create such a page could have run code on the server
 but none was ever delivered. xref:page-types.adoc[Page types with fields] are to do the same with data instead of programs. The program
 is 8 MB smaller without it
 * JSPs and the tags of their own. The pages are Thymeleaf templates
+* Labels for type, category and taxonomy. Their list of types was part of the program, and choosing a category went through all pages of
+the wiki. Page types do it with a page and fields
 * DAML export
 * The way to the PDF of the developer guide: a Ruby script copied the examples into XML, XSLT made LaTeX of it.
 The guide is written in AsciiDoc now and its examples are unit tests
