@@ -163,6 +163,20 @@ About: [[SmokeTest]]
 fieldword' "$BASE/exec/store"
 has "fields are a table" "$(anon "$BASE/space/FieldTest")" "<tr><th>Date</th><td>2026-12-28</td></tr>"
 has "links in fields work" "$(anon "$BASE/space/FieldTest")" "<tr><th>About</th><td><a href="
+admin -o /dev/null -F name=Type/Server --form-string 'content=| Field | Kind | Details |
+|--|--|--|
+| Owner | pages | required |
+| State | choice | on, off |
+
+templateword' "$BASE/exec/store"
+FORM=$(admin "$BASE/exec/edit?name=ServerTest&type=Server")
+has "a type has a form" "$FORM" '<option value="off">off</option>'
+has "a type has a template" "$FORM" ">templateword</textarea>"
+admin -o /dev/null -F name=ServerTest -F type=Server -F field.name=Owner -F field.kind=pages -F "field.value=SmokeTest, start" \
+  -F field.name=State -F field.kind=choice -F field.value=broken -F content=serverword "$BASE/exec/store"
+has "fields of a form are in the text" "$(anon "$BASE/raw/ServerTest" | tr '\n' ' ')" \
+  "--- Type: Server Owner: [[SmokeTest]], [[start]] State: broken --- serverword"
+has "a wrong value gives a hint" "$(admin "$BASE/exec/edit?name=ServerTest")" 'class="field-hint"'
 admin -o /dev/null -F name=ScriptTest -F "referer=$BASE/" --form-string "content=<script>alert(1)</script>" "$BASE/exec/store"
 hasnt "script tags are escaped" "$(anon "$BASE/space/ScriptTest")" "<script>alert(1)"
 

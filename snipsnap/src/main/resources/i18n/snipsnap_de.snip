@@ -23,6 +23,32 @@ Der Text einer Seite wird in [Markdown](https://commonmark.org/help/) geschriebe
 
 Drei Gravis-Zeichen vor und nach mehreren Zeilen zeigen diese als Quelltext, farbig, wenn der Name der Sprache folgt, wie ```` ```java ````. Mit ```` ```mermaid ```` werden sie als [Diagramm](https://mermaid.js.org) gezeichnet. Ein Backslash vor einem Sonderzeichen zeigt das Zeichen selbst.
 
+# Felder und Seitentypen
+
+Fakten können am Anfang einer Seite stehen. Sie werden als Tabelle gezeigt:
+
+```
+---
+Type: Meeting
+Date: 2026-12-28
+Participants: [[Anna]], [[Ben]]
+---
+```
+
+Eine Seite wie `Type/Meeting` beschreibt einen Typ. Die erste Tabelle darauf nennt die Felder, der Text darunter ist die Vorlage für neue Seiten. Danach kann der Typ beim Bearbeiten einer Seite gewählt werden:
+
+```
+| Field        | Kind   | Details       |
+|--------------|--------|---------------|
+| Date         | date   | required      |
+| Participants | pages  | Person        |
+| State        | choice | planned, done |
+
+## Decisions
+```
+
+Es gibt die Arten `text`, `number` (Zahl), `date` (Datum), `choice` (Auswahl), `yes/no` und `pages` (Seiten). Unter „Details“ können die Werte einer Auswahl stehen und das Wort `required` für Pflichtfelder.
+
 # Verfügbare Makros
 
 Ein Makro schreibt etwas in die Seite, zum Beispiel `{recent-changes}`. Parameter folgen nach einem Doppelpunkt und werden durch `|` getrennt.

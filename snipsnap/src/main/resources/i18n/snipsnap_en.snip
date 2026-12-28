@@ -23,6 +23,32 @@ The text of a page is written in [Markdown](https://commonmark.org/help/). An em
 
 Three backticks before and after several lines show them as source code, with colours if the name of the language follows, like ```` ```java ````. With ```` ```mermaid ```` they are drawn as a [diagram](https://mermaid.js.org). A backslash in front of a special character shows the character itself.
 
+# Fields and page types
+
+Facts can stand at the top of a page. They are shown as a table:
+
+```
+---
+Type: Meeting
+Date: 2026-12-28
+Participants: [[Anna]], [[Ben]]
+---
+```
+
+A page like `Type/Meeting` describes a type. The first table on it lists the fields, the text below it is the template for new pages. Then the type can be chosen when a page is edited:
+
+```
+| Field        | Kind   | Details       |
+|--------------|--------|---------------|
+| Date         | date   | required      |
+| Participants | pages  | Person        |
+| State        | choice | planned, done |
+
+## Decisions
+```
+
+The kinds are `text`, `number`, `date`, `choice`, `yes/no` and `pages`. The details can have the values of a choice and the word `required`.
+
 # Available macros
 
 A macro writes something into the page, for example `{recent-changes}`. Parameters follow after a colon and are separated by `|`.

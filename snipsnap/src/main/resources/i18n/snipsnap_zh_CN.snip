@@ -23,6 +23,32 @@
 
 在多行文本的前后各写三个反引号，将其显示为源代码。如果后面跟着语言的名称，例如 ```` ```java ````，则以彩色显示。使用 ```` ```mermaid ```` 则绘制成[图表](https://mermaid.js.org)。在特殊字符前面加上反斜杠，显示该字符本身。
 
+# 字段和页面类型
+
+页面顶部可以写事实，它们显示为表格：
+
+```
+---
+Type: Meeting
+Date: 2026-12-28
+Participants: [[Anna]], [[Ben]]
+---
+```
+
+像 `Type/Meeting` 这样的页面描述一种类型。其中第一个表格列出字段，表格下面的文字是新页面的模板。之后编辑页面时可以选择该类型：
+
+```
+| Field        | Kind   | Details       |
+|--------------|--------|---------------|
+| Date         | date   | required      |
+| Participants | pages  | Person        |
+| State        | choice | planned, done |
+
+## Decisions
+```
+
+种类有 `text`、`number`、`date`、`choice`、`yes/no` 和 `pages`。详细信息可以包含选项的值以及表示必填的单词 `required`。
+
 # 可以使用的宏
 
 宏在页面中写入内容，例如 `{recent-changes}`。参数写在冒号之后，用 `|` 分隔。
