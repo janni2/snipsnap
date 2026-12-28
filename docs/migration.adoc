@@ -26,7 +26,7 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
 |Unit tests |never started, `junit.jar` was missing |212
-|Tests over HTTP |none |243 checks, with files and with every database
+|Tests over HTTP |none |241 checks, with files and with every database
 |===
 
 == The rule: every step works
@@ -131,7 +131,7 @@ classes and more that failed or never ended
 configuration and the posts of others. A weblog client that tried it in a test showed it
 * *Three systems for permissions* stood next to each other and contradicted each other. Whoever said to be the robot of a search engine
 could change labels without a login, editors saw a button to delete that did nothing, and administrators without the role of an editor could neither
-copy a page nor write a post. The role `NoComment` could be given but forbade nothing. Now `Permission` decides, in about 80 lines
+copy a page nor write a post. The role `NoComment` could be given but forbade nothing. Now `Permission` decides, in about 60 lines
 instead of 740
 * *Everybody could read passwords.* The configuration is a page like any other, and it contained the password of the mailbox. That
 only stood out when the question was what an AI agent should get to see
