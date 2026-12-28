@@ -1,0 +1,21 @@
+<div class="finish">
+ <div th:utext="#{config.finish}"></div>
+ <div class="start" style="text-align:center"><input type="submit" name="finish" th:value="#{config.nav.finish}"/></div>
+ <div th:if="${advanced != null}" class="advanced" th:utext="#{config.advanced.forgot}"></div>
+ <div th:if="${advanced == null}" class="advanced" id="advanced">
+  <th:block th:utext="#{config.advanced}"/>
+  <ul>
+   <li th:each="more : ${ {'application', 'theme', 'localization', 'moblog', 'mail', 'proxy'} }"><label><input type="checkbox" th:name="|advanced.step.${more}|"/>
+    <th:block th:utext="#{${'config.advanced.' + more}}"/></label></li>
+   <li><label><input type="checkbox" name="advanced.all"/> <th:block th:utext="#{config.advanced.all}"/></label></li>
+  </ul>
+ </div>
+</div>
+<script th:if="${advanced == null}">
+ document.getElementById("advanced").addEventListener("change", () => {
+   const all = document.querySelector("[name='advanced.all']").checked;
+   const steps = [...document.querySelectorAll("[name^='advanced.step.']")];
+   steps.forEach(step => step.disabled = all);
+   document.getElementById("submit.advanced").disabled = !all && !steps.some(step => step.checked);
+ });
+</script>

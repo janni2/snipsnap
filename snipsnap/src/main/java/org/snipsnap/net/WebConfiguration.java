@@ -40,8 +40,6 @@ import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
-import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
-import org.springframework.boot.web.server.WebServerFactoryCustomizer;
 import org.springframework.boot.web.servlet.ServletContextInitializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -67,7 +65,6 @@ public class WebConfiguration {
       context.setRequestCharacterEncoding("UTF-8");
       context.setResponseCharacterEncoding("UTF-8");
       context.addListener(new SessionListener());
-      context.addListener(new BeanProperties());
       add(context, new RequestGuard());
       add(context, new InitFilter(home.getAbsoluteFile(), installKey, port, components));
       addServlets((servlet, patterns) -> add(context, components, servlet, patterns));
@@ -128,13 +125,6 @@ public class WebConfiguration {
     if (patterns.length > 0) {
       registration.addMapping(patterns);
     }
-  }
-
-  @Bean
-  public WebServerFactoryCustomizer<TomcatServletWebServerFactory> pages() {
-    return factory -> {
-      factory.addContextCustomizers(UnpackedWar::use);
-    };
   }
 
   @Bean

@@ -1,0 +1,22 @@
+<table th:if="${running?.containsKey('maintenance')}">
+ <tr th:replace="~{setup/fields :: running(#{${'config.maint.' + running.maintenance}})}"></tr>
+</table>
+<table th:unless="${running?.containsKey('maintenance')}">
+ <tr th:each="found : ${ {'config.maint.fix.comments': fixComments, 'config.maint.fix.parents': fixParents, 'config.maint.not.fixable': notFixable} }"
+     th:unless="${#lists.isEmpty(found.value)}">
+  <td th:utext="#{${found.key}}"></td>
+  <td><ul><li th:each="snip : ${found.value}" th:text="${snip.name}"></li></ul></td>
+ </tr>
+ <tr th:if="${spamedSnips != null and spamedSnips > 0}">
+  <td th:utext="#{config.maint.spam}"></td>
+  <td th:text="#{config.maint.spam.count(${spamedSnips})}"></td>
+ </tr>
+ <tr>
+  <td th:utext="#{config.maint.info}"></td>
+  <td>
+   <input type="submit" name="check" th:value="#{config.maint.check}"/>
+   <input type="submit" name="dorepair" th:value="#{config.maint.fix}"
+          th:disabled="${#lists.isEmpty(fixComments) and #lists.isEmpty(fixParents) and (spamedSnips == null or spamedSnips == 0)}"/>
+  </td>
+ </tr>
+</table>

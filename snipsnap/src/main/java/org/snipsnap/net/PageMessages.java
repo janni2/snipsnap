@@ -11,15 +11,12 @@ import java.util.ResourceBundle;
  * Finds the texts of pages in the language of the browser.
  */
 class PageMessages extends AbstractMessageResolver {
-  private final String bundle;
-
-  PageMessages(String bundle) {
-    this.bundle = bundle;
-  }
+  /** The variable with the name of the bundle. */
+  static final String BUNDLE = "texts";
 
   @Override
   public String resolveMessage(ITemplateContext context, Class<?> origin, String key, Object[] parameters) {
-    ResourceBundle texts = ResourceManager.getBundle(bundle);
+    ResourceBundle texts = ResourceManager.getBundle((String) context.getVariable(BUNDLE));
     if (!texts.containsKey(key)) {
       return null;
     }

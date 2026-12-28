@@ -25,8 +25,8 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Markup |a syntax of its own, 17 filters with regular expressions |Markdown, read by commonmark-java
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
-|Unit tests |never started, `junit.jar` was missing |216
-|Tests over HTTP |none |267 checks, with files and with every database
+|Unit tests |never started, `junit.jar` was missing |213
+|Tests over HTTP |none |270 checks, with files and with every database
 |===
 
 == The rule: every step works
@@ -99,6 +99,9 @@ and Claude Code were the test
 * *A search that knows forms of words.* An agent asks for "decision" when the page says "decisions". Lucene has rules for that in many
 languages. As teams mix them, every page is in the index with the stems of its words in German and in English, and as it was written.
 Lucene stays inside of the program: a search server would be a second service to run, for a size a wiki of a team does not reach
+* *Templates that show text as text.* JSPs write HTML unless told otherwise, and that was forgotten more than once. Thymeleaf does it
+the other way round. Both ran next to each other while the pages moved in three steps, and a script compared the HTML of more than 200 requests before and after.
+With the JSPs went Java code inside of pages and four dependencies. The program is 7 MB smaller
 * *No session.* Every request brings its login, as with XML-RPC. Until then, every such request left a session behind that
 nobody used
 
@@ -120,7 +123,7 @@ Only a test with parallel requests showed it
 * *GraalVM is different.* Tomcat evaluates expressions in JSPs in its own way there, and
 the installation failed. The tests in Docker used another JDK and did not notice
 * *A space in the path was enough.* Started from a directory like `My Projects`, every page
-failed, because Tomcat encodes the path of a war twice. Such a war is unpacked at the start now
+failed, because Tomcat encodes the path of a war twice. Such a war was unpacked at the start, until there were no JSPs anymore
 * *Adding types uncovered bugs.* The permission manager changed its own table when it only wanted to
 check a permission, and the comparison for the most viewed pages contradicted itself for equal numbers
 * *Errors were thrown away.* The default logger of Radeox does nothing, so nearly all warnings of SnipSnap were
@@ -157,6 +160,7 @@ create such a page could have run code on the server
 * The plugin system, the last place where Groovy ran from wiki pages. It let an administrator give a type of page its own form and view,
 but none was ever delivered. xref:page-types.adoc[Page types with fields] are to do the same with data instead of programs. The program
 is 8 MB smaller without it
+* JSPs and the tags of their own. The pages are Thymeleaf templates
 * DAML export
 * The way to the PDF of the developer guide: a Ruby script copied the examples into XML, XSLT made LaTeX of it.
 The guide is written in AsciiDoc now and its examples are unit tests

@@ -34,12 +34,15 @@ import org.snipsnap.api.app.Application;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.HashSet;
 import org.springframework.beans.factory.ObjectProvider;
 
 public class ManageUsers implements SetupHandler {
+  private static final int PAGE = 15;
+
   private final ObjectProvider<UserManager> users;
   private final ObjectProvider<HomePage> homePage;
 
@@ -50,6 +53,16 @@ public class ManageUsers implements SetupHandler {
 
   public String getName() {
     return "users";
+  }
+
+  @Override
+  public Map<String, Object> getValues(HttpServletRequest request, Configuration config) {
+    List<User> all = users.getObject().getAll();
+    int pages = Math.max(1, (all.size() + PAGE - 1) / PAGE);
+    String number = request.getParameter("page");
+    int page = number != null && number.matches("\\d{1,6}") ? Math.clamp(Integer.parseInt(number), 1, pages) : 1;
+    return Map.of("users", all.subList((page - 1) * PAGE, Math.min(all.size(), page * PAGE)),
+      "page", page, "pages", pages, "roles", Roles.allRoles());
   }
 
   public Map<String, String> setup(HttpServletRequest request, HttpServletResponse response, Configuration config, Map<String, String> errors) {

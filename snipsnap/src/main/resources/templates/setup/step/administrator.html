@@ -1,0 +1,15 @@
+<table>
+ <tr th:replace="~{setup/fields :: text('app.admin.login', ${config.adminLogin})}"></tr>
+ <tr>
+  <td th:utext="#{config.app.admin.password.text}"></td>
+  <td>
+   <label for="password" th:text="#{config.app.admin.password}"></label><br/>
+   <input type="password" id="password" name="app.admin.password" value=""/>
+   <th:block th:replace="~{setup/fields :: error('app.admin.password')}"/><br/>
+   <label for="password2" th:text="#{config.app.admin.password.vrfy}"></label><br/>
+   <input type="password" id="password2" name="app.admin.password.vrfy" value=""/>
+   <div th:unless="${#strings.isEmpty(config.adminPassword)}" class="hint" th:text="#{config.password.set}"></div>
+  </td>
+ </tr>
+ <tr th:replace="~{setup/fields :: text('app.admin.email', ${config.adminEmail})}"></tr>
+</table>

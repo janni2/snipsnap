@@ -1,0 +1,33 @@
+<!--/* A row with a setting: the explanation, its name and a field. "name" is the key of the setting and of its texts. */-->
+<tr th:fragment="text(name, value)">
+ <td th:utext="#{${'config.' + name + '.text'}}"></td>
+ <td><label th:for="${name}" th:utext="#{${'config.' + name}}"></label><br/>
+  <input type="text" size="40" th:id="${name}" th:name="${name}" value="" th:value="${value} ?: _"/>
+  <th:block th:replace="~{setup/fields :: error(${name})}"/></td>
+</tr>
+
+<tr th:fragment="permission(name, value)">
+ <td th:utext="#{${'config.' + name + '.text'}}"></td>
+ <td><input type="checkbox" value="allow" th:id="${name}" th:name="${name}" th:checked="${value == 'allow'}"/>
+  <label th:for="${name}" th:utext="#{${'config.' + name}}"></label></td>
+</tr>
+
+<!--/* "options" are pairs of a value and its name */-->
+<tr th:fragment="select(name, value, options)">
+ <td th:utext="#{${'config.' + name + '.text'}}"></td>
+ <td><label th:for="${name}" th:utext="#{${'config.' + name}}"></label><br/>
+  <select size="1" th:id="${name}" th:name="${name}">
+   <option th:each="option : ${options}" th:value="${option.key}" th:selected="${option.key == value}" th:utext="${option.value}"></option>
+  </select>
+  <th:block th:replace="~{setup/fields :: error(${name})}"/></td>
+</tr>
+
+<img th:fragment="error(name)" th:if="${errors?.containsKey(name)}" src="images/attention.jpg" alt="!"/>
+
+<!--/* How far a job in the background is */-->
+<tr th:fragment="running(text)" th:with="percent=${running.max > 0 ? running.current * 100 / running.max : 0}">
+ <td th:utext="|${text} #{config.refresh.text}|"></td>
+ <td><th:block th:text="#{config.status(${percent})}"/><br/>
+  <progress max="100" th:value="${percent}"></progress><br/>
+  <a th:href="|configure?step=${step}|" th:text="#{config.refresh}"></a></td>
+</tr>

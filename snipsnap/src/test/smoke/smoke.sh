@@ -411,6 +411,10 @@ for url in space/start space/SmokeTest space/snipsnap-index comments/SmokeTest \
   else ok "$url"; fi
 done
 
+has "the history of a missing page is not found" "$(status admin "$BASE/exec/history?name=NoSuchPage")" 404
+has "the files of a missing page are not found" "$(status admin "$BASE/exec/upload?name=NoSuchPage")" 404
+hasnt "an internal error keeps its details" "$(admin "$BASE/exec/diff?name=SmokeTest&oldVersion=x&newVersion=y")" "NumberFormatException"
+
 # --- forged requests --------------------------------------------------------
 has "POST from another site is refused" "$(status admin -H 'Origin: http://evil.example' \
   -F name=SmokeTest -F content=evilword "$BASE/exec/store")" 403

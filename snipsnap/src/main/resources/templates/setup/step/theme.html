@@ -1,0 +1,16 @@
+<table>
+ <tr>
+  <td th:utext="#{config.app.theme.text}"></td>
+  <td><label for="theme" th:text="#{config.app.theme}"></label><br/>
+   <select id="theme" name="app.theme" size="1" onchange="showRows(this)">
+    <option th:each="theme : ${themes}" th:value="${theme.key}" th:selected="${theme.key == config.theme}"
+            th:text="${installed.contains(theme.key)} ? ${theme.key} : |${theme.key} #{config.app.theme.new}|"></option>
+   </select></td>
+ </tr>
+ <tr th:each="theme : ${themes}" th:data-for="${theme.key}" th:hidden="${theme.key != config.theme}">
+  <td th:text="${theme.value}"></td>
+  <td><th:block th:text="${theme.key}"/>
+   <input th:if="${installed.contains(theme.key)}" type="submit" name="export" th:value="#{config.app.theme.export}"/><br/>
+   <img th:src="@{themeimage(name=${theme.key})}" th:alt="${theme.key}"/></td>
+ </tr>
+</table>

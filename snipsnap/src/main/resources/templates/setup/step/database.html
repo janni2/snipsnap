@@ -1,0 +1,56 @@
+<!--/* A row is shown for the databases in "data-for" */-->
+<table th:with="servers='jdbc.mysql|jdbc.postgresql|jdbc', server=${#lists.contains({'jdbc.mysql', 'jdbc.postgresql', 'jdbc'}, config.database)}">
+ <tr>
+  <td th:utext="#{config.app.database.text}"></td>
+  <td>
+   <label for="database" th:text="#{config.app.database}"></label><br/>
+   <select id="database" name="app.database" size="1" onchange="selectDatabase(this)">
+    <option th:each="database : ${databases}" th:value="${database.key}" th:selected="${database.key == config.database}"
+            th:data-driver="${database.value}" th:text="#{${'config.app.database.' + database.key}}"></option>
+   </select>
+  </td>
+ </tr>
+ <tr th:data-for="${servers}" th:hidden="${not server}">
+  <td th:utext="#{config.app.jdbc.url.text}"></td>
+  <td><label for="url" th:text="#{config.app.jdbc.url}"></label><br/>
+   <input id="url" type="text" name="app.jdbc.url" size="40" th:value="${jdbcUrl}"/>
+   <th:block th:replace="~{setup/fields :: error('app.jdbc.url')}"/></td>
+ </tr>
+ <tr data-for="jdbc" th:hidden="${config.database != 'jdbc'}">
+  <td th:utext="#{config.app.jdbc.driver.text}"></td>
+  <td><label for="driver" th:text="#{config.app.jdbc.driver}"></label><br/>
+   <input id="driver" type="text" name="app.jdbc.driver" size="40" value="" th:value="${config.jdbcDriver} ?: _"/>
+   <th:block th:replace="~{setup/fields :: error('app.jdbc.driver')}"/></td>
+ </tr>
+ <tr th:data-for="${servers}" th:hidden="${not server}">
+  <td th:utext="#{config.app.jdbc.user.text}"></td>
+  <td><label for="user" th:text="#{config.app.jdbc.user}"></label><br/>
+   <input id="user" type="text" name="app.jdbc.user" value="" th:value="${config.jdbcUser} ?: _"/>
+   <th:block th:replace="~{setup/fields :: error('app.jdbc.user')}"/></td>
+ </tr>
+ <tr th:data-for="${servers}" th:hidden="${not server}">
+  <td th:utext="#{config.app.jdbc.password.text}"></td>
+  <td><label for="password" th:text="#{config.app.jdbc.password}"></label><br/>
+   <input id="password" type="password" name="app.jdbc.password"/>
+   <th:block th:replace="~{setup/fields :: error('app.jdbc.password')}"/>
+   <div th:unless="${#strings.isEmpty(config.jdbcPassword)}" class="hint" th:text="#{config.password.set}"></div></td>
+ </tr>
+ <tr data-for="file" th:hidden="${config.database != 'file'}">
+  <td th:utext="#{config.app.database.file.text}"></td>
+  <td><input type="hidden" name="app.file.store" th:value="${fileStore}"/><th:block th:text="#{config.app.database.noconfig}"/></td>
+ </tr>
+ <tr data-for="jdbc.h2" th:hidden="${config.database != 'jdbc.h2'}">
+  <td th:utext="#{config.app.database.h2.text}"></td>
+  <td th:text="#{config.app.database.noconfig}"></td>
+ </tr>
+</table>
+<script>
+ function selectDatabase(select) {
+   showRows(select);
+   if (select.value.startsWith("jdbc") && select.value !== "jdbc.h2") {
+     const name = select.value === "jdbc" ? "driver" : select.value.substring(5);
+     document.getElementById("driver").value = select.selectedOptions[0].dataset.driver ?? "";
+     document.getElementById("url").value = "jdbc:" + name + "://server/snipsnapdb";
+   }
+ }
+</script>

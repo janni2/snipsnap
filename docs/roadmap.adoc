@@ -22,13 +22,12 @@ Left as it is:
 * *Remove the plugin system* that executed Groovy code from wiki pages: done. The types of pages stay
 * *Replace own code* for uploads, addresses and events by what Java, Tomcat and Spring offer: done
 * *One system for permissions* instead of three next to each other: done, see `Permission`
+* *Thymeleaf instead of JSP*, which gets no new functions anymore and which Spring Boot advises against: done
 
 == Next
 
-. *Thymeleaf instead of JSP:* begun. The frame and the pages for reading and the login are moved, the forms and the setup are not. JSP is still maintained but gets no new functions, and Spring Boot advises against it. Both can run
-next to each other, so the pages can move in several steps
 . *Page types with fields*: forms and tables for meetings, people or servers, described in a wiki page. See the
-xref:page-types.adoc[concept]. They come after Thymeleaf, so that the form is only built once
+xref:page-types.adoc[concept]
 
 == Later: ideas
 

@@ -43,21 +43,23 @@ public class PagesTest {
   @Test
   public void testTextsExist() throws IOException {
     assertFalse(templates().isEmpty());
-    ResourceBundle texts = ResourceBundle.getBundle("i18n.messages", Locale.ENGLISH);
-    check("#\\{([\\w.]+)", (file, key) -> assertTrue(texts.containsKey(key), file + ": " + key));
+    ResourceBundle pages = ResourceBundle.getBundle("i18n.messages", Locale.ENGLISH);
+    ResourceBundle setup = ResourceBundle.getBundle("i18n.setup", Locale.ENGLISH);
+    check("#\\{([\\w.]+)", (file, key) ->
+      assertTrue((file.startsWith(TEMPLATES.resolve("setup")) ? setup : pages).containsKey(key), file + ": " + key));
   }
 
   @Test
   public void testPartsExist() throws IOException {
-    check("~\\{([\\w/]+)}", (file, part) -> assertTrue(Files.exists(TEMPLATES.resolve(part + ".html")), file + ": " + part));
+    check("~\\{([\\w/]+)( ::[^}]*)?}", (file, part) -> assertTrue(Files.exists(TEMPLATES.resolve(part + ".html")), file + ": " + part));
   }
 
   @Test
   public void testParametersOfTexts() {
     SpringTemplateEngine engine = new SpringTemplateEngine();
     engine.setTemplateResolver(new StringTemplateResolver());
-    engine.setMessageResolver(new PageMessages("i18n.messages"));
-    Context context = new Context(Locale.ENGLISH, Map.of("name", "<b>"));
+    engine.setMessageResolver(new PageMessages());
+    Context context = new Context(Locale.ENGLISH, Map.of("name", "<b>", PageMessages.BUNDLE, "i18n.messages"));
     assertTrue(engine.process("<p th:text=\"#{dialog.back.to(${name})}\"></p>", context).endsWith("&lt;b&gt;</p>"));
     assertEquals("<p>???no.such.text???</p>", engine.process("<p th:text=\"#{no.such.text}\"></p>", context));
   }

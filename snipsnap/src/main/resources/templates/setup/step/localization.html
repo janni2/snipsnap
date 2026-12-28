@@ -1,0 +1,13 @@
+<table>
+ <tr th:replace="~{setup/fields :: select('app.country', ${config.country}, ${countries})}"></tr>
+ <tr th:replace="~{setup/fields :: select('app.language', ${config.language}, ${languages})}"></tr>
+ <tr th:replace="~{setup/fields :: select('app.timezone', ${config.timezone}, ${timezones})}"></tr>
+ <tr>
+  <td th:utext="#{config.app.weblogDateFormat.text}"></td>
+  <td><label for="format" th:text="#{config.app.weblogDateFormat}"></label><br/>
+   <input type="text" id="format" name="app.weblogDateFormat" value="" th:value="${config.weblogDateFormat} ?: _"/>
+   <th:block th:replace="~{setup/fields :: error('app.weblogDateFormat')}"/>
+   <div class="hint">(<th:block th:text="${date}"/>) <input type="submit" name="preview" th:value="#{config.nav.preview}"/></div></td>
+ </tr>
+ <tr th:replace="~{setup/fields :: text('app.geoCoordinates', ${config.geoCoordinates})}"></tr>
+</table>

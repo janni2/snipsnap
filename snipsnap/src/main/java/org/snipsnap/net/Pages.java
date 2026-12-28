@@ -5,40 +5,21 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.net.filter.ReadGuard;
-import org.springframework.beans.factory.annotation.Value;
-import org.thymeleaf.context.WebContext;
-import org.thymeleaf.spring6.SpringTemplateEngine;
-import org.thymeleaf.templatemode.TemplateMode;
-import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
-import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 
 import java.io.IOException;
 import java.util.Map;
 
 /**
- * Writes pages with the templates in <code>src/main/resources/templates</code>. What a page shows is
- * in the directory <code>page</code>, <code>frame.html</code> is around it.
+ * Writes the pages of the wiki. What a page shows is in the directory <code>page</code> of the templates,
+ * <code>frame.html</code> is around it.
  */
 public class Pages {
-  private static final String DIRECTORY = "templates/";
-  private static final String EXTENSION = ".html";
-
-  private final SpringTemplateEngine engine = new SpringTemplateEngine();
   private final SnipSpace space;
+  private final Templates templates;
 
-  /**
-   * @param cached false to see changed templates without a restart
-   */
-  public Pages(SnipSpace space, @Value("${snipsnap.cache-templates:true}") boolean cached) {
+  public Pages(SnipSpace space, Templates templates) {
     this.space = space;
-    ClassLoaderTemplateResolver resolver = new ClassLoaderTemplateResolver(Pages.class.getClassLoader());
-    resolver.setPrefix(DIRECTORY);
-    resolver.setSuffix(EXTENSION);
-    resolver.setTemplateMode(TemplateMode.HTML);
-    resolver.setCharacterEncoding("UTF-8");
-    resolver.setCacheable(cached);
-    engine.setTemplateResolver(resolver);
-    engine.setMessageResolver(new PageMessages("i18n.messages"));
+    this.templates = templates;
   }
 
   /**
@@ -46,20 +27,13 @@ public class Pages {
    * @return false if there is no such page, then nothing is written
    */
   public boolean write(String page, HttpServletRequest request, HttpServletResponse response) throws IOException {
-    if (!page.matches("[a-z]+") || Pages.class.getClassLoader().getResource(DIRECTORY + "page/" + page + EXTENSION) == null) {
+    if (!page.matches("[a-z]+") || !templates.exists("page/" + page)) {
       return false;
     }
     Application app = Application.get();
-    PageTools tools = new PageTools(space, app.getUser(), request.getHeader("Referer"));
-    WebContext context = new WebContext(
-      JakartaServletWebApplication.buildApplication(request.getServletContext()).buildExchange(request, response),
-      tools.getLocale(), Map.of("app", app, "tools", tools,
-        "mayRead", ReadGuard.mayRead(app.getConfiguration(), app.getUser())));
-    context.setVariable("page", page);
-    // nothing is sent before the page is complete, so that a mistake leads to the page for errors
-    String html = engine.process("frame", context);
-    response.setContentType("text/html; charset=UTF-8");
-    response.getWriter().write(html);
+    templates.write("frame", "i18n.messages", Map.of("page", page, "app", app,
+      "tools", new PageTools(space, app.getUser(), request.getHeader("Referer")),
+      "mayRead", ReadGuard.mayRead(app.getConfiguration(), app.getUser())), request, response);
     return true;
   }
 }

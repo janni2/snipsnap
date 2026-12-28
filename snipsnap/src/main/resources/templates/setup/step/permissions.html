@@ -1,0 +1,5 @@
+<table>
+ <tr th:replace="~{setup/fields :: permission('app.perm.read', ${config.permRead})}"></tr>
+ <tr th:replace="~{setup/fields :: permission('app.perm.register', ${config.permRegister})}"></tr>
+ <tr th:replace="~{setup/fields :: permission('app.perm.externalImages', ${config.permExternalImages})}"></tr>
+</table>

@@ -28,6 +28,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.net.filter.RequestAddress;
 import org.snipsnap.net.filter.RequestGuard;
+import org.snipsnap.net.Templates;
 import org.snipsnap.user.Digest;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.user.User;
@@ -62,11 +63,9 @@ public class ConfigureServlet extends HttpServlet {
   private final static String ATT_ADVANCED = "advanced";
   private final static String ATT_DEFAULTS = "defaults";
   private final static String ATT_STEPS = "steps";
-  private final static String ATT_STEP = "step";
   private final static String ATT_ERRORS = "errors";
   private final static String ATT_USER = "configuser";
 
-  private final static String PAGE = "/admin/configure.jsp";
   private final static String ADVANCED_STEP = "advanced.step.";
 
   public final static List<Class<? extends SetupHandler>> HANDLERS = List.of(
@@ -89,21 +88,24 @@ public class ConfigureServlet extends HttpServlet {
 
   // everything else changes something and requires a POST
   private final static Set<String> READ_ONLY_PARAMETERS =
-    Set.of("step", "select", "key", "edit", "login", "start", "show", "expert");
+    Set.of("step", "select", "key", "edit", "login", "page", "expert");
 
   private final Map<String, SetupHandler> handlers = new HashMap<>();
   private final AutowireCapableBeanFactory components;
   private final ObjectProvider<ConfigurationManager> configurations;
   private final ObjectProvider<SnipSpace> space;
   private final ObjectProvider<InitializeDatabase> initializeDatabase;
+  private final Templates templates;
 
   /** Runs before the installation, when there are no components yet. */
   public ConfigureServlet(AutowireCapableBeanFactory components, ObjectProvider<ConfigurationManager> configurations,
-                          ObjectProvider<SnipSpace> space, ObjectProvider<InitializeDatabase> initializeDatabase) {
+                          ObjectProvider<SnipSpace> space, ObjectProvider<InitializeDatabase> initializeDatabase,
+                          Templates templates) {
     this.components = components;
     this.configurations = configurations;
     this.space = space;
     this.initializeDatabase = initializeDatabase;
+    this.templates = templates;
   }
 
   public void init() throws ServletException {
@@ -142,7 +144,8 @@ public class ConfigureServlet extends HttpServlet {
 
     @SuppressWarnings("unchecked")
     List<String> steps = (List<String>) session.getAttribute(ATT_STEPS);
-    if (steps == null) {
+    boolean finished = config.isConfigured() && session.getAttribute(ATT_USER) == null;
+    if (steps == null || finished) { // the steps of the installation are no use anymore
       if (config.isConfigured() && null != user && user.isAdmin()) {
         steps = SetupSteps.forAdministrator();
         session.setAttribute(ATT_ADVANCED, "true");
@@ -152,9 +155,7 @@ public class ConfigureServlet extends HttpServlet {
         steps = SetupSteps.forInstallation(!config.isInstalled());
         session.setAttribute(ATT_USAGE, "public");
       } else {
-        request.setAttribute(ATT_STEPS, SetupSteps.LOGIN);
-        request.setAttribute(ATT_STEP, "login");
-        request.getRequestDispatcher(PAGE).forward(request, response);
+        write("login", SetupSteps.LOGIN, config, request, response);
         session.removeAttribute(ATT_CONFIG);
         return;
       }
@@ -180,12 +181,33 @@ public class ConfigureServlet extends HttpServlet {
       config.setPath(request.getContextPath());
     }
 
-    session.setAttribute(ATT_STEP, step);
+    if (!steps.contains(step)) {
+      step = steps.get(0);
+    }
     session.setAttribute(ATT_STEPS, steps);
-    request.getRequestDispatcher(PAGE).forward(request, response);
+    write(step, steps, config, request, response);
     if (config.isConfigured()) {
       session.removeAttribute(ATT_CONFIG);
     }
+  }
+
+  private void write(String step, List<String> steps, Configuration config,
+                     HttpServletRequest request, HttpServletResponse response) throws IOException {
+    HttpSession session = request.getSession();
+    Map<String, Object> variables = new HashMap<>();
+    variables.put("app", Application.get());
+    variables.put("config", config);
+    variables.put("step", step);
+    variables.put("steps", steps);
+    variables.put("admin", session.getAttribute(ATT_USER) != null);
+    for (String name : List.of(ATT_ADVANCED, ATT_USAGE, "running")) {
+      variables.put(name, session.getAttribute(name));
+    }
+    SetupHandler handler = handlers.get(step);
+    if (handler != null) {
+      variables.putAll(handler.getValues(request, config));
+    }
+    templates.write("setup/frame", "i18n.setup", variables, request, response);
   }
 
   /** The configuration is a copy as long as it is changed. It is kept in the session until it is complete. */
@@ -197,7 +219,6 @@ public class ConfigureServlet extends HttpServlet {
 
     if (ConfigurationProxy.getInstance().isInstalled()) {
       session.removeAttribute(ATT_USER);
-      session.removeAttribute(ATT_STEP);
       session.removeAttribute(ATT_STEPS);
       Configuration existing = configurations.getObject().get();
       if (existing != null) {

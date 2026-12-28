@@ -42,6 +42,7 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import org.springframework.beans.factory.ObjectProvider;
 
 public class SetupTheme implements SetupHandler {
@@ -59,6 +60,14 @@ public class SetupTheme implements SetupHandler {
 
   public String getName() {
     return "theme";
+  }
+
+  @Override
+  public Map<String, Object> getValues(HttpServletRequest request, Configuration config) {
+    Map<String, Object> themes = new TreeMap<>(ThemeHelper.getThemeDocuments(config, ThemeHelper.CONTENT));
+    Map<String, Object> installed = config.isConfigured() ? ThemeHelper.getInstalledThemes(space.getObject()) : Map.of();
+    installed.forEach((name, snip) -> themes.put(name, ((Snip) snip).getContent()));
+    return Map.of("themes", themes, "installed", installed.keySet());
   }
 
   List<String> ignoreElements = Arrays.asList(new String[]{
