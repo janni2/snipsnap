@@ -42,7 +42,7 @@ has "all other pages do so too" "$(location anon "$BASE/space/start")" "/admin/c
 hasnt "installation refuses a wrong key" "$(anon "$CONF?key=wrong")" 'name="app.database"'
 hasnt "the address of the wiki is complete" "$(anon "$CONF")" "null</li>"
 has "wizard opens with the database step" "$(admin -L "$BASE/?key=$KEY")" 'name="app.database"'
-# the same as the script in database.jsp fills in
+# the same as the script in database.html fills in
 case $DATABASE in
   jdbc.mysql) DRIVER=com.mysql.cj.jdbc.Driver URL=jdbc:mysql://mysql/snipsnapdb ;;
   jdbc.postgresql) DRIVER=org.postgresql.Driver URL="jdbc:postgresql://postgresql/snipsnapdb?charSet=utf-8" ;;
@@ -156,6 +156,13 @@ PAGE=$(anon "$BASE/space/SmokeTest")
 has "page can be edited" "$PAGE" "giraffeword"
 hasnt "old content is replaced" "$PAGE" "zebraword"
 
+admin -o /dev/null -F name=FieldTest --form-string 'content=---
+Date: 2026-12-28
+About: [[SmokeTest]]
+---
+fieldword' "$BASE/exec/store"
+has "fields are a table" "$(anon "$BASE/space/FieldTest")" "<tr><th>Date</th><td>2026-12-28</td></tr>"
+has "links in fields work" "$(anon "$BASE/space/FieldTest")" "<tr><th>About</th><td><a href="
 admin -o /dev/null -F name=ScriptTest -F "referer=$BASE/" --form-string "content=<script>alert(1)</script>" "$BASE/exec/store"
 hasnt "script tags are escaped" "$(anon "$BASE/space/ScriptTest")" "<script>alert(1)"
 

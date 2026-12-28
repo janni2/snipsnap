@@ -3,7 +3,8 @@
 :webfonts!:
 :source-highlighter: rouge
 
-NOTE: This is a concept. Nothing of it is built yet, the xref:roadmap.adoc[roadmap] says when it is its turn.
+NOTE: This is a concept. The first step is done: fields at the top of a page are shown as a table, see `Fields`. Types, forms, lists
+and the tools for AI agents follow.
 
 A note is written quickly, as free text. But some things have the same shape every time: a meeting has a date and
 participants, a server has an owner and a state. A page type describes this shape. SnipSnap makes a form of it, shows
@@ -94,6 +95,6 @@ needed, it can be discussed again.
 == Open questions
 
 * The names of the kinds and of the page `Type` are English here. Whether they follow the language of the wiki is not decided
-* The front matter is not strict YAML, because `[[Anna]]` means something else there. Whether to accept quotes like other tools
-write them has to be tried
+* The front matter is not strict YAML, because `[[Anna]]` means something else there. Whether to accept quotes and lists
+like other tools write them has to be tried. Today a value is one line, and quotes are shown
 * How the search tells fields and text apart, and which name a field has there
