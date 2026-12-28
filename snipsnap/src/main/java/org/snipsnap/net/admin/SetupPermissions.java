@@ -40,6 +40,7 @@ public class SetupPermissions implements SetupHandler {
     config.setPermRead(allowDeny(request.getParameter(Configuration.APP_PERM_READ)));
     config.setPermRegister(allowDeny(request.getParameter(Configuration.APP_PERM_REGISTER)));
     config.setPermExternalImages(allowDeny(request.getParameter(Configuration.APP_PERM_EXTERNALIMAGES)));
+    config.setPermAgentsWrite(allowDeny(request.getParameter(Configuration.APP_PERM_AGENTSWRITE)));
     return errors;
   }
 

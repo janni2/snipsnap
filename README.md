@@ -139,7 +139,12 @@ for each application instead.
 ### For AI agents
 
 SnipSnap is a server for the [Model Context Protocol](https://modelcontextprotocol.io) (MCP) at `/mcp`. An agent like Claude
-Code can search the pages and read them, with author and date of the last change. It cannot change anything.
+Code can search the pages and read them, with author and date of the last change. It cannot change anything unless you allow it.
+
+An administrator can switch on "Writing by AI Agents" in the setup, with the permissions. Agents that log in can then create
+pages and add text to pages, with the rights of their user. They cannot replace or delete anything. Their pages have a note
+until a person marks them as checked. Pages can contain text that tries to talk an agent into something, so let it ask you before it writes.
+These limits hold for `/mcp`. A program that knows the password can do everything its user can do, so give the agent a user without a role.
 
 If reading needs a login, the agent needs one too. Register a user of its own for it, so that you never give away your
 password. For Claude Code, in a Unix shell:

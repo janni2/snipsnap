@@ -29,6 +29,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -61,7 +62,7 @@ public class McpServer {
   static final int UNSUPPORTED_VERSION = -32022;
 
   private static final String PREFIX = "io.modelcontextprotocol/";
-  private static final int HOUR = 60 * 60 * 1000;
+  private static final int MINUTES = 5 * 60 * 1000;
   private static final JsonMapper JSON = JsonMapper.shared();
 
   /**
@@ -220,7 +221,11 @@ public class McpServer {
 
   private ObjectNode listTools() {
     ObjectNode result = object();
-    result.set("tools", JSON.readTree(WikiTools.DESCRIPTION));
+    ArrayNode tools = (ArrayNode) JSON.readTree(WikiTools.DESCRIPTION);
+    if (WikiTools.mayWrite()) {
+      tools.addAll((ArrayNode) JSON.readTree(WikiTools.WRITING));
+    }
+    result.set("tools", tools);
     return result;
   }
 
@@ -236,9 +241,9 @@ public class McpServer {
     return result;
   }
 
-  /** The tools are the same for everybody and only change with a new version of the program. */
+  /** Not for long, an administrator can allow or forbid to write at any time. */
   private static ObjectNode cacheable(ObjectNode result) {
-    return result.put("ttlMs", HOUR).put("cacheScope", "private");
+    return result.put("ttlMs", MINUTES).put("cacheScope", "private");
   }
 
   /** @param useStatus older clients expect the status 200 for an error in a valid message */
