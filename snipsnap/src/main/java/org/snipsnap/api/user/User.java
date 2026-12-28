@@ -54,6 +54,7 @@ public class User implements Linkable {
 
   private boolean guest = false;
   private boolean nonUser = false;
+  private boolean readOnly = false;
 
   public User() {
     this("", "", "");
@@ -185,6 +186,15 @@ public class User implements Linkable {
     Configuration config = app.getConfiguration();
     return (config.getAdminLogin() != null && config.getAdminLogin().equals(login))
         || getRoles().contains(Roles.ADMIN);
+  }
+
+  /** Whether the user has logged in with an access key that is only for reading. This is not stored. */
+  public boolean isReadOnly() {
+    return readOnly;
+  }
+
+  public void setReadOnly(boolean readOnly) {
+    this.readOnly = readOnly;
   }
 
   public void setGuest(boolean guest) {

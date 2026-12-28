@@ -25,7 +25,6 @@
 
 package org.snipsnap.xmlrpc;
 
-import org.snipsnap.user.AuthenticationService;
 
 import java.util.Hashtable;
 import java.util.Vector;
@@ -43,7 +42,7 @@ public class BloggerHandler extends XmlRpcSupport implements BloggerAPI {
   public static final String API_PREFIX = "blogger";
   private MetaWeblogHandler metaHandler;
 
-  public BloggerHandler(AuthenticationService authenticationService, MetaWeblogHandler metaHandler) {
+  public BloggerHandler(MetaWeblogHandler metaHandler) {
     this.metaHandler = metaHandler;
   }
 

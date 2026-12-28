@@ -11,8 +11,8 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.user.User;
 import org.snipsnap.security.LoggedIn;
+import org.snipsnap.security.ProgramLogin;
 import org.snipsnap.security.Visitors;
-import org.snipsnap.user.AuthenticationService;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.core.Authentication;
@@ -25,11 +25,11 @@ import java.util.Map;
 /** Tells the application who the user is, after Spring Security has found out, and what they ask for. */
 public class UserFilter implements Filter {
   private final ObjectProvider<Visitors> visitors;
-  private final ObjectProvider<AuthenticationService> authentication;
+  private final ObjectProvider<ProgramLogin> logins;
 
   public UserFilter(BeanFactory components) {
     visitors = components.getBeanProvider(Visitors.class);
-    authentication = components.getBeanProvider(AuthenticationService.class);
+    logins = components.getBeanProvider(ProgramLogin.class);
   }
 
   @Override
@@ -45,7 +45,7 @@ public class UserFilter implements Filter {
 
       String requested = path + (request.getPathInfo() != null ? request.getPathInfo() : "");
       String target = request.getRequestURI().substring(request.getContextPath().length());
-      if (!ReadGuard.check(request, response, requested, target, authentication)) {
+      if (!ReadGuard.check(request, response, requested, target, logins)) {
         return;
       }
     }

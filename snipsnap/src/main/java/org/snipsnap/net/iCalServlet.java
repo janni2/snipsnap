@@ -31,8 +31,8 @@ import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
 import org.snipsnap.user.UserManager;
-import org.snipsnap.user.AuthenticationService;
-import org.snipsnap.user.BasicLogin;
+import org.snipsnap.security.AccessKey;
+import org.snipsnap.security.ProgramLogin;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -56,12 +56,12 @@ public class iCalServlet extends HttpServlet {
   private final static int WD_UNAUTHORIZED = 401;
   private final UserManager users;
   private final SnipSpace space;
-  private final AuthenticationService authentication;
+  private final ProgramLogin logins;
 
-  public iCalServlet(UserManager users, SnipSpace space, AuthenticationService authentication) {
+  public iCalServlet(UserManager users, SnipSpace space, ProgramLogin logins) {
     this.users = users;
     this.space = space;
-    this.authentication = authentication;
+    this.logins = logins;
   }
 
   public void service(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -71,8 +71,7 @@ public class iCalServlet extends HttpServlet {
     String pathInfo = request.getPathInfo();
 
     // make sure the user is authorized
-    BasicLogin login = BasicLogin.of(request.getHeader("Authorization"));
-    User user = login == null ? null : authentication.authenticate(login.login(), login.password());
+    User user = logins.authenticate(request.getHeader("Authorization"), AccessKey.Purpose.PROGRAM);
     if (user == null) {
       response.setHeader("WWW-Authenticate", "Basic realm=\"SnipSnap\"");
       response.setStatus(WD_UNAUTHORIZED);
@@ -99,6 +98,11 @@ public class iCalServlet extends HttpServlet {
     // check that we have a name and a file
     if (!user.getLogin().equals(name) || null == name || null == file) {
       response.setStatus(WD_BAD_REQUEST);
+      return;
+    }
+
+    if (user.isReadOnly() && !"GET".equals(method)) {
+      response.sendError(HttpServletResponse.SC_FORBIDDEN);
       return;
     }
 

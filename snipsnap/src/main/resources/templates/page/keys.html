@@ -1,0 +1,40 @@
+<!--/* The access keys of the user. */-->
+<div class="snip-wrapper">
+ <div class="snip-title"><h1 class="snip-name" th:text="#{keys.title}"></h1></div>
+ <div class="snip-content">
+  <p th:text="#{keys.text}"></p>
+  <div th:if="${error != null}" class="error" th:text="#{${error}}"></div>
+  <p th:if="${created != null}"><strong th:text="#{keys.created}"></strong><br/>
+   <input id="created" type="text" size="85" readonly="readonly" onfocus="this.select()" th:value="${created}" th:aria-label="#{keys.key}"/></p>
+  <form class="form" method="post" action="exec/keys">
+   <table class="wiki-table" th:unless="${#lists.isEmpty(keys)}">
+    <tr>
+     <th th:text="#{keys.name}"></th><th th:text="#{keys.use}"></th><th th:text="#{keys.createdOn}"></th>
+     <th th:text="#{keys.expires}"></th><th th:text="#{keys.lastUsed}"></th><th></th>
+    </tr>
+    <tr th:each="key : ${keys}" th:with="use=${#strings.toLowerCase(key.purpose()) + (key.write() ? '-write' : '-read')}">
+     <td th:text="${key.name()}"></td>
+     <td th:text="#{${'keys.use.' + use}}"></td>
+     <td style="white-space: nowrap" th:text="${key.created()}"></td>
+     <td style="white-space: nowrap" th:text="${key.expires()} ?: #{keys.days.0}"></td>
+     <td style="white-space: nowrap" th:text="${key.lastUsed()} ?: #{keys.never}"></td>
+     <td><button type="submit" name="remove" th:value="${key.id()}" th:text="#{keys.remove}"></button></td>
+    </tr>
+   </table>
+  </form>
+  <h2 th:text="#{keys.new}"></h2>
+  <form class="form" method="post" action="exec/keys">
+   <table>
+    <tr><td><label for="name" th:text="#{keys.name}"></label></td>
+     <td><input id="name" name="name" type="text" size="40" maxlength="100" th:placeholder="#{keys.name.example}"/></td></tr>
+    <tr><td><label for="use" th:text="#{keys.use}"></label></td>
+     <td><select id="use" name="use"><option th:each="use : ${ {'agent-read', 'agent-write', 'program-read', 'program-write'} }"
+       th:value="${use}" th:text="#{${'keys.use.' + use}}"></option></select></td></tr>
+    <tr><td><label for="days" th:text="#{keys.expires}"></label></td>
+     <td><select id="days" name="days"><option th:each="count : ${days}" th:value="${count}" th:selected="${count == '90'}"
+       th:text="#{${'keys.days.' + count}}"></option></select></td></tr>
+    <tr><td class="form-buttons" colspan="2"><input th:value="#{keys.create}" name="create" type="submit"/></td></tr>
+   </table>
+  </form>
+ </div>
+</div>

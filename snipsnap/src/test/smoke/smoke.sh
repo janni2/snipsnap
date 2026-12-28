@@ -573,6 +573,52 @@ hasnt "reading creates no session" "$(mcp -i -d '{"jsonrpc":"2.0","id":1,"method
 has "agents only send messages" "$(status curl -s -m 30 "$BASE/mcp")" 405
 has "web sites cannot use the interface for agents" "$(status mcp -H "Origin: $BASE" -d '{"jsonrpc":"2.0","id":1,"method":"ping"}')" 403
 
+# --- access keys ------------------------------------------------------------
+newkey() { reader -F "name=$1" -F "use=$2" -F days=30 "$BASE/exec/keys" | grep -o 'snip_[0-9a-f]*_[0-9a-f]*' | head -1; }
+has "keys: guests have to log in" "$(curl -s -m 30 "$BASE/exec/keys")" 'action="exec/authenticate"'
+has "keys: guests cannot create one" "$(status curl -s -m 30 -F name=x -F use=agent-read -F days=30 "$BASE/exec/keys")" 403
+rm -f $READER; reader -o /dev/null -F login=reader -F password=reader123 "$BASE/exec/authenticate"
+AGENT=$(newkey AgentReads agent-read)
+WRITER=$(newkey AgentWrites agent-write)
+FEEDS=$(newkey FeedReader program-read)
+CLIENT=$(newkey BlogClient program-write)
+has "keys: a new one is shown" "$AGENT" "snip_"
+PAGE=$(reader "$BASE/exec/keys")
+has "keys: they are listed" "$PAGE" "AgentReads"
+hasnt "keys: they are only shown once" "$PAGE" "$AGENT"
+has "keys: unknown uses are refused" "$(status reader -F name=x -F use=all -F days=30 "$BASE/exec/keys")" 400
+has "keys: names are no HTML" "$(reader --form-string 'name=<b>x</b>' -F use=agent-read -F days=30 "$BASE/exec/keys")" "&lt;b&gt;x"
+hasnt "keys: others do not see them" "$(admin "$BASE/exec/keys")" "AgentReads"
+hasnt "keys: the login page does not take them" "$(curl -s -m 30 -L -F login=reader -F "password=$AGENT" "$BASE/exec/authenticate")" "logoff=true"
+permissions -F app.perm.register=allow -F app.perm.agentsWrite=allow
+bearer() { K=$1; shift; mcp -H "Authorization: Bearer $K" "$@"; }
+PING='{"jsonrpc":"2.0","id":1,"method":"ping"}'
+has "keys: agents need one in a closed wiki" "$(status mcp -d "$PING")" 401
+has "keys: agents can log in" "$(status bearer "$AGENT" -d "$PING")" 200
+has "keys: agents can send one as password" "$(status mcp -u "reader:$AGENT" -d "$PING")" 200
+has "keys: not with the name of somebody else" "$(status mcp -u "admin:$AGENT" -d "$PING")" 401
+has "keys: a changed one is refused" "$(status bearer "${AGENT%?}x" -d "$PING")" 401
+has "keys: one for feeds is not good for agents" "$(status bearer "$FEEDS" -d "$PING")" 401
+has "keys: one for reading cannot write" "$(write "reader:$AGENT" create_page KeyPage keyword)" '"isError":true'
+has "keys: one for writing can" "$(write "reader:$WRITER" create_page KeyPage keyword)" "Created."
+has "keys: feeds need one in a closed wiki" "$(status curl -s -m 30 "$BASE/exec/rss")" 401
+has "keys: feeds can be read" "$(status curl -s -m 30 -u "reader:$FEEDS" "$BASE/exec/rss")" 200
+has "keys: one for agents is not good for feeds" "$(status curl -s -m 30 -u "reader:$AGENT" "$BASE/exec/rss")" 401
+hasnt "keys: a feed does not open the wiki" "$(rm -f /tmp/feed; curl -s -m 30 -c /tmp/feed -o /dev/null -u "reader:$FEEDS" "$BASE/exec/rss"; curl -s -m 30 -b /tmp/feed "$BASE/space/KeyPage")" "keyword"
+CAL="$BASE/exec/ical/reader/keys.ics"
+has "keys: a calendar cannot be changed with one for reading" "$(status curl -s -m 30 -u "reader:$FEEDS" -X DELETE "$CAL")" 403
+has "keys: a calendar can be changed with one for writing" "$(status curl -s -m 30 -u "reader:$CLIENT" -X DELETE "$CAL")" 201
+blogs() { rpc -d "<methodCall><methodName>blogger.getUsersBlogs</methodName><params><param><value>x</value></param><param><value>reader</value></param><param><value>$1</value></param></params></methodCall>"; }
+has "keys: weblog clients need one for writing" "$(blogs "$FEEDS")" "Invalid Username"
+has "keys: weblog clients can log in" "$(blogs "$CLIENT")" "blogid"
+ID=$(echo "$AGENT" | cut -d_ -f2)
+admin -o /dev/null -F "remove=$ID" "$BASE/exec/keys"
+has "keys: others cannot remove them" "$(status bearer "$AGENT" -d "$PING")" 200
+reader -o /dev/null -F "remove=$ID" "$BASE/exec/keys"
+has "keys: a removed one is refused" "$(status bearer "$AGENT" -d "$PING")" 401
+has "keys: the others still work" "$(status bearer "$WRITER" -d "$PING")" 200
+permissions -F app.perm.register=allow -F app.perm.read=allow
+
 # --- feeds ------------------------------------------------------------------
 FEED=$(anon "$BASE/exec/rss?type=recentlychanged")
 has "RSS feed is a feed" "$FEED" "<rss "

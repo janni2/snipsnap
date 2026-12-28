@@ -27,8 +27,8 @@ package org.snipsnap.net.filter;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.snipsnap.user.AuthenticationService;
-import org.snipsnap.user.BasicLogin;
+import org.snipsnap.security.AccessKey;
+import org.snipsnap.security.ProgramLogin;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.springframework.beans.factory.ObjectProvider;
@@ -82,7 +82,7 @@ public class ReadGuard {
    * @return true if the request is allowed
    */
   static boolean check(HttpServletRequest request, HttpServletResponse response, String path, String target,
-                       ObjectProvider<AuthenticationService> authentication)
+                       ObjectProvider<ProgramLogin> logins)
     throws IOException, ServletException {
     Application app = Application.get();
     Configuration config = app.getConfiguration();
@@ -93,7 +93,7 @@ public class ReadGuard {
 
     if (FEED.equals(path)) {
       // feed readers cannot fill in the login page
-      User user = authenticate(request.getHeader("Authorization"), authentication);
+      User user = logins.getObject().authenticate(request.getHeader("Authorization"), AccessKey.Purpose.PROGRAM);
       if (user != null) {
         app.setUser(user);
         return true;
@@ -110,10 +110,5 @@ public class ReadGuard {
     response.setStatus(HttpServletResponse.SC_FORBIDDEN);
     request.getRequestDispatcher("/exec/login.jsp").forward(request, response);
     return false;
-  }
-
-  private static User authenticate(String header, ObjectProvider<AuthenticationService> authentication) {
-    BasicLogin login = BasicLogin.of(header);
-    return login == null ? null : authentication.getObject().authenticate(login.login(), login.password());
   }
 }

@@ -200,6 +200,9 @@ setup, each is a chain of filters: a login page with a signed cookie (`RememberM
 client certificate (`Certificates`). `SessionUsers` keeps the user in the session. It loads them again for each request, so changes by an
 administrator count at once, and a new password ends all other sessions. Whoever is not logged in is one of the `Visitors`.
 
+Programs send their login with every request and have no session. `ProgramLogin` accepts a password or an access key from `AccessKeys`.
+Only the hash of a key is stored. A user with a key for reading is `isReadOnly()`, and `Permission` refuses every change.
+
 What a user may do is not decided by Spring Security, but by `Permission` and `ReadGuard`, because it depends on the page and on settings of the wiki.
 
 == Storages

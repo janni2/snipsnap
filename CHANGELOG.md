@@ -10,6 +10,8 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Added
 
+- Access keys for single programs, in the menu "keys": an AI agent, a feed reader, a calendar or a weblog client can log in without the
+  password of the user. A key is only good for its purpose, can be limited to reading, has a last day and can be removed alone
 - Facts like a date or the people of a meeting can stand at the top of a page, between two lines of `---`. They are shown as a table, and links
   in them count like links in the text
 - AI agents can create pages and add text to pages, if an administrator allows it. Their pages have a note until a person has checked them

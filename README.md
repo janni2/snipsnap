@@ -129,7 +129,8 @@ SnipSnap is a Spring Boot application. Options can be given as arguments
 
 Who can read is decided during the installation. On an intranet and in a closed
 community only users who are logged in can read, feed readers send the login with
-HTTP Basic authentication. An intranet still lets everybody register. Both can be
+HTTP Basic authentication. Feed readers, calendars and weblog clients can use an access key from the menu "keys" instead of
+the password. The exception: if you have chosen "Basic Browser Auth" in the setup, feeds and calendars need the password. An intranet still lets everybody register. Both can be
 changed later under Setup, Permissions.
 
 The data of an older version cannot be used, see the warning at the top. SnipSnap refuses to start with such a directory or database and
@@ -154,17 +155,12 @@ for each application instead.
 
 SnipSnap is a server for the [Model Context Protocol](https://modelcontextprotocol.io) (MCP) at `/mcp`. This is how to connect Claude Code:
 
-1. Register a user of its own for the agent in SnipSnap, for example `agent`, and give it no role. So you never give away your
-   password. If everybody may read your wiki and the agent does not write, it needs no user, and you can leave out the header below
-2. Add the server. In a Unix shell:
+1. Log in to SnipSnap, choose "keys" in the menu and create an access key for an AI agent. The agent never learns your password, a key for
+   reading cannot change anything, and you can remove it at any time. If everybody may read your wiki and the agent does not
+   write, it needs no key, and you can leave out the header below
+2. Add the server:
 
-       claude mcp add --transport http snipsnap http://localhost:8668/mcp \
-         --header "Authorization: Basic $(printf 'agent:PASSWORD' | base64)"
-
-   In PowerShell:
-
-       $login = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('agent:PASSWORD'))
-       claude mcp add --transport http snipsnap http://localhost:8668/mcp --header "Authorization: Basic $login"
+       claude mcp add --transport http snipsnap http://localhost:8668/mcp --header "Authorization: Bearer KEY"
 
 3. `claude mcp list` shows if it is connected. Then just ask, the agent finds the tools itself
 
@@ -180,15 +176,15 @@ Other programs need the same: the address, the transport "Streamable HTTP" and t
 OAuth do not work yet.
 
 **Let agents write.** That is switched off at first. An administrator can allow it under Setup, Permissions, "Writing by AI
-Agents". Then agents that log in can create pages and add text to pages, with the rights of their user. They cannot replace or
+Agents". Then agents with a key for writing can create pages and add text to pages, with the rights of their user. They cannot replace or
 delete anything. Their pages have a note until a person has read them and chosen "mark as checked" in the menu "more".
 
 **What to look out for**
 
 - The agent sends what it reads to the provider of its AI model. Only connect it if that is allowed for the content of your wiki
 - Pages can contain text that tries to talk an agent into something, so let it ask you before it writes
-- The limits for writing hold for `/mcp`. A program that knows the password can do everything its user can do
-- Use HTTPS outside of your own network, the password is sent with every request
+- Give the agent a key and not a password. A program that knows the password can do everything its user can do
+- Use HTTPS outside of your own network, the key is sent with every request
 
 ### Writing from elsewhere
 

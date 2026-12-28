@@ -92,7 +92,7 @@ public class PasswordTest {
     User session = new User("Alice", "old", "");
     session.setRoles(new Roles("Admin"));
     session.lastAccess();
-    new DefaultUserManager(storage).loggedOut(session);
+    new DefaultUserManager(storage, null).loggedOut(session);
     assertEquals(1, stored);
     assertTrue(PasswordHash.matches("secret", user.getPasswd()));
     assertFalse(user.getRoles().contains("Admin"));
@@ -101,7 +101,7 @@ public class PasswordTest {
 
   @Test
   public void testEndOfASessionDoesNotBringBackARemovedUser() {
-    new DefaultUserManager(storage).loggedOut(new User("Bob", "secret", ""));
+    new DefaultUserManager(storage, null).loggedOut(new User("Bob", "secret", ""));
     assertEquals(0, stored);
   }
 
