@@ -21,6 +21,8 @@ import org.commonmark.renderer.html.HtmlNodeRendererContext;
 import org.commonmark.renderer.html.HtmlRenderer;
 import org.commonmark.renderer.html.HtmlWriter;
 import org.snipsnap.api.render.context.SnipRenderContext;
+import org.snipsnap.render.Markdown.FieldRow;
+import org.snipsnap.render.Markdown.FieldTable;
 import org.snipsnap.render.Markdown.MacroBlock;
 import org.snipsnap.render.Markdown.MacroCall;
 import org.snipsnap.render.Markdown.PageLink;
@@ -100,12 +102,14 @@ public abstract class MarkdownRenderEngine implements RenderEngine {
 
     @Override
     public Set<Class<? extends Node>> getNodeTypes() {
-      return Set.of(PageLink.class, MacroCall.class, MacroBlock.class, Image.class, FencedCodeBlock.class, IndentedCodeBlock.class);
+      return Set.of(FieldTable.class, FieldRow.class, PageLink.class, MacroCall.class, MacroBlock.class, Image.class, FencedCodeBlock.class, IndentedCodeBlock.class);
     }
 
     @Override
     public void render(Node node) {
       switch (node) {
+        case FieldTable table -> renderFields(table);
+        case FieldRow row -> renderField(row);
         case PageLink link -> html.raw(link(link.getPage(), link.getText(),
             link.getHeading() == null ? null : Markdown.headingId(link.getHeading())));
         case MacroCall call -> renderCall(call);
@@ -117,12 +121,34 @@ public abstract class MarkdownRenderEngine implements RenderEngine {
       }
     }
 
+    private void renderFields(FieldTable table) {
+      html.line();
+      html.raw("<table class=\"wiki-table fields\">");
+      html.line();
+      renderChildren(table);
+      html.raw("</table>");
+      html.line();
+    }
+
+    private void renderField(FieldRow row) {
+      html.raw("<tr><th>");
+      html.text(row.name);
+      html.raw("</th><td>");
+      renderChildren(row);
+      html.raw("</td></tr>");
+      html.line();
+    }
+
     private void renderBlock(MacroBlock block) {
       html.line();
-      for (Node child = block.getFirstChild(); child != null; child = child.getNext()) {
+      renderChildren(block);
+      html.line();
+    }
+
+    private void renderChildren(Node parent) {
+      for (Node child = parent.getFirstChild(); child != null; child = child.getNext()) {
         renderer.render(child);
       }
-      html.line();
     }
 
     private void renderCall(MacroCall call) {

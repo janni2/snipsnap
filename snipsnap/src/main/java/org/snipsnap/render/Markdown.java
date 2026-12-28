@@ -48,8 +48,18 @@ public final class Markdown {
   private Markdown() {
   }
 
+  /** The first node is a {@link FieldTable} if the text begins with fields. */
   public static Node parse(String text) {
-    return PARSER.parse(text);
+    Fields fields = Fields.of(text);
+    if (fields.all().isEmpty()) {
+      return PARSER.parse(text);
+    }
+    // with spaces instead of the fields, the nodes still know where they are in the text
+    Node document = PARSER.parse(" ".repeat(fields.end() - 1) + "\n" + text.substring(fields.end()));
+    Node table = new FieldTable();
+    fields.all().forEach(field -> table.appendChild(FieldRow.of(field)));
+    document.prependChild(table);
+    return document;
   }
 
   /** The address of a heading on its page. */
@@ -123,6 +133,32 @@ public final class Markdown {
 
     public String getText() {
       return text;
+    }
+  }
+
+  /** The fields at the top of a page, each is a {@link FieldRow}. */
+  static final class FieldTable extends CustomBlock {
+  }
+
+  /** The nodes below are those of the value, which can have links. */
+  static final class FieldRow extends CustomBlock {
+    final String name;
+
+    private FieldRow(String name) {
+      this.name = name;
+    }
+
+    private static FieldRow of(Fields.Field field) {
+      FieldRow row = new FieldRow(field.name());
+      Node value = PARSER.parse(field.value()).getFirstChild();
+      boolean line = value != null && value.getNext() == null && (value instanceof Paragraph || value instanceof MacroBlock);
+      if (!line) { // a number with a dot would be a list
+        row.appendChild(new Text(field.value()));
+      }
+      while (line && value.getFirstChild() != null) {
+        row.appendChild(value.getFirstChild());
+      }
+      return row;
     }
   }
 

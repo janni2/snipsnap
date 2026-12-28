@@ -10,6 +10,8 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Added
 
+- Facts like a date or the people of a meeting can stand at the top of a page, between two lines of `---`. They are shown as a table, and links
+  in them count like links in the text
 - AI agents can search and read pages with the Model Context Protocol at `/mcp`, with the rights of the user they log in as
 - Reading can be limited to users who are logged in, this is the default for intranets and closed communities
 - Quickstart with Docker Compose

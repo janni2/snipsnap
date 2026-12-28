@@ -18,7 +18,7 @@ class RenderingDocTest {
   @Test
   void examples() throws IOException {
     List<String> blocks = BLOCK.matcher(Files.readString(DOCUMENT).replace("\r\n", "\n")).results().map(block -> block.group(1)).toList();
-    assertEquals(18, blocks.size());
+    assertEquals(20, blocks.size());
     ExampleEngine engine = new ExampleEngine();
     for (int i = 0; i < blocks.size(); i += 2) {
       assertEquals(blocks.get(i + 1), engine.render(blocks.get(i)).strip());
