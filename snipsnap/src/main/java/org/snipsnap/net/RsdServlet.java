@@ -28,9 +28,8 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.util.Encoder;
 
-import jakarta.servlet.RequestDispatcher;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -52,20 +51,26 @@ public class RsdServlet extends HttpServlet {
     this.space = space;
   }
 
-  public void doGet(HttpServletRequest request, HttpServletResponse response)
-      throws IOException, ServletException {
-
+  @Override
+  public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
     Configuration config = Application.get().getConfiguration();
     Snip snip = space.getBlog().getSnip();
 
-    request.setAttribute("snip", snip);
-    request.setAttribute("space", space);
-    request.setAttribute("config", config);
-
-    request.setAttribute("url", config.getUrl("/space"));
-    request.setAttribute("baseurl", config.getUrl());
-
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/rsd.jsp");
-    dispatcher.forward(request, response);
+    response.setContentType("text/xml; charset=UTF-8");
+    response.getWriter().write("""
+      <?xml version="1.0" encoding="UTF-8"?>
+      <rsd version="1.0" xmlns="http://archipelago.phrasewise.com/rsd">
+      <service>
+        <engineName>SnipSnap</engineName>
+        <engineLink>http://snipsnap.org</engineLink>
+        <homePageLink>%1$s</homePageLink>
+        <apis>
+         <api name="MetaWeblog" preferred="true" apiLink="%2$s" blogID="%3$s"/>
+         <api name="Blogger" preferred="false" apiLink="%2$s" blogID="%3$s"/>
+        </apis>
+      </service>
+      </rsd>
+      """.formatted(Encoder.escapeAttribute(config.getUrl("/space/" + snip.getNameEncoded())),
+      Encoder.escapeAttribute(config.getUrl("/RPC2")), Encoder.escapeAttribute(snip.getName())));
   }
 }

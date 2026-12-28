@@ -84,6 +84,10 @@ public class FileUploadServlet extends HttpServlet {
     }
 
     Snip snip = space.load(snipName);
+    if (snip == null) {
+      response.sendError(HttpServletResponse.SC_NOT_FOUND);
+      return;
+    }
 
     if (request.getParameter("cancel") != null) {
       response.sendRedirect(config.getUrl("/space/" + snip.getNameEncoded()));
@@ -127,7 +131,6 @@ public class FileUploadServlet extends HttpServlet {
     }
 
     request.setAttribute("snip", snip);
-    request.setAttribute("snip_name", snipName);
     RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/upload.jsp");
     dispatcher.forward(request, response);
   }

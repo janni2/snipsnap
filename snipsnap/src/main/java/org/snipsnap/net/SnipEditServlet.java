@@ -24,7 +24,6 @@
  */
 package org.snipsnap.net;
 
-import org.snipsnap.util.Encoder;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.label.Label;
 import org.snipsnap.api.label.Labels;
@@ -102,7 +101,7 @@ public class SnipEditServlet extends HttpServlet {
 
     String referer = sanitize(request.getParameter("referer"));
     if (null == referer && request.getHeader("REFERER") != null) {
-      referer = Encoder.escape(request.getHeader("REFERER"));
+      referer = request.getHeader("REFERER");
     }
     request.setAttribute("referer", referer == null ? "" : referer);
 

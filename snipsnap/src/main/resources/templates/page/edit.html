@@ -1,0 +1,44 @@
+<!--/* Changes a snip or creates a new one. */-->
+<div class="snip-wrapper" th:with="mayEdit=${tools.may('EDIT_SNIP', snip)}">
+ <div class="snip-title"><h1 class="snip-name" th:text="${snip != null} ? ${snip_name} : #{snip.create}"></h1></div>
+ <div th:unless="${#strings.isEmpty(preview)}" class="preview"><div class="snip-content" th:utext="${preview}"></div></div>
+ <div class="snip-content">
+  <div th:if="${mayEdit}" class="snip-input">
+   <form class="form" name="f" method="post" action="exec/store" enctype="multipart/form-data">
+    <table th:if="${snip == null}">
+     <tr th:if="${parentBefore != null}">
+      <td th:text="#{snip.parent}"></td>
+      <td><input name="parentBefore" th:value="${parentBefore}" type="hidden"/>
+       <select name="parent" size="1" th:disabled="${parentBefore == ''}">
+        <option value="" th:text="#{snip.path.noparent}"></option>
+        <option th:each="path : ${tools.paths(parentBefore)}" th:value="${path}" th:selected="${path == parent}" th:text="${#strings.replace(path, '/', ' > ')}"></option>
+       </select></td>
+     </tr>
+     <tr>
+      <td th:text="#{snip.name}"></td>
+      <td><input name="name" value="" th:value="${snip_name} ?: _" type="text"/>
+       <span th:if="${error == 'snip.name.empty'}" class="error" th:text="#{snip.name.empty}"></span></td>
+     </tr>
+    </table>
+    <table>
+     <tr><td><textarea name="content" cols="80" rows="20" th:text="${content}"></textarea></td></tr>
+     <tr><td class="form-buttons">
+      <th:block th:unless="${#lists.isEmpty(templates)}">
+       <th:block th:text="#{snip.template}"/>
+       <select name="template" size="1"><option th:each="template : ${templates}" th:text="${template}"></option></select>
+       <input th:value="#{dialog.copy.template}" name="copy.template" type="submit"/>
+      </th:block>
+      <input th:value="#{snip.edit.help}" onclick="const help = document.getElementById('help'); help.hidden = !help.hidden;" type="button"/>
+      <input th:value="#{dialog.preview}" name="preview" type="submit"/>
+      <input th:value="#{dialog.save}" name="save" type="submit"/>
+      <input th:value="#{dialog.cancel}" name="cancel" type="submit"/>
+     </td></tr>
+    </table>
+    <input name="name" type="hidden" value="" th:value="${snip_name} ?: _"/>
+    <input name="referer" type="hidden" value="" th:value="${referer} ?: _"/>
+   </form>
+  </div>
+  <div th:if="${mayEdit}" id="help" class="snip-help" hidden="hidden" th:utext="${tools.content('snipsnap-help')}"></div>
+  <th:block th:unless="${mayEdit}" th:utext="#{login.please(#{edit.snip})}"/>
+ </div>
+</div>

@@ -1,0 +1,22 @@
+<!--/* The form for one label. The label knows its own fields. */-->
+<div class="snip-wrapper" th:with="mayEdit=${tools.may('EDIT_SNIP', snip)}">
+ <th:block th:if="${mayEdit}">
+  <div class="snip-title"><h1 class="snip-name" th:text="${edit == null} ? #{snip.labels.add.title(${snip.name}, ${label.type})} : #{snip.labels.edit.title(${snip.name}, ${label.type})}"></h1></div>
+  <div class="snip-content">
+   <form class="form snip-input" name="f" method="post" action="exec/storelabel" enctype="multipart/form-data">
+    <input name="snipname" type="hidden" th:value="${snip.name}"/>
+    <input name="labeltype" type="hidden" th:value="${label.type}"/>
+    <input name="labelname" type="hidden" value="" th:value="${label.name} ?: _"/>
+    <table border="0" cellpadding="0" cellspacing="0">
+     <tr><td th:utext="${label.inputProxy}"></td></tr>
+     <tr><td colspan="3" class="form-buttons">
+      <input th:value="${edit == null} ? #{snip.labels.add} : #{snip.labels.save}" name="add" type="submit"/>
+      <input th:value="#{dialog.cancel}" name="back" type="submit"/>
+      <input th:value="#{dialog.back.to(${snip.name})}" name="cancel" type="submit"/>
+     </td></tr>
+    </table>
+   </form>
+  </div>
+ </th:block>
+ <th:block th:unless="${mayEdit}" th:utext="#{login.please(#{snip.labels.login})}"/>
+</div>

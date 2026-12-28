@@ -66,12 +66,15 @@ public class HistoryServlet extends HttpServlet {
     }
 
     Snip snip = space.load(name);
+    if (snip == null) {
+      response.sendError(HttpServletResponse.SC_NOT_FOUND);
+      return;
+    }
 
     List<VersionInfo> history = versionManager.getHistory(snip);
 
     request.setAttribute("snip", snip);
     request.setAttribute("history", history);
-    request.setAttribute("URI", request.getRequestURL().toString());
 
     RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/history.jsp");
     dispatcher.forward(request, response);

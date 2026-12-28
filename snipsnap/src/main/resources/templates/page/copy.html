@@ -1,0 +1,23 @@
+<!--/* Copies a snip and, if wanted, those below. */-->
+<div class="snip-wrapper" th:with="mayCopy=${tools.may('COPY_SNIP', snip)}">
+ <div class="snip-title"><h1 class="snip-name" th:text="#{snip.copy(${snip.name})}"></h1></div>
+ <div class="snip-content">
+  <form th:if="${mayCopy}" class="form snip-input" name="f" method="post" action="exec/copy" enctype="multipart/form-data">
+   <table>
+    <tr><td><label for="name" th:text="#{snip.copy.name}"></label><br/>
+     <input id="name" name="name" th:value="${name}" type="text" size="40"/></td></tr>
+    <tr th:unless="${#lists.isEmpty(subsnips)}"><td><label for="subsnips" th:text="#{snip.copy.subsnips}"></label><br/>
+     <select id="subsnips" multiple="multiple" name="subsnips" size="10">
+      <option th:each="child : ${subsnips}" selected="selected" th:value="${child.name}" th:text="${child.name}"></option>
+     </select></td></tr>
+    <tr><td class="form-buttons">
+     <input th:value="#{dialog.copy.snip}" name="copy" type="submit"/>
+     <input th:value="#{dialog.cancel}" name="cancel" type="submit"/>
+    </td></tr>
+   </table>
+   <input name="snip" type="hidden" th:value="${snip.name}"/>
+   <input name="referer" type="hidden" value="" th:value="${tools.referer} ?: _"/>
+  </form>
+  <th:block th:unless="${mayCopy}" th:utext="#{login.please(#{dialog.copy.snip})}"/>
+ </div>
+</div>

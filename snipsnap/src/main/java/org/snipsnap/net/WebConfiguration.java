@@ -41,12 +41,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
-import org.springframework.boot.web.error.ErrorPage;
 import org.springframework.boot.web.server.WebServerFactoryCustomizer;
 import org.springframework.boot.web.servlet.ServletContextInitializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpStatus;
 
 import java.io.File;
 
@@ -77,7 +75,7 @@ public class WebConfiguration {
   }
 
   static void addServlets(Servlets servlets) {
-    servlets.add(Layouter.class, "/exec/*");
+    servlets.add(Layouter.class, "", "/exec/*");
     servlets.add(CssHandlerServlet.class, "/theme/*");
     servlets.add(ThemeImageServlet.class, "/theme/images/*");
     servlets.add(FileUploadServlet.class, "/exec/upload");
@@ -135,8 +133,6 @@ public class WebConfiguration {
   @Bean
   public WebServerFactoryCustomizer<TomcatServletWebServerFactory> pages() {
     return factory -> {
-      factory.addErrorPages(new ErrorPage(HttpStatus.INTERNAL_SERVER_ERROR, "/error.jsp"));
-      factory.addContextCustomizers(context -> context.addWelcomeFile("index.jsp"));
       factory.addContextCustomizers(UnpackedWar::use);
     };
   }

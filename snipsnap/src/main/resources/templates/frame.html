@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--/* The frame of all pages. "page" is the name of the template in the middle, or "jsp" its HTML. */-->
+<!--/* The frame of all pages. "page" is the name of the template in the middle. */-->
 <html th:lang="${app.configuration.locale.language}" th:with="config=${app.configuration}">
  <head>
   <!-- base of this document to make all links relative -->
@@ -38,8 +38,7 @@
  </header>
   <div id="page-wrapper">
    <main id="page-content">
-    <th:block th:if="${jsp == null}"><th:block th:insert="~{${'page/' + page}}"/></th:block>
-    <th:block th:if="${jsp != null}" th:utext="${jsp}"/>
+    <th:block th:insert="~{${'page/' + page}}"/>
    </main>
    <!--/* the login page must not show any content to somebody who may not read */-->
    <th:block th:if="${mayRead}">

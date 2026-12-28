@@ -1,0 +1,24 @@
+<!--/* A new post for a weblog. */-->
+<div class="snip-wrapper" th:with="mayPost=${tools.may('POST_BLOG', null)}">
+ <div class="snip-title"><h1 class="snip-name" th:text="|#{weblog.post.title} ${param.name ?: ''}|"></h1></div>
+ <div class="snip-content">
+  <th:block th:if="${mayPost}">
+   <div th:unless="${#strings.isEmpty(preview)}" class="preview"><div class="snip-content" th:utext="${preview}"></div></div>
+   <form class="form" method="post" action="exec/storepost" enctype="multipart/form-data">
+    <table>
+     <tr><td><label for="title" th:text="#{weblog.post.entry.title}"></label><br/><input id="title" name="title" value="" th:value="${title} ?: _"/></td></tr>
+     <tr><td><textarea name="content" cols="80" rows="20" th:text="${content}"></textarea></td></tr>
+     <tr><td class="form-buttons">
+      <input th:value="#{dialog.preview}" name="preview" type="submit"/>
+      <input th:value="#{weblog.post}" name="save" type="submit"/>
+      <input th:value="#{dialog.cancel}" name="cancel" type="submit"/>
+     </td></tr>
+    </table>
+    <input name="name" type="hidden" value="" th:value="${param.name} ?: _"/>
+    <input name="post" type="hidden" value="weblog"/>
+    <input name="referer" type="hidden" value="" th:value="${tools.referer} ?: _"/>
+   </form>
+  </th:block>
+  <th:block th:unless="${mayPost}" th:utext="#{login.please(#{weblog.post.as.editor})}"/>
+ </div>
+</div>

@@ -1,0 +1,36 @@
+<!--/* The labels of a snip. */-->
+<div class="snip-wrapper" th:with="mayEdit=${tools.may('EDIT_SNIP', snip)}">
+ <th:block th:if="${mayEdit}">
+  <div class="snip-title"><h1 class="snip-name" th:text="#{snip.labels.title(${snip.name})}"></h1></div>
+  <div class="snip-content">
+   <form class="form snip-input" name="f" method="post" action="exec/labels" enctype="multipart/form-data">
+    <input name="snipname" type="hidden" th:value="${snip.name}"/>
+    <input name="referer" type="hidden" value="" th:value="${tools.referer} ?: _"/>
+    <table class="wiki-table" border="0" cellpadding="0" cellspacing="0">
+     <tr>
+      <th th:insert="~{part/checkall}"></th>
+      <th th:text="#{snip.labels.name}"></th>
+      <th th:text="#{snip.labels.type}"></th>
+      <th th:text="#{snip.labels.value}"></th>
+      <th></th>
+     </tr>
+     <tr th:each="label : ${snip.labels.all}">
+      <td><input type="checkbox" name="label" th:value="${label.name + '|' + label.value}"/></td>
+      <td th:text="${label.name}"></td>
+      <td th:text="${label.type}"></td>
+      <td th:text="${label.value}"></td>
+      <td>[<a th:href="@{exec/labels(snipname=${snip.name},labelname=${label.name},labelvalue=${label.value},edit=edit)}" th:text="#{snip.labels.edit}"></a>]</td>
+     </tr>
+     <tr th:if="${#lists.isEmpty(snip.labels.all)}"><td colspan="5" th:text="#{snip.labels.nolabels}"></td></tr>
+     <tr><td colspan="5" class="form-buttons">
+      <select name="labeltype"><option th:each="type : ${labelmanager.types}" th:text="${type}"></option></select>
+      <input th:value="#{snip.labels.add}" name="add" type="submit"/><br/>
+      <input th:value="#{snip.labels.delete}" name="delete" type="submit"/>
+      <input th:value="#{dialog.back.to(${snip.name})}" name="cancel" type="submit"/>
+     </td></tr>
+    </table>
+   </form>
+  </div>
+ </th:block>
+ <th:block th:unless="${mayEdit}" th:utext="#{login.please(#{snip.labels.login})}"/>
+</div>

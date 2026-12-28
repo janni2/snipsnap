@@ -1,0 +1,43 @@
+<!--/* The files that are attached to a snip. */-->
+<div class="snip-wrapper" th:with="mayAttach=${tools.may('ADD_ATTACHMENT', snip)}">
+ <th:block th:if="${tools.may('EDIT_SNIP', snip)}">
+  <div class="snip-title"><h1 class="snip-name" th:text="#{snip.attachments.title(${snip.name})}"></h1></div>
+  <div class="snip-content">
+   <div th:if="${error != null}" class="error" th:text="${error}"></div>
+   <form class="form snip-input" name="f" method="post" action="exec/upload" enctype="multipart/form-data">
+    <input name="name" type="hidden" th:value="${snip.name}"/>
+    <input name="referer" type="hidden" value="" th:value="${tools.referer} ?: _"/>
+    <table class="wiki-table" border="0" cellpadding="0" cellspacing="0">
+     <tr>
+      <th th:if="${mayAttach}" th:insert="~{part/checkall}"></th>
+      <th th:text="#{snip.attachments.file.name}"></th>
+      <th th:text="#{snip.attachments.file.size}"></th>
+      <th th:text="#{snip.attachments.file.date}"></th>
+      <th th:text="#{snip.attachments.file.type}"></th>
+     </tr>
+     <tr th:each="attachment : ${snip.attachments.all}">
+      <td th:if="${mayAttach}"><input type="checkbox" name="attfile" th:value="${attachment.name}"/></td>
+      <td><a th:href="|space/${snip.nameEncoded}/${attachment.nameEncoded}|" th:text="${attachment.name}"></a></td>
+      <td th:text="${attachment.size}"></td>
+      <td th:text="${tools.date(attachment.date)}"></td>
+      <td th:text="${attachment.contentType}"></td>
+     </tr>
+     <tr th:if="${#lists.isEmpty(snip.attachments.all)}"><td colspan="5" th:text="#{snip.attachments.nofiles}"></td></tr>
+     <tr><td colspan="5" class="form-buttons">
+      <th:block th:if="${mayAttach}">
+       <input name="file" type="file"/><br/>
+       <label for="filename" th:text="#{snip.attachments.file.name}"></label>
+       <input id="filename" name="filename" type="text" value="" size="10" maxlength="256"/>
+       <label for="mimetype" th:text="#{snip.attachments.file.type}"></label>
+       <input id="mimetype" name="mimetype" type="text" value="" size="10" maxlength="256"/>
+       <input th:value="#{snip.attachments.upload}" name="upload" type="submit"/><br/>
+       <input th:value="#{snip.attachments.delete}" name="delete" type="submit"/>
+      </th:block>
+      <input th:value="#{dialog.back.to(${snip.name})}" name="cancel" type="submit"/>
+     </td></tr>
+    </table>
+   </form>
+  </div>
+ </th:block>
+ <th:block th:unless="${mayAttach}" th:utext="#{login.please(#{snip.attachments.login})}"/>
+</div>

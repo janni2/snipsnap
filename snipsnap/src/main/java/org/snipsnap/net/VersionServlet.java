@@ -24,37 +24,30 @@
  */
 package org.snipsnap.net;
 
-import org.snipsnap.api.config.Configuration;
-import org.snipsnap.config.ConfigurationProxy;
-
-import jakarta.servlet.RequestDispatcher;
-import jakarta.servlet.ServletConfig;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.snipsnap.api.app.Application;
+import org.snipsnap.util.Encoder;
+
 import java.io.IOException;
 
-
 /**
- * Display version information about the weblog
+ * Says which version of SnipSnap is running, "really simple version protocol".
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 public class VersionServlet extends HttpServlet {
-  private Configuration config;
-
-  public void init(ServletConfig servletConfig) throws ServletException {
-    config = ConfigurationProxy.getInstance();
-  }
-
-  public void doGet(HttpServletRequest request, HttpServletResponse response)
-      throws IOException, ServletException {
-
-    request.setAttribute("config", config);
-
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/version.jsp");
-    dispatcher.forward(request, response);
+  @Override
+  public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+    response.setContentType("text/xml; charset=UTF-8");
+    response.getWriter().write("""
+      <?xml version="1.0" encoding="UTF-8"?>
+      <rsv version="0.1">
+        <engineName>SnipSnap</engineName>
+        <engineLink>http://snipsnap.org</engineLink>
+        <engineVersion>%s</engineVersion>
+      </rsv>
+      """.formatted(Encoder.escape(Application.get().getConfiguration().getVersion())));
   }
 }
