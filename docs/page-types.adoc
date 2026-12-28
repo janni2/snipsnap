@@ -1,0 +1,99 @@
+= Page types with fields
+:toc:
+:webfonts!:
+:source-highlighter: rouge
+
+NOTE: This is a concept. Nothing of it is built yet, the xref:roadmap.adoc[roadmap] says when it is its turn.
+
+A note is written quickly, as free text. But some things have the same shape every time: a meeting has a date and
+participants, a server has an owner and a state. A page type describes this shape. SnipSnap makes a form of it, shows
+the values as a table and can list all pages of a type.
+
+That is close to what tools like Obsidian and Notion do with properties, here for a team, on its own server and as plain text.
+
+== What was there before
+
+The original authors had the same goal. A page can have a type like Person, Meeting or Book, and an administrator could give a
+type its own view and its own form. These were programs: Groovy templates, stored in pages of the wiki. No form or view
+was ever delivered for a type, only two tests that were switched off.
+
+The goal is worth keeping, programs in wiki pages are not. Nearly everything the programs were good for can be described as data.
+
+== 1. Describe a type
+
+A type is a normal page below `Type`, for example `Type/Meeting`. The table says which fields there are. The text below it is
+the template for new pages.
+
+[source,markdown]
+----
+| Field        | Kind   | Details       |
+|--------------|--------|---------------|
+| Date         | date   | required      |
+| Participants | pages  | Person        |
+| State        | choice | planned, done |
+
+## Decisions
+----
+
+[cols="1,3"]
+|===
+|Kind |What can be entered
+
+|`text` |One line of text
+|`number` |A number
+|`date` |A day, written like 2026-12-28
+|`choice` |One of the values in the details
+|`yes/no` |A tick
+|`pages` |Links to other pages. The details can name the type they should have
+|===
+
+== 2. Fill in a page
+
+Above the text there is an input for each field. Everything is stored in the text of the page:
+
+[source,markdown]
+----
+---
+Type: Meeting
+Date: 2026-12-28
+Participants: [[Anna]], [[Ben]]
+State: done
+---
+## Decisions
+We keep Lucene.
+----
+
+Whoever reads the page sees the fields as a small table above the text. Links in fields count as links, so the page of Anna
+knows the meeting.
+
+== 3. Use the facts
+
+* *People* list all pages of a type as a table, with a macro like `{pages:Meeting}`
+* *AI agents* ask for the types and search by type and field, like "all meetings with Anna". They read the fields together with the text
+
+== Why like this
+
+* *In the text and not in labels.* A changed field is in the history and in the comparison of versions. Export, search and weblog clients
+work without anything new, and a page stays readable without SnipSnap. The notation is known from other tools
+* *A type is a page.* Everybody who may edit pages can describe one, there is a history, and there is nothing to install. An
+administrator can lock it like any other page
+* *Data and no program.* Nothing in a page is executed. Who needs logic of their own writes a macro in Java
+* *One way instead of three.* The label for the type and the pages that are only templates are replaced by it
+
+== Rules
+
+* A missing or wrong value gives a hint, the page is stored anyway. An incomplete note is better than none
+* If a type changes, its pages stay as they are. Fields that the type does not know are kept and shown
+* A page without a type works as before. Nobody has to use types
+
+== What it cannot do
+
+A layout of its own for each type, and values that are calculated. Both were possible with programs. If one of them is really
+needed, it can be discussed again.
+
+== Open questions
+
+* The names of the kinds and of the page `Type` are English here. Whether they follow the language of the wiki is not decided
+* The front matter is not strict YAML, because `[[Anna]]` means something else there. Whether to accept quotes like other tools
+write them has to be tried
+* How the search tells fields and text apart, and which name a field has there
