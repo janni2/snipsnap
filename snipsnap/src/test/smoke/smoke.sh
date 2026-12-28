@@ -176,6 +176,11 @@ admin -o /dev/null -F name=ServerTest -F type=Server -F field.name=Owner -F fiel
   -F field.name=State -F field.kind=choice -F field.value=broken -F content=serverword "$BASE/exec/store"
 has "fields of a form are in the text" "$(anon "$BASE/raw/ServerTest" | tr '\n' ' ')" \
   "--- Type: Server Owner: [[SmokeTest]], [[start]] State: broken --- serverword"
+admin -o /dev/null -F name=ServerList --form-string 'content={pages:Server|Owner=SmokeTest}' "$BASE/exec/store"
+has "pages of a type are listed" "$(anon "$BASE/space/ServerList")" ">ServerTest</a></td>"
+admin -o /dev/null -F name=ServerList --form-string 'content={pages:Server|Owner=Nobody}' "$BASE/exec/store"
+hasnt "a list can be limited by a field" "$(anon "$BASE/space/ServerList")" ">ServerTest</a></td>"
+has "agents find pages by type and field" "$(mcp -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"find_pages","arguments":{"type":"Server","fields":{"State":"broken"}}}}')" "Page: ServerTest"
 has "a wrong value gives a hint" "$(admin "$BASE/exec/edit?name=ServerTest")" 'class="field-hint"'
 admin -o /dev/null -F name=ScriptTest -F "referer=$BASE/" --form-string "content=<script>alert(1)</script>" "$BASE/exec/store"
 hasnt "script tags are escaped" "$(anon "$BASE/space/ScriptTest")" "<script>alert(1)"

@@ -23,11 +23,7 @@ Left as it is:
 * *Replace own code* for uploads, addresses and events by what Java, Tomcat and Spring offer: done
 * *One system for permissions* instead of three next to each other: done, see `Permission`
 * *Thymeleaf instead of JSP*, which gets no new functions anymore and which Spring Boot advises against: done
-
-== Next
-
-. *Page types with fields*: forms and tables for meetings, people or servers, described in a wiki page. See the
-xref:page-types.adoc[concept]
+* *Page types with fields*: forms and tables for meetings, people or servers, described in a wiki page: done, see xref:page-types.adoc[page types]
 
 == Later: ideas
 

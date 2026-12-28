@@ -49,6 +49,8 @@ Eine Seite wie `Type/Meeting` beschreibt einen Typ. Die erste Tabelle darauf nen
 
 Es gibt die Arten `text`, `number` (Zahl), `date` (Datum), `choice` (Auswahl), `yes/no` und `pages` (Seiten). Unter „Details“ können die Werte einer Auswahl stehen und das Wort `required` für Pflichtfelder.
 
+`{pages:Meeting}` zeigt alle Seiten des Typs, `{pages:Meeting|State=done}` nur die mit diesem Wert.
+
 # Verfügbare Makros
 
 Ein Makro schreibt etwas in die Seite, zum Beispiel `{recent-changes}`. Parameter folgen nach einem Doppelpunkt und werden durch `|` getrennt.

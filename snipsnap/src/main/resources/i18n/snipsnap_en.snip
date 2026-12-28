@@ -49,6 +49,8 @@ A page like `Type/Meeting` describes a type. The first table on it lists the fie
 
 The kinds are `text`, `number`, `date`, `choice`, `yes/no` and `pages`. The details can have the values of a choice and the word `required`.
 
+`{pages:Meeting}` lists all pages of the type, `{pages:Meeting|State=done}` only those with this value.
+
 # Available macros
 
 A macro writes something into the page, for example `{recent-changes}`. Parameters follow after a colon and are separated by `|`.
