@@ -10,6 +10,9 @@
  <th:block th:if="${tools.may('CREATE_SNIP', snip)}"><span class="sep">[</span><a th:href="|exec/new?parent=${name}|" th:text="#{menu.new}">new</a><span class="sep">]</span></th:block>
  <th:block th:if="${tools.may('COPY_SNIP', snip)}"><span class="sep">[</span><a th:href="|exec/copy?snip=${name}|" th:text="#{menu.copy}">copy</a><span class="sep">]</span></th:block>
  <span class="sep">[</span><a th:href="|rdf/${name}|">rdf</a><span class="sep">]</span>
+ <form th:if="${tools.mayMark(snip)}" class="mark" method="post" action="exec/mark" enctype="multipart/form-data"><input
+       type="hidden" name="name" th:value="${snip.name}"/><button type="submit" name="status" value="checked" th:text="#{menu.checked}"></button><button
+       type="submit" name="status" value="outdated" th:text="#{menu.outdated}"></button></form>
  <form th:if="${tools.may('REMOVE_SNIP', snip)}" class="delete" method="post" action="exec/remove" enctype="multipart/form-data"
        th:data-question="#{dialog.deleteSnipSure}" onsubmit="return confirm(this.dataset.question);"><input
        type="hidden" name="name" th:value="${snip.name}"/><button type="submit" th:text="#{menu.delete}">delete</button></form>

@@ -3,6 +3,7 @@ package org.snipsnap.net;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.snip.PageStatus;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
 import org.snipsnap.render.links.BackLinks;
@@ -49,6 +50,15 @@ public class PageTools {
 
   public String date(Date date) {
     return date == null ? "" : DateFormat.getDateTimeInstance(DateFormat.LONG, DateFormat.SHORT, getLocale()).format(date);
+  }
+
+  /** What is said about the page, or null. */
+  public PageStatus status(Snip snip) {
+    return PageStatus.of(snip).orElse(null);
+  }
+
+  public boolean mayMark(Snip snip) {
+    return PageStatus.isPossible(snip) && Permission.EDIT_SNIP.isAllowed(user, snip);
   }
 
   /** The pages for the column at the side. */
