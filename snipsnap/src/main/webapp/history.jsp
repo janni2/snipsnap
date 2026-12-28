@@ -11,7 +11,7 @@
 <div class="snip-wrapper">
  <%-- include snip header and content --%>
  <div class="snip-title">
-   <h1 class="snip-name"><fmt:message key="snip.history.title"/> <c:out value="${snip}" escapeXml="false"/></h1>
+   <h1 class="snip-name"><fmt:message key="snip.history.title"/> <c:out value="${snip}"/></h1>
  </div>
 
  <div class="snip-content">
@@ -43,7 +43,7 @@
      <tr>
        <td class="form-buttons" colspan="5">
          <form class="form" name="f" method="get" action="space/<c:out value='${snip.nameEncoded}'/>">
-           <input value="<fmt:message key="dialog.back.to"><fmt:param value="${snip.name}"/></fmt:message>" type="submit"/>
+           <input value="<fmt:message key="dialog.back.to"><fmt:param><c:out value="${snip.name}"/></fmt:param></fmt:message>" type="submit"/>
        </form>
        </td>
      </tr>

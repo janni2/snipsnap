@@ -14,7 +14,7 @@
     <h1 class="snip-name">
       <fmt:message key="snip.version.title">
         <fmt:param value="${version}" />
-        <fmt:param value="${snip.title}" />
+        <fmt:param><c:out value="${snip.title}"/></fmt:param>
       </fmt:message>
 
       (<c:if test="${version > 1}">

@@ -12,7 +12,7 @@
  <div class="snip-title">
    <h1 class="snip-name">
      <fmt:message key="snip.copy">
-       <fmt:param value="${snip.name}"/>
+       <fmt:param><c:out value="${snip.name}"/></fmt:param>
      </fmt:message>
    </h1>
  </div>

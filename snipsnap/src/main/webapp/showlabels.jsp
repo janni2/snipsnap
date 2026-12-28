@@ -14,7 +14,7 @@
     <div class="snip-title">
      <h1 class="snip-name">
       <fmt:message key="snip.labels.title">
-       <fmt:param value="${snip.name}"/>
+       <fmt:param><c:out value="${snip.name}"/></fmt:param>
       </fmt:message>
      </h1>
     </div>
@@ -70,7 +70,7 @@
                   <br/>
                   <input value="<fmt:message key='snip.labels.delete'/>" name="delete" type="submit"/>
                 </s:check>
-                <input value="<fmt:message key="dialog.back.to"><fmt:param value="${snip.name}"/></fmt:message>" name="cancel" type="submit"/>
+                <input value="<fmt:message key="dialog.back.to"><fmt:param><c:out value="${snip.name}"/></fmt:param></fmt:message>" name="cancel" type="submit"/>
               </td>
             </tr>
           </table>
