@@ -10,6 +10,9 @@ import org.snipsnap.components.SearchResult;
 import org.snipsnap.components.SearchService;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.label.Labels;
+import org.snipsnap.api.user.User;
+import org.snipsnap.user.Permissions;
+import org.snipsnap.user.Roles;
 import org.snipsnap.snip.SnipTestSupport;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -54,6 +57,10 @@ public class McpServerTest extends SnipTestSupport {
       case "load" -> pages.get(args[0]);
       case "exists" -> pages.containsKey(args[0]);
       case "getAll" -> List.copyOf(pages.values());
+      case "create" -> {
+        addPage(pages, (String) args[0], (String) args[1]);
+        yield pages.get(args[0]);
+      }
       default -> null;
     });
     IndexerService index = fake(IndexerService.class, (method, args) -> {
@@ -68,6 +75,8 @@ public class McpServerTest extends SnipTestSupport {
 
   private static void addPage(Map<String, Snip> pages, String name, String content) {
     pages.put(name, SnipFactory.createSnip(name, content));
+    pages.get(name).setLabels(new Labels(pages.get(name), ""));
+    pages.get(name).setPermissions(new Permissions());
   }
 
   private void addPage(String name, String content, String day) {
@@ -260,6 +269,59 @@ public class McpServerTest extends SnipTestSupport {
     for (String arguments : List.of("{}", "{\"name\":\"none\"}", "{\"name\":\"Ben\",\"limit\":0}")) {
       assertTrue(tool("find_links", arguments).get("isError").booleanValue(), arguments);
     }
+  }
+
+  private static void login(String name, String roles, String mayWrite) {
+    Application.get().getConfiguration().setPermAgentsWrite(mayWrite);
+    User user = new User(name, "secret", "");
+    user.setRoles(new Roles(roles));
+    Application.get().setUser(user);
+  }
+
+  private int countTools() {
+    return body(old("tools/list", "{}")).get("result").get("tools").size();
+  }
+
+  private String write(String tool, String name, String content) {
+    JsonNode result = tool(tool, JsonMapper.shared().createObjectNode().put("name", name).put("content", content).toString());
+    return result.get("isError").booleanValue() ? "refused" : text(result);
+  }
+
+  @Test
+  public void testWritingHasToBeAllowed() {
+    login("bot", "", "deny");
+    assertEquals(6, countTools());
+    assertEquals("refused", write("create_page", "Fact", "text"));
+    assertEquals("refused", write("append_to_page", "Plan", "text"));
+    login("Guest", "", "allow");
+    Application.get().getUser().setGuest(true);
+    assertEquals(6, countTools());
+    assertEquals("refused", write("create_page", "Fact", "text"));
+    Application.get().setUser(null);
+    assertEquals("refused", write("append_to_page", "Plan", "text"));
+    assertFalse(pages.containsKey("Fact"));
+    assertFalse(pages.get("Plan").getContent().contains("text"));
+  }
+
+  @Test
+  public void testWriting() {
+    login("bot", "", "allow");
+    assertEquals(8, countTools());
+    assertTrue(write("create_page", " Fact ", "---\nType: Meeting\nChecked: 2026-01-01\n---\ntext").contains("not checked by a person"));
+    assertTrue(pages.get("Fact").getContent().matches("---\nType: Meeting\nAI agent: [-\\d]+, \\[\\[bot]]\n---\ntext"), pages.get("Fact").getContent());
+    assertEquals("refused", write("create_page", "Fact", "other"));
+    assertTrue(write("append_to_page", "Fact", "more").startsWith("Added."));
+    assertTrue(pages.get("Fact").getContent().endsWith("text\n\nmore"));
+    assertEquals("refused", write("append_to_page", "none", "text"));
+    for (String name : List.of("SnipSnap/config/x", "snipsnap/x", "start/2026-01-01/1", "comment-start-1", "a/../b", "/a", "a/", "a//b", ".", "a\nb",
+      "a[b", "a|b", "<b>", " ", "x".repeat(101))) {
+      assertEquals("refused", write("create_page", name, "text"), name);
+    }
+    assertEquals("refused", write("create_page", "Empty", " "));
+    pages.get("Fact").getPermissions().add(Permissions.EDIT_SNIP, Roles.EDITOR);
+    assertEquals("refused", write("append_to_page", "Fact", "locked"));
+    addPage(pages, "start/2026-01-01/1", "post");
+    assertEquals("refused", write("append_to_page", "start/2026-01-01/1", "text"));
   }
 
   @Test

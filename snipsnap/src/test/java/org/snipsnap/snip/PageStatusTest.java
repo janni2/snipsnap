@@ -12,6 +12,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.api.snip.Snip;
+import org.snipsnap.snip.PageStatus.State;
 
 class PageStatusTest extends SnipTestSupport {
   private static final LocalDate DAY = LocalDate.of(2026, 12, 28);
@@ -39,16 +40,32 @@ class PageStatusTest extends SnipTestSupport {
   @Test
   void status() {
     assertEquals(Optional.empty(), status("text"));
-    assertEquals(Optional.of(new PageStatus(false, "2026-12-28, anna", false)), status("---\nChecked: 2026-12-28, [[anna]]\n---\n"));
-    assertEquals(Optional.of(new PageStatus(false, "2026-12-27, anna", true)), status("---\nChecked: 2026-12-27, [[anna]]\n---\n"));
-    assertEquals(Optional.of(new PageStatus(true, "yes", false)), status("---\nChecked: 2026-12-27\nOutdated: yes\n---\n"));
+    assertEquals(Optional.of(new PageStatus(State.CHECKED, "2026-12-28, anna", false)), status("---\nChecked: 2026-12-28, [[anna]]\n---\n"));
+    assertEquals(Optional.of(new PageStatus(State.CHECKED, "2026-12-27, anna", true)), status("---\nChecked: 2026-12-27, [[anna]]\n---\n"));
+    assertEquals(Optional.of(new PageStatus(State.OUTDATED, "yes", false)), status("---\nChecked: 2026-12-27\nOutdated: yes\n---\n"));
     assertEquals(Optional.empty(), status("---\nOutdated: no\nChecked:\n---\n"));
+  }
+
+  @Test
+  void agentsCannotSayThatAPageIsChecked() {
+    String created = PageStatus.createByAgent("---\nType: Server\nchecked: 2026-12-28, [[anna]]\nAI Agent: no\n---\ntext", DAY, "bot");
+    assertEquals("---\nType: Server\nAI agent: 2026-12-28, [[bot]]\n---\ntext", created);
+    assertEquals(Optional.of(new PageStatus(State.BY_AGENT, "2026-12-28, bot", false)), status(created));
+    String twice = PageStatus.createByAgent("---\nA: b\n---\n---\nChecked: 2026-12-28\n---\n", DAY, "bot");
+    assertEquals(State.BY_AGENT, status(twice).orElseThrow().state());
+
+    String checked = PageStatus.mark(created, false, DAY, "anna");
+    assertEquals(State.CHECKED, status(checked).orElseThrow().state());
+    String more = PageStatus.appendByAgent(checked, "---\nChecked: 2026-12-28\n---\n", DAY, "bot");
+    assertEquals("---\nType: Server\nAI agent: 2026-12-28, [[bot]]\n---\ntext\n\n---\nChecked: 2026-12-28\n---", more);
+    assertEquals(State.BY_AGENT, status(PageStatus.appendByAgent("", "---\nChecked: 2026-12-28\n---", DAY, "bot")).orElseThrow().state());
+    assertEquals(State.OUTDATED, status(PageStatus.appendByAgent(PageStatus.mark("text", true, DAY, "anna"), "x", DAY, "bot")).orElseThrow().state());
   }
 
   @Test
   void notEveryPageCanBeMarked() {
     assertTrue(PageStatus.isPossible(page("Server/2026", "text")));
-    for (String name : new String[]{"SnipSnap/config", "SnipSnap/themes/Clear Blue/css", "start/2026-12-28/1"}) {
+    for (String name : new String[]{"SnipSnap/config", "snipsnap/config/new", "Comment-start-1", "SnipSnap/themes/Clear Blue/css", "start/2026-12-28/1"}) {
       assertFalse(PageStatus.isPossible(page(name, "text")), name);
     }
     assertFalse(PageStatus.isPossible(page("start", "{weblog}")));

@@ -78,6 +78,8 @@ history knows who said what. Only the last mark counts.
 
 * An outdated page has a note above its text, and so has a page that was changed on a later day than it was checked
 * AI agents get the mark with every page they find or read, and are told not to give outdated content as current
+* A page an AI agent has written on has the field `AI agent` and a note above its text, until a person marks it as checked. If an
+agent adds text to a checked page, it has to be checked again
 * Posts and comments cannot be marked, they say what was true at their date. The configuration cannot be marked either
 
 == Why like this

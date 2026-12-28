@@ -514,6 +514,19 @@ has "agents can read" "$(mcp_call read_page name SmokeTest)" 'giraffeword'
 has "agents see what is new" "$(mcp_call recent_changes since "$(date +%Y-%m-%d)")" 'Page: SmokeTest'
 admin -o /dev/null -F name=LinkingPage -F 'content=See [[SmokeTest]].' "$BASE/exec/store"
 has "agents see what links to a page" "$(mcp_call find_links name smoketest)" 'Page: LinkingPage'
+write() { mcp -u "$1" -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"$2\",\"arguments\":{\"name\":\"$3\",\"content\":\"$4\"}}}"; }
+has "agents cannot write unless it is allowed" "$(write reader:reader123 create_page AgentPage agentword)" '"isError":true'
+permissions -F app.perm.register=allow -F app.perm.read=allow -F app.perm.agentsWrite=allow
+has "agents cannot write without a login" "$(mcp_call create_page name AgentPage)" '"isError":true'
+has "agents can create pages" "$(write reader:reader123 create_page AgentPage agentword)" "Created."
+has "agents cannot replace pages" "$(write reader:reader123 create_page AgentPage otherword)" '"isError":true'
+has "agents can add to pages" "$(write reader:reader123 append_to_page AgentPage moreword)" "Added."
+PAGE=$(anon "$BASE/space/AgentPage")
+has "pages by agents say so" "$PAGE" 'class="snip-outdated"'
+has "pages by agents have all of the text" "$(anon "$BASE/raw/AgentPage" | tr -d "\n")" "agentwordmoreword"
+has "agents cannot write into the configuration" "$(write admin:smoke123 append_to_page SnipSnap/config evilword)" '"isError":true'
+permissions -F app.perm.register=allow -F app.perm.read=allow
+has "writing by agents can be switched off" "$(write reader:reader123 append_to_page AgentPage lateword)" '"isError":true'
 has "agents are told if a page is missing" "$(mcp_call read_page name NoSuchPage)" '"isError":true'
 hasnt "reading creates no session" "$(mcp -i -d '{"jsonrpc":"2.0","id":1,"method":"ping"}')" "Set-Cookie"
 has "agents only send messages" "$(status curl -s -m 30 "$BASE/mcp")" 405

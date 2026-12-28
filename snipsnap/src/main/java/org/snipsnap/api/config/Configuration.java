@@ -130,6 +130,9 @@ public interface Configuration extends Globals {
   public final static String APP_NAME = "app.name";
   public String getName();
   public String setName(String value);
+  public final static String APP_PERM_AGENTSWRITE = "app.perm.agentsWrite";
+  public String getPermAgentsWrite();
+  public String setPermAgentsWrite(String value);
   public final static String APP_PERM_CREATESNIP = "app.perm.createSnip";
   public String getPermCreateSnip();
   public String setPermCreateSnip(String value);
