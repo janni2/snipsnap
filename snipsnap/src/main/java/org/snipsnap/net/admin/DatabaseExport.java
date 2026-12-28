@@ -33,7 +33,6 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.snip.XMLSnipExport;
 import org.snipsnap.user.UserManager;
-import org.snipsnap.util.IntHolder;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -49,6 +48,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.beans.factory.ObjectProvider;
 
 public class DatabaseExport implements SetupHandler {
@@ -181,7 +181,7 @@ public class DatabaseExport implements SetupHandler {
     private User user = Application.get().getUser();
 
     private int maxValue = 0;
-    private IntHolder status;
+    private AtomicInteger status;
 
     public int getMax() {
       return maxValue;
@@ -191,7 +191,7 @@ public class DatabaseExport implements SetupHandler {
       if(null == status) {
         return 0;
       }
-      return status.getValue();
+      return status.get();
     }
 
     public ExportThread(OutputStream out, List<Snip> snips, List<User> users, String ignore, File filePath) {

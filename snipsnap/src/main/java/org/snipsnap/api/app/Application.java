@@ -30,8 +30,8 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.user.AuthenticationService;
+import org.snipsnap.user.UserManager;
 import org.snipsnap.api.user.User;
-import org.snipsnap.user.UserManagerFactory;
 
 import jakarta.servlet.http.HttpSession;
 import java.util.ArrayList;
@@ -144,7 +144,7 @@ public class Application {
     } else if (Components.getComponent(AuthenticationService.class).isAuthenticated(user)) {
       LOG.debug("Removing authenticated user from session: {}", user);
       user.setLastLogout(user.getLastAccess());
-      UserManagerFactory.getInstance().systemStore(user);
+      Components.getComponent(UserManager.class).systemStore(user);
     }
   }
 

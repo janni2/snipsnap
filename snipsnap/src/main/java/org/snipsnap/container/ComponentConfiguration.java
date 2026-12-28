@@ -40,7 +40,6 @@ import org.snipsnap.interceptor.Aspects;
 import org.snipsnap.interceptor.custom.MissingInterceptor;
 import org.snipsnap.interceptor.custom.SnipSpaceACLInterceptor;
 import org.snipsnap.jdbc.ConnectionManager;
-import org.snipsnap.notification.MessageService;
 import org.snipsnap.render.PlainTextRenderEngine;
 import org.snipsnap.render.SnipRenderEngine;
 import org.snipsnap.security.DefaultAccessController;
@@ -72,6 +71,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.beans.factory.support.BeanDefinitionBuilder;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -80,7 +80,6 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.core.type.AnnotationMetadata;
 
 import javax.sql.DataSource;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -96,7 +95,7 @@ public class ComponentConfiguration {
     LoginThrottle.class, DefaultAuthenticationService.class, PasswordService.class, DefaultSessionService.class,
     FileAttachmentStorage.class, PlainTextRenderEngine.class, LuceneIndexerService.class,
     SearchService.class, BloggerHandler.class, MetaWeblogHandler.class,
-    GeneratorHandler.class, SnipSnapHandler.class, MessageService.class,
+    GeneratorHandler.class, SnipSnapHandler.class,
     ConfigurationManager.class, LabelManager.class,
     PostDaemon.class, HomePage.class, XMLSnipImport.class, XMLSnipExport.class, InitializeDatabase.class);
 
@@ -106,8 +105,8 @@ public class ComponentConfiguration {
   }
 
   @Bean
-  SnipSpace snipSpace(SnipStorage storage, VersionManager versions, IndexerService indexer, MessageService messages) {
-    return (SnipSpace) Aspects.wrap(new SnipSpaceImpl(storage, versions, indexer, messages),
+  SnipSpace snipSpace(SnipStorage storage, VersionManager versions, IndexerService indexer, ApplicationEventPublisher events) {
+    return (SnipSpace) Aspects.wrap(new SnipSpaceImpl(storage, versions, indexer, events),
                                     new MissingInterceptor(), new SnipSpaceACLInterceptor());
   }
 
@@ -144,9 +143,7 @@ public class ComponentConfiguration {
   static class Registrar implements ImportBeanDefinitionRegistrar {
     @Override
     public void registerBeanDefinitions(AnnotationMetadata metadata, BeanDefinitionRegistry registry) {
-      List<Class<?>> types = new ArrayList<>(COMPONENTS);
-      types.addAll(Service.providerClasses(Component.class));
-      for (Class<?> type : types) {
+      for (Class<?> type : COMPONENTS) {
         BeanDefinition definition = BeanDefinitionBuilder.genericBeanDefinition(type).setLazyInit(true).getBeanDefinition();
         registry.registerBeanDefinition(type.getName(), definition);
       }

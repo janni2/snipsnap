@@ -28,8 +28,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.util.IntHolder;
-import org.snipsnap.net.filter.MultipartWrapper;
+import org.snipsnap.net.FileUploadServlet;
 import org.snipsnap.snip.XMLSnipImport;
 import org.snipsnap.api.user.User;
 import org.springframework.beans.factory.ObjectProvider;
@@ -37,11 +36,13 @@ import org.springframework.beans.factory.ObjectProvider;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import java.io.BufferedInputStream;
+import jakarta.servlet.http.Part;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class DatabaseImport implements SetupHandler {
   private static final Logger LOG = LoggerFactory.getLogger(DatabaseImport.class);
@@ -73,34 +74,36 @@ public class DatabaseImport implements SetupHandler {
       return errors;
     }
 
-    if(request instanceof MultipartWrapper req) {
+    if (request.getContentType() != null && request.getContentType().startsWith("multipart/form-data")) {
 
       boolean overwrite = request.getParameter("import.overwrite") != null;
       String importTypes[] = request.getParameterValues("import.types");
-      req.setAttribute("importOverwrite", overwrite ? "true" : "false");
-      req.setAttribute("importTypes", importTypes);
+      request.setAttribute("importOverwrite", overwrite ? "true" : "false");
+      request.setAttribute("importTypes", importTypes);
 
       int importMask = overwrite ? XMLSnipImport.OVERWRITE : 0;
       for (int i = 0; importTypes != null && i < importTypes.length; i++) {
         if ("users".equals(importTypes[i])) {
           importMask = importMask | XMLSnipImport.IMPORT_USERS;
-          req.setAttribute("importTypeUsers", "true");
+          request.setAttribute("importTypeUsers", "true");
         }
         if ("snips".equals(importTypes[i])) {
           importMask = importMask | XMLSnipImport.IMPORT_SNIPS;
-          req.setAttribute("importTypeSnips", "true");
+          request.setAttribute("importTypeSnips", "true");
         }
       }
 
       try {
-        InputStream is = new BufferedInputStream(req.getFileInputStream("import.file"));
+        Part file = FileUploadServlet.getFile(request, "import.file");
+        // the import goes on after this request, then its files are deleted
         if (importMask == XMLSnipImport.OVERWRITE) {
           errors.put("import.types", "import.types");
-        } else if (is != null && is.available() > 0) {
-          ImportThread importThread = new ImportThread(is, importMask);
+        } else if (file != null && file.getSize() > 0) {
+          InputStream in = new ByteArrayInputStream(file.getInputStream().readAllBytes());
+          ImportThread importThread = new ImportThread(in, importMask);
           importThread.start();
           workerThread = importThread;
-          setRunning(importThread, req.getSession());
+          setRunning(importThread, request.getSession());
         } else {
           errors.put("import.file", "import.file");
         }
@@ -127,7 +130,7 @@ public class DatabaseImport implements SetupHandler {
     private InputStream file;
     private int mask;
 
-    private IntHolder status;
+    private AtomicInteger status;
 
     private Map<String, String> errors = null;
 
@@ -139,7 +142,7 @@ public class DatabaseImport implements SetupHandler {
       if (null == status) {
         return 0;
       }
-      return status.getValue();
+      return status.get();
     }
 
     public ImportThread(InputStream file, int mask) {

@@ -68,13 +68,13 @@ public class EncoderTest extends SnipTestSupport {
   @Test
   public void testUTF8Encoding() throws UnsupportedEncodingException {
     assertEquals(encodedString,
-                 URLEncoderDecoder.encode(unencodedString, "UTF-8"), "String UTF-8 is not correctly encoded");
+                 SnipLink.encode(unencodedString), "String UTF-8 is not correctly encoded");
   }
 
   @Test
   public void testUTF8Decoding() throws UnsupportedEncodingException {
     assertEquals(unencodedString,
-                 URLEncoderDecoder.decode(encodedString, "UTF-8"), "String UTF-8 is not correctly decoded");
+                 SnipLink.decode(encodedString), "String UTF-8 is not correctly decoded");
   }
 
   @Test

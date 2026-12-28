@@ -34,7 +34,6 @@ import org.snipsnap.api.user.User;
 import org.snipsnap.config.ConfigurationManager;
 import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.config.InitializeDatabase;
-import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
@@ -121,7 +120,6 @@ public class ConfigureServlet extends HttpServlet {
 
   public void doGet(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
-    request = unwrapMultipart(request);
     if (!"POST".equals(request.getMethod()) && !READ_ONLY_PARAMETERS.containsAll(request.getParameterMap().keySet())) {
       RequestGuard.isPost(request, response);
       return;
@@ -188,18 +186,6 @@ public class ConfigureServlet extends HttpServlet {
     if (config.isConfigured()) {
       session.removeAttribute(ATT_CONFIG);
     }
-  }
-
-  private static HttpServletRequest unwrapMultipart(HttpServletRequest request) throws IOException {
-    String type = request.getHeader("Content-Type");
-    if (type != null && type.startsWith("multipart/form-data")) {
-      try {
-        return new MultipartWrapper(request, "UTF-8");
-      } catch (IllegalArgumentException e) {
-        LOG.warn("multipart/form-data wrapper: {}", e.getMessage());
-      }
-    }
-    return request;
   }
 
   /** The configuration is a copy as long as it is changed. It is kept in the session until it is complete. */

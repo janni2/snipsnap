@@ -28,7 +28,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.api.snip.Snip;
 
-import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -59,10 +58,6 @@ public class Queue {
 
   public Snip add(Snip snip) {
     LOG.debug("Adding snip={}", snip);
-    Iterator<Snip> iterator = queue.iterator();
-    while (iterator.hasNext()) {
-      Snip snip1 = iterator.next();
-    }
     // Queue already contains object, so remove it
     if (queue.contains(snip)) {
       queue.remove(snip);

@@ -26,7 +26,6 @@ package org.snipsnap.net;
 
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.user.User;
-import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
@@ -56,11 +55,6 @@ public class SnipRemoveServlet extends HttpServlet {
     Application app = Application.get();
     User user = app.getUser();
     Configuration config = app.getConfiguration();
-
-    String type = request.getHeader("Content-Type");
-    if (type != null && type.startsWith("multipart/form-data")) {
-      request = new MultipartWrapper(request, config.getEncoding() != null ? config.getEncoding() : "UTF-8");
-    }
 
     String name = request.getParameter("name");
     if (user != null && user.isAdmin()) {

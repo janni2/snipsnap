@@ -31,12 +31,13 @@ import org.snipsnap.util.Encoder;
 import org.snipsnap.util.ResourceManager;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.util.URLEncoderDecoder;
 import org.snipsnap.snip.name.NameFormatter;
 import org.snipsnap.snip.name.PathRemoveFormatter;
 
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
+import java.net.URLDecoder;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.io.Writer;
 import java.util.List;
 import java.text.MessageFormat;
@@ -235,33 +236,20 @@ public class SnipLink {
     return writer;
   }
 
+  /** Slashes stay as they are, they separate the parts of a name. */
   public static String encode(String s) {
-    try {
-      Configuration config = Application.get().getConfiguration();
-      String encodedSpace = config.getEncodedSpace();
-      if(null != encodedSpace && encodedSpace.length() > 0) {
-        return URLEncoderDecoder.encode(s, config.getEncoding()).replace(' ', encodedSpace.charAt(0));
-      } else {
-        return URLEncoderDecoder.encode(s, config.getEncoding());
-      }
-    } catch (UnsupportedEncodingException e) {
-      LOG.error("unsupported encoding", e);
-      return s;
-    }
+    return URLEncoder.encode(s, StandardCharsets.UTF_8)
+      .replace("+", getEncodedSpace()).replace("%2F", "/").replace("%3A", ":");
   }
 
   public static String decode(String s) {
-    try {
-      Configuration config = Application.get().getConfiguration();
-      String encodedSpace = config.getEncodedSpace();
-      if (null != encodedSpace && encodedSpace.length() > 0) {
-        s = s.replace(encodedSpace.charAt(0), ' ');
-      }
-      return URLEncoderDecoder.decode(s, config.getEncoding());
-    } catch (UnsupportedEncodingException e) {
-      LOG.error("unsupported encoding", e);
-      return s;
-    }
+    // only the configured character stands for a space
+    return URLDecoder.decode(s.replace(getEncodedSpace(), "%20").replace("+", "%2B"), StandardCharsets.UTF_8);
+  }
+
+  private static String getEncodedSpace() {
+    String encodedSpace = Application.get().getConfiguration().getEncodedSpace();
+    return encodedSpace == null || encodedSpace.isEmpty() ? "%20" : encodedSpace.substring(0, 1);
   }
 
   public static String cutLength(String url, int len) {

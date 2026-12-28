@@ -38,7 +38,6 @@ import org.dom4j.io.SAXReader;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.components.IndexerService;
-import org.snipsnap.util.IntHolder;
 import org.snipsnap.api.user.User;
 import org.snipsnap.snip.storage.SnipSerializer;
 import org.snipsnap.snip.storage.UserSerializer;
@@ -58,6 +57,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
@@ -75,9 +75,9 @@ public class XMLSnipImport {
   public final static int IMPORT_SNIPS = 0x02;
   public final static int OVERWRITE = 0x04;
 
-  private static final ThreadLocal<IntHolder> instance = ThreadLocal.withInitial(() -> new IntHolder(0));
+  private static final ThreadLocal<AtomicInteger> instance = ThreadLocal.withInitial(() -> new AtomicInteger());
 
-  public static IntHolder getStatus() {
+  public static AtomicInteger getStatus() {
     return instance.get();
   }
 
@@ -115,7 +115,7 @@ public class XMLSnipImport {
             } catch (Exception e) {
               LOG.error("error importing user: {}", userElement.elementText("login"), e);
             }
-            getStatus().inc();
+            getStatus().incrementAndGet();
           }
           // prune the element to save memory
           userElement.detach();
@@ -135,7 +135,7 @@ public class XMLSnipImport {
             } catch (Exception e) {
               LOG.error("error importing snip: {}", snipElement.elementText("name"), e);
             }
-            getStatus().inc();
+            getStatus().incrementAndGet();
           }
           // prune the element to save memory
           snipElement.detach();
@@ -156,7 +156,7 @@ public class XMLSnipImport {
       };
 
       saxReader.read(reader);
-      LOG.info("imported {} data records", getStatus().getValue());
+      LOG.info("imported {} data records", getStatus().get());
     } catch (DocumentException e) {
       LOG.warn("unable to parse document", e);
       throw new IOException("Error parsing document: " + e);

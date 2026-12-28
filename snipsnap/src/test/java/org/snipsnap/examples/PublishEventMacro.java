@@ -26,33 +26,35 @@
 package org.snipsnap.examples;
 
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.notification.Message;
-import org.snipsnap.notification.MessageService;
 import org.snipsnap.render.macro.Macro;
 import org.snipsnap.render.macro.MacroParameter;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.io.Writer;
 
 /**
- * Shows how to get a component and send a message. Part of docs/developer-guide.adoc.
+ * Shows how to get a component and publish an event. Part of docs/developer-guide.adoc.
  *
  * @author Stephan J. Schmidt
  */
 // tag::code[]
-public class MessageSendMacro extends Macro {
-  private final MessageService messages;
+public class PublishEventMacro extends Macro {
+  public record SnipViewed(Snip snip) {
+  }
 
-  public MessageSendMacro(MessageService messages) {
-    this.messages = messages;
+  private final ApplicationEventPublisher events;
+
+  public PublishEventMacro(ApplicationEventPublisher events) {
+    this.events = events;
   }
 
   public String getName() {
-    return "send-message";
+    return "publish-event";
   }
 
   public void execute(Writer writer, MacroParameter params) {
     Snip snip = params.getContext().getSnip();
-    messages.send(new Message("SNIP_VIEWED", snip));
+    events.publishEvent(new SnipViewed(snip));
   }
 }
 // end::code[]

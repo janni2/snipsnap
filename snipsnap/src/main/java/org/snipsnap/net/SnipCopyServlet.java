@@ -30,7 +30,6 @@ import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.security.AccessController;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
@@ -67,16 +66,6 @@ public class SnipCopyServlet extends HttpServlet {
   public void doGet(HttpServletRequest request, HttpServletResponse response)
           throws IOException, ServletException {
     Configuration config = Application.get().getConfiguration();
-    // If this is not a multipart/form-data request continue
-    String type = request.getHeader("Content-Type");
-    if (type != null && type.startsWith("multipart/form-data")) {
-      try {
-        request = new MultipartWrapper(request, config.getEncoding() != null ? config.getEncoding() : "UTF-8");
-      } catch (IllegalArgumentException e) {
-        LOG.warn("multipart/form-data wrapper: {}", e.getMessage());
-      }
-    }
-
     String name = request.getParameter("snip");
 
     if (null != request.getParameter("cancel")) {

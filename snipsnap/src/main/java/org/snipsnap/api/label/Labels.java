@@ -27,7 +27,6 @@ package org.snipsnap.api.label;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.snipsnap.util.StringUtil;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.snip.label.LabelManager;
@@ -148,8 +147,8 @@ public class Labels {
     StringTokenizer tokenizer = new StringTokenizer(labelString, "|");
     while (tokenizer.hasMoreTokens()) {
       String labelToken = tokenizer.nextToken();
-      String[] data = StringUtil.split(labelToken, ":");
-      if (data.length == 3) {
+      String[] data = labelToken.split(":");
+      if (data.length == 3 && !data[0].isEmpty() && !data[1].isEmpty()) {
         Label label = createLabel(data[0], data[1], data[2]);
         label.setSnip(snip);
         addLabel(label);

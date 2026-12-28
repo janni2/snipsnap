@@ -24,13 +24,10 @@
  */
 package org.snipsnap.net;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.snipsnap.security.AccessController;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.label.Label;
-import org.snipsnap.net.filter.MultipartWrapper;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
@@ -52,7 +49,6 @@ import java.util.Map;
  * @version $Id$
  */
 public class StoreLabelServlet extends HttpServlet {
-  private static final Logger LOG = LoggerFactory.getLogger(StoreLabelServlet.class);
   private final LabelManager manager;
   private final AccessController controller;
   private final SnipSpace space;
@@ -65,16 +61,6 @@ public class StoreLabelServlet extends HttpServlet {
 
   protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
     Configuration config = Application.get().getConfiguration();
-    // If this is not a multipart/form-data request continue
-    String type = request.getHeader("Content-Type");
-    if (type != null && type.startsWith("multipart/form-data")) {
-      try {
-        request = new MultipartWrapper(request, config.getEncoding() != null ? config.getEncoding() : "UTF-8");
-      } catch (IllegalArgumentException e) {
-        LOG.warn("multipart/form-data wrapper: {}", e.getMessage());
-      }
-    }
-
     storeLabel(request, response);
   }
 

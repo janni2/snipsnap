@@ -93,14 +93,15 @@ It is `null` if no snip is displayed, for example in a feed.
 include::{examples}/GreetUserMacro.java[tag=code]
 ----
 
-==== Components and messages
+==== Components and events
 
-This macro gets the `MessageService` by its constructor and sends a message to everybody who has registered there as `Consumer`.
-SnipSnap itself sends `SNIP_CREATE`, `SNIP_MODIFIED` and `SNIP_REMOVE`.
+This macro gets the `ApplicationEventPublisher` of Spring by its constructor and publishes an event. Every component with a method
+that is marked with `@EventListener` and has this event as its parameter gets it. SnipSnap itself publishes a `SnipEvent` when a snip was
+created or changed, and before it is removed.
 
 [source,java]
 ----
-include::{examples}/MessageSendMacro.java[tag=code]
+include::{examples}/PublishEventMacro.java[tag=code]
 ----
 
 ==== Registering a macro
@@ -124,7 +125,7 @@ it comments. When somebody stores a snip, the `SnipSpace`
 . keeps the text as a new version (`VersionManager`, `LineDiff` compares two of them),
 . updates the search (`IndexerService`, it uses Lucene; `SnipDocument` says what is in the index and how much a match counts),
 . stores the snip and
-. sends the message `SNIP_MODIFIED`, so that others can react.
+. publishes a `SnipEvent`, so that others can react.
 
 === Links
 

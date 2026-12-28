@@ -30,7 +30,6 @@ import org.dom4j.DocumentHelper;
 import org.dom4j.Element;
 import org.dom4j.io.OutputFormat;
 import org.dom4j.io.XMLWriter;
-import org.snipsnap.util.IntHolder;
 import org.snipsnap.util.SafeXml;
 import org.snipsnap.snip.storage.SnipSerializer;
 import org.snipsnap.snip.storage.UserSerializer;
@@ -46,6 +45,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.snipsnap.api.snip.Snip;
 
@@ -57,9 +57,9 @@ import org.snipsnap.api.snip.Snip;
 public class XMLSnipExport {
   private static final Logger LOG = LoggerFactory.getLogger(XMLSnipExport.class);
 
-  private static final ThreadLocal<IntHolder> instance = ThreadLocal.withInitial(() -> new IntHolder(0));
+  private static final ThreadLocal<AtomicInteger> instance = ThreadLocal.withInitial(() -> new AtomicInteger());
 
-  public static IntHolder getStatus() {
+  public static AtomicInteger getStatus() {
     return instance.get();
   }
 
@@ -91,7 +91,7 @@ public class XMLSnipExport {
       UserSerializer userSerializer = UserSerializer.getInstance();
       for (User user : users) {
         xmlWriter.write(userSerializer.serialize(user));
-        getStatus().inc();
+        getStatus().incrementAndGet();
       }
     }
   }
@@ -115,7 +115,7 @@ public class XMLSnipExport {
           storeVersions(snipEl, snip);
           xmlWriter.write(snipEl);
         }
-        getStatus().inc();
+        getStatus().incrementAndGet();
       }
     }
   }

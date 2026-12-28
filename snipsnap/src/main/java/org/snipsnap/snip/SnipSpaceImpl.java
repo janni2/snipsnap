@@ -32,8 +32,7 @@ import org.snipsnap.api.label.Labels;
 import org.snipsnap.user.Permissions;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.interceptor.Aspects;
-import org.snipsnap.notification.Message;
-import org.snipsnap.notification.MessageService;
+import org.snipsnap.api.snip.SnipEvent;
 import org.snipsnap.snip.storage.MemorySnipStorage;
 import org.snipsnap.api.storage.SearchableSnipStorage;
 import org.snipsnap.api.storage.SnipStorage;
@@ -41,6 +40,7 @@ import org.snipsnap.user.Digest;
 import org.snipsnap.util.Queue;
 import org.snipsnap.versioning.VersionManager;
 import org.snipsnap.components.IndexerService;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.io.IOException;
 import java.sql.Timestamp;
@@ -73,17 +73,17 @@ public class SnipSpaceImpl implements SnipSpace {
   private final SearchableSnipStorage storage;
   private VersionManager versionManager;
   private IndexerService indexer;
-  private final MessageService messages;
+  private final ApplicationEventPublisher events;
 
   private final Map<String, Blog> blogs = new ConcurrentHashMap<>();
 
   public SnipSpaceImpl(SnipStorage storage,
                        VersionManager versionManager,
                        IndexerService indexer,
-                       MessageService messages) {
+                       ApplicationEventPublisher events) {
     this.versionManager = versionManager;
     this.indexer = indexer;
-    this.messages = messages;
+    this.events = events;
 
     // a database can keep the snips that are not used and searches on its own, everything else needs all snips in memory
     boolean onlyUsed = "cache".equals(Application.get().getConfiguration().getCache());
@@ -225,7 +225,7 @@ public class SnipSpaceImpl implements SnipSpace {
     versionManager.storeVersion(snip);
     indexer.index(snip);
     systemStore(snip);
-    messages.send(new Message(Message.SNIP_MODIFIED, snip));
+    publish(SnipEvent.Type.CHANGED, snip);
   }
 
   /**
@@ -261,13 +261,18 @@ public class SnipSpaceImpl implements SnipSpace {
     }
   }
 
+  private void publish(SnipEvent.Type type, Snip snip) {
+    LOG.info("{} {}", type, snip.getName());
+    events.publishEvent(new SnipEvent(type, snip));
+  }
+
   public Snip create(String name, String content) {
     name = name.trim();
     Snip snip = storage.storageCreate(name, content);
     versionManager.storeVersion(snip);
     changed(snip);
     indexer.index(snip);
-    messages.send(new Message(Message.SNIP_CREATE, snip));
+    publish(SnipEvent.Type.CREATED, snip);
     return snip;
   }
 
@@ -283,8 +288,8 @@ public class SnipSpaceImpl implements SnipSpace {
   }
 
   public void remove(Snip snip) {
-    messages.send(new Message(Message.SNIP_REMOVE, snip));
-     synchronized (delayed) {
+    publish(SnipEvent.Type.REMOVED, snip);
+    synchronized (delayed) {
       delayed.remove(snip);
     }
     changed.remove(snip);
