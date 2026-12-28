@@ -36,6 +36,7 @@ import java.io.Writer;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.util.Encoder;
 
 /**
  * Handle trees of snips with paths.
@@ -74,7 +75,7 @@ public class SnipPath {
            Application.get().getConfiguration().allow(Configuration.APP_PERM_CREATESNIP)) {
           SnipLink.appendLink(writer, snipName, part);
         } else {
-          writer.write(part);
+          writer.write(Encoder.escape(part));
         }
         lastIndex = index + 1;
         index = name.indexOf('/', lastIndex);
@@ -82,7 +83,7 @@ public class SnipPath {
       }
       // do not link last element of path because
       // we display the this element already
-      writer.write(name.substring(lastIndex));
+      writer.write(Encoder.escape(name.substring(lastIndex)));
     } catch (IOException e) {
       LOG.error("error writing to writer.");
     }

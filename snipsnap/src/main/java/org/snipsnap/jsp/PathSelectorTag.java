@@ -26,6 +26,7 @@ package org.snipsnap.jsp;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.snipsnap.util.Encoder;
 import org.snipsnap.util.ResourceManager;
 
 import jakarta.servlet.jsp.JspException;
@@ -70,12 +71,12 @@ public class PathSelectorTag extends TagSupport {
           }
           path = path + element;
           value = value + element;
-          out.write("<option value=\""+value+"\"");
+          out.write("<option value=\"" + Encoder.escapeAttribute(value) + "\"");
           if(value.equals(selected)) {
             out.write(" selected=\"selected\"");
           }
           out.write(">");
-          out.write(path);
+          out.write(Encoder.escape(path));
           out.write("</option>");
         }
         out.write("</select>");

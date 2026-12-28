@@ -11,7 +11,7 @@
 <div class="snip-wrapper">
   <div class="snip-title">
    <h1 class="snip-name">
-     <fmt:message key="snip.diff.title"/> <c:out value="${snip}" escapeXml="false"/>
+     <fmt:message key="snip.diff.title"/> <c:out value="${snip}"/>
      <fmt:message key="snip.diff.changes" >
        <fmt:param>
          <a href="exec/version?name=<c:out value='${snip.nameEncoded}'/>&amp;version=<c:out value="${oldVersion}"/>">#<c:out value="${oldVersion}"/></a>
@@ -76,7 +76,7 @@
     <table class="wiki-table">
       <tr>
        <td class="form-buttons">
-         <input value="<fmt:message key="dialog.back.to"><fmt:param value="${snip.name}"/></fmt:message>" type="submit"/>
+         <input value="<fmt:message key="dialog.back.to"><fmt:param><c:out value="${snip.name}"/></fmt:param></fmt:message>" type="submit"/>
        </td>
      </tr>
    </table>
