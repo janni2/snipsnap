@@ -12,6 +12,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 - Facts like a date or the people of a meeting can stand at the top of a page, between two lines of `---`. They are shown as a table, and links
   in them count like links in the text
+- Pages can be marked as checked or as outdated in the menu "more". Readers and AI agents see it
 - Page types: a table on a page like `Type/Meeting` describes the fields of a type. Whoever chooses the type gets a form for them, and the
   text below the table as a template. `{pages:Meeting}` lists all pages of a type, and AI agents can search by type and field. See [page types with fields](docs/page-types.adoc)
 - AI agents can search and read pages with the Model Context Protocol at `/mcp`, with the rights of the user they log in as

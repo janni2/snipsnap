@@ -324,6 +324,17 @@ hasnt "readers do not see the editor of locked pages" "$(reader "$BASE/exec/edit
 admin -o /dev/null -F name=SnipSnap/config/robots -F "content=$(admin "$BASE/raw/SnipSnap/config/robots") adminword" "$BASE/exec/store"
 has "administrators can" "$(admin "$BASE/raw/SnipSnap/config/robots")" "adminword"
 
+has "readers see how to mark a page" "$(reader "$BASE/space/ReaderPage")" 'value="outdated"'
+reader -o /dev/null -F name=ReaderPage -F status=outdated "$BASE/exec/mark"
+has "an outdated page says so" "$(anon "$BASE/space/ReaderPage")" 'class="snip-outdated"'
+has "agents see that a page is outdated" \
+  "$(mcp -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"read_page","arguments":{"name":"ReaderPage"}}}')" "OUTDATED"
+reader -o /dev/null -F name=ReaderPage -F status=checked "$BASE/exec/mark"
+has "a checked page knows who did it" "$(anon "$BASE/raw/ReaderPage" | tr '\n' ' ')" ", [[reader]] --- readerword"
+anon -o /dev/null -F name=ReaderPage -F status=outdated "$BASE/exec/mark"
+hasnt "marking needs a login" "$(anon "$BASE/raw/ReaderPage")" "Outdated"
+has "the configuration cannot be marked" "$(status admin -F name=SnipSnap/config -F status=checked "$BASE/exec/mark")" 400
+
 # --- roles --------------------------------------------------------------------
 # a role counts from the next login on
 role() {

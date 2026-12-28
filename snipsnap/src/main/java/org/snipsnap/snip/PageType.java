@@ -13,6 +13,7 @@ import org.commonmark.ext.gfm.tables.TableBody;
 import org.commonmark.node.Node;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.render.Fields;
 import org.snipsnap.render.Markdown;
 
 /**
@@ -79,7 +80,7 @@ public record PageType(String name, List<Field> fields, String template) {
         return new PageType(name, readFields(node), below.replaceFirst("^(\\h*\\R)+", ""));
       }
     }
-    return new PageType(name, List.of(), content);
+    return new PageType(name, List.of(), content.substring(Fields.of(content).end()));
   }
 
   private static List<Field> readFields(Node table) {

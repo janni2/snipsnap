@@ -71,6 +71,15 @@ knows the meeting.
 * *People* list all pages of a type as a table, with a macro like `{pages:Meeting}` or `{pages:Meeting|Participants=Anna}`. The newest date is at the top
 * *AI agents* ask for the types with `list_types` and use `find_pages` for questions like "all meetings with Anna". They read the fields together with the text
 
+== What still holds
+
+The menu of a page can mark it as checked or as outdated. That is a field as well, like `Checked: 2026-12-28, [[anna]]`, so the
+history knows who said what. Only the last mark counts.
+
+* An outdated page has a note above its text, and so has a page that was changed on a later day than it was checked
+* AI agents get the mark with every page they find or read, and are told not to give outdated content as current
+* Posts and comments cannot be marked, they say what was true at their date. The configuration cannot be marked either
+
 == Why like this
 
 * *In the text and not in labels.* A changed field is in the history and in the comparison of versions. Export, search and weblog clients

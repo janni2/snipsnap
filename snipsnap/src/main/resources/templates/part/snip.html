@@ -27,5 +27,9 @@
    <th:block th:utext="${snip.attachmentString}"/>
   </div>
  </div>
+ <th:block th:with="status=${tools.status(snip)}" th:unless="${snip.weblog}">
+  <p th:if="${status != null and status.outdated}" class="snip-outdated" th:text="#{snip.outdated(${status.note})}"></p>
+  <p th:if="${status != null and status.changedSince}" class="snip-outdated" th:text="#{snip.changed.since(${status.note})}"></p>
+ </th:block>
  <div th:utext="${snip.XMLContent}"></div>
 </div>

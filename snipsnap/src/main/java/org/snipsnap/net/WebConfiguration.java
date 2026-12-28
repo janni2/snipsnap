@@ -93,6 +93,7 @@ public class WebConfiguration {
     servlets.add(SnipCopyServlet.class, "/exec/copy");
     servlets.add(SnipEditServlet.class, "/exec/new", "/exec/edit");
     servlets.add(SnipLockServlet.class, "/exec/lock");
+    servlets.add(SnipMarkServlet.class, "/exec/mark");
     servlets.add(SnipStoreServlet.class, "/exec/store");
     servlets.add(SnipRemoveServlet.class, "/exec/remove");
     servlets.add(PostStoreServlet.class, "/exec/storepost");
