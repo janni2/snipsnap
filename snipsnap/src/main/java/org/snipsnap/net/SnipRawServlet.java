@@ -83,6 +83,7 @@ public class SnipRawServlet extends HttpServlet {
       space.delayedStore(snip);
       out.println(snip.getContent());
     } else {
+      response.setStatus(HttpServletResponse.SC_NOT_FOUND);
       out.println("Snip not found.");
     }
   }

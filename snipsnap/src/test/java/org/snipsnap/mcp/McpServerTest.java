@@ -313,6 +313,9 @@ public class McpServerTest extends SnipTestSupport {
     assertTrue(write("append_to_page", "Fact", "more").startsWith("Added."));
     assertTrue(pages.get("Fact").getContent().endsWith("text\n\nmore"));
     assertEquals("refused", write("append_to_page", "none", "text"));
+    addPage(pages, "bot", "I am an agent.");
+    assertFalse(write("append_to_page", "Fact", "See [[Plan]].").contains("do not exist"));
+    assertTrue(write("append_to_page", "Fact", "See [[Paln]] and [[Plan]].").contains("Links to pages that do not exist: Paln\n"));
     for (String name : List.of("SnipSnap/config/x", "snipsnap/x", "start/2026-01-01/1", "comment-start-1", "a/../b", "/a", "a/", "a//b", ".", "a\nb",
       "a[b", "a|b", "<b>", " ", "x".repeat(101))) {
       assertEquals("refused", write("create_page", name, "text"), name);

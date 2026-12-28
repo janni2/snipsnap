@@ -524,6 +524,8 @@ has "agents can add to pages" "$(write reader:reader123 append_to_page AgentPage
 PAGE=$(anon "$BASE/space/AgentPage")
 has "pages by agents say so" "$PAGE" 'class="snip-outdated"'
 has "pages by agents have all of the text" "$(anon "$BASE/raw/AgentPage" | tr -d "\n")" "agentwordmoreword"
+has "missing pages are not found as text" "$(status anon "$BASE/raw/NoSuchPage")" 404
+has "missing pages are not found as RDF" "$(status anon "$BASE/rdf/NoSuchPage")" 404
 has "agents cannot write into the configuration" "$(write admin:smoke123 append_to_page SnipSnap/config evilword)" '"isError":true'
 permissions -F app.perm.register=allow -F app.perm.read=allow
 has "writing by agents can be switched off" "$(write reader:reader123 append_to_page AgentPage lateword)" '"isError":true'

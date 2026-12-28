@@ -73,7 +73,8 @@ public class RdfServlet extends HttpServlet {
 
         // snip doesn't exist
         if (snip == null) {
-            snip = space.load("snipsnap-notfound");
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
         }
 
         // set output

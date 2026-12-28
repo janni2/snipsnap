@@ -51,6 +51,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Fixed
 
+- `/raw` and `/rdf` answer with "not found" (404) for pages that do not exist, not with "OK"
 - The search does not find the style sheets of themes anymore
 - Addresses under `/exec` that do not exist led to an internal error, now they are "not found". So are the history, versions, files and labels of
   pages that do not exist
