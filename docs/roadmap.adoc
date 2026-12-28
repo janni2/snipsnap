@@ -20,12 +20,20 @@ Left as it is:
 * *Search and read* with the Model Context Protocol: done, see `McpServer`
 * *Forms of words* in the search for German and English: done, see `SnipDocument`. German verbs are only found in some of their forms
 
+== Next
+
+. *Remove the plugin system* that executes Groovy code from wiki pages. The types of pages stay
+. *Replace own code* for uploads, encoding and events by what Java, Tomcat and Spring offer
+. *One system for permissions* instead of three next to each other
+. *Thymeleaf instead of JSP.* JSP is still maintained but gets no new functions, and Spring Boot advises against it. Both can run
+next to each other, so the pages can move in several steps
+. *Page types with fields*: forms and tables for meetings, people or servers, described in a wiki page. See the
+xref:page-types.adoc[concept]. They come after Thymeleaf, so that the form is only built once
+
 == Later: ideas
 
 Not planned yet, only written down:
 
-* *Page types that do something*: templates and overviews for meetings,
-technologies, processes and people. Today a type is only a label
 * *Notifications* by mail or webhook
 * *Posting by mail with encryption*: mails are fetched with POP3 at port 110, most providers only offer POP3 over TLS
 * *Weblog clients*: drafts, categories and texts with HTML. Today a draft is published at once, and tags are shown as text

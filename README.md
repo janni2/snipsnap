@@ -17,6 +17,7 @@ FIRST, now running on Java 21 and Spring Boot.
 | [docs/development.adoc](docs/development.adoc) | Start here to change the code |
 | [docs/rendering.adoc](docs/rendering.adoc) | The heart: how Markdown becomes HTML, with examples |
 | [docs/developer-guide.adoc](docs/developer-guide.adoc) | How it works inside: macros, storages |
+| [docs/page-types.adoc](docs/page-types.adoc) | A concept: page types with fields, for facts with a fixed shape |
 | [docs/migration.adoc](docs/migration.adoc) | How it got from 2006 to Spring Boot |
 | [docs/roadmap.adoc](docs/roadmap.adoc) | What is being done and ideas for later |
 | [CHANGELOG.md](CHANGELOG.md) | What changed, since 2002 |
@@ -64,6 +65,9 @@ that well:
 
 - the weblog says what happened, with a date and an author
 - the wiki says what holds now, on pages with links, types and labels
+
+In that it moves towards tools like Obsidian and Notion, but for a team, on its own server and with plain text. A next
+step are [page types with fields](docs/page-types.adoc), for facts that have the same shape every time.
 
 Whoever relies on a fact wants to know who wrote it, when, and whether it still
 holds. Author, date, history and backlinks are there, and agents can [search and read](#for-ai-agents).
