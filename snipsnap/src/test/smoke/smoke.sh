@@ -336,11 +336,8 @@ hasnt "marking needs a login" "$(anon "$BASE/raw/ReaderPage")" "Outdated"
 has "the configuration cannot be marked" "$(status admin -F name=SnipSnap/config -F status=checked "$BASE/exec/mark")" 400
 
 # --- roles --------------------------------------------------------------------
-# a role counts from the next login on
-role() {
-  admin -o /dev/null -F step=users -F save=1 -F config.users.login=reader -F config.users.email= "$@" "$CONF"
-  reader -o /dev/null -F login=reader -F password=reader123 "$BASE/exec/authenticate"
-}
+# a role counts at once, without a new login
+role() { admin -o /dev/null -F step=users -F save=1 -F config.users.login=reader -F config.users.email= "$@" "$CONF"; }
 comment() { reader -o /dev/null -F comment=ReaderPage -F "content=$1" -F save=1 "$BASE/exec/storecomment"; }
 comments() { admin "$BASE/comments/ReaderPage"; }
 label() { "$@" -o /dev/null -F snipname=ReaderPage -F labeltype=SnipLabel -F label.name=word -F label.value=labelword "$BASE/exec/storelabel"; }
@@ -368,6 +365,26 @@ role -F config.users.roles=Admin
 has "administrators can post without another role" "$(status reader -F name=start -F title=x -F content=rolepost "$BASE/exec/storepost")" 302
 has "administrators see how to copy and delete" "$(reader "$BASE/space/ReaderPage" | grep -c 'exec/copy\|exec/remove')" 2
 role
+has "a role can be taken away from a user who is logged in" "$(reader "$BASE/space/ReaderPage" | grep -c 'exec/copy\|exec/remove')" 0
+
+# --- sessions follow the user ---------------------------------------------------
+LEAVER=/tmp/leaver.cookies
+leaver() { curl -s -m 30 -b $LEAVER -c $LEAVER "$@"; }
+password() { admin -o /dev/null -F step=users -F save=1 -F "config.users.login=$1" -F config.users.email= \
+  -F "config.users.password=$2" -F "config.users.password.vrfy=$2" $3 "$CONF"; }
+curl -s -m 30 -o /dev/null -F login=leaver -F email= -F password=leaver123 -F password2=leaver123 "$BASE/exec/newuser"
+leaver -o /dev/null -F login=leaver -F password=leaver123 "$BASE/exec/authenticate"
+has "a new user is logged in" "$(leaver "$BASE/space/start")" "logoff=true"
+password leaver leaver456
+hasnt "a new password ends the sessions of a user" "$(leaver "$BASE/space/start")" "logoff=true"
+leaver -o /dev/null -F login=leaver -F password=leaver123 "$BASE/exec/authenticate"
+hasnt "the old password is refused" "$(leaver "$BASE/space/start")" "logoff=true"
+leaver -o /dev/null -F login=leaver -F password=leaver456 "$BASE/exec/authenticate"
+has "the new password works" "$(leaver "$BASE/space/start")" "logoff=true"
+admin -o /dev/null -F step=users -F remove=leaver "$CONF"
+hasnt "a removed user is logged out" "$(leaver "$BASE/space/start")" "logoff=true"
+password admin smoke123 "-F config.users.roles=Admin"
+has "administrators stay logged in with a new password of their own" "$(admin "$BASE/space/start")" "logoff=true"
 
 # --- names with characters of HTML ---------------------------------------------
 EVIL='Evil "><evil>name</evil>/Below <evil>it</evil>'

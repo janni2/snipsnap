@@ -194,7 +194,8 @@ image::users.svg[AuthenticationService, UserManager and PasswordService use the 
 
 `AuthenticationService` checks passwords for all ways to log in, so it is also the place that slows down guessing
 (`LoginThrottle`). Passwords are only stored as salted PBKDF2 hashes, see `PasswordHash`. `SessionService` finds the user of a
-request in the session or by the signed cookie.
+request in the session or by the signed cookie. It loads the user again for each request, so changes by an administrator count at once,
+and a new password ends all other sessions.
 
 == Storages
 

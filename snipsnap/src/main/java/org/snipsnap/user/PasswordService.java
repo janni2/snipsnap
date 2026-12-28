@@ -39,11 +39,11 @@ public class PasswordService {
   private final Map<String, Request> authKeys = new HashMap<>();
 
   private static class Request {
-    final User user;
+    final String login;
     final long expires = System.currentTimeMillis() + VALID_MILLIS;
 
-    Request(User user) {
-      this.user = user;
+    Request(String login) {
+      this.login = login;
     }
   }
 
@@ -54,9 +54,9 @@ public class PasswordService {
   public synchronized String getPassWordKey(User user) {
     long now = System.currentTimeMillis();
     // forget expired keys and older keys of the same user
-    authKeys.values().removeIf(r -> r.expires < now || r.user.getLogin().equals(user.getLogin()));
+    authKeys.values().removeIf(r -> r.expires < now || r.login.equals(user.getLogin()));
     String key = Digest.createRandomKey();
-    authKeys.put(key, new Request(user));
+    authKeys.put(key, new Request(user.getLogin()));
     return key;
   }
 
@@ -68,8 +68,11 @@ public class PasswordService {
     if (null == request || request.expires < System.currentTimeMillis()) {
       return null;
     }
-    request.user.setPasswd(passwd);
-    storage.storageStore(request.user);
-    return request.user;
+    User user = storage.storageLoad(request.login);
+    if (user != null) {
+      user.setPasswd(passwd);
+      storage.storageStore(user);
+    }
+    return user;
   }
 }

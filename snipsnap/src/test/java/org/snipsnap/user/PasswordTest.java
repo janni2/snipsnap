@@ -81,6 +81,31 @@ public class PasswordTest {
   }
 
   @Test
+  public void testKeyOfARemovedUserIsWorthless() {
+    PasswordService service = new PasswordService(storage);
+    assertNull(service.changePassWord(service.getPassWordKey(new User("Bob", "secret", "")), "new"));
+    assertEquals(0, stored);
+  }
+
+  @Test
+  public void testEndOfASessionKeepsChanges() {
+    User session = new User("Alice", "old", "");
+    session.setRoles(new Roles("Admin"));
+    session.lastAccess();
+    new DefaultUserManager(storage).loggedOut(session);
+    assertEquals(1, stored);
+    assertTrue(PasswordHash.matches("secret", user.getPasswd()));
+    assertFalse(user.getRoles().contains("Admin"));
+    assertEquals(session.getLastAccess(), user.getLastLogout());
+  }
+
+  @Test
+  public void testEndOfASessionDoesNotBringBackARemovedUser() {
+    new DefaultUserManager(storage).loggedOut(new User("Bob", "secret", ""));
+    assertEquals(0, stored);
+  }
+
+  @Test
   public void testGuessingIsRefused() {
     DefaultAuthenticationService service = new DefaultAuthenticationService(storage, new LoginThrottle());
     for (int i = 0; i < LoginThrottle.LIMIT; i++) {

@@ -60,9 +60,6 @@ public interface Globals {
   public final static String APP_DATABASE = "app.database";
   public String getDatabase();
   public String setDatabase(String value);
-  public final static String APP_ENCODING = "app.encoding";
-  public String getEncoding();
-  public String setEncoding(String value);
   public final static String APP_FILE_STORE = "app.file.store";
   public String getFileStore();
   public String setFileStore(String value);

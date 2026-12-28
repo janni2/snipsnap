@@ -66,10 +66,6 @@ public class LoginServlet extends HttpServlet {
 
     if (request.getParameter("cancel") == null) {
       User user = authentication.authenticate(login, password);
-      if (Application.getCurrentUsers().contains(user)) {
-        Application.getCurrentUsers().remove(user);
-      }
-
       HttpSession session = request.getSession();
       if (null == user) {
         request.setAttribute("tmpLogin", login);

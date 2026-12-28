@@ -76,10 +76,9 @@ public class ChangePasswordServlet extends HttpServlet {
       }
 
       if (null != user) {
-        if (Application.getCurrentUsers().contains(user)) {
-          Application.getCurrentUsers().remove(user);
-        }
         HttpSession session = request.getSession();
+        // a session id somebody else may know becomes worthless
+        request.changeSessionId();
         Application.get().setUser(user, session);
 
         sessions.setUser(request, response, user);

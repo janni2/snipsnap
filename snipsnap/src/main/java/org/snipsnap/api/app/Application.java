@@ -143,8 +143,7 @@ public class Application {
       LOG.debug("nobody to remove from session {}", session);
     } else if (Components.getComponent(AuthenticationService.class).isAuthenticated(user)) {
       LOG.debug("Removing authenticated user from session: {}", user);
-      user.setLastLogout(user.getLastAccess());
-      Components.getComponent(UserManager.class).systemStore(user);
+      Components.getComponent(UserManager.class).loggedOut(user);
     }
   }
 

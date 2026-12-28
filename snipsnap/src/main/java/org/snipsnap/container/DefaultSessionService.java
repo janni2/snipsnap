@@ -55,6 +55,7 @@ import javax.security.auth.x500.X500Principal;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 
 public class DefaultSessionService implements SessionService {
   private static final Logger LOG = LoggerFactory.getLogger(DefaultSessionService.class);
@@ -119,7 +120,10 @@ public class DefaultSessionService implements SessionService {
    */
   public User getUser(HttpServletRequest request, HttpServletResponse response) {
     HttpSession session = request.getSession();
-    User user = (User) session.getAttribute(ATT_USER);
+    User user = refresh((User) session.getAttribute(ATT_USER));
+    if (user != null) {
+      session.setAttribute(ATT_USER, user);
+    }
 
     if (null == user) {
       if ("Cookie".equals(Application.get().getConfiguration().getAuth())) {
@@ -204,6 +208,26 @@ public class DefaultSessionService implements SessionService {
       session.setAttribute(ATT_USER, user);
     }
     return user;
+  }
+
+  /**
+   * The session has the user of the login. An administrator may have changed or removed them since then, and a new
+   * password ends all sessions that began with the old one.
+   *
+   * @return the user as they are now or null if the login does not count anymore
+   */
+  User refresh(User user) {
+    if (!authService.isAuthenticated(user)) {
+      return user;
+    }
+    User current = users.load(user.getLogin());
+    if (current == null || !Objects.equals(current.getPasswd(), user.getPasswd())) {
+      LOG.info("ended a session, the user is gone or has a new password");
+      return null;
+    }
+    current.setLastAccess(user.getLastAccess());
+    current.setLastLogout(user.getLastLogout());
+    return current;
   }
 
   /**

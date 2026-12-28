@@ -39,7 +39,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
@@ -174,7 +174,7 @@ public class FileSnipStorage implements SnipStorage, VersionStorage {
     Map<String, Object> values = new HashMap<>();
     properties.forEach((name, value) -> values.put((String) name, value));
     String name = properties.getProperty(SnipSerializer.SNIP_NAME);
-    return serializer.deserialize(values, SnipFactory.createSnip(name, new String(Files.readAllBytes(content.toPath()), charset())));
+    return serializer.deserialize(values, SnipFactory.createSnip(name, new String(Files.readAllBytes(content.toPath()), StandardCharsets.UTF_8)));
   }
 
   private void store(Snip snip, File directory, String suffix) {
@@ -186,7 +186,7 @@ public class FileSnipStorage implements SnipStorage, VersionStorage {
       try (OutputStream out = Files.newOutputStream(new File(directory, METADATA + suffix).toPath())) {
         properties.store(out, "Properties for " + snip.getName());
       }
-      Files.write(new File(directory, CONTENT + suffix).toPath(), String.valueOf(snip.getContent()).getBytes(charset()));
+      Files.write(new File(directory, CONTENT + suffix).toPath(), String.valueOf(snip.getContent()).getBytes(StandardCharsets.UTF_8));
     } catch (IOException e) {
       LOG.error("unable to store snip {}", snip.getName(), e);
     }
@@ -203,10 +203,5 @@ public class FileSnipStorage implements SnipStorage, VersionStorage {
         }
       }
     }
-  }
-
-  private static Charset charset() {
-    String encoding = Application.get().getConfiguration().getEncoding();
-    return Charset.forName(null == encoding ? "UTF-8" : encoding);
   }
 }

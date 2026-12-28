@@ -75,7 +75,7 @@ public class SnipRawServlet extends HttpServlet {
     }
     Snip snip = space.load(name);
 
-    response.setContentType("text/plain; charset="+Application.get().getConfiguration().getEncoding());
+    response.setContentType("text/plain; charset=UTF-8");
     PrintWriter out = response.getWriter();
     // Snip does not exist
     if (null != snip) {

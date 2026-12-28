@@ -65,14 +65,10 @@ public interface UserManager {
   public void store(User user);
 
   /**
-   * Store user delayed. Some unimportant
-   * changes to users are done every login etc.
-   * This does not to be persistet every time,
-   * only after some time the user is stored
-   *
-   * @param user User to store
+   * Remember when a user was here for the last time. Nothing else is taken from the
+   * given user, who comes from a session and may be outdated.
    */
-  public void delayedStore(User user);
+  public void loggedOut(User user);
 
   /**
    * Stores the user but does not change
