@@ -500,8 +500,9 @@ for COOKIE in x YTpiOmM "YTo5OTk5OTk5OTk5OTk5OnjDpDp4" JXp6OjE6Mg 41646D696E:999
 done
 TOKEN=$(awk '$6 == "SnipSnapUser" { print $7 }' $JAR)
 has "the login cookie is enough to log in" "$(curl -s -m 30 -b "SnipSnapUser=$TOKEN" "$BASE/space/SmokeTest")" "logoff=true"
-has "names of pages may contain special characters" \
-  "$(for P in 'a%3Bb' 'a%25b' 'a..b' 'a//b'; do status anon "$BASE/space/$P"; done)" 200200200200
+admin -o /dev/null -F "name=odd;x%y..z" -F content=oddword "$BASE/exec/store"
+has "names of pages may contain special characters" "$(anon "$BASE/space/odd%3Bx%25y..z")" "oddword"
+has "two slashes at the start of an address do not matter" "$(anon "$BASE//space/SmokeTest")" "giraffeword"
 expert() { "$@" -o /dev/null -F step=expert -F save=1 -F app.cache=$CACHE "$CONF"; }
 expert admin -F app.auth=Basic
 has "browser login: everybody is asked" "$(curl -s -m 30 -i "$BASE/space/SmokeTest")" 'WWW-Authenticate: Basic realm="SmokeWiki"'
