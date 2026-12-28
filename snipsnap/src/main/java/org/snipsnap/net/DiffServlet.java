@@ -68,6 +68,10 @@ public class DiffServlet extends HttpServlet {
     int newVersion = Integer.parseInt(newString);
 
     Snip snip = space.load(name);
+    if (snip == null) {
+      response.sendError(HttpServletResponse.SC_NOT_FOUND);
+      return;
+    }
 
     List<ChangeInfo> diff = versionManager.diff(snip, oldVersion, newVersion);
 
@@ -75,7 +79,6 @@ public class DiffServlet extends HttpServlet {
     request.setAttribute("newVersion", Integer.valueOf(newVersion));
     request.setAttribute("snip", snip);
     request.setAttribute("diff", diff);
-    request.setAttribute("URI", request.getRequestURL().toString());
 
     RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/diff.jsp");
     dispatcher.forward(request, response);

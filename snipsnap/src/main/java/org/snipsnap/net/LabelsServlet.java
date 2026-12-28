@@ -57,7 +57,6 @@ public class LabelsServlet extends HttpServlet {
 
   protected void doPost(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
-    Configuration config = Application.get().getConfiguration();
     doGet(request, response);
   }
 
@@ -77,6 +76,10 @@ public class LabelsServlet extends HttpServlet {
     }
 
     Snip snip = space.load(snipName);
+    if (snip == null) {
+      response.sendError(HttpServletResponse.SC_NOT_FOUND);
+      return;
+    }
     request.setAttribute("snip", snip);
 
     request.setAttribute("labelmanager", manager);
@@ -84,6 +87,10 @@ public class LabelsServlet extends HttpServlet {
     if(null != request.getParameter("add")) {
       String labelType = request.getParameter("labeltype");
       Label label = manager.getLabel(labelType);
+      if (label == null) {
+        response.sendError(HttpServletResponse.SC_BAD_REQUEST, "unknown label type");
+        return;
+      }
       request.setAttribute("label", label);
       RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/addlabel.jsp");
       dispatcher.forward(request, response);
@@ -112,7 +119,7 @@ public class LabelsServlet extends HttpServlet {
         return;
       }
       String[] labels = request.getParameterValues("label");
-      for (int i = 0; i < labels.length; i++) {
+      for (int i = 0; labels != null && i < labels.length; i++) {
         String label[] = labels[i].split("\\|");
         snip.getLabels().removeLabel(label[0], label[1]);
       }

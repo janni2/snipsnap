@@ -95,6 +95,18 @@ public class PageTools {
     return writer.toString();
   }
 
+  /** The page and those above it, like "a", "a/b" and "a/b/c". */
+  public List<String> paths(String name) {
+    List<String> paths = new ArrayList<>();
+    for (int end = name.indexOf('/'); end >= 0; end = name.indexOf('/', end + 1)) {
+      paths.add(name.substring(0, end));
+    }
+    if (!name.isEmpty()) {
+      paths.add(name);
+    }
+    return paths;
+  }
+
   /** HTML of a link to an old version. */
   public String versionLink(Snip snip, int version) {
     return "<a href=\"exec/version?name=" + Encoder.escapeAttribute(snip.getNameEncoded()) + "&amp;version=" + version + "\">#" + version + "</a>";

@@ -67,14 +67,16 @@ public class SnipVersionServlet extends HttpServlet {
     int version = Integer.parseInt(versionString);
 
     Snip snip = space.load(name);
-
-    Snip versionSnip = versionManager.loadVersion(snip, version);
+    Snip versionSnip = snip == null ? null : versionManager.loadVersion(snip, version);
+    if (versionSnip == null) {
+      response.sendError(HttpServletResponse.SC_NOT_FOUND);
+      return;
+    }
 
     request.setAttribute("snip", snip);
     request.setAttribute("versionSnip", versionSnip);
     request.setAttribute("version", Integer.valueOf(version));
     request.setAttribute("maxVersion", Integer.valueOf(snip.getVersion()));
-    request.setAttribute("URI", request.getRequestURL().toString());
 
     RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/versionsnip.jsp");
     dispatcher.forward(request, response);
