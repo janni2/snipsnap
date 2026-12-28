@@ -24,15 +24,8 @@
  */
 package org.snipsnap.net;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.snipsnap.util.Encoder;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.security.AccessController;
-import org.snipsnap.snip.label.TypeLabel;
-import org.snipsnap.user.Roles;
-import org.snipsnap.user.Security;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.label.Label;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.api.snip.Snip;
@@ -56,15 +49,10 @@ import java.util.List;
  * @version $Id$
  */
 public class SnipEditServlet extends HttpServlet {
-  private static final Logger LOG = LoggerFactory.getLogger(SnipEditServlet.class);
-
-  private final static Roles authRoles = new Roles(Roles.AUTHENTICATED);
   private final SnipSpace space;
-  private final AccessController controller;
 
-  public SnipEditServlet(SnipSpace space, AccessController controller) {
+  public SnipEditServlet(SnipSpace space) {
     this.space = space;
-    this.controller = controller;
   }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -77,35 +65,10 @@ public class SnipEditServlet extends HttpServlet {
 
     String name = request.getParameter("name");
     String content = request.getParameter("content");
-    String type = request.getParameter("type");
-    String editHandler = request.getParameter("handler");
-
 
     Snip snip = null;
     if (name != null && space.exists(name)) {
       snip = space.load(name);
-      // get all mime types associated with the snip
-      Collection<Label> snipTypes = snip.getLabels().getLabels("TypeLabel");
-      if (!snipTypes.isEmpty()) {
-        for (Label label : snipTypes) {
-          TypeLabel typeLabel = (TypeLabel) label;
-          editHandler = typeLabel.getEditHandler();
-          if (null == editHandler) {
-            editHandler = TypeLabel.getEditHandler(typeLabel.getTypeValue());
-          }
-          // check that an edit handler is set
-          if (null != editHandler && !"".equals(editHandler)) {
-            if (controller.checkPermission(Application.get().getUser(), AccessController.EDIT_SNIP, snip)
-                && Security.hasRoles(Application.get().getUser(), snip, authRoles)) {
-              LOG.debug("using edit handler '{}'", editHandler);
-              type = typeLabel.getTypeValue();
-            } else {
-              editHandler = null;
-            }
-            break;
-          }
-        }
-      }
     } else {
 
       // handle new snips (they can get a parent and a template)
@@ -117,9 +80,6 @@ public class SnipEditServlet extends HttpServlet {
       request.setAttribute("parent", parent);
       request.setAttribute("parentBefore", parentBefore);
       request.setAttribute("templates", getTemplates());
-      if (type != null) {
-        editHandler = TypeLabel.getEditHandler(type);
-      }
     }
 
     // copy a template into the content if it was requested
@@ -138,13 +98,6 @@ public class SnipEditServlet extends HttpServlet {
       request.setAttribute("content", content);
     } else {
       request.setAttribute("content", snip != null ? snip.getContent() : "");
-    }
-
-    if (null != editHandler && !"".equals(editHandler)) {
-      if (Security.hasRoles(Application.get().getUser(), snip, authRoles)) {
-        request.setAttribute("edit_handler", editHandler);
-        request.setAttribute("mime_type", type);
-      }
     }
 
     String referer = sanitize(request.getParameter("referer"));

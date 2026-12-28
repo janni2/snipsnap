@@ -1,6 +1,4 @@
-# Types available in the system with view and edit handlers
-# The syntax is as follows (handlers are optional):
-# <type> [<viewhandler>:[<edithandler>]]
+# The types that can be chosen for a page
 Person
 Technology
 Meeting
@@ -9,5 +7,3 @@ Process
 Summary
 Category
 Template
-text/gsp
-text/groovy

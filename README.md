@@ -168,7 +168,6 @@ for the content of your wiki. Use HTTPS outside of your own network, the passwor
 - **Spring JDBC** and **HikariCP**: storage in a database; drivers for MySQL and PostgreSQL are included, **H2** is the embedded database
 - **dom4j**: import and export; **Rome**: RSS and Atom feeds
 - **Angus Mail**: password reset and posting by mail
-- **Groovy**: `.gsp` templates of plugins
 
 ## License
 

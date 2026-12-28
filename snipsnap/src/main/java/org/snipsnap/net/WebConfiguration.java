@@ -77,7 +77,6 @@ public class WebConfiguration {
 
   static void addServlets(Servlets servlets) {
     servlets.add(Layouter.class, "/exec/*");
-    servlets.add(PluginServlet.class, "/plugin/*");
     servlets.add(CssHandlerServlet.class, "/theme/*");
     servlets.add(ThemeImageServlet.class, "/theme/images/*");
     servlets.add(FileUploadServlet.class, "/exec/upload");

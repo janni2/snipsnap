@@ -53,22 +53,11 @@
         </c:if>
         <table>
          <tr><td>
-          <%-- if there is a special edit handler, use it, else display standard page --%>
-          <c:choose>
-           <c:when test="${not empty(edit_handler)}">
-            <c:catch var="error">
-             <c:import url="/plugin/${edit_handler}"/>
-            </c:catch>
-           </c:when>
-           <c:otherwise>
-            <textarea name="content" type="text" cols="80" rows="20"><c:out value="${content}" escapeXml="true"/></textarea>
-           </c:otherwise>
-          </c:choose>
+          <textarea name="content" type="text" cols="80" rows="20"><c:out value="${content}" escapeXml="true"/></textarea>
          </td></tr>
-         <%-- display template copy option (only if default edit handler)--%>
+         <%-- display template copy option--%>
          <tr><td class="form-buttons">
-          <c:if test="${empty(error) || empty(error_msg)}">
-             <c:if test="${not empty(templates) && empty(edit_handler)}">
+             <c:if test="${not empty(templates)}">
               <fmt:message key="snip.template"/>
               <select name="template" size="1">
                 <c:forEach items="${templates}" var="template" >
@@ -81,22 +70,11 @@
             <input value="<fmt:message key="snip.edit.help"/>" onClick="showHide('help'); return false;" type="submit">
             <input value="<fmt:message key='dialog.preview'/>" name="preview" type="submit"/>
             <input value="<fmt:message key='dialog.save'/>" name="save" type="submit"/>
-          </c:if>
           <input value="<fmt:message key='dialog.cancel'/>" name="cancel" type="submit"/>
-           <c:if test="${not empty(error) && not empty(error_msg)}">
-            <br/>
-            <span class="error">
-              <fmt:message key="${error}">
-                <fmt:param value="${error_msg}"/>
-              </fmt:message>
-            </span>
-           </c:if>
          </td></tr>
         </table>
 
         <%-- keep variables in sync --%>
-        <input name="mime_type" type="hidden" value="<c:out value="${mime_type}"/>"/>
-        <input name="edit_handler" type="hidden" value="<c:out value="${edit_handler}"/>"/>
         <input name="name" type="hidden" value="<c:out value="${snip_name}"/>"/>
         <input name="referer" type="hidden" value="<c:out value="${referer}"/>" />
       </form>
