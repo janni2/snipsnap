@@ -50,6 +50,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Fixed
 
+- The search does not find the style sheets of themes anymore
 - Addresses under `/exec` that do not exist led to an internal error, now they are "not found". So are the history, versions, files and labels of
   pages that do not exist
 - An internal error showed details of the program to everybody. They are only in the log now

@@ -37,7 +37,10 @@ import org.apache.lucene.index.Term;
 import org.apache.lucene.queryparser.classic.MultiFieldQueryParser;
 import org.apache.lucene.queryparser.classic.ParseException;
 import org.apache.lucene.queryparser.classic.QueryParser;
+import org.apache.lucene.search.BooleanClause;
+import org.apache.lucene.search.BooleanQuery;
 import org.apache.lucene.search.IndexSearcher;
+import org.apache.lucene.search.PrefixQuery;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.search.ScoreDoc;
 import org.apache.lucene.search.TopDocs;
@@ -45,6 +48,7 @@ import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
 import org.snipsnap.lucene.SnipDocument;
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 
 import java.io.IOException;
@@ -130,7 +134,7 @@ public class LuceneIndexerService implements IndexerService {
         LOG.info("building a new index");
         rebuild(space.getObject().getAll());
       }
-      return search(query, maxHits);
+      return search(withoutThemes(query), maxHits);
     } catch (ParseException e) {
       LOG.info("unable to parse: '{}'", queryString.replaceAll("\\p{Cntrl}", " "));
     } catch (IOException e) {
@@ -146,6 +150,12 @@ public class LuceneIndexerService implements IndexerService {
     } catch (ParseException e) {
       return parser.parse(QueryParser.escape(query));
     }
+  }
+
+  /** Style sheets have words like "order", but nobody looks for them. */
+  private static Query withoutThemes(Query query) {
+    return new BooleanQuery.Builder().add(query, BooleanClause.Occur.MUST)
+      .add(new PrefixQuery(new Term(SnipDocument.ID, Configuration.SNIPSNAP_THEMES + "/")), BooleanClause.Occur.MUST_NOT).build();
   }
 
   private SearchResult search(Query query, int maxHits) throws IOException {
