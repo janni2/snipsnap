@@ -15,7 +15,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 - Pages can be marked as checked or as outdated in the menu "more". Readers and AI agents see it
 - Page types: a table on a page like `Type/Meeting` describes the fields of a type. Whoever chooses the type gets a form for them, and the
   text below the table as a template. `{pages:Meeting}` lists all pages of a type, and AI agents can search by type and field. See [page types with fields](docs/page-types.adoc)
-- AI agents can search and read pages with the Model Context Protocol at `/mcp`, with the rights of the user they log in as
+- AI agents can search and read pages with the Model Context Protocol at `/mcp`, and ask for recent changes and for the pages that link to a page, with the rights of the user they log in as
 - Reading can be limited to users who are logged in, this is the default for intranets and closed communities
 - Quickstart with Docker Compose
 

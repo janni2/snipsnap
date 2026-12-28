@@ -511,6 +511,9 @@ has "agents find the server without that" "$(mcp -H 'MCP-Protocol-Version: 2026-
 has "agents can search" "$(mcp_call search_pages query giraffeword)" 'Page: SmokeTest'
 has "agents can search with a question" "$(mcp_call search_pages query 'What is (giraffeword?')" 'Page: SmokeTest'
 has "agents can read" "$(mcp_call read_page name SmokeTest)" 'giraffeword'
+has "agents see what is new" "$(mcp_call recent_changes since "$(date +%Y-%m-%d)")" 'Page: SmokeTest'
+admin -o /dev/null -F name=LinkingPage -F 'content=See [[SmokeTest]].' "$BASE/exec/store"
+has "agents see what links to a page" "$(mcp_call find_links name smoketest)" 'Page: LinkingPage'
 has "agents are told if a page is missing" "$(mcp_call read_page name NoSuchPage)" '"isError":true'
 hasnt "reading creates no session" "$(mcp -i -d '{"jsonrpc":"2.0","id":1,"method":"ping"}')" "Set-Cookie"
 has "agents only send messages" "$(status curl -s -m 30 "$BASE/mcp")" 405

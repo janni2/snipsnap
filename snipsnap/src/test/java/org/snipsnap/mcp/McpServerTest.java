@@ -31,6 +31,7 @@ public class McpServerTest extends SnipTestSupport {
   private static final String META = "\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\","
     + "\"io.modelcontextprotocol/clientCapabilities\":{}}";
 
+  private final Map<String, Snip> pages = new HashMap<>();
   private McpServer server;
   private int limit;
 
@@ -43,7 +44,8 @@ public class McpServerTest extends SnipTestSupport {
     snip.setMUser("ben");
     snip.setCTime(Timestamp.from(Instant.parse("2026-01-02T03:04:05Z")));
     snip.setMTime(Timestamp.from(Instant.parse("2026-02-03T04:05:06.789Z")));
-    Map<String, Snip> pages = new HashMap<>(Map.of("Größe", snip));
+    pages.clear();
+    pages.put("Größe", snip);
     addPage(pages, "Type/Meeting", "|Field|Kind|Details|\n|-|-|-|\n|Date|date|required|\n|With|pages|\n|State|choice|planned, done|");
     addPage(pages, "Old", "---\nType: Meeting\nDate: 2026-01-01\nWith: [[Anna]], [[Ben|B]]\nState: done\n---\ntext");
     addPage(pages, "New", "---\nType: meeting\nDate: 2026-02-01\nWith: [[Ben]]\n---\n");
@@ -66,6 +68,11 @@ public class McpServerTest extends SnipTestSupport {
 
   private static void addPage(Map<String, Snip> pages, String name, String content) {
     pages.put(name, SnipFactory.createSnip(name, content));
+  }
+
+  private void addPage(String name, String content, String day) {
+    addPage(pages, name, content);
+    pages.get(name).setMTime(Timestamp.valueOf(day + " 00:00:00"));
   }
 
   private interface Answers {
@@ -127,12 +134,12 @@ public class McpServerTest extends SnipTestSupport {
   @Test
   public void testTools() {
     JsonNode tools = body(send("tools/list")).get("result").get("tools");
-    assertEquals(4, tools.size());
+    assertEquals(6, tools.size());
     assertEquals(tools, body(old("tools/list", "{}")).get("result").get("tools"));
     for (JsonNode tool : tools) {
       assertTrue(tool.at("/annotations/readOnlyHint").booleanValue());
     }
-    for (int i : new int[]{1, 3}) {
+    for (int i : new int[]{1, 3, 4, 5}) {
       assertEquals(WikiTools.MAX_LIMIT, tools.get(i).at("/inputSchema/properties/limit/maximum").intValue());
       assertEquals(WikiTools.DEFAULT_LIMIT, tools.get(i).at("/inputSchema/properties/limit/default").intValue());
     }
@@ -221,6 +228,38 @@ public class McpServerTest extends SnipTestSupport {
     assertEquals("short", WikiTools.excerpt("short", "other"));
     assertEquals("", WikiTools.excerpt("", "x"));
     assertTrue(WikiTools.excerpt("İ".repeat(500) + "heron", "heron").contains("heron"));
+  }
+
+  private List<String> names(String tool, String arguments) {
+    return text(tool(tool, arguments)).lines().filter(line -> line.startsWith("Page: ")).map(line -> line.substring(6)).toList();
+  }
+
+  @Test
+  public void testRecentChanges() {
+    addPage("SnipSnap/config", "secret", "2026-03-09");
+    addPage("Start", "text", "2026-03-01");
+    addPage("start/2026-03-02/1", "text", "2026-03-02");
+    assertEquals(List.of("start/2026-03-02/1", "Start", "Größe"), names("recent_changes", "{}"));
+    assertEquals(List.of("start/2026-03-02/1"), names("recent_changes", "{\"limit\":1}"));
+    assertEquals(List.of("start/2026-03-02/1", "Start"), names("recent_changes", "{\"since\":\"2026-03-01\"}"));
+    assertEquals("Nothing was changed.", text(tool("recent_changes", "{\"since\":\"2026-03-03\"}")));
+    for (String arguments : List.of("{\"since\":\"monday\"}", "{\"since\":5}", "{\"limit\":0}")) {
+      assertTrue(tool("recent_changes", arguments).get("isError").booleanValue(), arguments);
+    }
+  }
+
+  @Test
+  public void testLinks() {
+    addPage("Ben", "I am [[Ben]].", "2026-03-01");
+    addPage("Notes", "Ask [[ben#Phone|him]].", "2026-03-01");
+    addPage("Code", "Ben writes `[[Ben]]` for a link to [[Benno]].", "2026-03-01");
+    assertEquals(List.of("New", "Notes", "Old"), names("find_links", "{\"name\":\"Ben\"}"));
+    assertTrue(text(tool("find_links", "{\"name\":\"Ben\",\"limit\":1}")).startsWith("3 found, 1 shown"));
+    assertEquals(List.of("Code"), names("find_links", "{\"name\":\"Benno\"}"));
+    assertFalse(tool("find_links", "{\"name\":\"Plan\"}").get("isError").booleanValue());
+    for (String arguments : List.of("{}", "{\"name\":\"none\"}", "{\"name\":\"Ben\",\"limit\":0}")) {
+      assertTrue(tool("find_links", arguments).get("isError").booleanValue(), arguments);
+    }
   }
 
   @Test

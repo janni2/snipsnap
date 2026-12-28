@@ -30,6 +30,7 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.label.Label;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.render.Markdown;
 import org.snipsnap.snip.PageQuery;
 import org.snipsnap.snip.PageStatus;
 import org.snipsnap.snip.PageType;
@@ -38,8 +39,11 @@ import org.snipsnap.components.SearchService;
 import tools.jackson.databind.JsonNode;
 
 import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -116,6 +120,35 @@ public class WikiTools {
         "additionalProperties": false
       },
       "annotations": {"readOnlyHint": true, "openWorldHint": false}
+    }, {
+      "name": "recent_changes",
+      "title": "List recent changes",
+      "description": "Returns the pages, weblog posts and comments that were created or changed last, the newest first. Each page is \
+    listed once with its last change, not with what was changed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "since": {"type": "string", "format": "date", "description": "Only changes on this day or later, like 2026-12-28"},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10, "description": "How many pages to return"}
+        },
+        "additionalProperties": false
+      },
+      "annotations": {"readOnlyHint": true, "openWorldHint": false}
+    }, {
+      "name": "find_links",
+      "title": "Find pages that link to a page",
+      "description": "Returns the pages that link to a page in their text or their fields. Shows what belongs to a person, a server or \
+    a decision, and what else is affected if it changes. Pages that only mention the name are found with search_pages.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string", "description": "The exact name of the page the links go to"},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10, "description": "How many pages to return"}
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      },
+      "annotations": {"readOnlyHint": true, "openWorldHint": false}
     }]""";
 
   /** @param failed true if the agent should try it in another way */
@@ -139,6 +172,8 @@ public class WikiTools {
       case "search_pages" -> search(arguments.get("query"), arguments.get("limit"));
       case "list_types" -> listTypes();
       case "find_pages" -> find(arguments.get("type"), arguments.get("fields"), arguments.get("limit"));
+      case "recent_changes" -> changes(arguments.get("since"), arguments.get("limit"));
+      case "find_links" -> links(arguments.get("name"), arguments.get("limit"));
       default -> null;
     };
   }
@@ -207,6 +242,52 @@ public class WikiTools {
     }
     List<String> pages = found.stream().limit(count(limit)).map(match -> describe(match.page()) + "Fields:\n" + match.fields().all().stream()
       .map(field -> "  " + field.name() + ": " + field.value() + '\n').collect(Collectors.joining())).toList();
+    return new Result(found.size() + " found, " + pages.size() + " shown\n\n" + String.join("\n", pages), false);
+  }
+
+  private Result changes(JsonNode since, JsonNode limit) {
+    if (!isLimit(limit)) {
+      return WRONG_LIMIT;
+    }
+    Timestamp start = new Timestamp(0);
+    if (since != null && !since.isNull()) {
+      try {
+        start = Timestamp.valueOf(LocalDate.parse(since.asString()).atStartOfDay());
+      } catch (DateTimeParseException e) {
+        return new Result("The argument \"since\" has to be a date like 2026-12-28.", true);
+      }
+    }
+    Timestamp first = start;
+    // the configuration and the themes say nothing about the team
+    List<Snip> found = space.getAll().stream()
+      .filter(snip -> snip.getMTime() != null && !snip.getMTime().before(first) && !snip.getName().startsWith("SnipSnap/"))
+      .sorted(Comparator.comparing(Snip::getMTime).reversed()).toList();
+    return found.isEmpty() ? new Result("Nothing was changed.", false) : list(found, limit, "");
+  }
+
+  private Result links(JsonNode name, JsonNode limit) {
+    if (isBlank(name)) {
+      return new Result("The argument \"name\" is missing, it has to be the name of a page.", true);
+    }
+    if (!isLimit(limit)) {
+      return WRONG_LIMIT;
+    }
+    String page = name.stringValue().strip();
+    List<Snip> found = space.getAll().stream().filter(snip -> !snip.getName().equalsIgnoreCase(page) && isLinked(page, snip.getContent()))
+      .sorted(Comparator.comparing(Snip::getName, String.CASE_INSENSITIVE_ORDER)).toList();
+    String missing = space.exists(page) ? "" : "There is no page with this name. ";
+    return found.isEmpty() ? new Result(missing + "No page links to it.", !missing.isEmpty()) : list(found, limit, page);
+  }
+
+  private static boolean isLinked(String page, String content) {
+    // most pages do not have to be parsed
+    return content.contains("[[") && content.toLowerCase(Locale.ROOT).contains(page.toLowerCase(Locale.ROOT))
+      && Markdown.linkedPages(content).contains(page);
+  }
+
+  private static Result list(List<Snip> found, JsonNode limit, String words) {
+    List<String> pages = found.stream().limit(count(limit))
+      .map(snip -> describe(snip) + "Excerpt: " + excerpt(snip.getContent(), words) + '\n').toList();
     return new Result(found.size() + " found, " + pages.size() + " shown\n\n" + String.join("\n", pages), false);
   }
 
