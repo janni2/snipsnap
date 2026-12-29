@@ -54,7 +54,10 @@ public class Tables {
       "passwd VARCHAR(100), email VARCHAR(100), status VARCHAR(50), roles VARCHAR(200)"},
     {"AccessKey",
       "id VARCHAR(16) NOT NULL PRIMARY KEY, login VARCHAR(100) NOT NULL, name VARCHAR(100), hash VARCHAR(64) NOT NULL, " +
-      "purpose VARCHAR(20), mayWrite INTEGER, created VARCHAR(10), expires VARCHAR(10), lastUsed VARCHAR(10)"}
+      "purpose VARCHAR(20), mayWrite INTEGER, created VARCHAR(10), expires VARCHAR(10), lastUsed VARCHAR(10)"},
+    {"Proposal",
+      "id VARCHAR(16) NOT NULL PRIMARY KEY, page VARCHAR(100) NOT NULL, version INTEGER, content TEXT, reason TEXT, " +
+      "login VARCHAR(100) NOT NULL, created VARCHAR(10)"}
   };
 
   /** Creates empty tables, existing ones are dropped. */

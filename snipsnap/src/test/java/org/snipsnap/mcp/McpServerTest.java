@@ -2,6 +2,10 @@ package org.snipsnap.mcp;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.snipsnap.proposal.Proposal;
+import org.snipsnap.proposal.ProposalStorage;
+import org.snipsnap.proposal.Proposals;
+import org.snipsnap.snip.BlogImpl;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.snip.SnipFactory;
 import org.snipsnap.api.snip.SnipSpace;
@@ -22,6 +26,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +42,7 @@ public class McpServerTest extends SnipTestSupport {
 
   private final Map<String, Snip> pages = new HashMap<>();
   private McpServer server;
+  private Proposals proposals;
   private int limit;
 
   @BeforeEach
@@ -54,7 +60,7 @@ public class McpServerTest extends SnipTestSupport {
     addPage(pages, "Old", "---\nType: Meeting\nDate: 2026-01-01\nWith: [[Anna]], [[Ben|B]]\nState: done\n---\ntext");
     addPage(pages, "New", "---\nType: meeting\nDate: 2026-02-01\nWith: [[Ben]]\n---\n");
     addPage(pages, "Plan", "---\nType: Meeting\nState: planned\n---\n");
-    SnipSpace space = fake(SnipSpace.class, (method, args) -> switch (method) {
+    SnipSpace space = fake(SnipSpace.class, (proxy, method, args) -> switch (method) {
       case "load" -> pages.get(args[0]);
       case "exists" -> pages.containsKey(args[0]);
       case "getAll" -> List.copyOf(pages.values());
@@ -62,16 +68,19 @@ public class McpServerTest extends SnipTestSupport {
         addPage(pages, (String) args[0], (String) args[1]);
         yield pages.get(args[0]);
       }
+      case "getBlog" -> new BlogImpl((SnipSpace) proxy, "start", Application.get().getConfiguration());
+      case "match" -> pages.values().stream().filter(page -> page.getName().startsWith((String) args[0])).toArray(Snip[]::new);
       default -> null;
     });
-    IndexerService index = fake(IndexerService.class, (method, args) -> {
+    proposals = new Proposals(new MemoryStorage(), space);
+    IndexerService index = fake(IndexerService.class, (proxy, method, args) -> {
       limit = (int) args[1];
       if ("broken".equals(args[0])) {
         throw new IllegalStateException("secret");
       }
       return "heron".equals(args[0]) ? new SearchResult(List.of("Größe", "deleted"), 2) : SearchResult.EMPTY;
     });
-    server = new McpServer(new WikiTools(new SearchService(index), space, Application.get().getConfiguration()), "1.2");
+    server = new McpServer(new WikiTools(new SearchService(index), space, Application.get().getConfiguration(), proposals), "1.2");
   }
 
   private static void addPage(Map<String, Snip> pages, String name, String content) {
@@ -85,13 +94,32 @@ public class McpServerTest extends SnipTestSupport {
     pages.get(name).setMTime(LocalDate.parse(day).atStartOfDay(ZoneId.systemDefault()).toInstant());
   }
 
+  private static class MemoryStorage implements ProposalStorage {
+    private final List<Proposal> all = new ArrayList<>();
+
+    @Override
+    public void create(Proposal proposal) {
+      all.add(proposal);
+    }
+
+    @Override
+    public List<Proposal> loadAll() {
+      return List.copyOf(all);
+    }
+
+    @Override
+    public void remove(String id) {
+      all.removeIf(proposal -> proposal.id().equals(id));
+    }
+  }
+
   private interface Answers {
-    Object answer(String method, Object[] args);
+    Object answer(Object proxy, String method, Object[] args);
   }
 
   private static <T> T fake(Class<T> type, Answers answers) {
     return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
-      (proxy, method, args) -> answers.answer(method.getName(), args)));
+      (proxy, method, args) -> answers.answer(proxy, method.getName(), args)));
   }
 
   private static JsonNode body(McpServer.Answer answer) {
@@ -162,7 +190,7 @@ public class McpServerTest extends SnipTestSupport {
   @Test
   public void testTools() {
     JsonNode tools = body(send("tools/list")).get("result").get("tools");
-    assertEquals(7, tools.size());
+    assertEquals(8, tools.size());
     assertEquals(tools, body(old("tools/list", "{}")).get("result").get("tools"));
     for (JsonNode tool : tools) {
       assertTrue(tool.at("/annotations/readOnlyHint").booleanValue());
@@ -309,12 +337,12 @@ public class McpServerTest extends SnipTestSupport {
   @Test
   public void testWritingHasToBeAllowed() {
     login("bot", "", "deny");
-    assertEquals(7, countTools());
+    assertEquals(8, countTools());
     assertEquals("refused", write("create_page", "Fact", "text"));
     assertEquals("refused", write("append_to_page", "Plan", "text"));
     login("Guest", "", "allow");
     Application.get().getUser().setGuest(true);
-    assertEquals(7, countTools());
+    assertEquals(8, countTools());
     assertEquals("refused", write("create_page", "Fact", "text"));
     Application.get().setUser(null);
     assertEquals("refused", write("append_to_page", "Plan", "text"));
@@ -325,7 +353,7 @@ public class McpServerTest extends SnipTestSupport {
   @Test
   public void testWriting() {
     login("bot", "", "allow");
-    assertEquals(9, countTools());
+    assertEquals(12, countTools());
     assertTrue(write("create_page", " Fact ", "---\nType: Meeting\nChecked: 2026-01-01\n---\ntext").contains("not checked by a person"));
     assertTrue(pages.get("Fact").getContent().matches("---\nType: Meeting\nAI agent: [-\\d]+, \\[\\[bot]]\n---\ntext"), pages.get("Fact").getContent());
     assertEquals("refused", write("create_page", "Fact", "other"));
@@ -344,6 +372,54 @@ public class McpServerTest extends SnipTestSupport {
     assertEquals("refused", write("append_to_page", "Fact", "locked"));
     addPage(pages, "start/2026-01-01/1", "post");
     assertEquals("refused", write("append_to_page", "start/2026-01-01/1", "text"));
+  }
+
+  private String propose(String name, String content) {
+    JsonNode result = tool("propose_page", JsonMapper.shared().createObjectNode().put("name", name).put("content", content)
+      .put("reason", "because").toString());
+    return result.get("isError").booleanValue() ? "refused" : text(result);
+  }
+
+  @Test
+  public void testProposals() {
+    login("bot", "", "deny");
+    assertEquals("refused", propose("Fact", "text"));
+    login("bot", "", "allow");
+    assertTrue(propose("Fact", "See [[Plan]] and [[Paln]].").endsWith("Links to pages that do not exist: Paln\n"));
+    assertFalse(pages.containsKey("Fact"));
+    assertEquals(List.of("Fact"), proposals.getAll().stream().map(Proposal::page).toList());
+    assertTrue(propose("Fact", "better").startsWith("Proposed."));
+    assertEquals(List.of("better"), proposals.getAll().stream().map(Proposal::content).toList());
+    assertEquals("refused", propose("Größe", "The server is called **heron**."));
+    addPage(pages, "start/2026-01-01/1", "post");
+    for (String name : List.of("SnipSnap/config", "start/2026-01-01/1", "comment-start-1", "a[b", " ")) {
+      assertEquals("refused", propose(name, "text"), name);
+    }
+    assertEquals("refused", propose("Fact", " "));
+    assertEquals(1, proposals.getAll().size());
+  }
+
+  @Test
+  public void testNotes() {
+    addPage("start", "{weblog}", "2026-01-01");
+    login("bot", "", "allow");
+    String note = "{\"title\":\"Disk\",\"content\":\"It is full.\"}";
+    assertTrue(tool("write_note", note).get("isError").booleanValue());
+    login("bot", "Editor", "allow");
+    assertTrue(tool("write_note", "{\"title\":\"Disk\"}").get("isError").booleanValue());
+    assertTrue(text(tool("write_note", note)).startsWith("Posted."));
+    String name = "start/" + LocalDate.now() + "/1";
+    assertEquals("# Disk\n\nIt is full.\n\n\u2014 AI agent, [[bot]]", pages.get(name).getContent());
+    addPage("start/2026-01-01/1", "used", "2026-01-01");
+    addPage("start/2026-01-02/1", "See [[" + name + "]].", "2026-01-01");
+    addPage("Page", "From [[start/2026-01-01/1]].", "2026-01-01");
+    assertEquals(List.of("start/2026-01-02/1", name), names("loose_notes", "{}").stream().sorted().toList());
+    assertTrue(text(tool("loose_notes", "{}")).contains("It is full."));
+    assertTrue(tool("loose_notes", "{\"limit\":0}").get("isError").booleanValue());
+    propose("Disks", "From [[" + name + "]].");
+    assertEquals(List.of("start/2026-01-02/1"), names("loose_notes", "{}"));
+    pages.remove("start/2026-01-02/1");
+    assertEquals("There are no loose notes.", text(tool("loose_notes", "{}")));
   }
 
   @Test

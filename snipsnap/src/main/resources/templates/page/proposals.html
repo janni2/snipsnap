@@ -1,0 +1,18 @@
+<!--/* What AI agents have proposed. */-->
+<div class="snip-wrapper">
+ <div class="snip-title"><h1 class="snip-name" th:text="#{proposals.title}"></h1></div>
+ <div class="snip-content">
+  <p th:text="#{${#lists.isEmpty(proposals) ? 'proposals.none' : 'proposals.text'}}"></p>
+  <table class="wiki-table" th:unless="${#lists.isEmpty(proposals)}">
+   <thead><tr><th th:text="#{proposals.page}"></th><th th:text="#{proposals.reason}"></th><th th:text="#{proposals.from}"></th></tr></thead>
+   <tbody>
+    <tr th:each="proposal : ${proposals}">
+     <td><a th:href="|exec/proposals?id=${proposal.id()}|" th:text="${proposal.page()}"></a>
+      <th:block th:if="${proposal.newPage}" th:text="|(#{proposals.new})|"/></td>
+     <td th:text="${proposal.reason()}"></td>
+     <td style="white-space: nowrap" th:text="|${proposal.login()}, ${proposal.created()}|"></td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+</div>

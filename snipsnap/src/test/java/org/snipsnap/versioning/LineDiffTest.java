@@ -31,6 +31,14 @@ public class LineDiffTest {
                  diff("start\nold\nmiddle\nold2\nend", "start\nnew\nmiddle\nnew2\nend"));
   }
 
+  @Test
+  public void testOldAndNewLinesOfAChange() {
+    ChangeInfo change = LineDiff.compare("start\nold\nend", "start\nnew\nnewer\nend").get(0);
+    assertEquals(List.of("old"), change.getOldLines());
+    assertEquals(List.of("new", "newer"), change.getNewLines());
+    assertEquals(List.of("old"), LineDiff.compare("a\nold", "a").get(0).getOldLines());
+  }
+
   /** Lines of earlier comparisons were remembered, everything between two changes was a change too. */
   @Test
   public void testComparisonsDoNotInfluenceEachOther() {

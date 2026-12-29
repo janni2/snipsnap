@@ -51,6 +51,7 @@ public class LineDiff {
   private String type;
   private int from;
   private List<String> lines;
+  private int removedLines;
 
   private LineDiff(String oldText, String newText) {
     oldLines = oldText.lines().toList();
@@ -128,6 +129,7 @@ public class LineDiff {
       boolean added = newLine < inOld.length && inOld[newLine] == NONE;
       if (removed) {
         add(added ? ChangeInfo.CHANGE : ChangeInfo.DELETE, oldLine, oldLines.get(oldLine));
+        removedLines++;
         oldLine++;
       } else if (added) {
         // the new lines of a change follow the old ones
@@ -151,7 +153,7 @@ public class LineDiff {
         } else {
           moved[movedFrom] = true;
           changes.add(new ChangeInfo(ChangeInfo.MOVE, movedFrom + 1, oldLine + 1,
-                                     newLines.subList(newLine, newLine + length)));
+                                     newLines.subList(newLine, newLine + length), 0));
           newLine += length;
         }
       }
@@ -174,13 +176,14 @@ public class LineDiff {
       this.type = type;
       from = oldLine + 1;
       lines = new ArrayList<>();
+      removedLines = 0;
     }
     lines.add(line);
   }
 
   private void finishChange() {
     if (type != null) {
-      changes.add(new ChangeInfo(type, from, from, lines));
+      changes.add(new ChangeInfo(type, from, from, lines, removedLines));
       type = null;
     }
   }

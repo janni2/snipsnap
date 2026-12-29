@@ -1,0 +1,23 @@
+<!--/* What an AI agent has proposed for a page. */-->
+<div class="snip-wrapper">
+ <div class="snip-title"><h1 class="snip-name" th:text="#{proposal.title(${proposal.page()})}"></h1></div>
+ <div class="snip-content">
+  <p><a href="exec/proposals" th:text="#{proposals.title}"></a></p>
+  <p th:text="#{proposal.from(${proposal.login()}, ${proposal.created().toString()})}"></p>
+  <p><strong th:text="|#{proposals.reason}:|"></strong> <th:block th:text="${proposal.reason()}"/></p>
+  <p th:unless="${current}" class="snip-outdated" th:text="#{proposal.old}"></p>
+  <form th:if="${mayDecide}" class="form" method="post" action="exec/proposals">
+   <input type="hidden" name="id" th:value="${proposal.id()}"/>
+   <p th:if="${current}" th:text="#{proposal.hint}"></p>
+   <p class="form-buttons"><button th:if="${current}" type="submit" name="decision" value="accept" th:text="#{proposal.accept}"></button>
+    <button type="submit" name="decision" value="refuse" th:text="#{proposal.refuse}"></button></p>
+  </form>
+  <p th:unless="${mayDecide}" th:text="#{proposal.denied}"></p>
+  <th:block th:if="${diff != null}">
+   <h2 th:text="#{proposal.changes}"></h2>
+   <div th:replace="~{part/changes}"></div>
+  </th:block>
+  <h2 th:text="#{proposal.preview}"></h2>
+  <div class="preview" th:utext="${preview}"></div>
+ </div>
+</div>

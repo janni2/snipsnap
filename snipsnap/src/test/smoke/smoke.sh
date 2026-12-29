@@ -440,7 +440,7 @@ for url in space/start space/SmokeTest space/snipsnap-index comments/SmokeTest \
     exec/login exec/register exec/forgot exec/changepass exec/post exec/new \
     'exec/edit?name=SmokeTest' 'exec/history?name=SmokeTest' 'exec/version?name=SmokeTest&version=1' \
     'exec/diff?name=SmokeTest&oldVersion=1&newVersion=2' 'exec/labels?snipname=SmokeTest' \
-    'exec/upload?name=SmokeTest' 'exec/copy?snip=SmokeTest' raw/SmokeTest robots.txt \
+    exec/proposals 'exec/upload?name=SmokeTest' 'exec/copy?snip=SmokeTest' raw/SmokeTest robots.txt \
     rest/version favicon.ico theme/images/Icon-Comment.png \
     $(for step in theme localization permissions mail moblog proxy expert users import export search \
       maintenance application; do echo "admin/configure?select=$step"; done) 'admin/configure?step=theme'; do
@@ -556,6 +556,49 @@ has "pages by agents have all of the text" "$(anon "$BASE/raw/AgentPage" | tr -d
 has "missing pages are not found as text" "$(status anon "$BASE/raw/NoSuchPage")" 404
 has "missing pages are not found as RDF" "$(status anon "$BASE/rdf/NoSuchPage")" 404
 has "agents cannot write into the configuration" "$(write admin:smoke123 append_to_page SnipSnap/config evilword)" '"isError":true'
+propose() { mcp -u reader:reader123 -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"propose_page\",\"arguments\":{\"name\":\"$1\",\"content\":\"$2\",\"reason\":\"<b>reasonword</b>\"}}}"; }
+proposal() { propose "$@" | grep -o 'proposals?id=[0-9a-f]*' | cut -d= -f2; }
+note() { mcp -u "$1" -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"write_note","arguments":{"title":"Disk of heron","content":"noteword"}}}'; }
+decide() { "$1" -F "id=$2" -F "decision=$3" "$BASE/exec/proposals"; }
+has "notes: agents can post" "$(note admin:smoke123)" "Posted."
+NOTE=$(admin "$BASE/space/start" | grep -o 'start/[0-9-]*/[0-9]*' | head -n 1)
+has "notes: the weblog shows it" "$(admin "$BASE/raw/$NOTE")" "noteword"
+has "notes: the title stays the title" "$(admin "$BASE/exec/rss")" "<title>Disk of heron</title>"
+loose() { mcp -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"loose_notes","arguments":{"limit":50}}}'; }
+has "notes: without a page they are loose" "$(loose)" "Page: $NOTE"
+has "proposals: agents can make one" "$(propose AgentPage 'See [['"$NOTE"']]. firstdraft')" "Proposed."
+hasnt "notes: with a proposal they are not" "$(loose)" "Page: $NOTE\\\\n"
+ID=$(proposal AgentPage 'See [['"$NOTE"']]. <b>draftword</b>')
+hasnt "proposals: nothing changes at first" "$(anon "$BASE/raw/AgentPage")" "draftword"
+has "proposals: the menu shows them" "$(admin "$BASE/space/start")" '<a href="exec/proposals">proposals (1)</a>'
+hasnt "proposals: guests do not see them" "$(anon "$BASE/space/AgentPage")" 'exec/proposals'
+has "proposals: the page tells about it" "$(admin "$BASE/space/AgentPage")" "exec/proposals?id=$ID"
+has "proposals: they are listed" "$(admin "$BASE/exec/proposals")" "&lt;b&gt;reasonword"
+PAGE=$(admin "$BASE/exec/proposals?id=$ID")
+has "proposals: the changes are shown" "$PAGE" "&lt;b&gt;draftword"
+has "proposals: the text before is shown" "$PAGE" "agentword"
+hasnt "proposals: they are no HTML" "$PAGE" "<b>draftword"
+has "proposals: guests have to log in" "$(curl -s -m 30 "$BASE/exec/proposals?id=$ID")" 'action="exec/authenticate"'
+has "proposals: guests cannot decide" "$(status curl -s -m 30 -F "id=$ID" -F decision=accept "$BASE/exec/proposals")" 403
+has "proposals: a link cannot decide" "$(admin "$BASE/exec/proposals?id=$ID&decision=accept")" "draftword"
+has "proposals: other decisions are refused" "$(status admin -F "id=$ID" -F decision=x "$BASE/exec/proposals")" 400
+has "proposals: accepting leads to the page" "$(location admin -F "id=$ID" -F decision=accept "$BASE/exec/proposals")" "/space/AgentPage"
+PAGE=$(anon "$BASE/raw/AgentPage" | tr "\n" " ")
+has "proposals: the page has the new text" "$PAGE" "draftword"
+has "proposals: who accepts has checked it" "$PAGE" "Checked: $(date +%Y-%m-%d), [[admin]]"
+has "proposals: the text before is an old version" "$(admin "$BASE/exec/version?name=AgentPage&version=2")" "agentword"
+has "proposals: a decision is made once" "$(status admin -F "id=$ID" -F decision=accept "$BASE/exec/proposals")" 404
+ID=$(proposal AgentPage latedraft)
+admin -o /dev/null -F name=AgentPage -F content=personword "$BASE/exec/store"
+has "proposals: they do not undo what a person wrote" "$(location admin -F "id=$ID" -F decision=accept "$BASE/exec/proposals")" "exec/proposals?id=$ID"
+has "proposals: the page is as before" "$(anon "$BASE/raw/AgentPage")" "personword"
+hasnt "proposals: an old one can only be refused" "$(admin "$BASE/exec/proposals?id=$ID")" 'value="accept"'
+decide admin "$ID" refuse
+has "proposals: a refused one is gone" "$(status admin "$BASE/exec/proposals?id=$ID")" 404
+ID=$(proposal ProposedPage newword)
+has "proposals: new pages are possible" "$(admin "$BASE/exec/proposals?id=$ID")" "newword"
+decide admin "$ID" accept
+has "proposals: the new page is there" "$(anon "$BASE/raw/ProposedPage")" "newword"
 permissions -F app.perm.register=allow -F app.perm.read=allow
 has "writing by agents can be switched off" "$(write reader:reader123 append_to_page AgentPage lateword)" '"isError":true'
 has "agents are told if a page is missing" "$(mcp_call read_page name NoSuchPage)" '"isError":true'

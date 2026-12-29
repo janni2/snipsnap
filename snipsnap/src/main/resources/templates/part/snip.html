@@ -27,6 +27,8 @@
    <th:block th:utext="${tools.attachments(snip)}"/>
   </div>
  </div>
+ <p th:unless="${snip.weblog}" th:each="proposal : ${tools.proposals(snip)}" class="snip-outdated"><a
+  th:href="|exec/proposals?id=${proposal.id()}|" th:text="#{snip.proposal(${proposal.login()}, ${proposal.created().toString()})}"></a></p>
  <th:block th:with="status=${tools.status(snip)}" th:unless="${snip.weblog}">
   <p th:if="${status != null and status.outdated}" class="snip-outdated" th:text="#{snip.outdated(${status.note})}"></p>
   <p th:if="${status != null and status.byAgent}" class="snip-outdated" th:text="#{snip.agent(${status.note})}"></p>

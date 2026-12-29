@@ -9,6 +9,8 @@ import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
 import org.snipsnap.render.links.BackLinks;
 import org.snipsnap.render.links.SnipLinks;
+import org.snipsnap.proposal.Proposal;
+import org.snipsnap.proposal.Proposals;
 import org.snipsnap.security.Permission;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
 import org.snipsnap.user.UserManager;
@@ -36,8 +38,11 @@ public class PageTools {
   private final User user;
   private final String referer;
   private final Configuration config;
+  private final Proposals proposals;
 
-  PageTools(SnipSpace space, UserManager users, AttachmentStorage attachments, User user, String referer, Configuration config) {
+  PageTools(SnipSpace space, UserManager users, AttachmentStorage attachments, User user, String referer, Configuration config,
+            Proposals proposals) {
+    this.proposals = proposals;
     this.config = config;
     this.space = space;
     this.users = users;
@@ -96,6 +101,15 @@ public class PageTools {
 
   public boolean mayMark(Snip snip) {
     return PageStatus.isPossible(snip) && Permission.EDIT_SNIP.isAllowed(user, snip);
+  }
+
+  /** What AI agents have proposed and nobody has decided, nothing for guests. */
+  public List<Proposal> getProposals() {
+    return user == null || user.isGuest() || user.isNonUser() ? List.of() : proposals.getAll();
+  }
+
+  public List<Proposal> proposals(Snip snip) {
+    return getProposals().stream().filter(proposal -> proposal.page().equalsIgnoreCase(snip.getName())).toList();
   }
 
   /** The pages for the column at the side. */

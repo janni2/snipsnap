@@ -65,7 +65,11 @@ public record PageStatus(State state, String note, boolean changedSince) {
 
   /** False for the names of posts, comments and the configuration, in upper or lower case like the names of all pages. */
   public static boolean isPossible(String name) {
-    return !POST.matcher(name).matches() && !name.regionMatches(true, 0, "SnipSnap/", 0, 9) && !name.regionMatches(true, 0, "comment-", 0, 8);
+    return !isPost(name) && !name.regionMatches(true, 0, "SnipSnap/", 0, 9) && !name.regionMatches(true, 0, "comment-", 0, 8);
+  }
+
+  public static boolean isPost(String name) {
+    return POST.matcher(name).matches();
   }
 
   /** The text with the new status instead of the one before. */

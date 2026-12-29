@@ -1,0 +1,17 @@
+<!--/* What is different between two texts. */-->
+<div class="diff">
+ <th:block th:each="change : ${diff}">
+  <th:block th:switch="${change.type}">
+   <th:block th:case="'DELETE'" th:text="#{snip.diff.deleted(${change.from})}"/>
+   <th:block th:case="'INSERT'" th:text="#{snip.diff.inserted(${change.from})}"/>
+   <th:block th:case="'CHANGE'" th:text="#{snip.diff.changed(${change.from})}"/>
+   <th:block th:case="'MOVE'" th:text="#{snip.diff.moved(${change.from}, ${change.to})}"/>
+  </th:block>
+  <div th:unless="${change.oldLines.empty}" class="diff-delete">
+   <div th:each="line : ${change.oldLines}" class="line" th:text="|${lineStat.index + change.from}: ${line}|"></div>
+  </div>
+  <div th:unless="${change.newLines.empty}" th:class="${change.type == 'MOVE'} ? 'diff-move' : 'diff-insert'">
+   <div th:each="line : ${change.newLines}" class="line" th:text="|${lineStat.index + change.from}: ${line}|"></div>
+  </div>
+ </th:block>
+</div>

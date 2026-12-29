@@ -26,6 +26,7 @@ Left as it is:
 * *Page types with fields*: forms and tables for meetings, people or servers, described in a wiki page: done, see xref:page-types.adoc[page types]
 * *What still holds*: users mark a page as checked or as outdated, people and agents see it: done, see `PageStatus`
 * *What needs care*: a list of pages that are outdated, not checked, old or not linked, for people and agents: done, see `Upkeep`
+* *Condense notes*: AI agents write quick notes, find those no page is based on and propose pages, people accept or refuse: done, see `Proposals`
 * *Spring Security* finds out who somebody is: done, see `SecurityConfiguration`
 * *Access keys* for single programs instead of the password: done, see `AccessKeys`
 * *Login with the account of a company* (OpenID Connect)
@@ -38,8 +39,7 @@ Not planned yet, only written down:
 * *Notifications* by mail or webhook
 * *Posting by mail with encryption*: mails are fetched with POP3 at port 110, most providers only offer POP3 over TLS
 * *Search by meaning*, so that "Where does our CI run?" finds the page "Buildserver". That needs an AI model for texts, on the server or at a provider
-* *More for agents*: writing posts. They can write pages, see `WikiTools`
-* *AI*: help with condensing notes into linked pages, and answers based on them
+* *AI in SnipSnap itself*: answers based on pages and notes, without an agent of ones own
 
 From the todo list of the original authors:
 
