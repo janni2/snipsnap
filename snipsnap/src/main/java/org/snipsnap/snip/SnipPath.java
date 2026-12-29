@@ -42,7 +42,6 @@ import org.snipsnap.util.Encoder;
  * Handle trees of snips with paths.
  *
  * @author stephan
- * @version $Id$
  */
 
 public class SnipPath {

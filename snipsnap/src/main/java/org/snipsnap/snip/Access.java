@@ -36,7 +36,6 @@ import java.util.*;
  * Stores Access information for a snip like viewCount, backLinks, ...
  *
  * @author stephan
- * @version $Id$
  */
 
 public class Access {
@@ -55,7 +54,7 @@ public class Access {
         if (referrer.startsWith(domain)) {
           int index = referrer.indexOf("/space/");
           // Does the referrer point to a snip ?
-          // Forget otherwise (e.g. "/exec/login.jsp")
+          // Forget otherwise (e.g. "/exec/login")
           if (index != -1) {
             String url = referrer.substring(index + "/space/".length());
             // without parameters, anchor and session

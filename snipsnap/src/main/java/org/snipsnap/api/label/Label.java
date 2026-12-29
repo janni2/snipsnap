@@ -34,7 +34,6 @@ import java.util.Map;
 /**
  * Label is attached to Snips
  * @author Stephan J. Schmidt
- * @version $Id: Label.java 1263 2003-12-12 08:58:25Z stephan $
  */
 public interface Label extends Indexable, LifeCycle {
 

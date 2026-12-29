@@ -38,7 +38,6 @@ import java.util.Collection;
  * the formatter renders comments snips different.
  *
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class VerticalListFormatter implements ListFormatter {
   private final SnipSpace space;

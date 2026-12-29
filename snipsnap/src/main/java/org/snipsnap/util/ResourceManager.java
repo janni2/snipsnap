@@ -21,6 +21,7 @@ package org.snipsnap.util;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.MissingResourceException;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Locale;
@@ -33,7 +34,6 @@ import java.util.ResourceBundle;
  * for use withing a threaded java environment.
  *
  * @author Matthias L. Jugel
- * @version $Id: ResourceManager.java,v 1.5 2004/06/08 07:54:37 leo Exp $
  */
 public class ResourceManager {
   private static final Logger LOG = LoggerFactory.getLogger(ResourceManager.class);
@@ -84,7 +84,7 @@ public class ResourceManager {
     try {
       ResourceBundle bundle = getBundle(baseName);
       return bundle.getString(key);
-    } catch (Exception e) {
+    } catch (MissingResourceException e) {
       LOG.warn("missing resource for bundle '{}', key '{}'", baseName, key, e);
       return "???"+key+"???";
     }
@@ -159,7 +159,7 @@ public class ResourceManager {
         && ("".equals(found.getCountry()) || locale.getCountry().equals(found.getCountry())))) {
         return bundle;
       }
-    } catch (Exception e) {
+    } catch (MissingResourceException e) {
       LOG.error("unable to load a default bundle: {}_{}", baseName, locale);
     }
     return null;

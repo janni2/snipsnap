@@ -39,7 +39,6 @@ import java.time.Instant;
  * User class.
  *
  * @author Stephan J. Schmidt
- * @version $Id: User.java 1754 2004-09-16 09:16:06Z stephan $
  */
 public class User implements Linkable {
 

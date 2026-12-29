@@ -45,7 +45,6 @@ import java.io.IOException;
  * Servlet to store snips into the database after they have been edited.
  *
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class SnipStoreServlet extends HttpServlet {
   private final SnipSpace space;

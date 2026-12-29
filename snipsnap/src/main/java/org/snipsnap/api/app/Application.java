@@ -37,7 +37,6 @@ import java.util.Map;
  * The application object contains information about current users and other
  * session specific information.
  * @author Stephan J. Schmidt
- * @version $Id: Application.java 1704 2004-07-07 07:47:05Z stephan $
  */
 public class Application {
   private static final Logger LOG = LoggerFactory.getLogger(Application.class);

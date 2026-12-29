@@ -44,7 +44,6 @@ import java.net.MalformedURLException;
 /**
  * Servlet for downloading attachments.
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class FileDownloadServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(FileDownloadServlet.class);

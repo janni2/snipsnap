@@ -45,7 +45,6 @@ import java.util.Map;
 
 /**
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class InitializeDatabase {
   private static final Logger LOG = LoggerFactory.getLogger(InitializeDatabase.class);

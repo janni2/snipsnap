@@ -40,7 +40,6 @@ import java.util.Map;
  * A user serializer that can store and load users in XML format.
  *
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class UserSerializer extends SerializerSupport {
   private static final Logger LOG = LoggerFactory.getLogger(UserSerializer.class);

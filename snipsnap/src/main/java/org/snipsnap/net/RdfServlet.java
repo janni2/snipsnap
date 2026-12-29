@@ -41,7 +41,6 @@ import javax.xml.stream.XMLStreamException;
 /**
  * Output a snip as RDF
  * @author Marco Mosconi
- * @version $Id$
  */
 public class RdfServlet extends HttpServlet {
     private final SnipSpace space;

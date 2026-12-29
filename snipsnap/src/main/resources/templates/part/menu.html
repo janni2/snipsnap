@@ -6,9 +6,9 @@
 <th:block th:unless="${app.user.guest}"><span class="user" th:utext="#{menu.loggedIn(${#strings.escapeXml(app.user.login)})}"></span><span class="sep"> | </span><a
  href="exec/keys" th:text="#{menu.keys}">keys</a><span class="sep"> | </span><a
  href="exec/authenticate?logoff=true" th:text="#{menu.logoff}">logoff</a></th:block>
-<th:block th:if="${app.user.guest}"><a href="exec/login.jsp" th:text="#{menu.login}">login</a>
- <th:block th:if="${config.allowRegister}"><span class="sep" th:text="|#{menu.or} |">or </span><a href="exec/register.jsp" th:text="#{menu.register}">register</a></th:block></th:block>
+<th:block th:if="${app.user.guest}"><a href="exec/login" th:text="#{menu.login}">login</a>
+ <th:block th:if="${config.allowRegister}"><span class="sep" th:text="|#{menu.or} |">or </span><a href="exec/register" th:text="#{menu.register}">register</a></th:block></th:block>
 <th:block th:if="${tools.may('POST_BLOG', snip)}"><span class="sep"> | </span>
- <a th:href="${'exec/post.jsp?name=' + (snip != null and snip.weblog ? snip.nameEncoded : config.startSnip)}" th:text="#{menu.post}">post blog</a></th:block>
+ <a th:href="${'exec/post?name=' + (snip != null and snip.weblog ? snip.nameEncoded : config.startSnip)}" th:text="#{menu.post}">post blog</a></th:block>
 <th:block th:if="${app.user.admin}"><span class="sep"> | </span><a href="admin/configure" th:text="#{menu.setup}">setup</a></th:block><span class="sep"> ]</span>
 </th:block>

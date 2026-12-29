@@ -34,7 +34,6 @@ import java.util.List;
  * loading, storing, searching et.c
  *
  * @author Stephan J. Schmidt
- * @version $Id: SnipSpace.java 1697 2004-07-02 09:22:05Z stephan $
  */
 
 public interface SnipSpace  {

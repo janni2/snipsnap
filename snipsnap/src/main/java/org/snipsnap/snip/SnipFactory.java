@@ -40,7 +40,6 @@ import java.time.Instant;
  * Single point for creating Snips
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 
 public class SnipFactory {

@@ -63,7 +63,6 @@ import java.util.TimerTask;
  * Reads mails with POP3 and posts them to the weblog. The subject has to start with a password.
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 
 public class PostDaemon extends TimerTask implements Component {

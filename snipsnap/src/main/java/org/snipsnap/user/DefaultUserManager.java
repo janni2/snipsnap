@@ -37,7 +37,6 @@ import org.snipsnap.security.AccessKeyStorage;
  * Default user manager uses a UserStorage component for storage
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 
 public class DefaultUserManager implements UserManager {

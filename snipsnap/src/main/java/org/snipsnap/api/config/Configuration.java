@@ -36,7 +36,6 @@ import java.io.File;
 /**
  * Interface template for easy usage of the configuration.
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public interface Configuration extends Globals {
   public final static String SNIPSNAP_CONFIG = "SnipSnap/config";

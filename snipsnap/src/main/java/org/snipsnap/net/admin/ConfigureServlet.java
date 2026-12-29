@@ -51,7 +51,6 @@ import java.util.*;
 
 /**
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class ConfigureServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(ConfigureServlet.class);

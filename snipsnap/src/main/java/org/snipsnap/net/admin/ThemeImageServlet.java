@@ -44,7 +44,9 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 public class ThemeImageServlet extends HttpServlet {
@@ -81,7 +83,7 @@ public class ThemeImageServlet extends HttpServlet {
             sendImage(response, getImageStream(attEl.elementText("data")),
                       Integer.parseInt(attEl.elementText("size")), attEl.elementText("contentType"));
             return;
-          } catch (Exception e) {
+          } catch (NumberFormatException e) {
             LOG.warn("unable to read image stream", e);
           }
         }
@@ -90,8 +92,8 @@ public class ThemeImageServlet extends HttpServlet {
     response.sendError(HttpServletResponse.SC_NOT_FOUND);
   }
 
-  private InputStream getImageStream(String base64str) throws Exception {
-    byte buffer[] = Base64.decodeBase64(base64str.getBytes("UTF-8"));
+  private InputStream getImageStream(String base64str) {
+    byte buffer[] = Base64.decodeBase64(base64str.getBytes(StandardCharsets.UTF_8));
     return new ByteArrayInputStream(buffer);
   }
 

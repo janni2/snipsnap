@@ -44,7 +44,6 @@ import java.util.stream.Collectors;
  * Object that generates a View of the month
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 public class Month {
   private final Locale locale = ResourceManager.getLocale("i18n.messages");

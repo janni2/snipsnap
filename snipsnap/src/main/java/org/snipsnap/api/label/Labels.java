@@ -36,7 +36,6 @@ import java.util.*;
  * Stores Label information for a snip
  *
  * @author stephan
- * @version $Id: Labels.java 1609 2004-05-18 13:28:38Z stephan $
  */
 
 public class Labels {

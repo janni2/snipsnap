@@ -61,7 +61,6 @@ import org.snipsnap.api.snip.Snip;
  * loading, storing, searching etc.
  *
  * @author Stephan J. Schmidt  F
- * @version $Id$
  */
 
 public class SnipSpaceImpl implements SnipSpace {

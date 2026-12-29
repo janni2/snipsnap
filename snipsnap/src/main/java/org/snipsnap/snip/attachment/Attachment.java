@@ -33,7 +33,6 @@ import java.time.Instant;
  * Class for grouping and managing attachments for a snip
  *
  * @author Matthias L. Jugel
- * @version $Id$
  */
 
 public class Attachment {

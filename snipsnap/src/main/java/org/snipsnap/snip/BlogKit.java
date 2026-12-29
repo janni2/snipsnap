@@ -30,7 +30,6 @@ package org.snipsnap.snip;
  * Helper methods for blogs.
  *
  * @author stephan
- * @version $Id$
  */
 
 public class BlogKit {

@@ -26,7 +26,6 @@ import org.snipsnap.api.render.context.SnipRenderContext;
  * Turns the text of a page into HTML.
  *
  * @author Stephan J. Schmidt
- * @version $Id: RenderEngine.java,v 1.2 2004/04/14 13:03:25 stephan Exp $
  */
 
 public interface RenderEngine {

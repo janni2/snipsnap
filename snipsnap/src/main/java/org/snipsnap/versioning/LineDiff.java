@@ -37,7 +37,7 @@ import java.util.Map;
  * Lines which are in both texts exactly once belong together. From there the lines before and after are compared,
  * that finds the others. What is left was added or removed, and blocks in a different order were moved.
  */
-class LineDiff {
+public class LineDiff {
   private static final int NONE = -1;
 
   private final List<String> oldLines;
@@ -61,7 +61,7 @@ class LineDiff {
     Arrays.fill(inOld, NONE);
   }
 
-  static List<ChangeInfo> compare(String oldText, String newText) {
+  public static List<ChangeInfo> compare(String oldText, String newText) {
     LineDiff diff = new LineDiff(oldText, newText);
     diff.matchUniqueLines();
     diff.matchFollowingLines();

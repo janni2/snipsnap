@@ -31,7 +31,6 @@ import java.time.Instant;
  * Information about a Snip version
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 
 public class VersionInfo {

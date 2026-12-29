@@ -31,7 +31,6 @@ import org.snipsnap.api.snip.SnipSpace;
 /**
  * Static class to create a home-page snip.
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 public class HomePage {
   private final SnipSpace space;

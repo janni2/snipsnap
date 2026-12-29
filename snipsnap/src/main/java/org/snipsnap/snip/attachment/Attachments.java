@@ -29,6 +29,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.date.Times;
 import org.snipsnap.util.SafeXml;
+import org.dom4j.DocumentException;
 import org.dom4j.Document;
 import org.dom4j.DocumentHelper;
 import org.dom4j.Element;
@@ -53,7 +54,6 @@ import java.util.Map;
  * Class for grouping and managing attachments for a snip
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 
 public class Attachments {
@@ -163,11 +163,11 @@ public class Attachments {
               Instant date = Instant.ofEpochMilli(Long.parseLong(attElement.element(DATE).getTextTrim()));
               String location = attElement.element(LOCATION).getTextTrim();
               attachments.put(name, new Attachment(name, contentType, size, date, location));
-            } catch (Exception e) {
+            } catch (RuntimeException e) { // something is missing or no number
               LOG.warn("ignoring attachment: {}", attElement);
             }
           }
-        } catch (Exception e) {
+        } catch (DocumentException e) {
           LOG.warn("unable to deserialize: '{}'", cache);
         }
       }

@@ -47,7 +47,7 @@ public class MailPasswordKeyServletTest {
 
   @Test
   public void testLinkNeedsConfiguredAddress() {
-    assertTrue(getContent("false", "wiki.example").contains("http://wiki.example/exec/changepass.jsp?key=KEY"));
+    assertTrue(getContent("false", "wiki.example").contains("http://wiki.example/exec/changepass?key=KEY"));
   }
 
   @Test

@@ -35,7 +35,6 @@ import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.security.Permission;
 import org.snipsnap.api.user.User;
 
-import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,13 +45,14 @@ import java.io.IOException;
 /**
  * Servlet to store comments.
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class PostStoreServlet extends HttpServlet {
   private final SnipSpace space;
   private final Configuration config;
+  private final Pages pages;
 
-  public PostStoreServlet(SnipSpace space, Configuration config) {
+  public PostStoreServlet(SnipSpace space, Configuration config, Pages pages) {
+    this.pages = pages;
     this.config = config;
     this.space = space;
   }
@@ -76,8 +76,7 @@ public class PostStoreServlet extends HttpServlet {
       request.setAttribute("content", content);
       request.setAttribute("title", title);
       request.setAttribute("param.name", snipName);
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/post.jsp");
-      dispatcher.forward(request, response);
+      pages.write("post", request, response);
       return;
     } else if (request.getParameter("cancel") == null) {
       HttpSession session = request.getSession();

@@ -29,7 +29,6 @@ import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.versioning.VersionManager;
 
-import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -40,15 +39,16 @@ import java.io.IOException;
  * Show a given version of a snip
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 
 public class SnipVersionServlet extends HttpServlet {
   private final SnipSpace space;
   private final VersionManager versionManager;
   private final Configuration config;
+  private final Pages pages;
 
-  public SnipVersionServlet(SnipSpace space, VersionManager versionManager, Configuration config) {
+  public SnipVersionServlet(SnipSpace space, VersionManager versionManager, Configuration config, Pages pages) {
+    this.pages = pages;
     this.config = config;
     this.space = space;
     this.versionManager = versionManager;
@@ -63,8 +63,13 @@ public class SnipVersionServlet extends HttpServlet {
       return;
     }
 
-    String versionString = request.getParameter("version");
-    int version = Integer.parseInt(versionString);
+    int version;
+    try {
+      version = Integer.parseInt(request.getParameter("version"));
+    } catch (NumberFormatException e) {
+      response.sendError(HttpServletResponse.SC_BAD_REQUEST, "not a version");
+      return;
+    }
 
     Snip snip = space.load(name);
     Snip versionSnip = snip == null ? null : versionManager.loadVersion(snip, version);
@@ -78,7 +83,6 @@ public class SnipVersionServlet extends HttpServlet {
     request.setAttribute("version", Integer.valueOf(version));
     request.setAttribute("maxVersion", Integer.valueOf(snip.getVersion()));
 
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/versionsnip.jsp");
-    dispatcher.forward(request, response);
+    pages.write("versionsnip", request, response);
   }
 }

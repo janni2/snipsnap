@@ -32,7 +32,6 @@ import java.security.SecureRandom;
 /**
  * Checksums, random keys and hexadecimal encoding.
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class Digest {
   private static final SecureRandom RANDOM = new SecureRandom();

@@ -34,7 +34,6 @@ import org.snipsnap.snip.SnipFormatter;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.security.Permission;
 
-import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,13 +45,14 @@ import java.io.IOException;
  * Servlet to store comments.
  *
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class CommentStoreServlet extends HttpServlet {
   private final SnipSpace space;
   private final Configuration config;
+  private final Pages pages;
 
-  public CommentStoreServlet(SnipSpace space, Configuration config) {
+  public CommentStoreServlet(SnipSpace space, Configuration config, Pages pages) {
+    this.pages = pages;
     this.config = config;
     this.space = space;
   }
@@ -68,8 +68,7 @@ public class CommentStoreServlet extends HttpServlet {
       request.setAttribute("preview", SnipFormatter.wikiToXML(snip, content));
       request.setAttribute("content", content);
       request.setAttribute("comment", name);
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/comment.jsp");
-      dispatcher.forward(request, response);
+      pages.write("comment", request, response);
       return;
     } else if (request.getParameter("cancel") == null) {
 

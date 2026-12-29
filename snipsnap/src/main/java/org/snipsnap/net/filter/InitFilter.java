@@ -54,7 +54,6 @@ import java.net.URI;
  * application object and parameter information for servlets down the chain.
  *
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class InitFilter implements Filter {
   private static final Logger LOG = LoggerFactory.getLogger(InitFilter.class);

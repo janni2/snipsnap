@@ -28,7 +28,6 @@ import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.snip.PageType;
 import org.snipsnap.api.snip.Snip;
 
-import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -40,12 +39,13 @@ import java.io.IOException;
  * the snip is newly created put the name into "snip_name".
  *
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class SnipEditServlet extends HttpServlet {
   private final SnipSpace space;
+  private final Pages pages;
 
-  public SnipEditServlet(SnipSpace space) {
+  public SnipEditServlet(SnipSpace space, Pages pages) {
+    this.pages = pages;
     this.space = space;
   }
 
@@ -96,8 +96,7 @@ public class SnipEditServlet extends HttpServlet {
     }
     request.setAttribute("referer", referer == null ? "" : referer);
 
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/edit.jsp");
-    dispatcher.forward(request, response);
+    pages.write("edit", request, response);
   }
 
   private String sanitize(String parameter) {

@@ -46,7 +46,6 @@ import java.io.StringWriter;
 /**
  * Store an iCalendar.
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class iCalServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(iCalServlet.class);
@@ -83,14 +82,10 @@ public class iCalServlet extends HttpServlet {
 
     String name = user.getLogin();
     String file = pathInfo.substring(1);
-    try {
-      int slashIdx = pathInfo.indexOf('/', 1);
-      if (slashIdx > -1) {
-        name = pathInfo.substring(1, slashIdx);
-        file = pathInfo.substring(slashIdx + 1);
-      }
-    } catch (Exception e) {
-      // ignore and let the if below handle
+    int slashIdx = pathInfo.indexOf('/', 1);
+    if (slashIdx > -1) {
+      name = pathInfo.substring(1, slashIdx);
+      file = pathInfo.substring(slashIdx + 1);
     }
 
     LOG.debug("{}({},{})", method, user.getLogin(), file);

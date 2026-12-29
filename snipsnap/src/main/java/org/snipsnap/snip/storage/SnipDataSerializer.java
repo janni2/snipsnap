@@ -28,6 +28,7 @@ package org.snipsnap.snip.storage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.util.SafeXml;
+import org.dom4j.DocumentException;
 import org.dom4j.Document;
 import org.dom4j.DocumentHelper;
 import org.dom4j.Element;
@@ -40,7 +41,6 @@ import java.util.Map;
  * A snip data serializer that can store snip data in XML format.
  *
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class SnipDataSerializer extends SerializerSupport {
   private static final Logger LOG = LoggerFactory.getLogger(SnipDataSerializer.class);
@@ -132,7 +132,7 @@ public class SnipDataSerializer extends SerializerSupport {
         SAXReader saxReader = SafeXml.createReader();
         Document doc = saxReader.read(stringReader);
         return doc.getRootElement();
-      } catch (Exception e) {
+      } catch (DocumentException e) {
         LOG.warn("unable to add xml content", e);
       }
     }

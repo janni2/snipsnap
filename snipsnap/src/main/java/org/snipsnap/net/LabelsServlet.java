@@ -33,7 +33,6 @@ import org.snipsnap.api.label.Label;
 import org.snipsnap.snip.label.LabelManager;
 import org.snipsnap.api.config.Configuration;
 
-import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,13 +42,14 @@ import java.io.IOException;
 /**
  * Showing the labels of a snip
  * @author Marco Mosconi
- * @version $Id$
  */
 public class LabelsServlet extends HttpServlet {
   private final SnipSpace space;
   private final Configuration config;
+  private final Pages pages;
 
-  public LabelsServlet(SnipSpace space, Configuration config) {
+  public LabelsServlet(SnipSpace space, Configuration config, Pages pages) {
+    this.pages = pages;
     this.config = config;
     this.space = space;
   }
@@ -89,8 +89,7 @@ public class LabelsServlet extends HttpServlet {
         return;
       }
       request.setAttribute("label", label);
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/addlabel.jsp");
-      dispatcher.forward(request, response);
+      pages.write("addlabel", request, response);
       return;
     }
 
@@ -101,8 +100,7 @@ public class LabelsServlet extends HttpServlet {
       Label label = snip.getLabels().getLabel(labelName, labelValue);
       if(null != label) {
         request.setAttribute("label", label);
-        RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/addlabel.jsp");
-        dispatcher.forward(request, response);
+        pages.write("addlabel", request, response);
         return;
       }
     }
@@ -122,7 +120,6 @@ public class LabelsServlet extends HttpServlet {
       }
     }
 
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/showlabels.jsp");
-    dispatcher.forward(request, response);
+    pages.write("showlabels", request, response);
   }
 }

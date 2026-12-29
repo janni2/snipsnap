@@ -34,7 +34,6 @@ import java.util.List;
  * Stores versions of snips
  *
  * @author Stephan J. Schmidt
- * @version $Id: VersionStorage.java 1816 2005-04-06 17:56:22Z stephan $
  */
 
 public interface VersionStorage {

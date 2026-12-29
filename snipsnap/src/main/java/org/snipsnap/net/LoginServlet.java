@@ -31,7 +31,6 @@ import org.snipsnap.api.user.User;
 import org.snipsnap.security.Logins;
 import org.snipsnap.user.AuthenticationService;
 
-import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,7 +42,6 @@ import java.io.IOException;
  * Servlet to login a user by checking user name and password.
  *
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class LoginServlet extends HttpServlet {
   private final static String ERR_PASSWORD = "";
@@ -51,8 +49,10 @@ public class LoginServlet extends HttpServlet {
   private final AuthenticationService authentication;
   private final Logins logins;
   private final Configuration config;
+  private final Pages pages;
 
-  public LoginServlet(AuthenticationService authentication, Logins logins, Configuration config) {
+  public LoginServlet(AuthenticationService authentication, Logins logins, Configuration config, Pages pages) {
+    this.pages = pages;
     this.config = config;
     this.authentication = authentication;
     this.logins = logins;
@@ -75,8 +75,7 @@ public class LoginServlet extends HttpServlet {
           request.setAttribute("blocked", Boolean.TRUE);
           response.setStatus(TOO_MANY_REQUESTS);
         }
-        RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/login.jsp");
-        dispatcher.forward(request, response);
+        pages.write("login", request, response);
         return;
       }
 

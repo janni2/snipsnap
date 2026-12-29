@@ -30,7 +30,6 @@ import org.snipsnap.user.PasswordService;
 import org.snipsnap.security.Logins;
 import org.snipsnap.api.config.Configuration;
 
-import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,18 +42,25 @@ import java.io.IOException;
  * is mailed to the user.
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 public class ChangePasswordServlet extends HttpServlet {
   private final static String ERR_PASSWORD = "User name and password do not match!";
   private final PasswordService passwordService;
   private final Logins logins;
   private final Configuration config;
+  private final Pages pages;
 
-  public ChangePasswordServlet(PasswordService passwordService, Logins logins, Configuration config) {
+  public ChangePasswordServlet(PasswordService passwordService, Logins logins, Configuration config, Pages pages) {
+    this.pages = pages;
     this.config = config;
     this.passwordService = passwordService;
     this.logins = logins;
+  }
+
+  /** The form, the address in the mail has the key. */
+  @Override
+  public void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    pages.write("changepass", request, response);
   }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -69,8 +75,7 @@ public class ChangePasswordServlet extends HttpServlet {
         user = passwordService.changePassWord(key, password1);
       } else {
         request.setAttribute("error", "user.password.error.nomatch");
-        RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/changepass.jsp");
-        dispatcher.forward(request, response);
+        pages.write("changepass", request, response);
         return;
       }
 
@@ -82,8 +87,7 @@ public class ChangePasswordServlet extends HttpServlet {
         response.sendRedirect(config.getUrl("/space/"+SnipLink.encode(user.getLogin())));
       } else {
         request.setAttribute("error", "user.password.error.keymismatch");
-        RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/forgot.jsp");
-        dispatcher.forward(request, response);
+        pages.write("forgot", request, response);
       }
     } else {
       response.sendRedirect(config.getUrl("/space/"+config.getStartSnip()));

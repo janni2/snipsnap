@@ -42,7 +42,6 @@ import org.snipsnap.render.PageParameters;
  * SnipFormatter supplies some methods for handling Snip Content.
  *
  * @author stephan
- * @version $Id$
  */
 public class SnipFormatter {
   private static final Logger LOG = LoggerFactory.getLogger(SnipFormatter.class);

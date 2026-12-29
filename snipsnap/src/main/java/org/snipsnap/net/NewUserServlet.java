@@ -32,7 +32,6 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.user.User;
 
-import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,7 +45,6 @@ import java.util.Map;
  * Servlet to register a new user.
  *
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class NewUserServlet extends HttpServlet {
   private final static String ERR_EXISTS = "login.register.error.user.exists";
@@ -59,8 +57,10 @@ public class NewUserServlet extends HttpServlet {
   private final Logins logins;
   private final HomePage homePage;
   private final Configuration config;
+  private final Pages pages;
 
-  public NewUserServlet(UserManager users, Logins logins, HomePage homePage, Configuration config) {
+  public NewUserServlet(UserManager users, Logins logins, HomePage homePage, Configuration config, Pages pages) {
+    this.pages = pages;
     this.config = config;
     this.users = users;
     this.logins = logins;
@@ -144,8 +144,7 @@ public class NewUserServlet extends HttpServlet {
   private void sendError(HttpSession session, Map<String, String> errors, HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
     session.setAttribute("errors", errors);
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/register.jsp");
-    dispatcher.forward(request, response);
+    pages.write("register", request, response);
   }
 
   private String sanitize(String parameter) {

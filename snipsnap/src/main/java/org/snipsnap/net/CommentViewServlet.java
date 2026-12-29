@@ -29,7 +29,6 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
-import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -40,14 +39,15 @@ import java.util.Map;
 /**
  * Load a snip to view.
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class CommentViewServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(CommentViewServlet.class);
   private final SnipSpace space;
   private final Configuration config;
+  private final Pages pages;
 
-  public CommentViewServlet(SnipSpace space, Configuration config) {
+  public CommentViewServlet(SnipSpace space, Configuration config, Pages pages) {
+    this.pages = pages;
     this.config = config;
     this.space = space;
   }
@@ -76,8 +76,7 @@ public class CommentViewServlet extends HttpServlet {
 
     request.setAttribute("snip", snip);
     request.setAttribute("URI", request.getRequestURI());
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/comment.jsp");
-    dispatcher.forward(request, response);
+    pages.write("comment", request, response);
   }
 
 }

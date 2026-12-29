@@ -39,7 +39,6 @@ import java.io.Writer;
  * Macro that displays the hottest snips, currently the most viewed.
  *
  * @author stephan
- * @version $Id$
  */
 
 public class HotSnipMacro extends Macro {
