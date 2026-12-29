@@ -36,6 +36,7 @@ import org.snipsnap.net.admin.ConfigureServlet;
 import org.snipsnap.net.filter.InitFilter;
 import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.net.filter.UserFilter;
+import org.snipsnap.user.CurrentUsers;
 import org.snipsnap.user.SessionListener;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.DisposableBean;
@@ -61,7 +62,7 @@ public class WebConfiguration {
     return context -> {
       context.setRequestCharacterEncoding("UTF-8");
       context.setResponseCharacterEncoding("UTF-8");
-      context.addListener(new SessionListener());
+      context.addListener(new SessionListener(components.getBeanProvider(CurrentUsers.class)));
       addServlets((servlet, patterns) -> add(context, components, servlet, patterns));
     };
   }

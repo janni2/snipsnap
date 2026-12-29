@@ -25,15 +25,11 @@
 
 package org.snipsnap.snip;
 
-import org.snipsnap.util.Encoder;
 import org.snipsnap.util.ResourceManager;
-import org.snipsnap.api.container.Components;
-import org.snipsnap.user.UserManager;
 
 import java.time.Instant;
 import java.text.MessageFormat;
 
-import org.snipsnap.api.snip.SnipLink;
 
 /**
  *  Object with modified information, e.g. for snips
@@ -87,38 +83,6 @@ public class Modified {
 
   public void setmTime(Instant mTime) {
     this.mTime = mTime;
-  }
-
-  /**
-   * Generate a pretty print of the modified object,
-   * e.g. "Created by steph - Last edited ..."
-   *
-   * @return Pretty print of modified object
-   */
-  public String toString() {
-    MessageFormat mf = new MessageFormat(ResourceManager.getString("i18n.messages", "modified.info"),
-                                         ResourceManager.getLocale("i18n.messages"));
-
-    UserManager um = Components.getComponent(UserManager.class);
-    return mf.format(new Object[]{
-      um.exists(cUser) ? SnipLink.createLink(cUser) : Encoder.escape(String.valueOf(cUser)),
-      um.exists(mUser) ? SnipLink.createLink(mUser) : Encoder.escape(String.valueOf(mUser)),
-      getNiceTime(mTime)
-    });
-  }
-
-  /**
-   * Return a short version of the modification user and time.
-   * @return pretty print of the user and modified time
-   */
-  public String getShort() {
-    MessageFormat mf = new MessageFormat(ResourceManager.getString("i18n.messages", "modified.info.short"),
-                                         ResourceManager.getLocale("i18n.messages"));
-    UserManager um = Components.getComponent(UserManager.class);
-    return mf.format(new Object[] {
-      um.exists(cUser) ? SnipLink.createLink(cUser) : Encoder.escape(String.valueOf(cUser)),
-      getNiceTime(mTime)
-    });
   }
 
   // Should go to a date class

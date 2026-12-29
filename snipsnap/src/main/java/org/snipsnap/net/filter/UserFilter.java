@@ -13,6 +13,7 @@ import org.snipsnap.api.user.User;
 import org.snipsnap.security.LoggedIn;
 import org.snipsnap.security.ProgramLogin;
 import org.snipsnap.security.Visitors;
+import org.snipsnap.user.CurrentUsers;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.core.Authentication;
@@ -26,10 +27,12 @@ import java.util.Map;
 public class UserFilter implements Filter {
   private final ObjectProvider<Visitors> visitors;
   private final ObjectProvider<ProgramLogin> logins;
+  private final ObjectProvider<CurrentUsers> currentUsers;
 
   public UserFilter(BeanFactory components) {
     visitors = components.getBeanProvider(Visitors.class);
     logins = components.getBeanProvider(ProgramLogin.class);
+    currentUsers = components.getBeanProvider(CurrentUsers.class);
   }
 
   @Override
@@ -38,7 +41,7 @@ public class UserFilter implements Filter {
     HttpServletResponse response = (HttpServletResponse) res;
     if (InitFilter.needsUser(request)) {
       Application app = Application.get();
-      app.setUser(getUser(request), request.getSession());
+      currentUsers.getObject().enter(getUser(request), request.getSession());
 
       String path = request.getServletPath();
       app.setParameters(getParameters(request, path, app.getConfiguration()));

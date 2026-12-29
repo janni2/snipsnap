@@ -35,8 +35,6 @@ import org.dom4j.Element;
 import org.dom4j.io.OutputFormat;
 import org.dom4j.io.SAXReader;
 import org.dom4j.io.XMLWriter;
-import org.snipsnap.api.app.Application;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
 import org.snipsnap.api.snip.SnipLink;
 
@@ -208,9 +206,7 @@ public class Attachments {
     return out.toString(StandardCharsets.UTF_8);
   }
 
-  public String getLinks(String name) {
-    AttachmentStorage storage = Components.getComponent(AttachmentStorage.class);
-
+  public String getLinks(String name, AttachmentStorage storage) {
     StringBuilder tmp = new StringBuilder();
     Iterator<Attachment> it = iterator();
     while (it.hasNext()) {
@@ -228,8 +224,7 @@ public class Attachments {
     return tmp.toString();
   }
 
-  public Attachments copy(String name) {
-    AttachmentStorage storage = Components.getComponent(AttachmentStorage.class);
+  public Attachments copy(String name, AttachmentStorage storage) {
     Attachments copy = new Attachments();
     List<Attachment> atts = getAll();
     for (Attachment oldAtt : atts) {

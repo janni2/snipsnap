@@ -27,17 +27,13 @@ package org.snipsnap.snip.label;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.snipsnap.api.label.Label;
 import org.snipsnap.container.Service;
 
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Set;
-
-import org.snipsnap.api.label.Label;
+import java.util.List;
 
 /**
- * Manages the creation and finding of labels, e.g. by type.
+ * Knows the types of labels and creates new ones.
  * Delivers a plugin structure to easily add labels.
  * @author Stephan J. Schmidt
  * @version $Id$
@@ -45,45 +41,28 @@ import org.snipsnap.api.label.Label;
 public class LabelManager {
   private static final Logger LOG = LoggerFactory.getLogger(LabelManager.class);
 
-  private Map<String, Class<?>> typeMap;
-
-  public LabelManager() {
-    typeMap = new HashMap<>();
-    Iterator<Label> labelTypes = Service.providers(Label.class).iterator();
-    while (labelTypes.hasNext()) {
-      Label label = labelTypes.next();
-      addLabelType(label.getType(), label.getClass());
+  /** @return a new label, null if there is no such type */
+  public static Label getLabel(String type) {
+    for (Label known : Service.providers(Label.class)) {
+      if (known.getType().equals(type)) {
+        try {
+          Label label = known.getClass().getDeclaredConstructor().newInstance();
+          label.create();
+          return label;
+        } catch (ReflectiveOperationException e) {
+          LOG.warn("label class of type {} could not be instantiated.", type, e);
+        }
+      }
     }
+    return null;
   }
 
-  private void addLabelType(String name, Class<?> labelClass) {
-    typeMap.put(name, labelClass);
-  }
-
-  public Label getLabel(String type) {
-    if (null == type) {
-      return null;
-    }
-    Class<?> labelClass = typeMap.get(type);
-    if (null == labelClass) {
-      return null;
-    }
-    Label label = null;
-    try {
-      label = (Label) labelClass.newInstance();
-      label.create();
-    } catch (Exception e) {
-      LOG.warn("label class of type {} could not be instantiated.", type, e);
-    }
-    return label;
+  public static List<String> getTypes() {
+    return Service.providers(Label.class).stream().map(Label::getType).toList();
   }
 
   /** The label for a name and a value without anything special. */
-  public Label getDefaultLabel() {
+  public static Label getDefaultLabel() {
     return new SnipLabel();
-  }
-
-  public Set<String> getTypes() {
-    return typeMap.keySet();
   }
 }

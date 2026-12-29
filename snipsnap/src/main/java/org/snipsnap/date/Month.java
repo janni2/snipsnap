@@ -29,7 +29,6 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
-import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.util.ResourceManager;
 
 import java.time.DayOfWeek;
@@ -49,13 +48,18 @@ import java.util.stream.Collectors;
  */
 public class Month {
   private final Locale locale = ResourceManager.getLocale("i18n.messages");
+  private final SnipSpace space;
+
+  public Month(SnipSpace space) {
+    this.space = space;
+  }
 
   public static String toKey(int year, int month, int day) {
     return "%d-%02d-%02d".formatted(year, month, day);
   }
 
   /** The names of the posts in this month, like start/2004-08-01/1 or 2004-08-01 for old ones. */
-  private static Set<String> getPosts(SnipSpace space, String weblog, YearMonth month) {
+  private Set<String> getPosts(String weblog, YearMonth month) {
     String start = toKey(month.getYear(), month.getMonthValue(), 1);
     String end = toKey(month.getYear(), month.getMonthValue(), 31);
     return space.getByDate(weblog, start, end).stream().map(Snip::getName).collect(Collectors.toSet());
@@ -81,7 +85,6 @@ public class Month {
     if (weblog == null) {
       weblog = viewedSnip != null && viewedSnip.isWeblog() ? viewedSnip.getName() : config.getStartSnip();
     }
-    SnipSpace space = SnipSpaceFactory.getInstance();
 
     StringBuilder view = new StringBuilder();
     view.append("<div class=\"calendar\"><table summary=\"");
@@ -106,7 +109,7 @@ public class Month {
     int column = month.atDay(1).get(week.dayOfWeek()) - 1;
     view.append("<td></td>".repeat(column));
 
-    Set<String> posts = getPosts(space, weblog, month);
+    Set<String> posts = getPosts(weblog, month);
     for (int number = 1; number <= month.lengthOfMonth(); number++) {
       if (column == 7) {
         view.append("</tr><tr>");

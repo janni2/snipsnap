@@ -3,12 +3,15 @@ package org.snipsnap.net;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.snip.Modified;
 import org.snipsnap.snip.PageStatus;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
 import org.snipsnap.render.links.BackLinks;
 import org.snipsnap.render.links.SnipLinks;
 import org.snipsnap.security.Permission;
+import org.snipsnap.snip.attachment.storage.AttachmentStorage;
+import org.snipsnap.user.UserManager;
 import org.snipsnap.util.Encoder;
 import org.snipsnap.util.ResourceManager;
 
@@ -18,6 +21,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.ArrayList;
+import java.text.MessageFormat;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
@@ -27,11 +31,15 @@ import java.util.Locale;
  */
 public class PageTools {
   private final SnipSpace space;
+  private final UserManager users;
+  private final AttachmentStorage attachments;
   private final User user;
   private final String referer;
 
-  PageTools(SnipSpace space, User user, String referer) {
+  PageTools(SnipSpace space, UserManager users, AttachmentStorage attachments, User user, String referer) {
     this.space = space;
+    this.users = users;
+    this.attachments = attachments;
     this.user = user;
     this.referer = referer;
   }
@@ -53,6 +61,30 @@ public class PageTools {
   public String date(Instant date) {
     return date == null ? "" : DateTimeFormatter.ofLocalizedDateTime(FormatStyle.LONG, FormatStyle.SHORT)
       .withLocale(getLocale()).withZone(ZoneId.systemDefault()).format(date);
+  }
+
+  /** HTML that says who wrote the page and who changed it last. */
+  public String modified(Snip snip) {
+    return message("modified.info", userLink(snip.getCUser()), userLink(snip.getMUser()), Modified.getNiceTime(snip.getMTime()));
+  }
+
+  /** HTML that only says who changed it last. */
+  public String modifiedShort(Snip snip) {
+    return message("modified.info.short", userLink(snip.getCUser()), Modified.getNiceTime(snip.getMTime()));
+  }
+
+  private static String message(String key, Object... values) {
+    return new MessageFormat(ResourceManager.getString("i18n.messages", key), ResourceManager.getLocale("i18n.messages")).format(values);
+  }
+
+  /** Removed users have no page anymore. */
+  private String userLink(String login) {
+    return users.exists(login) ? SnipLink.createLink(login) : Encoder.escape(String.valueOf(login));
+  }
+
+  /** HTML of links to the files of a page. */
+  public String attachments(Snip snip) {
+    return snip.getAttachments().getLinks(snip.getName(), attachments);
   }
 
   /** What is said about the page, or null. */

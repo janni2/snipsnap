@@ -82,8 +82,8 @@ only for HTML that is meant to be HTML. `webapp` holds the files that are sent a
 macros, labels and other plugins.
 
 Spring creates the components, `ComponentConfiguration` lists them. Components, servlets, macros and
-the steps of the setup get what they need as parameters of their constructor. Labels, snips
-and pages are not created by Spring, they use `+Components.getComponent(...)+`.
+the steps of the setup get what they need as parameters of their constructor. Snips
+and labels are data, they get it with the call of a method.
 
 The storage is only known after the installation, when the web server is already running. That is
 why components are created when they are needed, and servlets with their first request.

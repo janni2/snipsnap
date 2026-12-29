@@ -8,7 +8,7 @@
    ... <a th:href="|space/${name}|" th:text="#{snip.version(${maxVersion})}"></a>)
   </h1>
   <div class="snip-info">
-   <th:block th:utext="${snip.modified}"/>.
+   <th:block th:utext="${tools.modified(snip)}"/>.
    <th:block th:text="#{snip.viewed(${snip.access.viewCount})}"/>
    <th:block th:text="#{snip.version(${versionSnip.version})}"/>
   </div>

@@ -83,8 +83,6 @@ public class LoginServlet extends HttpServlet {
       // a session id somebody else may know becomes worthless
       request.changeSessionId();
       session.removeAttribute("referer");
-      Application.get().setUser(user, session);
-
       logins.login(request, response, user);
     }
 
@@ -113,9 +111,7 @@ public class LoginServlet extends HttpServlet {
       Application.get().setUser(null);
       session.invalidate();
     } else if ("true".equals(request.getParameter("timeout"))) {
-      HttpSession session = request.getSession();
-      Application.removeCurrentUser(session);
-      session.invalidate();
+      request.getSession().invalidate();
     }
 
     Configuration config = Application.get().getConfiguration();

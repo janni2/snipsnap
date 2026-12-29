@@ -145,8 +145,6 @@ public interface Snip extends Linkable, Nameable, Appendable {
 
   public void setContent(String content);
 
-  public String getAttachmentString();
-
   public String toXML();
 
   public String getXMLContent();

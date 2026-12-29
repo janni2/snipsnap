@@ -13,7 +13,7 @@ it, to find it again or to look it up can go.
 
 Left as it is:
 
-* Labels, snips and pages still use `Components.getComponent`, they are data or created by the server
+* A page writes itself as HTML, so `SnipImpl`, `Comments`, `SnipLabel` and `SnipFormatter` still look for the components they need
 
 == Now: a fact store for people and AI agents
 

@@ -6,7 +6,7 @@
    <a th:href="|comments/${snip.commentedSnip.nameEncoded}|" th:text="${snip.commentedSnip.name}"></a></span>
  </h1>
  <div class="snip-info">
-  <th:block th:utext="${snip.modified}"/>
+  <th:block th:utext="${tools.modified(snip)}"/>
   <th:block th:text="#{snip.viewed(${snip.access.viewCount})}"/>
   <th:block th:text="#{snip.version(${snip.version})}"/>
  </div>
@@ -24,7 +24,7 @@
   </div>
   <div class="snip-attachments">
    <div><th:block th:if="${mayEdit}"><span class="sep">[</span><a th:href="|exec/upload?name=${snip.nameEncoded}|" th:text="#{menu.attachments.add}"></a><span class="sep">]</span></th:block></div>
-   <th:block th:utext="${snip.attachmentString}"/>
+   <th:block th:utext="${tools.attachments(snip)}"/>
   </div>
  </div>
  <th:block th:with="status=${tools.status(snip)}" th:unless="${snip.weblog}">

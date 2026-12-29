@@ -79,8 +79,6 @@ public class ChangePasswordServlet extends HttpServlet {
         HttpSession session = request.getSession();
         // a session id somebody else may know becomes worthless
         request.changeSessionId();
-        Application.get().setUser(user, session);
-
         logins.login(request, response, user);
         response.sendRedirect(config.getUrl("/space/"+SnipLink.encode(user.getLogin())));
       } else {

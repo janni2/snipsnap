@@ -5,6 +5,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.net.filter.ReadGuard;
+import org.snipsnap.snip.attachment.storage.AttachmentStorage;
+import org.snipsnap.user.UserManager;
 
 import java.io.IOException;
 import java.util.Map;
@@ -16,8 +18,12 @@ import java.util.Map;
 public class Pages {
   private final SnipSpace space;
   private final Templates templates;
+  private final UserManager users;
+  private final AttachmentStorage attachments;
 
-  public Pages(SnipSpace space, Templates templates) {
+  public Pages(SnipSpace space, Templates templates, UserManager users, AttachmentStorage attachments) {
+    this.users = users;
+    this.attachments = attachments;
     this.space = space;
     this.templates = templates;
   }
@@ -32,7 +38,7 @@ public class Pages {
     }
     Application app = Application.get();
     templates.write("frame", "i18n.messages", Map.of("page", page, "app", app,
-      "tools", new PageTools(space, app.getUser(), request.getHeader("Referer")),
+      "tools", new PageTools(space, users, attachments, app.getUser(), request.getHeader("Referer")),
       "mayRead", ReadGuard.mayRead(app.getConfiguration(), app.getUser())), request, response);
     return true;
   }

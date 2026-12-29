@@ -237,6 +237,7 @@ admin -o /dev/null -F snipname=SmokeTest -F labeltype=SnipLabel -F label.name=ki
 has "label can be added" "$(admin "$BASE/exec/labels?snipname=SmokeTest")" "smokelabel"
 admin -o /dev/null -F snipname=SmokeTest -F labeltype=SnipLabel -F label.name=x --form-string "label.value=<script>alert(1)</script>" "$BASE/exec/storelabel"
 has "page shows its labels" "$(anon "$BASE/space/SmokeTest")" "<td>kind</td><td>smokelabel</td>"
+has "the kinds of labels are offered" "$(admin "$BASE/exec/labels?snipname=SmokeTest")" "<option>SnipLabel</option>"
 has "unknown kinds of labels are refused" "$(status admin "$BASE/exec/labels?snipname=SmokeTest&add=1&labeltype=TypeLabel")" 400
 has "wiki pages are not executed" "$(status admin "$BASE/plugin/SmokeTest")" 404
 hasnt "labels are escaped" "$(admin "$BASE/exec/labels?snipname=SmokeTest")" "<script>alert(1)"
@@ -605,6 +606,13 @@ admin -o /dev/null -F name=SmokeTest "$BASE/exec/remove"
 hasnt "page can be removed" "$(anon -L "$BASE/space/SmokeTest")" "giraffeword"
 
 # --- logoff -----------------------------------------------------------------
+# what is new for somebody counts from the moment they left
+admin -o /dev/null -F name=SinceVisit -F 'content={since-last-visit:reader}' "$BASE/exec/store"
+rm -f $READER; reader -o /dev/null -F login=reader -F password=reader123 "$BASE/exec/authenticate"
+sleep 1; reader -o /dev/null "$BASE/space/SinceVisit"; reader -o /dev/null "$BASE/exec/authenticate?logoff=true"
+has "nothing is new right after somebody left" "$(admin "$BASE/space/SinceVisit")" "no changed snips"
+sleep 1; admin -o /dev/null -F name=AfterVisit -F content=afterword "$BASE/exec/store"
+hasnt "later there is something new" "$(admin "$BASE/space/SinceVisit")" "no changed snips"
 admin -o /dev/null "$BASE/exec/authenticate?logoff=true"
 hasnt "logoff works" "$(admin "$BASE/space/start")" "logoff=true"
 

@@ -49,11 +49,9 @@ import java.util.Map;
  * @version $Id$
  */
 public class StoreLabelServlet extends HttpServlet {
-  private final LabelManager manager;
   private final SnipSpace space;
 
-  public StoreLabelServlet(LabelManager manager, SnipSpace space) {
-    this.manager = manager;
+  public StoreLabelServlet(SnipSpace space) {
     this.space = space;
   }
 
@@ -80,7 +78,7 @@ public class StoreLabelServlet extends HttpServlet {
 
       Label label = null;
       if (null != labelType && canEdit(snip)) {
-        label = manager.getLabel(labelType);
+        label = LabelManager.getLabel(labelType);
         if (null == label) {
           response.sendError(HttpServletResponse.SC_BAD_REQUEST, "unknown label type");
           return;
