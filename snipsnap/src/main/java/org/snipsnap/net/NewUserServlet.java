@@ -28,7 +28,6 @@ import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.security.Logins;
 import org.snipsnap.snip.HomePage;
 import org.snipsnap.user.UserManager;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.user.User;
@@ -59,8 +58,10 @@ public class NewUserServlet extends HttpServlet {
   private final UserManager users;
   private final Logins logins;
   private final HomePage homePage;
+  private final Configuration config;
 
-  public NewUserServlet(UserManager users, Logins logins, HomePage homePage) {
+  public NewUserServlet(UserManager users, Logins logins, HomePage homePage, Configuration config) {
+    this.config = config;
     this.users = users;
     this.logins = logins;
     this.homePage = homePage;
@@ -68,8 +69,6 @@ public class NewUserServlet extends HttpServlet {
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
-    Configuration config = Application.get().getConfiguration();
-
     HttpSession session = request.getSession();
     session.removeAttribute("errors");
     Map<String, String> errors = new HashMap<>();

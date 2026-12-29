@@ -33,7 +33,6 @@ import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
 import org.snipsnap.components.SearchService;
-import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.mcp.McpServer;
 import org.snipsnap.mcp.WikiTools;
 import org.snipsnap.net.filter.ReadGuard;
@@ -49,10 +48,12 @@ public class McpServlet extends HttpServlet {
 
   private final ProgramLogin logins;
   private final McpServer server;
+  private final Configuration config;
 
-  public McpServlet(ProgramLogin logins, SearchService search, SnipSpace space) {
+  public McpServlet(ProgramLogin logins, SearchService search, SnipSpace space, Configuration config) {
+    this.config = config;
     this.logins = logins;
-    server = new McpServer(new WikiTools(search, space), ConfigurationProxy.getInstance().getVersion());
+    server = new McpServer(new WikiTools(search, space, config), config.getVersion());
   }
 
   @Override
@@ -92,7 +93,6 @@ public class McpServlet extends HttpServlet {
   /** A wrong password or key is always refused, so that nobody wonders why pages are missing. */
   private boolean isAllowed(String authorization) {
     Application app = Application.get();
-    Configuration config = app.getConfiguration();
     if (authorization == null) {
       return ReadGuard.mayRead(config, null) && !"Basic".equals(config.getAuth());
     }

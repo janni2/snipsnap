@@ -25,7 +25,6 @@
 package org.snipsnap.net;
 
 import java.util.Map;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
@@ -52,8 +51,10 @@ public class CssHandlerServlet extends HttpServlet {
   private final Map<String, Snip> styleSheets = new ConcurrentHashMap<>();
   private final Map<String, Instant> timeStamps = new ConcurrentHashMap<>();
   private final SnipSpace space;
+  private final Configuration config;
 
-  public CssHandlerServlet(SnipSpace space) {
+  public CssHandlerServlet(SnipSpace space, Configuration config) {
+    this.config = config;
     this.space = space;
   }
 
@@ -82,7 +83,6 @@ public class CssHandlerServlet extends HttpServlet {
   private String getTheme(HttpServletRequest request) {
     HttpSession session = request.getSession();
     String sessionTheme = (String) session.getAttribute(THEME_NAME);
-    Configuration config = Application.get().getConfiguration();
     return sessionTheme == null ? config.getTheme() : sessionTheme;
   }
 
@@ -94,7 +94,6 @@ public class CssHandlerServlet extends HttpServlet {
       timeStamps.clear();
       String referer = request.getHeader("REFERER");
       if (referer == null || referer.length() == 0) {
-        Configuration config = Application.get().getConfiguration();
         referer = config.getSnipUrl(config.getStartSnip());
       }
       response.sendRedirect(referer);

@@ -46,8 +46,10 @@ import java.io.IOException;
  */
 public class SnipRemoveServlet extends HttpServlet {
   private final SnipSpace space;
+  private final Configuration config;
 
-  public SnipRemoveServlet(SnipSpace space) {
+  public SnipRemoveServlet(SnipSpace space, Configuration config) {
+    this.config = config;
     this.space = space;
   }
 
@@ -55,8 +57,6 @@ public class SnipRemoveServlet extends HttpServlet {
           throws ServletException, IOException {
     Application app = Application.get();
     User user = app.getUser();
-    Configuration config = app.getConfiguration();
-
     String name = request.getParameter("name");
     if (Permission.REMOVE_SNIP.isAllowed(user, null)) {
       Snip snip = space.load(name);

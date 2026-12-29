@@ -51,8 +51,10 @@ import java.util.Arrays;
 public class SnipCopyServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(SnipCopyServlet.class);
   private final SnipSpace space;
+  private final Configuration config;
 
-  public SnipCopyServlet(SnipSpace space) {
+  public SnipCopyServlet(SnipSpace space, Configuration config) {
+    this.config = config;
     this.space = space;
   }
 
@@ -63,7 +65,6 @@ public class SnipCopyServlet extends HttpServlet {
 
   public void doGet(HttpServletRequest request, HttpServletResponse response)
           throws IOException, ServletException {
-    Configuration config = Application.get().getConfiguration();
     String name = request.getParameter("snip");
 
     if (null != request.getParameter("cancel")) {

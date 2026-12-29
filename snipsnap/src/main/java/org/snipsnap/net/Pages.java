@@ -3,6 +3,7 @@ package org.snipsnap.net;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.net.filter.ReadGuard;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
@@ -20,8 +21,10 @@ public class Pages {
   private final Templates templates;
   private final UserManager users;
   private final AttachmentStorage attachments;
+  private final Configuration config;
 
-  public Pages(SnipSpace space, Templates templates, UserManager users, AttachmentStorage attachments) {
+  public Pages(SnipSpace space, Templates templates, UserManager users, AttachmentStorage attachments, Configuration config) {
+    this.config = config;
     this.users = users;
     this.attachments = attachments;
     this.space = space;
@@ -38,8 +41,8 @@ public class Pages {
     }
     Application app = Application.get();
     templates.write("frame", "i18n.messages", Map.of("page", page, "app", app,
-      "tools", new PageTools(space, users, attachments, app.getUser(), request.getHeader("Referer")),
-      "mayRead", ReadGuard.mayRead(app.getConfiguration(), app.getUser())), request, response);
+      "tools", new PageTools(space, users, attachments, app.getUser(), request.getHeader("Referer"), config),
+      "mayRead", ReadGuard.mayRead(config, app.getUser())), request, response);
     return true;
   }
 }

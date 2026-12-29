@@ -27,7 +27,7 @@ package org.snipsnap.snip.storage;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.storage.SnipStorage;
 import org.snipsnap.api.storage.VersionStorage;
@@ -65,6 +65,12 @@ public class FileSnipStorage implements SnipStorage, VersionStorage {
 
   private final SnipSerializer serializer = SnipSerializer.getInstance();
 
+  private final Configuration config;
+
+  public FileSnipStorage(Configuration config) {
+    this.config = config;
+  }
+
   /** Whether an attached file with this name would replace a file of the snip itself. */
   public static boolean isReserved(String fileName) {
     String name = fileName.toLowerCase(Locale.ROOT);
@@ -73,7 +79,7 @@ public class FileSnipStorage implements SnipStorage, VersionStorage {
 
   public List<Snip> storageAll() {
     List<Snip> snips = new ArrayList<>();
-    loadAll(Application.get().getConfiguration().getFilePath(), snips);
+    loadAll(config.getFilePath(), snips);
     return snips;
   }
 
@@ -151,11 +157,11 @@ public class FileSnipStorage implements SnipStorage, VersionStorage {
     return history;
   }
 
-  private static File directory(Snip snip) {
-    return SafeFile.resolve(Application.get().getConfiguration().getFilePath(), snip.getName());
+  private File directory(Snip snip) {
+    return SafeFile.resolve(config.getFilePath(), snip.getName());
   }
 
-  private static File versions(Snip snip) {
+  private File versions(Snip snip) {
     return new File(directory(snip), VERSIONS);
   }
 

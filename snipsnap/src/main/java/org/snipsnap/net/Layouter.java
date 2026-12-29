@@ -29,7 +29,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 
 import java.io.IOException;
@@ -44,8 +43,10 @@ public class Layouter extends HttpServlet {
   private static final Set<String> PAGES = Set.of("login", "forgot", "changepass", "register", "post");
 
   private final Pages pages;
+  private final Configuration config;
 
-  public Layouter(Pages pages) {
+  public Layouter(Pages pages, Configuration config) {
+    this.config = config;
     this.pages = pages;
   }
 
@@ -53,7 +54,6 @@ public class Layouter extends HttpServlet {
   public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
     String path = request.getPathInfo();
     if (path == null || "/".equals(path)) {
-      Configuration config = Application.get().getConfiguration();
       response.sendRedirect(config.getUrl("/space/" + config.getStartSnip()));
       return;
     }

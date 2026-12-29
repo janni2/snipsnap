@@ -24,8 +24,8 @@
  */
 package org.snipsnap.net;
 
-import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.api.app.Application;
+import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.security.Permission;
@@ -49,18 +49,19 @@ import java.io.IOException;
  */
 public class SnipStoreServlet extends HttpServlet {
   private final SnipSpace space;
+  private final Configuration config;
 
-  public SnipStoreServlet(SnipSpace space) {
+  public SnipStoreServlet(SnipSpace space, Configuration config) {
+    this.config = config;
     this.space = space;
   }
 
   protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-    response.sendRedirect(Application.get().getConfiguration().getUrl());
+    response.sendRedirect(config.getUrl());
   }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
-    Configuration config = Application.get().getConfiguration();
     String name = request.getParameter("name");
     String parent = request.getParameter("parent");
     String content = PageForm.read(request);

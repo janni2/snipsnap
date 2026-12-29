@@ -48,8 +48,10 @@ public class SnipRawServlet extends HttpServlet {
   private final AuthenticationService authentication;
   private final SnipSpace space;
   private final ReferrerBlacklist blacklist;
+  private final Configuration config;
 
-  public SnipRawServlet(AuthenticationService authentication, SnipSpace space, ReferrerBlacklist blacklist) {
+  public SnipRawServlet(AuthenticationService authentication, SnipSpace space, ReferrerBlacklist blacklist, Configuration config) {
+    this.config = config;
     this.blacklist = blacklist;
     this.authentication = authentication;
     this.space = space;
@@ -66,12 +68,11 @@ public class SnipRawServlet extends HttpServlet {
 
     String name = request.getPathInfo();
     if (null == name || "/".equals(name)) {
-      name = Application.get().getConfiguration().getStartSnip();
+      name = config.getStartSnip();
     } else {
       name = name.substring(1);
     }
 
-    Configuration config = Application.get().getConfiguration();
     String encodedSpace = config.getEncodedSpace();
     if (encodedSpace != null && encodedSpace.length() > 0) {
       name = name.replace(encodedSpace.charAt(0), ' ');

@@ -31,7 +31,6 @@ import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.label.Label;
 import org.snipsnap.snip.label.LabelManager;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 
 import jakarta.servlet.RequestDispatcher;
@@ -48,8 +47,10 @@ import java.io.IOException;
  */
 public class LabelsServlet extends HttpServlet {
   private final SnipSpace space;
+  private final Configuration config;
 
-  public LabelsServlet(SnipSpace space) {
+  public LabelsServlet(SnipSpace space, Configuration config) {
+    this.config = config;
     this.space = space;
   }
 
@@ -59,8 +60,6 @@ public class LabelsServlet extends HttpServlet {
   }
 
   public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
-    Configuration config = Application.get().getConfiguration();
-
     String snipName = request.getParameter("snipname");
     if (null == snipName) {
       response.sendRedirect(config.getUrl("/space/" + config.getStartSnip()));

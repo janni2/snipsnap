@@ -47,8 +47,10 @@ public class SnipRenderEngine extends MarkdownRenderEngine {
 
   private final SnipSpace space;
   private final AuthenticationService authService;
+  private final Configuration config;
 
-  public SnipRenderEngine(AuthenticationService authService, SnipSpace space) {
+  public SnipRenderEngine(AuthenticationService authService, SnipSpace space, Configuration config) {
+    this.config = config;
     this.space = space;
     this.authService = authService;
   }
@@ -66,7 +68,7 @@ public class SnipRenderEngine extends MarkdownRenderEngine {
     if (!authService.isAuthenticated(Application.get().getUser())) {
       return Encoder.escape(text);
     }
-    String encodedSpace = Application.get().getConfiguration().getEncodedSpace();
+    String encodedSpace = config.getEncodedSpace();
     if (page.indexOf(encodedSpace.charAt(0)) == -1) {
       return SnipLink.appendCreateLink(new StringBuffer(), page).toString();
     }
@@ -83,7 +85,7 @@ public class SnipRenderEngine extends MarkdownRenderEngine {
   @Override
   protected String imageUrl(String address, SnipRenderContext context) {
     if (address.matches("[A-Za-z][A-Za-z0-9+.-]*:.*|//.*")) {
-      return Application.get().getConfiguration().allow(Configuration.APP_PERM_EXTERNALIMAGES) ? address : null;
+      return config.allow(Configuration.APP_PERM_EXTERNALIMAGES) ? address : null;
     }
     int slash = address.lastIndexOf('/');
     Snip snip = context.getSnip();
@@ -104,7 +106,7 @@ public class SnipRenderEngine extends MarkdownRenderEngine {
   }
 
   /** The data of a calendar is for programs, readers can subscribe to it. */
-  private static String linkToCalendar(Snip snip) {
+  private String linkToCalendar(Snip snip) {
     String path = snip.getName().substring(CALENDAR_PREFIX.length());
     String file = path;
     if (null != snip.getParent()) {
@@ -112,7 +114,7 @@ public class SnipRenderEngine extends MarkdownRenderEngine {
       file = path.substring(parent.length() + 1);
       path = parent + "/" + file;
     }
-    String url = Application.get().getConfiguration().getUrl("exec/ical/" + path);
+    String url = config.getUrl("exec/ical/" + path);
     String link = "<a href=\"webcal" + Encoder.escapeAttribute(url.substring(url.indexOf(':'))) + "\">calendar "
         + Encoder.escape(file) + "</a>";
     return MessageFormat.format(ResourceManager.getString("i18n.messages", "filter.calendar.subscribe.to"), link);

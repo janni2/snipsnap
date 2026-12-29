@@ -26,7 +26,7 @@ public class RememberMeTest {
 
   private static class Signer extends RememberMe {
     Signer(ObjectProvider<UserManager> users, ObjectProvider<AuthenticationService> authentication) {
-      super(users, authentication);
+      super(users, authentication, null);
     }
 
     String sign(long expires, String login, String hash) {

@@ -61,8 +61,10 @@ public class FileUploadServlet extends HttpServlet {
 
   private final SnipSpace space;
   private final AttachmentStorage attachmentStorage;
+  private final Configuration config;
 
-  public FileUploadServlet(SnipSpace space, AttachmentStorage attachmentStorage) {
+  public FileUploadServlet(SnipSpace space, AttachmentStorage attachmentStorage, Configuration config) {
+    this.config = config;
     this.space = space;
     this.attachmentStorage = attachmentStorage;
   }
@@ -74,8 +76,6 @@ public class FileUploadServlet extends HttpServlet {
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
-    Configuration config = Application.get().getConfiguration();
-
     String snipName = request.getParameter("name");
 
     if (null == snipName) {

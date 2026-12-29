@@ -25,6 +25,7 @@
 
 package org.snipsnap.feeder.custom;
 
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 
@@ -32,8 +33,8 @@ import org.snipsnap.api.snip.SnipSpace;
  * Snips which have not been changed since they were created.
  */
 public class NewSnipFeeder extends ChangesFeeder {
-  public NewSnipFeeder(SnipSpace space) {
-    super(space);
+  public NewSnipFeeder(SnipSpace space, Configuration config) {
+    super(space, config);
   }
 
   public String getName() {

@@ -24,7 +24,6 @@
  */
 package org.snipsnap.net;
 
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.user.User;
 import org.snipsnap.user.PasswordService;
@@ -50,16 +49,16 @@ public class ChangePasswordServlet extends HttpServlet {
   private final static String ERR_PASSWORD = "User name and password do not match!";
   private final PasswordService passwordService;
   private final Logins logins;
+  private final Configuration config;
 
-  public ChangePasswordServlet(PasswordService passwordService, Logins logins) {
+  public ChangePasswordServlet(PasswordService passwordService, Logins logins, Configuration config) {
+    this.config = config;
     this.passwordService = passwordService;
     this.logins = logins;
   }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
-    Configuration config = Application.get().getConfiguration();
-
     String password1 = request.getParameter("password");
     String password2 = request.getParameter("password2");
     String key = request.getParameter("key");
@@ -87,7 +86,7 @@ public class ChangePasswordServlet extends HttpServlet {
         dispatcher.forward(request, response);
       }
     } else {
-      response.sendRedirect(config.getUrl("/space/"+Application.get().getConfiguration().getStartSnip()));
+      response.sendRedirect(config.getUrl("/space/"+config.getStartSnip()));
     }
   }
 }

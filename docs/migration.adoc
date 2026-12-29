@@ -26,7 +26,7 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
 |Login |own code for cookies, sessions and certificates |Spring Security
-|Unit tests |never started, `junit.jar` was missing |238
+|Unit tests |never started, `junit.jar` was missing |239
 |Tests over HTTP |none |343 checks, with files and with every database
 |===
 

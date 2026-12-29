@@ -27,7 +27,6 @@ package org.snipsnap.util.mail;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 
 import jakarta.mail.*;
@@ -51,21 +50,13 @@ import java.util.Properties;
 
 public class Mail {
   private static final Logger LOG = LoggerFactory.getLogger(Mail.class);
-
-  public static Mail instance;
-
-  public static synchronized Mail getInstance() {
-    if (null == instance) {
-      instance = new Mail();
-    }
-    return instance;
-  }
+  private final Configuration config;
 
   private Session session;
 
-  public Mail() {
+  public Mail(Configuration config) {
+    this.config = config;
     Properties props = new Properties();
-    Configuration config = Application.get().getConfiguration();
     String mailhost = config.getMailHost();
     InetAddress addr = null;
     try {
@@ -100,16 +91,15 @@ public class Mail {
   public void sendMail(String recipient, String subject, String content) {
     Collection<String> recipientList = new ArrayList<>();
     recipientList.add(recipient);
-    Configuration configuration = Application.get().getConfiguration();
-    sendMail("do-not-reply@" + getSenderDomain(configuration), recipientList, subject, content);
+    sendMail("do-not-reply@" + getSenderDomain(config), recipientList, subject, content);
   }
 
   /**
    * Never uses the address of the request: mails that cannot be delivered return to the
    * sender, somebody could send a request with the name of an own server to get them.
    */
-  static String getSenderDomain(Configuration configuration) {
-    for (String domain : new String[]{configuration.getMailDomain(), configuration.getRealHost()}) {
+  static String getSenderDomain(Configuration config) {
+    for (String domain : new String[]{config.getMailDomain(), config.getRealHost()}) {
       if (domain != null && !domain.isEmpty()) {
         return domain;
       }

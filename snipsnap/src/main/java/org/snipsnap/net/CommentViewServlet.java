@@ -45,8 +45,10 @@ import java.util.Map;
 public class CommentViewServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(CommentViewServlet.class);
   private final SnipSpace space;
+  private final Configuration config;
 
-  public CommentViewServlet(SnipSpace space) {
+  public CommentViewServlet(SnipSpace space, Configuration config) {
+    this.config = config;
     this.space = space;
   }
 
@@ -55,9 +57,7 @@ public class CommentViewServlet extends HttpServlet {
 
     String name = request.getPathInfo();
     if (null == name) {
-      Configuration config = Application.get().getConfiguration();
-
-      response.sendRedirect(config.getUrl("/space/"+Application.get().getConfiguration().getStartSnip()));
+      response.sendRedirect(config.getUrl("/space/"+config.getStartSnip()));
       return;
     } else {
       name = name.substring(1);

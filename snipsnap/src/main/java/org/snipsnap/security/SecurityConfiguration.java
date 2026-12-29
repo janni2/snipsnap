@@ -1,7 +1,6 @@
 package org.snipsnap.security;
 
 import jakarta.servlet.http.HttpServletResponse;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.user.User;
 import org.snipsnap.net.filter.InitFilter;
 import org.snipsnap.snip.HomePage;
@@ -57,8 +56,9 @@ public class SecurityConfiguration {
   }
 
   @Bean
-  RememberMe rememberMe(ObjectProvider<UserManager> users, ObjectProvider<AuthenticationService> authentication) {
-    return new RememberMe(users, authentication);
+  RememberMe rememberMe(ObjectProvider<UserManager> users, ObjectProvider<AuthenticationService> authentication,
+                        org.snipsnap.api.config.Configuration settings) {
+    return new RememberMe(users, authentication, settings);
   }
 
   /** Checks passwords like the login page, which slows down guessing. */
@@ -91,12 +91,12 @@ public class SecurityConfiguration {
   /** The browser asks for the password, and there are no guests. */
   @Bean
   @Order(1)
-  SecurityFilterChain basic(HttpSecurity http, SecurityContextRepository sessions) throws Exception {
+  SecurityFilterChain basic(HttpSecurity http, SecurityContextRepository sessions, org.snipsnap.api.config.Configuration settings) throws Exception {
     AuthenticationEntryPoint askForPassword = (request, response, problem) -> {
-      response.setHeader("WWW-Authenticate", "Basic realm=\"" + Application.get().getConfiguration().getName() + "\"");
+      response.setHeader("WWW-Authenticate", "Basic realm=\"" + settings.getName() + "\"");
       response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
     };
-    return prepare(http, setting("Basic"), sessions)
+    return prepare(http, setting(settings, "Basic"), sessions)
       .httpBasic(login -> login.authenticationEntryPoint(askForPassword).securityContextRepository(sessions))
       .exceptionHandling(problems -> problems.authenticationEntryPoint(askForPassword))
       .authorizeHttpRequests(requests -> requests.anyRequest().authenticated()).build();
@@ -107,8 +107,8 @@ public class SecurityConfiguration {
   @Order(2)
   SecurityFilterChain certificate(HttpSecurity http, SecurityContextRepository sessions,
                                   ObjectProvider<AuthenticationService> authentication, ObjectProvider<UserManager> users,
-                                  ObjectProvider<HomePage> homePage) throws Exception {
-    return prepare(http, setting("Certificate"), sessions).x509(login -> login
+                                  ObjectProvider<HomePage> homePage, org.snipsnap.api.config.Configuration settings) throws Exception {
+    return prepare(http, setting(settings, "Certificate"), sessions).x509(login -> login
       .x509PrincipalExtractor(Certificates::getLogin)
       .authenticationUserDetailsService(new Certificates(authentication, users, homePage))
       .withObjectPostProcessor(new ObjectPostProcessor<X509AuthenticationFilter>() {
@@ -121,8 +121,8 @@ public class SecurityConfiguration {
   }
 
   /** The setting can change while the server is running. */
-  private static RequestMatcher setting(String auth) {
-    return request -> InitFilter.needsUser(request) && auth.equals(Application.get().getConfiguration().getAuth());
+  private static RequestMatcher setting(org.snipsnap.api.config.Configuration settings, String auth) {
+    return request -> InitFilter.needsUser(request) && auth.equals(settings.getAuth());
   }
 
   /** Switches off what SnipSnap does itself. */

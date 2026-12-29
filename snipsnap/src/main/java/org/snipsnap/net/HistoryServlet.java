@@ -25,7 +25,6 @@
 package org.snipsnap.net;
 
 import org.snipsnap.versioning.VersionInfo;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
@@ -49,8 +48,10 @@ import java.util.List;
 public class HistoryServlet extends HttpServlet {
   private final SnipSpace space;
   private final VersionManager versionManager;
+  private final Configuration config;
 
-  public HistoryServlet(SnipSpace space, VersionManager versionManager) {
+  public HistoryServlet(SnipSpace space, VersionManager versionManager, Configuration config) {
+    this.config = config;
     this.space = space;
     this.versionManager = versionManager;
   }
@@ -60,7 +61,6 @@ public class HistoryServlet extends HttpServlet {
 
     final String name = request.getParameter("name");
     if (null == name) {
-      Configuration config = Application.get().getConfiguration();
       response.sendRedirect(config.getUrl("/space/"+config.getStartSnip()));
       return;
     }

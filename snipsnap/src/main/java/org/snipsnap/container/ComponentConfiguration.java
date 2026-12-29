@@ -25,6 +25,7 @@
 
 package org.snipsnap.container;
 
+import org.snipsnap.api.app.Application;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.net.Pages;
@@ -63,6 +64,7 @@ import org.snipsnap.user.DefaultAuthenticationService;
 import org.snipsnap.user.DefaultUserManager;
 import org.snipsnap.user.LoginThrottle;
 import org.snipsnap.user.PasswordService;
+import org.snipsnap.util.mail.Mail;
 import org.snipsnap.util.mail.PostDaemon;
 import org.snipsnap.versioning.DefaultVersionManager;
 import org.snipsnap.versioning.JDBCVersionStorage;
@@ -85,6 +87,8 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.core.type.AnnotationMetadata;
 
 import javax.sql.DataSource;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.util.List;
 
 /**
@@ -101,17 +105,34 @@ public class ComponentConfiguration {
     AccessKeys.class, ProgramLogin.class,
     FileAttachmentStorage.class, PlainTextRenderEngine.class, LuceneIndexerService.class,
     SearchService.class, ConfigurationManager.class, CurrentUsers.class, ReferrerBlacklist.class,
-    PostDaemon.class, Pages.class, Templates.class, HomePage.class, XMLSnipImport.class, XMLSnipExport.class, InitializeDatabase.class);
+    PostDaemon.class, Mail.class, Pages.class, Templates.class, HomePage.class, XMLSnipImport.class, XMLSnipExport.class, InitializeDatabase.class);
+
+  /**
+   * The settings of the wiki. Every call goes to those of the current request, because they are
+   * replaced by the installation, and whoever changes them works with a copy.
+   */
+  @Bean
+  static org.snipsnap.api.config.Configuration settings() {
+    return (org.snipsnap.api.config.Configuration) Proxy.newProxyInstance(ComponentConfiguration.class.getClassLoader(),
+      new Class<?>[]{org.snipsnap.api.config.Configuration.class}, (proxy, method, arguments) -> {
+        try {
+          return method.invoke(Application.get().getConfiguration(), arguments);
+        } catch (InvocationTargetException e) {
+          throw e.getCause();
+        }
+      });
+  }
 
   @Bean(Components.DEFAULT_ENGINE)
-  SnipRenderEngine snipRenderEngine(AuthenticationService authenticationService, SnipSpace space) {
-    return new SnipRenderEngine(authenticationService, space);
+  SnipRenderEngine snipRenderEngine(AuthenticationService authenticationService, SnipSpace space,
+                                    org.snipsnap.api.config.Configuration settings) {
+    return new SnipRenderEngine(authenticationService, space, settings);
   }
 
   @Bean
   SnipSpace snipSpace(SnipStorage storage, VersionManager versions, IndexerService indexer, ApplicationEventPublisher events,
-                     AttachmentStorage attachments) {
-    return (SnipSpace) Aspects.wrap(new SnipSpaceImpl(storage, versions, indexer, events, attachments),
+                     AttachmentStorage attachments, org.snipsnap.api.config.Configuration settings) {
+    return (SnipSpace) Aspects.wrap(new SnipSpaceImpl(storage, versions, indexer, events, attachments, settings),
                                     new MissingInterceptor(), new SnipSpaceACLInterceptor());
   }
 
@@ -121,18 +142,18 @@ public class ComponentConfiguration {
   }
 
   @Bean
-  UserStorage userStorage(ObjectProvider<DataSource> database) {
-    return usesFiles() ? new FileUserStorage() : new JDBCUserStorage(database.getObject());
+  UserStorage userStorage(ObjectProvider<DataSource> database, org.snipsnap.api.config.Configuration settings) {
+    return usesFiles() ? new FileUserStorage(settings) : new JDBCUserStorage(database.getObject());
   }
 
   @Bean
-  AccessKeyStorage accessKeyStorage(ObjectProvider<DataSource> database) {
-    return usesFiles() ? new FileAccessKeyStorage() : new JDBCAccessKeyStorage(database.getObject());
+  AccessKeyStorage accessKeyStorage(ObjectProvider<DataSource> database, org.snipsnap.api.config.Configuration settings) {
+    return usesFiles() ? new FileAccessKeyStorage(settings) : new JDBCAccessKeyStorage(database.getObject());
   }
 
   @Bean
-  SnipStorage snipStorage(ObjectProvider<DataSource> database) {
-    return usesFiles() ? new FileSnipStorage() : new JDBCSnipStorage(database.getObject());
+  SnipStorage snipStorage(ObjectProvider<DataSource> database, org.snipsnap.api.config.Configuration settings) {
+    return usesFiles() ? new FileSnipStorage(settings) : new JDBCSnipStorage(database.getObject());
   }
 
   /** The files of a snip contain its versions, a database has a table for them. */

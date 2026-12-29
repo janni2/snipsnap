@@ -50,14 +50,15 @@ import java.io.IOException;
  */
 public class CommentStoreServlet extends HttpServlet {
   private final SnipSpace space;
+  private final Configuration config;
 
-  public CommentStoreServlet(SnipSpace space) {
+  public CommentStoreServlet(SnipSpace space, Configuration config) {
+    this.config = config;
     this.space = space;
   }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
-    Configuration config = Application.get().getConfiguration();
     String name = request.getParameter("comment");
     String content = request.getParameter("content");
     Snip snip = space.load(name);

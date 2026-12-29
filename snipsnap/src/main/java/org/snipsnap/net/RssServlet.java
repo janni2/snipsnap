@@ -37,7 +37,6 @@ import org.snipsnap.container.Service;
 import org.snipsnap.feeder.FeedEntry;
 import org.snipsnap.feeder.Feeder;
 import org.snipsnap.feeder.custom.BlogFeeder;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
@@ -60,8 +59,10 @@ import java.util.List;
 public class RssServlet extends HttpServlet {
   private final static int MAX_COUNT = 50;
   private final SnipSpace space;
+  private final Configuration config;
 
-  public RssServlet(SnipSpace space) {
+  public RssServlet(SnipSpace space, Configuration config) {
+    this.config = config;
     this.space = space;
   }
 
@@ -124,8 +125,7 @@ public class RssServlet extends HttpServlet {
     return time == null ? null : Date.from(time);
   }
 
-  private static SyndFeed createFeed(String format, Feeder feeder, int count) {
-    Configuration config = Application.get().getConfiguration();
+  private SyndFeed createFeed(String format, Feeder feeder, int count) {
     SyndFeed feed = new SyndFeedImpl();
     feed.setFeedType(format);
     feed.setTitle(config.getName());

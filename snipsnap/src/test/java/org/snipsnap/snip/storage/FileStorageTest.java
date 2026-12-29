@@ -23,21 +23,22 @@ class FileStorageTest {
   @TempDir
   Path directory;
 
-  private final FileSnipStorage storage = new FileSnipStorage();
+  private final Configuration config = (Configuration) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{Configuration.class},
+    (proxy, method, args) -> switch (method.getName()) {
+      case "getFilePath" -> new File(directory.toFile(), "snips");
+      case "getFileStore" -> directory.toString();
+      case "getEncoding" -> "UTF-8";
+      case "getAdminLogin" -> "admin";
+      default -> throw new UnsupportedOperationException(method.getName());
+    });
+  private final FileSnipStorage storage = new FileSnipStorage(config);
 
   @BeforeEach
   void setUp() {
     SnipTestSupport.startComponents();
     Application app = Application.forceGet();
     app.setUser(new User("admin", "secret", ""));
-    app.setConfiguration((Configuration) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{Configuration.class},
-      (proxy, method, args) -> switch (method.getName()) {
-        case "getFilePath" -> new File(directory.toFile(), "snips");
-        case "getFileStore" -> directory.toString();
-        case "getEncoding" -> "UTF-8";
-        case "getAdminLogin" -> "admin";
-        default -> throw new UnsupportedOperationException(method.getName());
-      }));
+    app.setConfiguration(config);
   }
 
   @AfterEach
@@ -96,7 +97,7 @@ class FileStorageTest {
 
   @Test
   void usersAreStored() {
-    FileUserStorage users = new FileUserStorage();
+    FileUserStorage users = new FileUserStorage(config);
     assertEquals(0, users.storageUserCount());
     User user = users.storageCreate("ben", "secret", "ben@example.com");
     user.setEmail("other@example.com");

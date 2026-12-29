@@ -27,7 +27,7 @@ package org.snipsnap.net;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.util.Encoder;
 
 import java.io.IOException;
@@ -38,6 +38,12 @@ import java.io.IOException;
  * @author Stephan J. Schmidt
  */
 public class VersionServlet extends HttpServlet {
+  private final Configuration config;
+
+  public VersionServlet(Configuration config) {
+    this.config = config;
+  }
+
   @Override
   public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
     response.setContentType("text/xml; charset=UTF-8");
@@ -48,6 +54,6 @@ public class VersionServlet extends HttpServlet {
         <engineLink>http://snipsnap.org</engineLink>
         <engineVersion>%s</engineVersion>
       </rsv>
-      """.formatted(Encoder.escape(Application.get().getConfiguration().getVersion())));
+      """.formatted(Encoder.escape(config.getVersion())));
   }
 }

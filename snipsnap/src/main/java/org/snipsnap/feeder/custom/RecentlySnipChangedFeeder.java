@@ -25,6 +25,7 @@
 
 package org.snipsnap.feeder.custom;
 
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 
@@ -32,8 +33,8 @@ import org.snipsnap.api.snip.SnipSpace;
  * All recently changed snips and comments.
  */
 public class RecentlySnipChangedFeeder extends ChangesFeeder {
-  public RecentlySnipChangedFeeder(SnipSpace space) {
-    super(space);
+  public RecentlySnipChangedFeeder(SnipSpace space, Configuration config) {
+    super(space, config);
   }
 
   public String getName() {

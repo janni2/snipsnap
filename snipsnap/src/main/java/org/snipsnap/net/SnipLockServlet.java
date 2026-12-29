@@ -48,9 +48,11 @@ import java.io.IOException;
 public class SnipLockServlet extends HttpServlet {
   private final static Roles ALLOWED_ROLES = new Roles("Admin:Editor");
   private final SnipSpace space;
+  private final Configuration config;
 
 
-  public SnipLockServlet(SnipSpace space) {
+  public SnipLockServlet(SnipSpace space, Configuration config) {
+    this.config = config;
     this.space = space;
   }
 
@@ -74,7 +76,6 @@ public class SnipLockServlet extends HttpServlet {
       }
       space.store(snip);
     }
-    Configuration config = Application.get().getConfiguration();
     response.sendRedirect(config.getUrl("/space/" + SnipLink.encode(name)));
   }
 }

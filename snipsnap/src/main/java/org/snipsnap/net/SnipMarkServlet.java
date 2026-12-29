@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.security.Permission;
@@ -17,8 +18,10 @@ import org.snipsnap.api.user.User;
 /** Marks a page as checked or as outdated. */
 public class SnipMarkServlet extends HttpServlet {
   private final SnipSpace space;
+  private final Configuration config;
 
-  public SnipMarkServlet(SnipSpace space) {
+  public SnipMarkServlet(SnipSpace space, Configuration config) {
+    this.config = config;
     this.space = space;
   }
 
@@ -40,6 +43,6 @@ public class SnipMarkServlet extends HttpServlet {
       snip.setContent(PageStatus.mark(snip.getContent(), status.equals("outdated"), LocalDate.now(), user.getLogin()));
       space.store(snip);
     }
-    response.sendRedirect(Application.get().getConfiguration().getUrl("/space/" + SnipLink.encode(name)));
+    response.sendRedirect(config.getUrl("/space/" + SnipLink.encode(name)));
   }
 }

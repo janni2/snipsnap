@@ -24,7 +24,6 @@
  */
 package org.snipsnap.net;
 
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.user.UserManager;
 import org.snipsnap.api.user.User;
@@ -49,8 +48,12 @@ public class MailPasswordKeyServlet extends HttpServlet {
   private final static String CHECK_INBOX = "login.forgot.sent";
   private final UserManager users;
   private final PasswordService passwordService;
+  private final Mail mail;
+  private final Configuration config;
 
-  public MailPasswordKeyServlet(UserManager users, PasswordService passwordService) {
+  public MailPasswordKeyServlet(UserManager users, PasswordService passwordService, Mail mail, Configuration config) {
+    this.mail = mail;
+    this.config = config;
     this.users = users;
     this.passwordService = passwordService;
   }
@@ -72,11 +75,10 @@ public class MailPasswordKeyServlet extends HttpServlet {
       }
 
       String key = passwordService.getPassWordKey(user);
-      Configuration configuration = Application.get().getConfiguration();
       String receiver = user.getEmail();
       if (receiver != null && receiver.length() > 0) {
         String subject = "Forgotten password";
-        Mail.getInstance().sendMail(receiver, subject, getContent(configuration, key));
+        mail.sendMail(receiver, subject, getContent(config, key));
       } else {
         request.setAttribute("error", CHECK_INBOX);
         RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/forgot.jsp");
@@ -84,7 +86,6 @@ public class MailPasswordKeyServlet extends HttpServlet {
         return;
       }
     } else {
-      Configuration config = Application.get().getConfiguration();
       response.sendRedirect(config.getUrl("/space/"+config.getStartSnip()));
       return;
     }
@@ -100,13 +101,13 @@ public class MailPasswordKeyServlet extends HttpServlet {
    * with the name of an own server to get the key. The mail only has a link if the
    * address is configured.
    */
-  static String getContent(Configuration configuration, String key) {
-    String host = configuration.getRealHost();
-    if ("true".equals(configuration.getRealAutodetect()) || host == null || host.isEmpty()) {
+  static String getContent(Configuration config, String key) {
+    String host = config.getRealHost();
+    if ("true".equals(config.getRealAutodetect()) || host == null || host.isEmpty()) {
       return "To change your password open the page \"Reset Password\" of your SnipSnap, choose"
         + " \"I have already received a key\" and enter this key within an hour:<br><br>" + key;
     }
-    String url = configuration.getUrl("/exec/changepass.jsp?key=" + key);
+    String url = config.getUrl("/exec/changepass.jsp?key=" + key);
     return "To change your password go to <a href=\"" + url + "\">" + url + "</a> within an hour.";
   }
 }

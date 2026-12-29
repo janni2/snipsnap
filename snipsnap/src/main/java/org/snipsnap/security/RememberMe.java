@@ -3,7 +3,7 @@ package org.snipsnap.security;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.user.User;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.user.UserManager;
@@ -26,9 +26,11 @@ public class RememberMe extends TokenBasedRememberMeServices {
   private static final int SECONDS_VALID = 60 * 60 * 24 * 30;
 
   private final ObjectProvider<AuthenticationService> authentication;
+  private final Configuration config;
 
-  public RememberMe(ObjectProvider<UserManager> users, ObjectProvider<AuthenticationService> authentication) {
+  public RememberMe(ObjectProvider<UserManager> users, ObjectProvider<AuthenticationService> authentication, Configuration config) {
     super("SnipSnap", login -> load(users, login));
+    this.config = config;
     this.authentication = authentication;
     setCookieName(COOKIE_NAME);
     setTokenValiditySeconds(SECONDS_VALID);
@@ -82,8 +84,8 @@ public class RememberMe extends TokenBasedRememberMeServices {
   }
 
   /** Behind a proxy the path of the address may be another one than the server knows. */
-  private static String getCookiePath() {
-    String path = URI.create(Application.get().getConfiguration().getUrl()).getPath();
+  private String getCookiePath() {
+    String path = URI.create(config.getUrl()).getPath();
     return path == null || path.isEmpty() ? "/" : path;
   }
 }
