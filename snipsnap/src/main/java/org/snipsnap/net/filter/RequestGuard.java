@@ -61,9 +61,7 @@ public class RequestGuard implements Filter {
       return;
     }
 
-    // XML-RPC clients are no browsers and send their credentials with each call
-    boolean rpc = request.getServletPath() != null && request.getServletPath().startsWith("/RPC2");
-    if (!isSafeMethod(request.getMethod()) && !rpc && !isSameOrigin(request)) {
+    if (!isSafeMethod(request.getMethod()) && !isSameOrigin(request)) {
       response.sendError(HttpServletResponse.SC_FORBIDDEN, "Request from a different web site refused.");
       return;
     }

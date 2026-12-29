@@ -16,7 +16,7 @@ public record AccessKey(String id, String login, String name, String hash, Purpo
   public enum Purpose {
     /** AI agents at /mcp */
     AGENT,
-    /** feed readers, calendars and weblog clients */
+    /** feed readers and calendars */
     PROGRAM
   }
 

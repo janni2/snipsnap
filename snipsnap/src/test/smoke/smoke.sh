@@ -273,37 +273,6 @@ CODE=$(anon "$BASE/space/CodeTest")
 has "Java code is shown" "$CODE" "public"
 hasnt "HTML in Java code is escaped" "$CODE" "<b>"
 
-# --- XML-RPC ----------------------------------------------------------------
-rpc() { curl -s -m 30 -H 'Content-Type: text/xml' "$@" "$BASE/RPC2"; }
-SNIP='<methodCall><methodName>snipSnap.getSnip</methodName><params><param><value>SmokeTest</value></param></params></methodCall>'
-has "XML-RPC answers" "$(rpc -d '<methodCall><methodName>snipSnap.getVersion</methodName><params/></methodCall>')" "<methodResponse>"
-has "XML-RPC refuses wrong passwords" "$(rpc -u admin:wrong -d "$SNIP")" "<fault>"
-has "XML-RPC reads pages" "$(rpc -u admin:smoke123 -d "$SNIP")" "giraffeword"
-
-# --- weblog clients ---------------------------------------------------------
-# call <method> <login> <password> <weblog or post> [further parameters]
-call() { M=$1; P=""; for V in "$4" "$2" "$3"; do P="$P<param><value>$V</value></param>"; done; shift 4
-  for V in "$@"; do P="$P<param><value>$V</value></param>"; done
-  rpc -d "<methodCall><methodName>metaWeblog.$M</methodName><params>$P</params></methodCall>"; }
-post() { echo "<struct><member><name>title</name><value>$1</value></member><member><name>description</name><value>$2</value></member></struct>"; }
-YES='<boolean>1</boolean>'
-has "weblog clients find the interface" "$(admin "$BASE/exec/rsd")" 'blogID="start"'
-has "weblog clients find the weblog" "$(rpc -d '<methodCall><methodName>blogger.getUsersBlogs</methodName><params><param><value>key</value></param><param><value>admin</value></param><param><value>smoke123</value></param></params></methodCall>')" "$BASE/space/start"
-POST=$(call newPost admin smoke123 start "$(post Clienttitle clientword)" "$YES" | grep -o 'start/[0-9-]*/[0-9]*')
-has "a post is sent" "$(admin "$BASE/space/start")" "clientword"
-has "posts are listed with their id" "$(call getRecentPosts admin smoke123 start '<int>5</int>')" "$POST"
-call editPost admin smoke123 "$POST" "$(post Clienttitle otherword)" "$YES" > /dev/null
-PAGE=$(call getPost admin smoke123 "$POST")
-has "a post is changed" "$PAGE" "otherword"
-hasnt "the title is not part of the text" "$(echo "$PAGE" | tr -d '\n' | sed 's/.*<name>description//;s/<.member>.*//')" "Clienttitle"
-has "readers cannot post" "$(call newPost reader reader123 start "$(post x evilword)" "$YES")" "<fault>"
-has "readers cannot change posts" "$(call editPost reader reader123 "$POST" "$(post x evilword)" "$YES")" "not allowed"
-has "missing posts are reported" "$(call getPost admin smoke123 start/none)" "there is no start/none"
-FILE='<struct><member><name>name</name><value>folder/client.txt</value></member><member><name>type</name><value>text/plain</value></member><member><name>bits</name><value><base64>Y2xpZW50ZmlsZQ==</base64></value></member></struct>'
-has "a file gets an address" "$(call newMediaObject admin smoke123 start "$FILE")" "$BASE/space/start/folder-client.txt"
-has "the file is there" "$(admin "$BASE/space/start/folder-client.txt")" "clientfile"
-has "a post is deleted" "$(rpc -d "<methodCall><methodName>blogger.deletePost</methodName><params><param><value>key</value></param><param><value>$POST</value></param><param><value>admin</value></param><param><value>smoke123</value></param><param><value>$YES</value></param></params></methodCall>")" "$YES"
-
 # --- passwords of the setup --------------------------------------------------
 admin -o /dev/null -F step=moblog -F save=1 -F app.mail.pop3.host= -F app.mail.pop3.user=robot -F app.mail.pop3.interval=15 \
   -F app.mail.pop3.password=mailboxsecret -F app.mail.blog.password=subjectsecret "$CONF"
@@ -317,6 +286,10 @@ READER=/tmp/reader.cookies
 reader() { curl -s -m 30 -b $READER -c $READER "$@"; }
 reader -o /dev/null -F login=reader -F password=reader123 "$BASE/exec/authenticate"
 has "readers can write pages" "$(reader -L -F name=ReaderPage -F content=readerword "$BASE/exec/store")" "readerword"
+POST=$(admin "$BASE/space/start" | grep -o 'start/[0-9-]*/[0-9]*' | head -n 1)
+reader -o /dev/null -F "name=$POST" -F content=evilword "$BASE/exec/store"
+has "posts have a page of their own" "$(status admin "$BASE/raw/$POST")" 200
+hasnt "readers cannot change posts of others" "$(admin "$BASE/raw/$POST")" "evilword"
 reader -o /dev/null -F name=SnipSnap/config/robots -F content=evilword "$BASE/exec/store"
 hasnt "readers cannot change locked pages" "$(admin "$BASE/raw/SnipSnap/config/robots")" "evilword"
 hasnt "readers do not see the editor of locked pages" "$(reader "$BASE/exec/edit?name=SnipSnap/config/robots")" "<textarea"
@@ -454,7 +427,7 @@ for url in space/start space/SmokeTest space/snipsnap-index comments/SmokeTest \
     exec/login.jsp exec/register.jsp exec/forgot.jsp exec/changepass.jsp exec/post.jsp exec/new \
     'exec/edit?name=SmokeTest' 'exec/history?name=SmokeTest' 'exec/version?name=SmokeTest&version=1' \
     'exec/diff?name=SmokeTest&oldVersion=1&newVersion=2' 'exec/labels?snipname=SmokeTest' \
-    'exec/upload?name=SmokeTest' 'exec/copy?snip=SmokeTest' raw/SmokeTest exec/rsd robots.txt \
+    'exec/upload?name=SmokeTest' 'exec/copy?snip=SmokeTest' raw/SmokeTest robots.txt \
     rest/version favicon.ico theme/images/Icon-Comment.png \
     $(for step in theme localization permissions mail moblog proxy expert users import export search \
       maintenance application; do echo "admin/configure?select=$step"; done) 'admin/configure?step=theme'; do
@@ -485,8 +458,8 @@ for i in 1 2 3 4; do anon -o /dev/null -F login=reader -F password=guess$i "$BAS
 has "some wrong passwords are possible" "$(status anon -F login=reader -F password=guess4 "$BASE/exec/authenticate")" 200
 has "guessing passwords is refused" "$(status anon -F login=reader -F password=guess5 "$BASE/exec/authenticate")" 429
 has "guessing is refused with the right password" "$(status anon -F login=reader -F password=reader123 "$BASE/exec/authenticate")" 429
+has "guessing is refused for programs" "$(status mcp -u reader:reader123 -d '{"jsonrpc":"2.0","id":1,"method":"ping"}')" 401
 has "the login page tells to wait" "$(anon -F login=READER -F password=reader123 "$BASE/exec/authenticate")" "Too many wrong passwords"
-has "guessing is refused for XML-RPC" "$(rpc -d '<methodCall><methodName>snipSnap.authenticateUser</methodName><params><param><value>reader</value></param><param><value>reader123</value></param></params></methodCall>')" "<boolean>0<"
 has "other users can still log in" "$(curl -s -m 30 -o /dev/null -w '%{http_code}' -F login=admin -F password=smoke123 "$BASE/exec/authenticate")" 302
 has "forgotten password: a key can be entered" "$(anon "$BASE/exec/changepass.jsp")" '<input id="key" name="key" type="text"'
 has "forgotten password: the answer does not tell who exists" "$(anon -d login=nobody "$BASE/exec/mailkey")" "Check your inbox"
@@ -581,7 +554,7 @@ rm -f $READER; reader -o /dev/null -F login=reader -F password=reader123 "$BASE/
 AGENT=$(newkey AgentReads agent-read)
 WRITER=$(newkey AgentWrites agent-write)
 FEEDS=$(newkey FeedReader program-read)
-CLIENT=$(newkey BlogClient program-write)
+CLIENT=$(newkey Calendar program-write)
 has "keys: a new one is shown" "$AGENT" "snip_"
 PAGE=$(reader "$BASE/exec/keys")
 has "keys: they are listed" "$PAGE" "AgentReads"
@@ -601,6 +574,7 @@ has "keys: a changed one is refused" "$(status bearer "${AGENT%?}x" -d "$PING")"
 has "keys: one for feeds is not good for agents" "$(status bearer "$FEEDS" -d "$PING")" 401
 has "keys: one for reading cannot write" "$(write "reader:$AGENT" create_page KeyPage keyword)" '"isError":true'
 has "keys: one for writing can" "$(write "reader:$WRITER" create_page KeyPage keyword)" "Created."
+has "the old interface for weblog programs is gone" "$(status admin "$BASE/RPC2")" 404
 has "keys: feeds need one in a closed wiki" "$(status curl -s -m 30 "$BASE/exec/rss")" 401
 has "keys: feeds can be read" "$(status curl -s -m 30 -u "reader:$FEEDS" "$BASE/exec/rss")" 200
 has "keys: one for agents is not good for feeds" "$(status curl -s -m 30 -u "reader:$AGENT" "$BASE/exec/rss")" 401
@@ -608,9 +582,6 @@ hasnt "keys: a feed does not open the wiki" "$(rm -f /tmp/feed; curl -s -m 30 -c
 CAL="$BASE/exec/ical/reader/keys.ics"
 has "keys: a calendar cannot be changed with one for reading" "$(status curl -s -m 30 -u "reader:$FEEDS" -X DELETE "$CAL")" 403
 has "keys: a calendar can be changed with one for writing" "$(status curl -s -m 30 -u "reader:$CLIENT" -X DELETE "$CAL")" 201
-blogs() { rpc -d "<methodCall><methodName>blogger.getUsersBlogs</methodName><params><param><value>x</value></param><param><value>reader</value></param><param><value>$1</value></param></params></methodCall>"; }
-has "keys: weblog clients need one for writing" "$(blogs "$FEEDS")" "Invalid Username"
-has "keys: weblog clients can log in" "$(blogs "$CLIENT")" "blogid"
 ID=$(echo "$AGENT" | cut -d_ -f2)
 admin -o /dev/null -F "remove=$ID" "$BASE/exec/keys"
 has "keys: others cannot remove them" "$(status bearer "$AGENT" -d "$PING")" 200

@@ -29,7 +29,7 @@ public class ProgramLogin {
   }
 
   /** Many programs only know passwords, so a key can stand in place of it. */
-  public User authenticate(String login, String password, AccessKey.Purpose purpose) {
+  private User authenticate(String login, String password, AccessKey.Purpose purpose) {
     return AccessKeys.isKey(password) ? keys.authenticate(login, password, purpose) : authentication.authenticate(login, password);
   }
 }

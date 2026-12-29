@@ -12,7 +12,6 @@
    <meta name="geo.position" th:content="${#strings.replace(config.geoCoordinates, ',', ';')}"/>
   </th:block>
   <!-- aggregrator related info -->
-  <link rel="EditURI" type="application/rsd+xml" title="RSD" th:href="${config.url + '/exec/rsd'}"/>
   <link rel="alternate" type="application/rss+xml" title="RSS" th:href="${config.url + '/exec/rss' + (snip != null and snip.weblog ? '?snip=' + snip.nameEncoded : '')}"/>
   <link rel="index" th:href="${config.url + '/space/snipsnap-index'}"/>
   <!-- icons and stylesheet -->
