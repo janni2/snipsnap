@@ -10,6 +10,8 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Added
 
+- AI agents can propose a new page or a new text for a page. "Proposals" in the menu shows the reason and the changes, a person accepts or
+  refuses. Agents can also post quick notes and ask for those no page links to yet, to condense them into pages
 - "Upkeep" in the menu lists the pages somebody should look after: marked as outdated, written by an AI agent and not checked, not touched
   for half a year, or without a link to them. AI agents can ask for the list with `pages_to_check`
 - Access keys for single programs, in the menu "keys": an AI agent, a feed reader or a calendar can log in without the
@@ -26,6 +28,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Changed
 
+- The comparison of versions shows the old and the new lines of a change in their own colours
 - The addresses of pages have no `.jsp` at the end anymore: `exec/login` instead of `exec/login.jsp`. Bookmarks have to be changed
 - The XML-RPC interface at `/RPC2` is gone, and with it the Blogger and MetaWeblog API for the weblog programs of 2003 and the commands to
   read, create, export and import pages. Programs use `/mcp`, export and import are in the setup

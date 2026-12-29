@@ -36,6 +36,7 @@ import org.snipsnap.components.SearchService;
 import org.snipsnap.mcp.McpServer;
 import org.snipsnap.mcp.WikiTools;
 import org.snipsnap.net.filter.ReadGuard;
+import org.snipsnap.proposal.Proposals;
 import org.snipsnap.security.AccessKey;
 import org.snipsnap.security.ProgramLogin;
 
@@ -50,10 +51,10 @@ public class McpServlet extends HttpServlet {
   private final McpServer server;
   private final Configuration config;
 
-  public McpServlet(ProgramLogin logins, SearchService search, SnipSpace space, Configuration config) {
+  public McpServlet(ProgramLogin logins, SearchService search, SnipSpace space, Configuration config, Proposals proposals) {
     this.config = config;
     this.logins = logins;
-    server = new McpServer(new WikiTools(search, space, config), config.getVersion());
+    server = new McpServer(new WikiTools(search, space, config, proposals), config.getVersion());
   }
 
   @Override

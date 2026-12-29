@@ -3,7 +3,8 @@
 <span class="sep">[ </span><span th:if="${snip?.name == config.startSnip}" class="inactive" th:text="#{menu.start}">start</span><a
  th:unless="${snip?.name == config.startSnip}" th:href="${'space/' + config.startSnip}" th:text="#{menu.start}">start</a><span class="sep"> | </span><a
  href="space/snipsnap-index" th:text="#{menu.index}">index</a><span class="sep"> | </span>
-<th:block th:unless="${app.user.guest}"><a href="space/snipsnap-upkeep" th:text="#{menu.upkeep}">upkeep</a><span class="sep"> | </span><span class="user" th:utext="#{menu.loggedIn(${#strings.escapeXml(app.user.login)})}"></span><span class="sep"> | </span><a
+<th:block th:unless="${app.user.guest}"><a href="space/snipsnap-upkeep" th:text="#{menu.upkeep}">upkeep</a><span class="sep"> | </span><th:block
+ th:if="${!tools.proposals.empty}"><a href="exec/proposals" th:text="#{menu.proposals(${tools.proposals.size()})}">proposals</a><span class="sep"> | </span></th:block><span class="user" th:utext="#{menu.loggedIn(${#strings.escapeXml(app.user.login)})}"></span><span class="sep"> | </span><a
  href="exec/keys" th:text="#{menu.keys}">keys</a><span class="sep"> | </span><a
  href="exec/authenticate?logoff=true" th:text="#{menu.logoff}">logoff</a></th:block>
 <th:block th:if="${app.user.guest}"><a href="exec/login" th:text="#{menu.login}">login</a>

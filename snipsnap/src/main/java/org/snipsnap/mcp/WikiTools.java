@@ -29,10 +29,14 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.label.Label;
 import org.snipsnap.api.snip.Snip;
+import org.snipsnap.snip.Blog;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
 import org.snipsnap.render.Markdown;
 import org.snipsnap.snip.PageQuery;
+import org.snipsnap.snip.LooseNotes;
+import org.snipsnap.proposal.Proposal;
+import org.snipsnap.proposal.Proposals;
 import org.snipsnap.security.Permission;
 import org.snipsnap.snip.PageStatus;
 import org.snipsnap.snip.PageType;
@@ -56,7 +60,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * What an AI agent can do with the wiki: search and read. It never changes anything, not even the number of views.
+ * What an AI agent can do with the wiki: search and read, and if it is allowed write and propose changes. Reading changes nothing, not
+ * even the number of views.
  */
 public class WikiTools {
   static final int DEFAULT_LIMIT = 10;
@@ -169,6 +174,20 @@ public class WikiTools {
         "additionalProperties": false
       },
       "annotations": {"readOnlyHint": true, "openWorldHint": false}
+    }, {
+      "name": "loose_notes",
+      "title": "List notes no page is based on",
+      "description": "Returns weblog posts, which are the quick notes of the team, that no wiki page links to yet, the oldest first. Use it \
+    if the user wants to condense notes: find those that belong together, look for a page about their subject, and use propose_page for the \
+    page they should become a part of.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10, "description": "How many notes to return"}
+        },
+        "additionalProperties": false
+      },
+      "annotations": {"readOnlyHint": true, "openWorldHint": false}
     }]""";
 
   /** Only offered to users who may write, and only if the administrator allows it. */
@@ -204,6 +223,38 @@ public class WikiTools {
         "additionalProperties": false
       },
       "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}
+    }, {
+      "name": "write_note",
+      "title": "Write a quick note",
+      "description": "Adds a post to the weblog, for something that happened, was observed or decided today. Only use it if the user asks you \
+    to note something. Knowledge that holds for longer belongs on a page.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {"type": "string", "description": "A few words"},
+          "content": {"type": "string", "description": "One thought in Markdown. Links to pages are written as [[page]]"}
+        },
+        "required": ["title", "content"],
+        "additionalProperties": false
+      },
+      "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}
+    }, {
+      "name": "propose_page",
+      "title": "Propose a new text for a page",
+      "description": "Proposes a new page, or a new text for a page that exists. Nothing changes until a person has accepted it, so this is \
+    the right way to correct, reorder or condense. Read the page first and keep what is still right. Link to the notes and pages your text is \
+    based on, like [[start/2026-12-28/1]], and only write what they say. A new proposal for the same page takes the place of the one before.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string", "description": "The name of the page"},
+          "content": {"type": "string", "description": "The whole new text in Markdown, not only what is different"},
+          "reason": {"type": "string", "description": "One or two sentences for the person who decides: what is different and why"}
+        },
+        "required": ["name", "content", "reason"],
+        "additionalProperties": false
+      },
+      "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
     }]""";
 
   /** What the storage can keep, without the signs links and macros are made of. */
@@ -221,8 +272,10 @@ public class WikiTools {
   private final SearchService search;
   private final SnipSpace space;
   private final Configuration config;
+  private final Proposals proposals;
 
-  public WikiTools(SearchService search, SnipSpace space, Configuration config) {
+  public WikiTools(SearchService search, SnipSpace space, Configuration config, Proposals proposals) {
+    this.proposals = proposals;
     this.config = config;
     this.search = search;
     this.space = space;
@@ -240,6 +293,9 @@ public class WikiTools {
       case "pages_to_check" -> toCheck(arguments.get("days"), arguments.get("limit"));
       case "create_page" -> mayWrite() ? create(arguments.get("name"), arguments.get("content")) : NOT_ALLOWED;
       case "append_to_page" -> mayWrite() ? append(arguments.get("name"), arguments.get("content")) : NOT_ALLOWED;
+      case "loose_notes" -> looseNotes(arguments.get("limit"));
+      case "write_note" -> mayWrite() ? note(arguments.get("title"), arguments.get("content")) : NOT_ALLOWED;
+      case "propose_page" -> mayWrite() ? propose(arguments.get("name"), arguments.get("content"), arguments.get("reason")) : NOT_ALLOWED;
       default -> null;
     };
   }
@@ -284,10 +340,60 @@ public class WikiTools {
     return written("Added.", snip);
   }
 
-  /** Tells the agent about links that lead nowhere, a name may be wrong. */
+  /** Synchronized, because the posts of a day are counted. */
+  private synchronized Result note(JsonNode title, JsonNode content) {
+    if (isBlank(title) || isBlank(content)) {
+      return new Result("The arguments \"title\" and \"content\" have to be texts.", true);
+    }
+    User user = Application.get().getUser();
+    Blog blog = space.getBlog();
+    if (!Permission.POST_BLOG.isAllowed(user, blog.getSnip())) {
+      return new Result("Only editors may post to the weblog. An administrator can give the user this role.", true);
+    }
+    // at the end, because the feeds take what is above the title for a post of its own
+    return written("Posted.", blog.post(content.stringValue().strip() + "\n\n\u2014 AI agent, [[" + user.getLogin() + "]]",
+      title.stringValue().strip().replaceAll("\\s+", " ")));
+  }
+
+  private Result propose(JsonNode name, JsonNode content, JsonNode reason) {
+    if (isBlank(name) || isBlank(content) || isBlank(reason)) {
+      return new Result("The arguments \"name\", \"content\" and \"reason\" have to be texts.", true);
+    }
+    String page = name.stringValue().strip();
+    Snip snip = space.load(page);
+    if (snip == null ? !NAME.matcher(page).matches() || !PageStatus.isPossible(page) : !PageStatus.isPossible(snip)) {
+      return new Result("Nothing can be proposed for this name. Use at most 100 letters, digits, spaces and simple signs. The configuration, "
+        + "weblog posts and comments cannot be changed.", true);
+    }
+    String text = content.stringValue().strip();
+    if (snip != null && snip.getContent().strip().equals(text)) {
+      return new Result("The page has this text already.", true);
+    }
+    Proposal proposal = proposals.propose(snip == null ? page : snip.getName(), text, reason.stringValue().strip(), Application.get().getUser());
+    return new Result("Proposed. Nothing is changed until a person accepts it at " + config.getUrl("/exec/proposals?id=" + proposal.id())
+      + '\n' + missingLinks(text), false);
+  }
+
+  private Result looseNotes(JsonNode limit) {
+    if (!isLimit(limit)) {
+      return WRONG_LIMIT;
+    }
+    List<Snip> found = LooseNotes.find(space, proposals.getAll().stream().map(Proposal::content).toList());
+    if (found.isEmpty()) {
+      return new Result("There are no loose notes.", false);
+    }
+    List<String> notes = found.stream().limit(count(limit)).map(note -> describe(note) + '\n' + note.getContent().strip() + '\n').toList();
+    return new Result(found.size() + " found, " + notes.size() + " shown\n\n" + String.join("\n", notes), false);
+  }
+
   private Result written(String what, Snip snip) {
-    String missing = Markdown.linkedPages(snip.getContent()).stream().filter(page -> !space.exists(page)).collect(Collectors.joining(", "));
-    return new Result(what + "\n\n" + describe(snip) + (missing.isEmpty() ? "" : "Links to pages that do not exist: " + missing + '\n'), false);
+    return new Result(what + "\n\n" + describe(snip) + missingLinks(snip.getContent()), false);
+  }
+
+  /** Tells the agent about links that lead nowhere, a name may be wrong. */
+  private String missingLinks(String text) {
+    String missing = Markdown.linkedPages(text).stream().filter(page -> !space.exists(page)).collect(Collectors.joining(", "));
+    return missing.isEmpty() ? "" : "Links to pages that do not exist: " + missing + '\n';
   }
 
   private Result read(JsonNode name) {

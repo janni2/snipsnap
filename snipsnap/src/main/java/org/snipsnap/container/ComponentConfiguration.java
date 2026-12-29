@@ -54,7 +54,9 @@ import org.snipsnap.snip.ReferrerBlacklist;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
 import org.snipsnap.user.CurrentUsers;
 import org.snipsnap.snip.storage.FileAccessKeyStorage;
+import org.snipsnap.snip.storage.FileProposalStorage;
 import org.snipsnap.snip.storage.JDBCAccessKeyStorage;
+import org.snipsnap.snip.storage.JDBCProposalStorage;
 import org.snipsnap.snip.storage.JDBCSnipStorage;
 import org.snipsnap.snip.storage.JDBCUserStorage;
 import org.snipsnap.snip.storage.FileSnipStorage;
@@ -70,6 +72,8 @@ import org.snipsnap.versioning.DefaultVersionManager;
 import org.snipsnap.versioning.JDBCVersionStorage;
 import org.snipsnap.versioning.VersionManager;
 import org.snipsnap.security.AccessKeyStorage;
+import org.snipsnap.proposal.ProposalStorage;
+import org.snipsnap.proposal.Proposals;
 import org.snipsnap.security.AccessKeys;
 import org.snipsnap.security.Logins;
 import org.snipsnap.security.ProgramLogin;
@@ -102,7 +106,7 @@ public class ComponentConfiguration {
   private static final List<Class<?>> COMPONENTS = List.of(
     DefaultUserManager.class,
     LoginThrottle.class, DefaultAuthenticationService.class, PasswordService.class, Logins.class, Visitors.class,
-    AccessKeys.class, ProgramLogin.class,
+    AccessKeys.class, ProgramLogin.class, Proposals.class,
     FileAttachmentStorage.class, PlainTextRenderEngine.class, LuceneIndexerService.class,
     SearchService.class, ConfigurationManager.class, CurrentUsers.class, ReferrerBlacklist.class,
     PostDaemon.class, Mail.class, Pages.class, Templates.class, HomePage.class, XMLSnipImport.class, XMLSnipExport.class, InitializeDatabase.class);
@@ -149,6 +153,11 @@ public class ComponentConfiguration {
   @Bean
   AccessKeyStorage accessKeyStorage(ObjectProvider<DataSource> database, org.snipsnap.api.config.Configuration settings) {
     return usesFiles() ? new FileAccessKeyStorage(settings) : new JDBCAccessKeyStorage(database.getObject());
+  }
+
+  @Bean
+  ProposalStorage proposalStorage(ObjectProvider<DataSource> database, org.snipsnap.api.config.Configuration settings) {
+    return usesFiles() ? new FileProposalStorage(settings) : new JDBCProposalStorage(database.getObject());
   }
 
   @Bean

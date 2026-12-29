@@ -95,6 +95,19 @@ the reason:
 Posts and comments are not in the list, and neither are the pages of the program, types and the homes of users.
 AI agents get the same list with `pages_to_check` and can suggest what to correct, to link or to merge. Only people can mark a page as checked.
 
+== From notes to pages
+
+Quick notes are posts in the weblog, one thought each. What the team knows is on pages. In between somebody has to put notes together, and an AI
+agent can prepare that:
+
+. `loose_notes` returns the notes no page links to yet
+. `propose_page` proposes a new page, or a new text for a page that exists, with a reason and with links to the notes
+. "Proposals" in the menu of everybody who is logged in shows the reason, the changes and a preview
+. Who may edit the page accepts or refuses it. An accepted text is marked as written by an AI agent and as checked by the person who accepted it
+
+If somebody has changed the page in the meantime, the proposal can only be refused, it would undo the change. A new proposal of the same user for
+the same page takes the place of the one before. Proposals are not in the search, the feeds or the export.
+
 == Why like this
 
 * *In the text and not in labels.* A changed field is in the history and in the comparison of versions. Export and search

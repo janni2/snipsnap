@@ -44,8 +44,11 @@ public class ChangeInfo {
   private final int from;
   private final int to;
   private final List<String> lines;
+  private final int removed;
 
-  public ChangeInfo(String type, int from, int to, List<String> lines) {
+  /** @param removed how many of the lines are from the old text, the others are new */
+  public ChangeInfo(String type, int from, int to, List<String> lines, int removed) {
+    this.removed = removed;
     this.type = type;
     this.from = from;
     this.to = to;
@@ -66,5 +69,13 @@ public class ChangeInfo {
 
   public List<String> getLines() {
     return lines;
+  }
+
+  public List<String> getOldLines() {
+    return lines.subList(0, removed);
+  }
+
+  public List<String> getNewLines() {
+    return lines.subList(removed, lines.size());
   }
 }

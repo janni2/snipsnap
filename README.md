@@ -170,14 +170,21 @@ SnipSnap is a server for the [Model Context Protocol](https://modelcontextprotoc
 | "What is new since Monday?" | `recent_changes` |
 | "What is affected if we switch off the server heron?" | `find_links` |
 | "Which pages should we tidy up?" | `pages_to_check` |
+| "Note that heron was down this morning" | `write_note`, only if you allow it |
 | "Write down that we decided for Kafka today" | `create_page`, `append_to_page`, only if you allow it |
+| "Condense our loose notes about the servers into a page" | `loose_notes`, `propose_page`, only if you allow it |
 
 Other programs need the same: the address, the transport "Streamable HTTP" and the header. Programs that can only log in with
 OAuth do not work yet.
 
 **Let agents write.** That is switched off at first. An administrator can allow it under Setup, Permissions, "Writing by AI
-Agents". Then agents with a key for writing can create pages and add text to pages, with the rights of their user. They cannot replace or
-delete anything. Their pages have a note until a person has read them and chosen "mark as checked" in the menu "more".
+Agents". Then agents with a key for writing can create pages and add text to pages, with the rights of their user, and post notes to the
+weblog if their user is an editor. They cannot replace or delete anything. Their pages have a note until a person has read them and chosen
+"mark as checked" in the menu "more".
+
+**Condense notes.** The weblog is for quick notes, pages are for what the team knows. A note is loose until a page links to it. Ask your agent to
+go through the loose notes: it proposes a new page, or a better text for one that exists, with links to the notes it used. "Proposals" in the
+menu shows what would change and why. You accept or refuse it, before that nothing changes.
 
 **What to look out for**
 
