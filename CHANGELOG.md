@@ -10,6 +10,8 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Added
 
+- "Upkeep" in the menu lists the pages somebody should look after: marked as outdated, written by an AI agent and not checked, not touched
+  for half a year, or without a link to them. AI agents can ask for the list with `pages_to_check`
 - Access keys for single programs, in the menu "keys": an AI agent, a feed reader or a calendar can log in without the
   password of the user. A key is only good for its purpose, can be limited to reading, has a last day and can be removed alone
 - Facts like a date or the people of a meeting can stand at the top of a page, between two lines of `---`. They are shown as a table, and links

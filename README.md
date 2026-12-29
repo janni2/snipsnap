@@ -169,6 +169,7 @@ SnipSnap is a server for the [Model Context Protocol](https://modelcontextprotoc
 | "All meetings with Anna, with date and state" | `list_types`, `find_pages` |
 | "What is new since Monday?" | `recent_changes` |
 | "What is affected if we switch off the server heron?" | `find_links` |
+| "Which pages should we tidy up?" | `pages_to_check` |
 | "Write down that we decided for Kafka today" | `create_page`, `append_to_page`, only if you allow it |
 
 Other programs need the same: the address, the transport "Streamable HTTP" and the header. Programs that can only log in with

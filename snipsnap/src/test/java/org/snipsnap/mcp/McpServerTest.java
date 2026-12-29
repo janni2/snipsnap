@@ -130,6 +130,24 @@ public class McpServerTest extends SnipTestSupport {
   }
 
   @Test
+  public void testPagesToCheck() {
+    pages.clear();
+    addPage("Home", "[[Fresh]] [[Forgotten]]", LocalDate.now().toString());
+    addPage("Fresh", "text", LocalDate.now().toString());
+    addPage("Forgotten", "text", LocalDate.now().minusDays(200).toString());
+    assertEquals(List.of("Forgotten", "Home"), names("pages_to_check", "{}"));
+    assertEquals(List.of("Home"), names("pages_to_check", "{\"days\":300}"));
+    String found = text(tool("pages_to_check", "{\"limit\":1}"));
+    assertTrue(found.startsWith("2 found, 1 shown"), found);
+    assertTrue(found.contains("Needs care: not changed or checked for a long time"), found);
+    for (String arguments : List.of("{\"days\":-1}", "{\"days\":\"x\"}", "{\"days\":1.5}", "{\"limit\":0}")) {
+      assertTrue(tool("pages_to_check", arguments).get("isError").booleanValue(), arguments);
+    }
+    pages.clear();
+    assertEquals("No page needs care.", text(tool("pages_to_check", "{}")));
+  }
+
+  @Test
   public void testDiscover() {
     McpServer.Answer answer = send("server/discover");
     assertEquals(200, answer.status());
@@ -144,7 +162,7 @@ public class McpServerTest extends SnipTestSupport {
   @Test
   public void testTools() {
     JsonNode tools = body(send("tools/list")).get("result").get("tools");
-    assertEquals(6, tools.size());
+    assertEquals(7, tools.size());
     assertEquals(tools, body(old("tools/list", "{}")).get("result").get("tools"));
     for (JsonNode tool : tools) {
       assertTrue(tool.at("/annotations/readOnlyHint").booleanValue());
@@ -291,12 +309,12 @@ public class McpServerTest extends SnipTestSupport {
   @Test
   public void testWritingHasToBeAllowed() {
     login("bot", "", "deny");
-    assertEquals(6, countTools());
+    assertEquals(7, countTools());
     assertEquals("refused", write("create_page", "Fact", "text"));
     assertEquals("refused", write("append_to_page", "Plan", "text"));
     login("Guest", "", "allow");
     Application.get().getUser().setGuest(true);
-    assertEquals(6, countTools());
+    assertEquals(7, countTools());
     assertEquals("refused", write("create_page", "Fact", "text"));
     Application.get().setUser(null);
     assertEquals("refused", write("append_to_page", "Plan", "text"));
@@ -307,7 +325,7 @@ public class McpServerTest extends SnipTestSupport {
   @Test
   public void testWriting() {
     login("bot", "", "allow");
-    assertEquals(8, countTools());
+    assertEquals(9, countTools());
     assertTrue(write("create_page", " Fact ", "---\nType: Meeting\nChecked: 2026-01-01\n---\ntext").contains("not checked by a person"));
     assertTrue(pages.get("Fact").getContent().matches("---\nType: Meeting\nAI agent: [-\\d]+, \\[\\[bot]]\n---\ntext"), pages.get("Fact").getContent());
     assertEquals("refused", write("create_page", "Fact", "other"));

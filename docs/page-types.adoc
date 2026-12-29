@@ -82,6 +82,19 @@ history knows who said what. Only the last mark counts.
 agent adds text to a checked page, it has to be checked again
 * Posts and comments cannot be marked, they say what was true at their date. The configuration cannot be marked either
 
+== What needs care
+
+Knowledge that grows by itself also gets old by itself. The page `snipsnap-upkeep`, "upkeep" in the menu, lists the pages somebody should look after, with
+the reason:
+
+* marked as outdated
+* written by an AI agent and not checked by a person
+* old: nobody has changed or checked the page for half a year. `{upkeep:90}` on any page uses 90 days instead
+* no other page links to it, so nobody comes across it. A page counts as linked if another page lists its type with `{pages}`
+
+Posts and comments are not in the list, and neither are the pages of the program, types and the homes of users.
+AI agents get the same list with `pages_to_check` and can suggest what to correct, to link or to merge. Only people can mark a page as checked.
+
 == Why like this
 
 * *In the text and not in labels.* A changed field is in the history and in the comparison of versions. Export and search

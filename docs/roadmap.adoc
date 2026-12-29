@@ -25,6 +25,7 @@ Left as it is:
 * *Thymeleaf instead of JSP*, which gets no new functions anymore and which Spring Boot advises against: done
 * *Page types with fields*: forms and tables for meetings, people or servers, described in a wiki page: done, see xref:page-types.adoc[page types]
 * *What still holds*: users mark a page as checked or as outdated, people and agents see it: done, see `PageStatus`
+* *What needs care*: a list of pages that are outdated, not checked, old or not linked, for people and agents: done, see `Upkeep`
 * *Spring Security* finds out who somebody is: done, see `SecurityConfiguration`
 * *Access keys* for single programs instead of the password: done, see `AccessKeys`
 * *Login with the account of a company* (OpenID Connect)
