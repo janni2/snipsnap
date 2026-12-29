@@ -30,9 +30,8 @@ import org.snipsnap.util.ResourceManager;
 import org.snipsnap.api.container.Components;
 import org.snipsnap.user.UserManager;
 
-import java.sql.Timestamp;
+import java.time.Instant;
 import java.text.MessageFormat;
-import java.util.Date;
 
 import org.snipsnap.api.snip.SnipLink;
 
@@ -46,9 +45,9 @@ import org.snipsnap.api.snip.SnipLink;
 
 public class Modified {
   String cUser, mUser;
-  Timestamp cTime, mTime;
+  Instant cTime, mTime;
 
-  public Modified(String cUser, String mUser, Timestamp cTime, Timestamp mTime) {
+  public Modified(String cUser, String mUser, Instant cTime, Instant mTime) {
     this.cUser = cUser;
     this.mUser = mUser;
     this.cTime = cTime;
@@ -74,19 +73,19 @@ public class Modified {
     this.mUser = mUser;
   }
 
-  public Timestamp getcTime() {
+  public Instant getcTime() {
     return cTime;
   }
 
-  public void setcTime(Timestamp cTime) {
+  public void setcTime(Instant cTime) {
     this.cTime = cTime;
   }
 
-  public Timestamp getmTime() {
+  public Instant getmTime() {
     return mTime;
   }
 
-  public void setmTime(Timestamp mTime) {
+  public void setmTime(Instant mTime) {
     this.mTime = mTime;
   }
 
@@ -130,16 +129,14 @@ public class Modified {
    * days since now.
    * "3 hours, 5 minutes ago.", "4 days ago."
    *
-   * @param time Timestamp to pretty print
+   * @param time the time to pretty print
    * @return Pretty string
    */
-  public static String getNiceTime(Timestamp time) {
+  public static String getNiceTime(Instant time) {
     if (time == null) {
       return "";
     }
-    Date now = new Date();
-    return getNiceTime(now.getTime(), time.getTime());
-
+    return getNiceTime(System.currentTimeMillis(), time.toEpochMilli());
   }
 
   public static String getNiceTime(long now, long time) {

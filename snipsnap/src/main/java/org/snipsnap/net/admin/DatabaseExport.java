@@ -42,9 +42,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.BufferedOutputStream;
-import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
@@ -132,9 +132,8 @@ public class DatabaseExport implements SetupHandler {
     OutputStream out = null;
     try {
       if ("webinf".equals(output)) {
-        SimpleDateFormat df = new SimpleDateFormat("yyyyMMdd");
         File outFile = new File(config.getWebInfDir(),
-                                config.getName().replaceAll("[^\\p{L}\\p{N} ._-]", "_") + "-" + df.format(new Date()) + ".snip");
+                                config.getName().replaceAll("[^\\p{L}\\p{N} ._-]", "_") + "-" + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE) + ".snip");
         workerThread = new ExportThread(new BufferedOutputStream(new FileOutputStream(outFile)), snips, users, exportIgnore, config.getFilePath());
         workerThread.start();
         setRunning(workerThread, request.getSession());

@@ -29,9 +29,10 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.util.ResourceManager;
 
-import java.sql.Date;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 /**
  * Helper class for dealing with snips
@@ -41,11 +42,6 @@ import java.text.SimpleDateFormat;
  */
 
 public class SnipUtil {
-  public static String toName(Date date) {
-    SimpleDateFormat sf = new SimpleDateFormat("yyyy-MM-dd");
-    return sf.format(date);
-  }
-
   public static String toDate(String dateString) {
     Configuration config = Application.get().getConfiguration();
 
@@ -53,12 +49,11 @@ public class SnipUtil {
     if (index != -1) {
       dateString = dateString.substring(index+1);
     }
-    SimpleDateFormat in = new SimpleDateFormat("yyyy-MM-dd");
-    SimpleDateFormat out = new SimpleDateFormat(config.getWeblogDateFormat(),
-                                                ResourceManager.getLocale("i18n.messages"));
     try {
-      return out.format(in.parse(dateString));
-    } catch (ParseException e) {
+      // the format can also contain a time
+      return DateTimeFormatter.ofPattern(config.getWeblogDateFormat(), ResourceManager.getLocale("i18n.messages"))
+        .format(LocalDate.parse(dateString).atStartOfDay(ZoneId.systemDefault()));
+    } catch (DateTimeException | IllegalArgumentException e) {
       return dateString;
     }
   }

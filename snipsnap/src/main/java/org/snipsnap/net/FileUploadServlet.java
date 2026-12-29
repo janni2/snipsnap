@@ -26,6 +26,7 @@ package org.snipsnap.net;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.snipsnap.date.Times;
 import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
@@ -48,7 +49,6 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.util.Date;
 
 
 /**
@@ -176,7 +176,7 @@ public class FileUploadServlet extends HttpServlet {
   public static Attachment attach(Snip snip, String fileName, String contentType, InputStream file,
                                   AttachmentStorage storage) throws IOException {
     File location = new File(snip.getName(), getCanonicalFileName(fileName));
-    Attachment attachment = new Attachment(location.getName(), contentType, 0, new Date(), location.getPath());
+    Attachment attachment = new Attachment(location.getName(), contentType, 0, Times.now(), location.getPath());
     try (InputStream in = file; OutputStream out = storage.getOutputStream(attachment)) {
       attachment.setSize(storeAttachment(out, in));
     }

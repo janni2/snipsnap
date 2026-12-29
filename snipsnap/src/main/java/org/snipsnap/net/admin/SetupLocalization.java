@@ -33,9 +33,8 @@ import java.util.Map;
 import java.util.List;
 import java.util.Arrays;
 import java.util.Locale;
-import java.util.Date;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.TimeZone;
@@ -76,9 +75,8 @@ public class SetupLocalization implements SetupHandler {
 
   private static String example(Configuration config) {
     try {
-      DateFormat format = new SimpleDateFormat(config.getWeblogDateFormat(), config.getLocale());
-      format.setTimeZone(TimeZone.getTimeZone(config.getTimezone()));
-      return format.format(new Date());
+      return DateTimeFormatter.ofPattern(config.getWeblogDateFormat(), config.getLocale())
+        .format(ZonedDateTime.now(TimeZone.getTimeZone(config.getTimezone()).toZoneId()));
     } catch (Exception e) {
       return "???";
     }
@@ -101,8 +99,7 @@ public class SetupLocalization implements SetupHandler {
     config.setTimezone(request.getParameter(Configuration.APP_TIMEZONE));
     config.setWeblogDateFormat(request.getParameter(Configuration.APP_WEBLOGDATEFORMAT));
     try {
-      DateFormat df = new SimpleDateFormat(config.getWeblogDateFormat());
-      df.format(new Date());
+      DateTimeFormatter.ofPattern(config.getWeblogDateFormat()).format(ZonedDateTime.now());
     } catch (Exception e) {
       errors.put(Configuration.APP_WEBLOGDATEFORMAT, Configuration.APP_WEBLOGDATEFORMAT);
     }

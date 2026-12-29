@@ -207,6 +207,7 @@ has "stylesheet is served" "$(anon "$BASE/theme/default.css")" "#page-content"
 has "root redirects to the start page" "$(location anon "$BASE/")" "/space/start"
 has "history is rendered" "$(admin "$BASE/exec/history?name=SmokeTest")" "SmokeTest"
 has "configuration is available for the administrator" "$(admin "$CONF?step=users")" "admin"
+has "the setup shows the last login of users" "$(admin "$CONF?step=users")" "<td>$(date +%Y-%m-%d) "
 hasnt "configuration is not available for others" "$(anon "$CONF?step=users")" "config.users"
 
 # --- comments, attachments, labels ------------------------------------------
@@ -258,6 +259,7 @@ has "the number of entries can be chosen" "$(anon "$BASE/exec/rss?count=1" | gre
 has "a preview of a plain text page is plain" "$(admin -F name=SnipSnap/config/robots.txt -F preview=1 -F content=__plaintext__ "$BASE/exec/store")" "<pre>__plaintext__"
 has "a post is formatted once" "$(anon "$BASE/space/start")" 'Press **two**'
 has "weblog shows a second post on the same day" "$FEED" "secondpost"
+has "the weblog shows the day of a post" "$(anon "$BASE/space/start")" "<div class=\"blog-date\">$(LC_ALL=C date '+%A, %d. %B %Y')"
 has "caching strategy is kept" "$(admin "$CONF?select=expert" | tr -d '\r\n' | tr -s ' ')" "value=\"$CACHE\" selected"
 
 admin -o /dev/null -F name=DiagramTest --form-string 'content=```mermaid

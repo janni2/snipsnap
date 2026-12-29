@@ -27,7 +27,7 @@ package org.snipsnap.snip.attachment;
 
 import org.snipsnap.api.snip.SnipLink;
 
-import java.util.Date;
+import java.time.Instant;
 
 /**
  * Class for grouping and managing attachments for a snip
@@ -41,10 +41,10 @@ public class Attachment {
   private String name;
   private String contentType;
   private long size;
-  private Date date;
+  private Instant date;
   private String location;
 
-  public Attachment(String name, String contentType, long size,  Date date, String location) {
+  public Attachment(String name, String contentType, long size,  Instant date, String location) {
     setName(name);
     setContentType(contentType);
     setSize(size);
@@ -80,11 +80,11 @@ public class Attachment {
     return size;
   }
 
-  public void setDate(Date date) {
+  public void setDate(Instant date) {
     this.date = date;
   }
 
-  public Date getDate() {
+  public Instant getDate() {
     return date;
   }
 

@@ -38,7 +38,7 @@ import org.snipsnap.user.Permissions;
 import org.snipsnap.api.label.Labels;
 
 import java.io.IOException;
-import java.sql.Timestamp;
+import java.time.Instant;
 
 /**
  * Interface for snips
@@ -99,13 +99,13 @@ public interface Snip extends Linkable, Nameable, Appendable {
 
   public void setViewCount(int count);
 
-  public Timestamp getCTime();
+  public Instant getCTime();
 
-  public void setCTime(Timestamp cTime);
+  public void setCTime(Instant cTime);
 
-  public Timestamp getMTime();
+  public Instant getMTime();
 
-  public void setMTime(Timestamp mTime);
+  public void setMTime(Instant mTime);
 
   public String getCUser();
 

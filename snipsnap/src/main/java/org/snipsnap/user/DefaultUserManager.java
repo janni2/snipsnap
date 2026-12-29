@@ -26,11 +26,10 @@ package org.snipsnap.user;
 
 import org.snipsnap.api.storage.UserStorage;
 
-import java.sql.Timestamp;
-import java.util.Date;
 import java.util.List;
 
 import org.snipsnap.api.user.User;
+import org.snipsnap.date.Times;
 import org.snipsnap.security.AccessKeyStorage;
 
 /**
@@ -98,7 +97,7 @@ public class DefaultUserManager implements UserManager {
    * @param user User to store
    */
   public void store(User user) {
-    user.setMTime(new Timestamp(new Date().getTime()));
+    user.setMTime(Times.now());
     storage.storageStore(user);
     return;
   }

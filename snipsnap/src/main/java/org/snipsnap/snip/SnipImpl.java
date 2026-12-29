@@ -34,7 +34,7 @@ import org.snipsnap.user.Permissions;
 
 import java.io.IOException;
 import java.io.Writer;
-import java.sql.Timestamp;
+import java.time.Instant;
 
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
@@ -166,19 +166,19 @@ public class SnipImpl implements Snip {
     access.setViewCount(count);
   }
 
-  public Timestamp getCTime() {
+  public Instant getCTime() {
     return modified.getcTime();
   }
 
-  public void setCTime(Timestamp cTime) {
+  public void setCTime(Instant cTime) {
     this.modified.setcTime(cTime);
   }
 
-  public Timestamp getMTime() {
+  public Instant getMTime() {
     return modified.getmTime();
   }
 
-  public void setMTime(Timestamp mTime) {
+  public void setMTime(Instant mTime) {
     this.modified.setmTime(mTime);
   }
 

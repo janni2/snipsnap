@@ -54,7 +54,7 @@ public record PageStatus(State state, String note, boolean changedSince) {
   private static boolean isChangedAfter(Snip snip, String note) {
     Matcher date = DATE.matcher(note);
     return date.lookingAt() && snip.getMTime() != null
-        && snip.getMTime().toInstant().atZone(ZoneId.systemDefault()).toLocalDate().toString().compareTo(date.group()) > 0;
+        && snip.getMTime().atZone(ZoneId.systemDefault()).toLocalDate().toString().compareTo(date.group()) > 0;
   }
 
   /** Posts and comments say what was true at their date, and pages with data for the program must not get fields. */

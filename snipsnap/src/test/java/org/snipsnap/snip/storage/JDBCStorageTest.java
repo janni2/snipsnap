@@ -16,7 +16,7 @@ import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.user.User;
 
 import javax.sql.DataSource;
-import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -114,7 +114,7 @@ public class JDBCStorageTest {
     assertEquals(3, storage.storageAll().size());
     assertSame(snip, storage.storageByHotness(1).get(0));
     assertEquals(3, storage.storageByUser("admin").size());
-    assertEquals(3, storage.storageByDateSince(new Timestamp(0)).size());
+    assertEquals(3, storage.storageByDateSince(Instant.EPOCH).size());
     assertEquals(2, storage.storageByRecent(2).size());
     assertEquals(1, storage.storageByParent(storage.storageLoad("Parent")).size());
     assertEquals(1, storage.match("some_").length, "_ is no wildcard");
@@ -237,7 +237,7 @@ public class JDBCStorageTest {
   @Test
   public void testTimes() {
     Snip snip = new JDBCSnipStorage(dataSource).storageCreate("Page", "content");
-    Timestamp time = Timestamp.valueOf("2004-08-01 12:30:15.678");
+    Instant time = Instant.parse("2004-08-01T12:30:15.678Z");
     snip.setMTime(time);
     JDBCSnipStorage storage = new JDBCSnipStorage(dataSource);
     storage.storageStore(snip);

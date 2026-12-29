@@ -19,8 +19,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
-import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,8 +46,8 @@ public class McpServerTest extends SnipTestSupport {
     snip.setLabels(new Labels(snip, "SnipLabel:Type:Server"));
     snip.setCUser("anna");
     snip.setMUser("ben");
-    snip.setCTime(Timestamp.from(Instant.parse("2026-01-02T03:04:05Z")));
-    snip.setMTime(Timestamp.from(Instant.parse("2026-02-03T04:05:06.789Z")));
+    snip.setCTime(Instant.parse("2026-01-02T03:04:05Z"));
+    snip.setMTime(Instant.parse("2026-02-03T04:05:06.789Z"));
     pages.clear();
     pages.put("Größe", snip);
     addPage(pages, "Type/Meeting", "|Field|Kind|Details|\n|-|-|-|\n|Date|date|required|\n|With|pages|\n|State|choice|planned, done|");
@@ -81,7 +82,7 @@ public class McpServerTest extends SnipTestSupport {
 
   private void addPage(String name, String content, String day) {
     addPage(pages, name, content);
-    pages.get(name).setMTime(Timestamp.valueOf(day + " 00:00:00"));
+    pages.get(name).setMTime(LocalDate.parse(day).atStartOfDay(ZoneId.systemDefault()).toInstant());
   }
 
   private interface Answers {

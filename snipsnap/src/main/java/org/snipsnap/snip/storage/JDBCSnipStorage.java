@@ -26,6 +26,7 @@
 package org.snipsnap.snip.storage;
 
 import org.snipsnap.interceptor.Aspects;
+import org.snipsnap.jdbc.SqlTimes;
 import org.snipsnap.snip.Links;
 import org.snipsnap.snip.SnipFactory;
 import org.snipsnap.snip.SnipPostNameComparator;
@@ -40,7 +41,7 @@ import org.snipsnap.api.storage.SearchableSnipStorage;
 import javax.sql.DataSource;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -95,8 +96,8 @@ public class JDBCSnipStorage implements SearchableSnipStorage {
     return snips;
   }
 
-  public List<Snip> storageByDateSince(Timestamp date) {
-    return find("WHERE mTime>=?", date);
+  public List<Snip> storageByDateSince(Instant date) {
+    return find("WHERE mTime>=?", SqlTimes.of(date));
   }
 
   public List<Snip> storageByRecent(int size) {
@@ -178,7 +179,7 @@ public class JDBCSnipStorage implements SearchableSnipStorage {
   /** The values for INSERT and UPDATE. */
   private static Object[] values(Snip snip) {
     return new Object[]{
-      snip.getContent(), snip.getCTime(), snip.getMTime(), snip.getCUser(), snip.getMUser(),
+      snip.getContent(), SqlTimes.of(snip.getCTime()), SqlTimes.of(snip.getMTime()), snip.getCUser(), snip.getMUser(),
       snip.getParentName(), snip.getCommentedName(),
       snip.getPermissions().toString(), snip.getOUser(),
       snip.getBackLinks().toString(), snip.getSnipLinks().toString(),
@@ -203,8 +204,8 @@ public class JDBCSnipStorage implements SearchableSnipStorage {
     }
 
     Snip snip = SnipFactory.createSnip(name, rs.getString("content"));
-    snip.setCTime(rs.getTimestamp("cTime"));
-    snip.setMTime(rs.getTimestamp("mTime"));
+    snip.setCTime(SqlTimes.get(rs, "cTime"));
+    snip.setMTime(SqlTimes.get(rs, "mTime"));
     snip.setCUser(rs.getString("cUser"));
     snip.setMUser(rs.getString("mUser"));
     snip.setOUser(rs.getString("oUser"));

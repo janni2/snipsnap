@@ -27,7 +27,6 @@ package org.snipsnap.snip;
 
 import org.snipsnap.api.snip.Snip;
 
-import java.sql.Date;
 import java.util.List;
 
 /**
@@ -44,8 +43,6 @@ public interface Blog {
   public Snip post(String content, String title);
 
   public Snip post(String content);
-
-  public Snip post(String content, Date date);
 
   public List<Snip> getPosts(int count);
 

@@ -34,7 +34,7 @@ import org.snipsnap.snip.attachment.Attachments;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.user.Permissions;
 
-import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -94,9 +94,9 @@ public class SnipSerializer extends SnipDataSerializer {
       if (SNIP_NAME.equals(element)) {
         snip.setName(value);
       } else if (SNIP_CTIME.equals(element) && !"".equals(value)) {
-        snip.setCTime(new Timestamp(Long.parseLong(value)));
+        snip.setCTime(Instant.ofEpochMilli(Long.parseLong(value)));
       } else if (SNIP_MTIME.equals(element) && !"".equals(value)) {
-        snip.setMTime(new Timestamp(Long.parseLong(value)));
+        snip.setMTime(Instant.ofEpochMilli(Long.parseLong(value)));
       } else if (SNIP_CUSER.equals(element)) {
         if (null == snip.getOUser() || "".equals(snip.getOUser())) {
           snip.setOUser(value);

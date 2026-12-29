@@ -14,9 +14,11 @@ import org.snipsnap.util.ResourceManager;
 
 import java.io.IOException;
 import java.io.StringWriter;
-import java.text.DateFormat;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.ArrayList;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 
@@ -48,8 +50,9 @@ public class PageTools {
     return Permission.valueOf(permission).isAllowed(user, snip);
   }
 
-  public String date(Date date) {
-    return date == null ? "" : DateFormat.getDateTimeInstance(DateFormat.LONG, DateFormat.SHORT, getLocale()).format(date);
+  public String date(Instant date) {
+    return date == null ? "" : DateTimeFormatter.ofLocalizedDateTime(FormatStyle.LONG, FormatStyle.SHORT)
+      .withLocale(getLocale()).withZone(ZoneId.systemDefault()).format(date);
   }
 
   /** What is said about the page, or null. */

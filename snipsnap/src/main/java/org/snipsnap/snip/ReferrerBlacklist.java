@@ -33,7 +33,7 @@ import org.snipsnap.api.snip.SnipSpace;
 
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -53,7 +53,7 @@ public class ReferrerBlacklist {
   private static final String NAME = "SnipSnap/blacklist/referrer";
   private static final String PATTERN = "pattern:";
 
-  private record Entries(Timestamp modified, List<Predicate<URL>> entries) {
+  private record Entries(Instant modified, List<Predicate<URL>> entries) {
   }
 
   private static volatile Entries cache;

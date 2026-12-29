@@ -29,6 +29,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.label.Labels;
+import org.snipsnap.date.Times;
 import org.snipsnap.user.Permissions;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.interceptor.Aspects;
@@ -43,9 +44,8 @@ import org.snipsnap.components.IndexerService;
 import org.springframework.context.ApplicationEventPublisher;
 
 import java.io.IOException;
-import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Map;
@@ -140,7 +140,7 @@ public class SnipSpaceImpl implements SnipSpace {
   }
 
   public void setETag() {
-    eTag = Digest.getDigest(new Date().toString());
+    eTag = Digest.getDigest(Instant.now().toString());
   }
 
   public int getSnipCount() {
@@ -159,7 +159,7 @@ public class SnipSpaceImpl implements SnipSpace {
     return storage.storageAll();
   }
 
-  public List<Snip> getSince(Timestamp date) {
+  public List<Snip> getSince(Instant date) {
     return storage.storageByDateSince(date);
   }
 
@@ -218,7 +218,7 @@ public class SnipSpaceImpl implements SnipSpace {
     Application app = Application.get();
     changed(snip);
     snip.setMUser(app.getUser().getLogin());
-    snip.setMTime(new Timestamp(new Date().getTime()));
+    snip.setMTime(Times.now());
     synchronized (snip) {
       snip.setVersion(snip.getVersion() + 1);
     }
