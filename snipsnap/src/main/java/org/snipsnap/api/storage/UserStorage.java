@@ -33,7 +33,6 @@ import java.util.List;
  * Storage backend for User data
  *
  * @author Stephan J. Schmidt
- * @version $Id: UserStorage.java 1816 2005-04-06 17:56:22Z stephan $
  */
 
 public interface UserStorage  {

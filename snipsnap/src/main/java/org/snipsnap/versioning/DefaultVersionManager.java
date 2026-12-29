@@ -35,7 +35,6 @@ import java.util.List;
  * Manages revisions for snips
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 
 public class DefaultVersionManager implements VersionManager {
@@ -53,10 +52,6 @@ public class DefaultVersionManager implements VersionManager {
   public Snip loadVersion(Snip snip, int version) {
     return SnipFactory.wrap(storage.loadVersion(snip, version));
   };
-
-  public List<ChangeInfo> diff(Snip snip, int version1, int version2) {
-    return LineDiff.compare(loadVersion(snip, version1).getContent(), loadVersion(snip, version2).getContent());
-  }
 
   public List<VersionInfo> getHistory(Snip snip) {
     return storage.getVersionHistory(snip);

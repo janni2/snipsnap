@@ -40,7 +40,6 @@ import java.util.Iterator;
  * Renders backlinks
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 
 public class BackLinks {

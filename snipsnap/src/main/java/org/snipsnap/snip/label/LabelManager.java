@@ -36,7 +36,6 @@ import java.util.List;
  * Knows the types of labels and creates new ones.
  * Delivers a plugin structure to easily add labels.
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 public class LabelManager {
   private static final Logger LOG = LoggerFactory.getLogger(LabelManager.class);

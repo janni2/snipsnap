@@ -34,12 +34,10 @@ import java.util.List;
  * Manages versions of  snips
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 
 public interface VersionManager {
   public void storeVersion(Snip snip);
   public Snip loadVersion(Snip snip, int version);
   public List<VersionInfo> getHistory(Snip snip);
-  public List<ChangeInfo> diff(Snip snip, int version1, int version2);
 }

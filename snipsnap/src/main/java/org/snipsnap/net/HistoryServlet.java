@@ -30,7 +30,6 @@ import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.versioning.VersionManager;
 
-import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -42,15 +41,16 @@ import java.util.List;
  * Show the version history of a snip
  *
  * @author Matthias L. Jugel
- * @version $Id$
  */
 
 public class HistoryServlet extends HttpServlet {
   private final SnipSpace space;
   private final VersionManager versionManager;
   private final Configuration config;
+  private final Pages pages;
 
-  public HistoryServlet(SnipSpace space, VersionManager versionManager, Configuration config) {
+  public HistoryServlet(SnipSpace space, VersionManager versionManager, Configuration config, Pages pages) {
+    this.pages = pages;
     this.config = config;
     this.space = space;
     this.versionManager = versionManager;
@@ -76,7 +76,6 @@ public class HistoryServlet extends HttpServlet {
     request.setAttribute("snip", snip);
     request.setAttribute("history", history);
 
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/history.jsp");
-    dispatcher.forward(request, response);
+    pages.write("history", request, response);
   }
 }

@@ -40,7 +40,6 @@ import org.snipsnap.api.snip.SnipSpace;
  * BlogImpl for Blog.
  *
  * @author stephan
- * @version $Id$
  */
 
 public class BlogImpl implements Blog {

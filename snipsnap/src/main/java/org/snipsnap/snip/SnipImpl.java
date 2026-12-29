@@ -44,7 +44,6 @@ import org.snipsnap.api.snip.SnipSpaceFactory;
  * Central class for snips.
  * <p/>
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 public class SnipImpl implements Snip {
   private static final Logger LOG = LoggerFactory.getLogger(SnipImpl.class);
@@ -248,11 +247,7 @@ public class SnipImpl implements Snip {
    * @return encoded name of snip
    */
   public String getNameEncoded() {
-    try {
-      return SnipLink.encode(getName());
-    } catch (Exception e) {
-      return getName();
-    }
+    return SnipLink.encode(getName());
   }
 
   public void setName(String name) {

@@ -47,7 +47,6 @@ import java.util.Map;
  * Load a snip to view.
  *
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class SnipViewServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(SnipViewServlet.class);
@@ -56,8 +55,10 @@ public class SnipViewServlet extends HttpServlet {
   private final SnipSpace space;
   private final ReferrerBlacklist blacklist;
   private final Configuration config;
+  private final Pages pages;
 
-  public SnipViewServlet(AuthenticationService authentication, SnipSpace space, ReferrerBlacklist blacklist, Configuration config) {
+  public SnipViewServlet(AuthenticationService authentication, SnipSpace space, ReferrerBlacklist blacklist, Configuration config, Pages pages) {
+    this.pages = pages;
     this.config = config;
     this.blacklist = blacklist;
     this.authentication = authentication;
@@ -148,7 +149,6 @@ public class SnipViewServlet extends HttpServlet {
 
     snip.getAccess().handle(snip.getName(), request, blacklist);
     space.delayedStore(snip);
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/snip.jsp");
-    dispatcher.forward(request, response);
+    pages.write("snip", request, response);
   }
 }

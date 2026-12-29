@@ -30,7 +30,6 @@ import org.slf4j.LoggerFactory;
 import org.snipsnap.util.Encoder;
 import org.snipsnap.util.ResourceManager;
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.config.Configuration;
 import org.snipsnap.snip.name.NameFormatter;
 import org.snipsnap.snip.name.PathRemoveFormatter;
 
@@ -47,7 +46,6 @@ import java.text.MessageFormat;
  *  Generates links for snips
  *
  * @author stephan
- * @version $Id: SnipLink.java 1606 2004-05-17 10:56:18Z leo $
  */
 
 public class SnipLink {

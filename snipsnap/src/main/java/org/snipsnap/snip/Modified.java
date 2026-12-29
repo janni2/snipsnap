@@ -36,7 +36,6 @@ import java.text.MessageFormat;
  *  Modified can be pretty printed.
  *
  * @author stephan
- * @version $Id$
  */
 
 public class Modified {

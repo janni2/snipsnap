@@ -66,7 +66,6 @@ import org.snipsnap.api.snip.SnipSpace;
  * Helper class for importing serialized database backups.
  *
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class XMLSnipImport {
   private static final Logger LOG = LoggerFactory.getLogger(XMLSnipImport.class);

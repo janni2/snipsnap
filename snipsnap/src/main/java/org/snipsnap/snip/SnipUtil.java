@@ -38,7 +38,6 @@ import java.time.format.DateTimeFormatter;
  * Helper class for dealing with snips
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 
 public class SnipUtil {

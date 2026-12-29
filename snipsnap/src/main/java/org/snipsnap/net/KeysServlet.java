@@ -24,8 +24,10 @@ public class KeysServlet extends HttpServlet {
 
   private final AccessKeys keys;
   private final Configuration config;
+  private final Pages pages;
 
-  public KeysServlet(AccessKeys keys, Configuration config) {
+  public KeysServlet(AccessKeys keys, Configuration config, Pages pages) {
+    this.pages = pages;
     this.config = config;
     this.keys = keys;
   }
@@ -35,13 +37,13 @@ public class KeysServlet extends HttpServlet {
     User user = Application.get().getUser();
     if (isVisitor(user)) {
       request.setAttribute("referer", config.getUrl("/exec/keys"));
-      request.getRequestDispatcher("/exec/login.jsp").forward(request, response);
+      pages.write("login", request, response);
       return;
     }
     request.setAttribute("keys", keys.getAll(user));
     request.setAttribute("days", DAYS);
     response.setHeader("Cache-Control", "no-store");
-    request.getRequestDispatcher("/exec/keys.jsp").forward(request, response);
+    pages.write("keys", request, response);
   }
 
   @Override

@@ -44,7 +44,6 @@ import java.time.Instant;
  * Interface for snips
  *
  * @author Stephan J. Schmidt
- * @version $Id: Snip.java 1706 2004-07-08 08:53:20Z stephan $
  */
 
 public interface Snip extends Linkable, Nameable, Appendable {

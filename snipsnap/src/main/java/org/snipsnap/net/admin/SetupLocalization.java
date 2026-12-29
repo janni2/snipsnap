@@ -77,7 +77,7 @@ public class SetupLocalization implements SetupHandler {
     try {
       return DateTimeFormatter.ofPattern(config.getWeblogDateFormat(), config.getLocale())
         .format(ZonedDateTime.now(TimeZone.getTimeZone(config.getTimezone()).toZoneId()));
-    } catch (Exception e) {
+    } catch (RuntimeException e) { // there is no format, or a wrong one
       return "???";
     }
   }
@@ -100,7 +100,7 @@ public class SetupLocalization implements SetupHandler {
     config.setWeblogDateFormat(request.getParameter(Configuration.APP_WEBLOGDATEFORMAT));
     try {
       DateTimeFormatter.ofPattern(config.getWeblogDateFormat()).format(ZonedDateTime.now());
-    } catch (Exception e) {
+    } catch (RuntimeException e) { // there is no format, or a wrong one
       errors.put(Configuration.APP_WEBLOGDATEFORMAT, Configuration.APP_WEBLOGDATEFORMAT);
     }
     String geoCoordinates = request.getParameter(Configuration.APP_GEOCOORDINATES);

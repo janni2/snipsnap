@@ -39,7 +39,6 @@ import org.snipsnap.snip.storage.FileSnipStorage;
 import org.snipsnap.api.user.User;
 import org.snipsnap.security.Permission;
 
-import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -54,7 +53,6 @@ import java.io.OutputStream;
 /**
  * Servlet to store attachments to snips.
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class FileUploadServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(FileUploadServlet.class);
@@ -62,8 +60,10 @@ public class FileUploadServlet extends HttpServlet {
   private final SnipSpace space;
   private final AttachmentStorage attachmentStorage;
   private final Configuration config;
+  private final Pages pages;
 
-  public FileUploadServlet(SnipSpace space, AttachmentStorage attachmentStorage, Configuration config) {
+  public FileUploadServlet(SnipSpace space, AttachmentStorage attachmentStorage, Configuration config, Pages pages) {
+    this.pages = pages;
     this.config = config;
     this.space = space;
     this.attachmentStorage = attachmentStorage;
@@ -131,8 +131,7 @@ public class FileUploadServlet extends HttpServlet {
     }
 
     request.setAttribute("snip", snip);
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/upload.jsp");
-    dispatcher.forward(request, response);
+    pages.write("upload", request, response);
   }
 
   /** @return a file of a form, or null if there is none with this name */

@@ -42,7 +42,6 @@ import java.util.Properties;
 /**
  * Implementation of a configuration map which is used as storage for configuration parameters.
  * @see Configuration
- * @version $Id$
  */
 public class ConfigurationMap {
   private static final Logger LOG = LoggerFactory.getLogger(ConfigurationMap.class);
@@ -98,7 +97,7 @@ public class ConfigurationMap {
   }
 
   public void storeGlobals(OutputStream stream) throws IOException {
-    ConfigurationMap.globals.store(stream, "SnipSnap Globals Configuration $Revision$");
+    ConfigurationMap.globals.store(stream, "SnipSnap Globals Configuration");
   }
 
   /**
@@ -146,7 +145,7 @@ public class ConfigurationMap {
     defaults = new Properties();
     try {
       defaults.load(Configuration.class.getResourceAsStream(DEFAULTS_CONF));
-    } catch (Exception e) {
+    } catch (IOException e) {
       LOG.error("unable to load defaults: {}", e.getMessage());
     }
   }
@@ -157,14 +156,21 @@ public class ConfigurationMap {
    * @throws IOException
    */
   public void store(OutputStream stream) throws IOException {
-    properties.store(stream, "SnipSnap Configuration $Revision$");
+    properties.store(stream, "SnipSnap Configuration");
   }
 
   /**
-   * Load configuration from input stream.
+   * Load configuration from input stream. If it has a mistake nothing changes, half of the
+   * settings could leave out who may read.
    */
   public void load(InputStream stream) throws IOException {
-    properties.load(stream);
+    Properties loaded = new Properties();
+    try {
+      loaded.load(stream);
+    } catch (IllegalArgumentException e) {
+      throw new IOException("not a valid configuration", e);
+    }
+    properties.putAll(loaded);
   }
 
   /**

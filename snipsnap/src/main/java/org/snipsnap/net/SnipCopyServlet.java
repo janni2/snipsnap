@@ -34,7 +34,6 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 
-import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,14 +45,15 @@ import java.util.Arrays;
  * Copy Snips
  *
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class SnipCopyServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(SnipCopyServlet.class);
   private final SnipSpace space;
   private final Configuration config;
+  private final Pages pages;
 
-  public SnipCopyServlet(SnipSpace space, Configuration config) {
+  public SnipCopyServlet(SnipSpace space, Configuration config, Pages pages) {
+    this.pages = pages;
     this.config = config;
     this.space = space;
   }
@@ -109,8 +109,7 @@ public class SnipCopyServlet extends HttpServlet {
       request.setAttribute("snip", snip);
       request.setAttribute("subsnips", Arrays.asList(space.match(snip.getName() + "/")));
 
-      RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/copy.jsp");
-      dispatcher.forward(request, response);
+      pages.write("copy", request, response);
       return;
     }
 

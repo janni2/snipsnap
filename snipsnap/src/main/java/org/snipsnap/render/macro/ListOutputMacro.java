@@ -25,8 +25,6 @@
 
 package org.snipsnap.render.macro;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.snipsnap.container.Service;
 import org.snipsnap.render.macro.list.ListFormatter;
 import org.snipsnap.render.macro.list.SimpleList;
@@ -36,34 +34,21 @@ import java.io.IOException;
 import java.io.Writer;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 
 /**
  * Base class for macros outputting a list, e.g. user-list
  *
  * @author stephan
- * @version $Id$
  */
 
 public abstract class ListOutputMacro extends Macro {
-  private static final Logger LOG = LoggerFactory.getLogger(ListOutputMacro.class);
-
   private static Map<String, ListFormatter> formatterMap = new HashMap<>();
 
   static {
-    /* load all list formatter found in the services plugin control file */
-    Iterator<ListFormatter> macroIt = Service.providers(ListFormatter.class).iterator();
-    while (macroIt.hasNext()) {
-      try {
-        ListFormatter formatter = macroIt.next();
-        formatterMap.put(formatter.getName().toLowerCase(), formatter);
-        LOG.debug("loaded list formatter: {}", formatter.getName());
-      } catch (Exception e) {
-        LOG.warn("unable to load list formatter", e);
-      }
+    for (ListFormatter formatter : Service.providers(ListFormatter.class)) {
+      formatterMap.put(formatter.getName().toLowerCase(), formatter);
     }
-
   }
 
   private final static ListFormatter defaultFormatter = new SimpleList();

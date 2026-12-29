@@ -33,7 +33,6 @@ import java.util.Properties;
 /**
  * Interface template for global configuration options
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public interface Globals {
   public String getGlobal(String name);

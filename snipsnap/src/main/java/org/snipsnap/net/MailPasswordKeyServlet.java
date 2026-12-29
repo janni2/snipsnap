@@ -30,7 +30,6 @@ import org.snipsnap.api.user.User;
 import org.snipsnap.user.PasswordService;
 import org.snipsnap.util.mail.Mail;
 
-import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -42,7 +41,6 @@ import java.io.IOException;
  * is mailed to the user.
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 public class MailPasswordKeyServlet extends HttpServlet {
   private final static String CHECK_INBOX = "login.forgot.sent";
@@ -50,8 +48,10 @@ public class MailPasswordKeyServlet extends HttpServlet {
   private final PasswordService passwordService;
   private final Mail mail;
   private final Configuration config;
+  private final Pages pages;
 
-  public MailPasswordKeyServlet(UserManager users, PasswordService passwordService, Mail mail, Configuration config) {
+  public MailPasswordKeyServlet(UserManager users, PasswordService passwordService, Mail mail, Configuration config, Pages pages) {
+    this.pages = pages;
     this.mail = mail;
     this.config = config;
     this.users = users;
@@ -69,8 +69,7 @@ public class MailPasswordKeyServlet extends HttpServlet {
       if (user == null) {
         // same answer as for existing users, to not reveal who is registered
         request.setAttribute("error", CHECK_INBOX);
-        RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/forgot.jsp");
-        dispatcher.forward(request, response);
+        pages.write("forgot", request, response);
         return;
       }
 
@@ -81,8 +80,7 @@ public class MailPasswordKeyServlet extends HttpServlet {
         mail.sendMail(receiver, subject, getContent(config, key));
       } else {
         request.setAttribute("error", CHECK_INBOX);
-        RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/forgot.jsp");
-        dispatcher.forward(request, response);
+        pages.write("forgot", request, response);
         return;
       }
     } else {
@@ -92,8 +90,7 @@ public class MailPasswordKeyServlet extends HttpServlet {
 
 
     request.setAttribute("error", CHECK_INBOX);
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/forgot.jsp");
-    dispatcher.forward(request, response);
+    pages.write("forgot", request, response);
   }
 
   /**
@@ -107,7 +104,7 @@ public class MailPasswordKeyServlet extends HttpServlet {
       return "To change your password open the page \"Reset Password\" of your SnipSnap, choose"
         + " \"I have already received a key\" and enter this key within an hour:<br><br>" + key;
     }
-    String url = config.getUrl("/exec/changepass.jsp?key=" + key);
+    String url = config.getUrl("/exec/changepass?key=" + key);
     return "To change your password go to <a href=\"" + url + "\">" + url + "</a> within an hour.";
   }
 }

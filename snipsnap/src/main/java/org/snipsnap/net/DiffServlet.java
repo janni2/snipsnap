@@ -26,10 +26,10 @@ package org.snipsnap.net;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.versioning.ChangeInfo;
+import org.snipsnap.versioning.LineDiff;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.versioning.VersionManager;
 
-import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -41,14 +41,15 @@ import java.util.List;
  * Show the differences between two versions of a snip
  *
  * @author Matthias L. Jugel
- * @version $Id$
  */
 public class DiffServlet extends HttpServlet {
   private final SnipSpace space;
   private final VersionManager versionManager;
   private final Configuration config;
+  private final Pages pages;
 
-  public DiffServlet(SnipSpace space, VersionManager versionManager, Configuration config) {
+  public DiffServlet(SnipSpace space, VersionManager versionManager, Configuration config, Pages pages) {
+    this.pages = pages;
     this.config = config;
     this.space = space;
     this.versionManager = versionManager;
@@ -62,25 +63,31 @@ public class DiffServlet extends HttpServlet {
       response.sendRedirect(config.getUrl("/space/"+config.getStartSnip()));
       return;
     }
-    String oldString = request.getParameter("oldVersion");
-    String newString = request.getParameter("newVersion");
-    int oldVersion = Integer.parseInt(oldString);
-    int newVersion = Integer.parseInt(newString);
+    int oldVersion;
+    int newVersion;
+    try {
+      oldVersion = Integer.parseInt(request.getParameter("oldVersion"));
+      newVersion = Integer.parseInt(request.getParameter("newVersion"));
+    } catch (NumberFormatException e) {
+      response.sendError(HttpServletResponse.SC_BAD_REQUEST, "not a version");
+      return;
+    }
 
     Snip snip = space.load(name);
-    if (snip == null) {
+    Snip older = snip == null ? null : versionManager.loadVersion(snip, oldVersion);
+    Snip newer = snip == null ? null : versionManager.loadVersion(snip, newVersion);
+    if (older == null || newer == null) {
       response.sendError(HttpServletResponse.SC_NOT_FOUND);
       return;
     }
 
-    List<ChangeInfo> diff = versionManager.diff(snip, oldVersion, newVersion);
+    List<ChangeInfo> diff = LineDiff.compare(older.getContent(), newer.getContent());
 
     request.setAttribute("oldVersion", Integer.valueOf(oldVersion));
     request.setAttribute("newVersion", Integer.valueOf(newVersion));
     request.setAttribute("snip", snip);
     request.setAttribute("diff", diff);
 
-    RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/diff.jsp");
-    dispatcher.forward(request, response);
+    pages.write("diff", request, response);
   }
 }

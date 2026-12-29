@@ -35,7 +35,6 @@ import java.io.IOException;
  * Interface that describes backends for attachment storage
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 
 public interface AttachmentStorage {
@@ -83,7 +82,6 @@ public interface AttachmentStorage {
    * @param attachment the attachment meta data
    * @return true if the meta data is correct, false if the attachment meta data was modified
    * @throws IOException if the attachment is missing or not verifyable
-   *
    */
   public boolean verify(Attachment attachment) throws IOException;
 }

@@ -98,9 +98,9 @@ class Startup {
     String installKey = globals.getInstallKey();
     if (null == installKey || "".equals(installKey)) {
       globals.setInstallKey("".equals(configuredKey) ? Digest.createRandomKey() : configuredKey);
-      try {
-        globals.storeGlobals(new FileOutputStream(configFile));
-      } catch (Exception e) {
+      try (FileOutputStream out = new FileOutputStream(configFile)) {
+        globals.storeGlobals(out);
+      } catch (IOException e) {
         LOG.error("unable to store the installation key", e);
       }
     }

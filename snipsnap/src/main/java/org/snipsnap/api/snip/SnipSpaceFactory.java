@@ -32,7 +32,6 @@ import org.snipsnap.api.container.Components;
  * SnipSpaceFactory returns SnipSpace instances
  *
  * @author Stephan J. Schmidt
- * @version $Id: SnipSpaceFactory.java 915 2003-08-06 12:39:12Z stephan $
  */
 
 public class SnipSpaceFactory {

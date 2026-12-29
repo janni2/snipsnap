@@ -104,16 +104,16 @@ for url in '' space/start space/SecretPage space/SecretPage/secretword.txt 'spac
   else case "$code" in 40[0134]" "40[0134]) ok "closed: /$url" ;; *) fail "closed: /$url (status $code)" ;; esac; fi
 done
 rm -f $ANON
-for url in exec/login.jsp exec/forgot.jsp exec/changepass.jsp theme/default.css favicon.ico robots.txt; do
+for url in exec/login exec/forgot exec/changepass theme/default.css favicon.ico robots.txt; do
   has "closed: /$url is available" "$(status anon "$BASE/$url")" 200
 done
 PAGE=$(anon "$BASE/space/SecretPage?a=b")
 has "closed: a page leads to the login" "$PAGE" 'action="exec/authenticate"'
 has "closed: the login returns to the page" "$PAGE" "$BASE/space/SecretPage?a=b"
 hasnt "closed: the login shows no other content" "$PAGE" "snipsnap-portlet"
-hasnt "closed: the login does not offer the registration" "$PAGE" "register.jsp"
+hasnt "closed: the login does not offer the registration" "$PAGE" "exec/register"
 permissions -F app.perm.register=allow
-has "closed: registration can be offered" "$(anon "$BASE/space/SecretPage")" "register.jsp"
+has "closed: registration can be offered" "$(anon "$BASE/space/SecretPage")" "exec/register"
 anon -o /dev/null -F login=reader -F email= -F password=reader123 -F password2=reader123 "$BASE/exec/newuser"
 PAGE=$(anon "$BASE/space/SecretPage")
 has "closed: new users can read" "$PAGE" "secretword"
@@ -427,7 +427,7 @@ has "the page of the export can be refreshed" "$(status admin "$CONF?step=export
 # --- tour -------------------------------------------------------------------
 # every page and every configuration step at least renders
 for url in space/start space/SmokeTest space/snipsnap-index comments/SmokeTest \
-    exec/login.jsp exec/register.jsp exec/forgot.jsp exec/changepass.jsp exec/post.jsp exec/new \
+    exec/login exec/register exec/forgot exec/changepass exec/post exec/new \
     'exec/edit?name=SmokeTest' 'exec/history?name=SmokeTest' 'exec/version?name=SmokeTest&version=1' \
     'exec/diff?name=SmokeTest&oldVersion=1&newVersion=2' 'exec/labels?snipname=SmokeTest' \
     'exec/upload?name=SmokeTest' 'exec/copy?snip=SmokeTest' raw/SmokeTest robots.txt \
@@ -442,6 +442,10 @@ done
 
 has "the history of a missing page is not found" "$(status admin "$BASE/exec/history?name=NoSuchPage")" 404
 has "the files of a missing page are not found" "$(status admin "$BASE/exec/upload?name=NoSuchPage")" 404
+has "a version has to be a number" "$(status admin "$BASE/exec/diff?name=SmokeTest&oldVersion=x&newVersion=2") $(status admin "$BASE/exec/version?name=SmokeTest&version=")" "400 400"
+has "a version that never was is not found" "$(status admin "$BASE/exec/diff?name=SmokeTest&oldVersion=1&newVersion=999")" 404
+has "the old addresses of pages are gone" "$(status admin "$BASE/exec/login.jsp") $(status admin "$BASE/exec/edit.jsp")" "404 404"
+has "only pages that need nothing else have an address" "$(status admin "$BASE/exec/showlabels")" 404
 hasnt "an internal error keeps its details" "$(admin "$BASE/exec/diff?name=SmokeTest&oldVersion=x&newVersion=y")" "NumberFormatException"
 
 # --- forged requests --------------------------------------------------------
@@ -464,7 +468,7 @@ has "guessing is refused with the right password" "$(status anon -F login=reader
 has "guessing is refused for programs" "$(status mcp -u reader:reader123 -d '{"jsonrpc":"2.0","id":1,"method":"ping"}')" 401
 has "the login page tells to wait" "$(anon -F login=READER -F password=reader123 "$BASE/exec/authenticate")" "Too many wrong passwords"
 has "other users can still log in" "$(curl -s -m 30 -o /dev/null -w '%{http_code}' -F login=admin -F password=smoke123 "$BASE/exec/authenticate")" 302
-has "forgotten password: a key can be entered" "$(anon "$BASE/exec/changepass.jsp")" '<input id="key" name="key" type="text"'
+has "forgotten password: a key can be entered" "$(anon "$BASE/exec/changepass")" '<input id="key" name="key" type="text"'
 has "forgotten password: the answer does not tell who exists" "$(anon -d login=nobody "$BASE/exec/mailkey")" "Check your inbox"
 has "forgotten password: a wrong key is refused" "$(anon -d key=wrong -d password=evil123 -d password2=evil123 "$BASE/exec/changepass")" "tampered"
 

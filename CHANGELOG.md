@@ -24,6 +24,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Changed
 
+- The addresses of pages have no `.jsp` at the end anymore: `exec/login` instead of `exec/login.jsp`. Bookmarks have to be changed
 - The XML-RPC interface at `/RPC2` is gone, and with it the Blogger and MetaWeblog API for the weblog programs of 2003 and the commands to
   read, create, export and import pages. Programs use `/mcp`, export and import are in the setup
 - Logging in works with Spring Security. Everybody has to log in once more, because the login cookie looks different. The setting for
@@ -58,6 +59,9 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Fixed
 
+- A mistake in the page `SnipSnap/config` changes nothing. Before, only the settings above the mistake were used, which could
+  leave out who may read. With such a page the server does not start and says why
+- The setup says so when the settings cannot be stored
 - A date format for the weblog that is not valid could make the start page fail
 - Removing a user, taking away a role or a new password counts at once, also for sessions that are open. Until now it had no effect until the
   next login, and the end of an old session could bring back the old password, the old roles and even a removed user

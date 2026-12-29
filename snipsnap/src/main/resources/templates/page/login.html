@@ -4,8 +4,8 @@
  <div class="snip-content">
   <th:block th:if="${error != null}">
    <div class="error" th:text="${blocked} ? #{login.error.blocked} : #{login.error}"></div>
-   <div><b><th:block th:text="#{login.password.forgot}"/> <a th:href="@{exec/forgot.jsp(login=${tmpLogin})}" th:text="#{login.password.reset}"></a></b></div>
-   <div th:if="${app.configuration.allowRegister}"><b><th:block th:text="#{login.not.registered}"/> <a th:href="@{exec/register.jsp(login=${tmpLogin})}" th:text="#{login.register.now}"></a></b></div>
+   <div><b><th:block th:text="#{login.password.forgot}"/> <a th:href="@{exec/forgot(login=${tmpLogin})}" th:text="#{login.password.reset}"></a></b></div>
+   <div th:if="${app.configuration.allowRegister}"><b><th:block th:text="#{login.not.registered}"/> <a th:href="@{exec/register(login=${tmpLogin})}" th:text="#{login.register.now}"></a></b></div>
    <p></p>
   </th:block>
   <form class="form" method="post" action="exec/authenticate" enctype="multipart/form-data">

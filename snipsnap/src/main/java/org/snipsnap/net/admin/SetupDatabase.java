@@ -124,8 +124,8 @@ public class SetupDatabase implements SetupHandler {
 
     config.setInstalled("true");
     File configFile = new File(config.getWebInfDir(), "application.conf");
-    try {
-      config.storeGlobals(new FileOutputStream(configFile));
+    try (FileOutputStream out = new FileOutputStream(configFile)) {
+      config.storeGlobals(out);
     } catch (IOException e) {
       errors.put("fatal", "fatal");
       LOG.error("unable to store the configuration", e);

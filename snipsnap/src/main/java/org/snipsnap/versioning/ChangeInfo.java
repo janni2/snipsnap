@@ -32,7 +32,6 @@ import java.util.List;
  * Stores diffs from one source to another
  *
  * @author Stephan J. Schmidt
- * @version $Id$
  */
 
 public class ChangeInfo {

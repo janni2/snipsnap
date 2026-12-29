@@ -45,9 +45,9 @@ import java.util.Set;
 public class ReadGuard {
   /** AI agents never get here. Like the calendars they log in on their own. */
   private static final Set<String> OPEN_PATHS = Set.of(
-    "/exec/login.jsp", "/exec/authenticate",
-    "/exec/register.jsp", "/exec/newuser",
-    "/exec/forgot.jsp", "/exec/mailkey", "/exec/changepass.jsp", "/exec/changepass",
+    "/exec/login", "/exec/authenticate",
+    "/exec/register", "/exec/newuser",
+    "/exec/forgot", "/exec/mailkey", "/exec/changepass",
     "/admin/configure", "/admin/themeimage",
     "/favicon.ico", "/robots.txt");
   private static final String[] OPEN_DIRECTORIES = {"/theme/", "/admin/css/", "/admin/images/", "/exec/ical/"};
@@ -108,7 +108,7 @@ public class ReadGuard {
       request.setAttribute("referer", config.getUrl(target + (query == null ? "" : "?" + query)));
     }
     response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-    request.getRequestDispatcher("/exec/login.jsp").forward(request, response);
+    request.getRequestDispatcher("/exec/login").forward(request, response);
     return false;
   }
 }

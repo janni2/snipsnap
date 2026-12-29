@@ -24,7 +24,6 @@
  */
 package org.snipsnap.net;
 
-import jakarta.servlet.DispatcherType;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -40,7 +39,7 @@ import java.util.Set;
  * @author Matthias L. Jugel
  */
 public class Layouter extends HttpServlet {
-  private static final Set<String> PAGES = Set.of("login", "forgot", "changepass", "register", "post");
+  private static final Set<String> PAGES = Set.of("login", "forgot", "register", "post");
 
   private final Pages pages;
   private final Configuration config;
@@ -57,9 +56,8 @@ public class Layouter extends HttpServlet {
       response.sendRedirect(config.getUrl("/space/" + config.getStartSnip()));
       return;
     }
-    String page = path.substring(1).replaceFirst("\\.jsp$", "");
-    boolean prepared = request.getDispatcherType() == DispatcherType.FORWARD;
-    if (!prepared && !PAGES.contains(page) || !pages.write(page, request, response)) {
+    String page = path.substring(1);
+    if (!PAGES.contains(page) || !pages.write(page, request, response)) {
       response.sendError(HttpServletResponse.SC_NOT_FOUND);
     }
   }

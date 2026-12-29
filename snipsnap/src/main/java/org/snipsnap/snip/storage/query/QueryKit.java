@@ -34,7 +34,6 @@ import java.util.function.Predicate;
  * Kit which applies Queries to Lists
  *
  * @author stephan
- * @version $Id$
  */
 public class QueryKit {
   public static <T> List<T> querySorted(List<T> list, Comparator<? super T> c, int size) {
