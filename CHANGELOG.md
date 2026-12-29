@@ -10,7 +10,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Added
 
-- Access keys for single programs, in the menu "keys": an AI agent, a feed reader, a calendar or a weblog client can log in without the
+- Access keys for single programs, in the menu "keys": an AI agent, a feed reader or a calendar can log in without the
   password of the user. A key is only good for its purpose, can be limited to reading, has a last day and can be removed alone
 - Facts like a date or the people of a meeting can stand at the top of a page, between two lines of `---`. They are shown as a table, and links
   in them count like links in the text
@@ -24,6 +24,8 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Changed
 
+- The XML-RPC interface at `/RPC2` is gone, and with it the Blogger and MetaWeblog API for the weblog programs of 2003 and the commands to
+  read, create, export and import pages. Programs use `/mcp`, export and import are in the setup
 - Logging in works with Spring Security. Everybody has to log in once more, because the login cookie looks different. The setting for
   digest authentication is gone, it never did anything
 - The labels for type, category and taxonomy are gone, page types with fields replace them. Pages keep the labels they have, as simple ones
@@ -48,7 +50,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 - Feeds are at `/exec/rss`, the address every page announces
 - Warnings and errors are in the log of Spring Boot, until now most of them were thrown away. The setting for
   the logger is gone, use `logging.level.org.snipsnap`
-- A server has one wiki. Addresses with a prefix like `/second` and the function `install` of the XML-RPC interface are gone,
+- A server has one wiki. Addresses with a prefix like `/second` are gone,
   start one server for each wiki.
 - `snipsnap.api` is `org.snipsnap.api`: plugins have to be compiled again. Macros extend `org.snipsnap.render.macro.Macro` and are listed in
   `META-INF/services/org.snipsnap.render.macro.Macro`

@@ -123,13 +123,12 @@ SnipSnap is a Spring Boot application. Options can be given as arguments
 
 - `server.port`: 8668 by default
 - `snipsnap.home`: directory for configuration and content, `data` by default
-- `snipsnap.install-key`: the installation key, random by default. XML-RPC accepts it as the password of an
-  administrator, so keep it secret on a public site
+- `snipsnap.install-key`: the installation key, random by default. Whoever knows it can finish the installation
 - `logging.level.org.snipsnap`: `info` by default, `debug` tells more. `logging.file.name` writes the log to a file
 
 Who can read is decided during the installation. On an intranet and in a closed
 community only users who are logged in can read, feed readers send the login with
-HTTP Basic authentication. Feed readers, calendars and weblog clients can use an access key from the menu "keys" instead of
+HTTP Basic authentication. Feed readers and calendars can use an access key from the menu "keys" instead of
 the password. The exception: if you have chosen "Basic Browser Auth" in the setup, feeds and calendars need the password. An intranet still lets everybody register. Both can be
 changed later under Setup, Permissions.
 
@@ -188,8 +187,7 @@ delete anything. Their pages have a note until a person has read them and chosen
 
 ### Writing from elsewhere
 
-- **Weblog clients** use the MetaWeblog API at `/RPC2`, with the login of an editor or administrator.
-  Texts are in Markdown, and drafts are published at once
+- **Programs** use `/mcp` with an access key, like the AI agents above
 - **Mail**: enter a POP3 mailbox and a password in the setup. Mails with a subject that starts with the
   password are posted to the weblog in the name of the administrator and deleted, all others are left alone. SnipSnap fetches mails
   without encryption, so use a mailbox of its own on a server in your network

@@ -25,8 +25,6 @@
 
 package org.snipsnap.snip;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Helper methods for blogs.
@@ -36,21 +34,7 @@ import java.util.regex.Pattern;
  */
 
 public class BlogKit {
-  private static final Pattern TITLE = Pattern.compile("# (.*)(\\R|$)(\\R)?");
-
   public static String getContent(String title, String content) {
     return "# " + title + "\n\n" + content;
-  }
-
-  /** The title getContent() has put in front of the content, empty without one. */
-  public static String getTitle(String content) {
-    Matcher matcher = TITLE.matcher(content);
-    return matcher.lookingAt() ? matcher.group(1) : "";
-  }
-
-  /** The content without the title getContent() has put in front of it. */
-  public static String getText(String content) {
-    Matcher matcher = TITLE.matcher(content);
-    return matcher.lookingAt() ? content.substring(matcher.end()) : content;
   }
 }

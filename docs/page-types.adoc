@@ -84,7 +84,7 @@ agent adds text to a checked page, it has to be checked again
 
 == Why like this
 
-* *In the text and not in labels.* A changed field is in the history and in the comparison of versions. Export, search and weblog clients
+* *In the text and not in labels.* A changed field is in the history and in the comparison of versions. Export and search
 work without anything new, and a page stays readable without SnipSnap. The notation is known from other tools
 * *A type is a page.* Everybody who may edit pages can describe one, there is a history, and there is nothing to install. An
 administrator can lock it like any other page

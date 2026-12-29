@@ -101,7 +101,7 @@ public class LoginThrottle {
   synchronized void failed(String login, String address, String password) {
     Failures failures = get(byAddress, key(login, address));
     byte[] hash = hash(password);
-    // a feed reader or weblog client that still sends an old password does not guess
+    // a feed reader that still sends an old password does not guess
     if (Arrays.equals(hash, failures.password)) {
       failures.last = clock.getAsLong();
       return;

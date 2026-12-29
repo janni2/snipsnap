@@ -26,8 +26,8 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Database |DBCP, own JDBC code in a closed JAR |HikariCP, Spring JDBC
 |Passwords |SHA-1 |PBKDF2 with salt
 |Login |own code for cookies, sessions and certificates |Spring Security
-|Unit tests |never started, `junit.jar` was missing |247
-|Tests over HTTP |none |353 checks, with files and with every database
+|Unit tests |never started, `junit.jar` was missing |238
+|Tests over HTTP |none |338 checks, with files and with every database
 |===
 
 == The rule: every step works
@@ -68,6 +68,8 @@ in the Subversion archive of SnipSnap at SourceForge, which nobody had touched s
 the diagrams are the same pixel by pixel, except for the paragraph sign, which the JAR had in a wrong encoding
 * *A few lines instead of a library.* Of the XML-RPC library SnipSnap used a server and a client, of J2H the colours for Java
 code. There is no current version of either that fits, and what is needed fits into a few small classes
+* *XML-RPC did its duty.* In 2003 people wrote their weblogs with programs like w.bloggar, and all of them spoke the Blogger or MetaWeblog API.
+Today AI agents are the programs that read and write, with the Model Context Protocol. So the old interface could go, 1,600 lines
 * *Simplify only what a test holds in place.* Radeox brought its own regular expressions, a layer from the time
 before Java had any, and its own way to load classes for every kind of plugin. Both are gone. Almost 200 texts were
 rendered with the old and the new code, the HTML is the same
@@ -116,7 +118,7 @@ users are in a storage that is only chosen during the installation, long after S
 request. And Spring Security refuses addresses with special characters, but names of pages may contain them. The setup had also offered digest authentication for years, without any code behind it
 * *Keys instead of passwords.* A key belongs to one program, so it can be taken away alone. It is long and random, which makes a fast hash enough: slow
 hashes like PBKDF2 protect passwords that people can remember. That matters, because an agent logs in with every single request
-* *No session.* Every request brings its login, as with XML-RPC. Until then, every such request left a session behind that
+* *No session.* Every request brings its login, from an agent or a calendar. Until then, every such request left a session behind that
 nobody used
 
 == Surprises

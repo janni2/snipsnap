@@ -148,7 +148,7 @@ public class InitFilter implements Filter {
     }
 
     // other programs send their login with every request and need no session
-    if (path.startsWith("/RPC2") || path.equals("/mcp")) {
+    if (path.equals("/mcp")) {
       if (config != null && config.isConfigured()) {
         chain.doFilter(request, response);
       } else {

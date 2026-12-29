@@ -65,10 +65,6 @@ import org.snipsnap.util.mail.PostDaemon;
 import org.snipsnap.versioning.DefaultVersionManager;
 import org.snipsnap.versioning.JDBCVersionStorage;
 import org.snipsnap.versioning.VersionManager;
-import org.snipsnap.xmlrpc.BloggerHandler;
-import org.snipsnap.xmlrpc.GeneratorHandler;
-import org.snipsnap.xmlrpc.MetaWeblogHandler;
-import org.snipsnap.xmlrpc.SnipSnapHandler;
 import org.snipsnap.security.AccessKeyStorage;
 import org.snipsnap.security.AccessKeys;
 import org.snipsnap.security.Logins;
@@ -102,9 +98,7 @@ public class ComponentConfiguration {
     LoginThrottle.class, DefaultAuthenticationService.class, PasswordService.class, Logins.class, Visitors.class,
     AccessKeys.class, ProgramLogin.class,
     FileAttachmentStorage.class, PlainTextRenderEngine.class, LuceneIndexerService.class,
-    SearchService.class, BloggerHandler.class, MetaWeblogHandler.class,
-    GeneratorHandler.class, SnipSnapHandler.class,
-    ConfigurationManager.class, LabelManager.class,
+    SearchService.class, ConfigurationManager.class, LabelManager.class,
     PostDaemon.class, Pages.class, Templates.class, HomePage.class, XMLSnipImport.class, XMLSnipExport.class, InitializeDatabase.class);
 
   @Bean(Components.DEFAULT_ENGINE)
