@@ -125,7 +125,8 @@ public class ResourceManager {
    * looping through the fallback locales to locate a usable bundle.
    */
   private ResourceBundle findBundle(String baseName) {
-    ResourceBundle resourceBundle = findMatchingBundle(baseName, locale);
+    // only requests have a language
+    ResourceBundle resourceBundle = null == locale ? null : findMatchingBundle(baseName, locale);
 
     // loop through the fall back locales until a bundle is found
     if (null == resourceBundle && null != fallback) {
