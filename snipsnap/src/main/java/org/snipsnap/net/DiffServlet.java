@@ -26,7 +26,6 @@ package org.snipsnap.net;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.versioning.ChangeInfo;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.versioning.VersionManager;
 
@@ -47,8 +46,10 @@ import java.util.List;
 public class DiffServlet extends HttpServlet {
   private final SnipSpace space;
   private final VersionManager versionManager;
+  private final Configuration config;
 
-  public DiffServlet(SnipSpace space, VersionManager versionManager) {
+  public DiffServlet(SnipSpace space, VersionManager versionManager, Configuration config) {
+    this.config = config;
     this.space = space;
     this.versionManager = versionManager;
   }
@@ -58,7 +59,6 @@ public class DiffServlet extends HttpServlet {
 
     String name = request.getParameter("name");
     if (null == name) {
-      Configuration config = Application.get().getConfiguration();
       response.sendRedirect(config.getUrl("/space/"+config.getStartSnip()));
       return;
     }

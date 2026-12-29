@@ -1,6 +1,6 @@
 package org.snipsnap.snip.storage;
 
-import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.security.AccessKey;
 import org.snipsnap.security.AccessKeyStorage;
 
@@ -20,6 +20,12 @@ import java.util.stream.Stream;
 /** Keeps each access key in a file of its own. */
 public class FileAccessKeyStorage implements AccessKeyStorage {
   private static final String SUFFIX = ".properties";
+
+  private final Configuration config;
+
+  public FileAccessKeyStorage(Configuration config) {
+    this.config = config;
+  }
 
   @Override
   public synchronized void create(AccessKey key) {
@@ -102,11 +108,11 @@ public class FileAccessKeyStorage implements AccessKeyStorage {
     return day == null ? null : LocalDate.parse(day);
   }
 
-  private static Path directory() {
-    return Path.of(Application.get().getConfiguration().getFileStore(), "keys");
+  private Path directory() {
+    return Path.of(config.getFileStore(), "keys");
   }
 
-  private static Path file(String id) {
+  private Path file(String id) {
     if (!id.matches("[0-9a-f]+")) {
       throw new IllegalArgumentException("not the id of a key");
     }

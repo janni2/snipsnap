@@ -23,8 +23,10 @@ public class KeysServlet extends HttpServlet {
   private static final List<String> DAYS = List.of("30", "90", "365", "0");
 
   private final AccessKeys keys;
+  private final Configuration config;
 
-  public KeysServlet(AccessKeys keys) {
+  public KeysServlet(AccessKeys keys, Configuration config) {
+    this.config = config;
     this.keys = keys;
   }
 
@@ -32,7 +34,6 @@ public class KeysServlet extends HttpServlet {
   protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
     User user = Application.get().getUser();
     if (isVisitor(user)) {
-      Configuration config = Application.get().getConfiguration();
       request.setAttribute("referer", config.getUrl("/exec/keys"));
       request.getRequestDispatcher("/exec/login.jsp").forward(request, response);
       return;
@@ -53,7 +54,7 @@ public class KeysServlet extends HttpServlet {
     String remove = request.getParameter("remove");
     if (remove != null) {
       keys.remove(user, remove);
-      response.sendRedirect(Application.get().getConfiguration().getUrl("/exec/keys"));
+      response.sendRedirect(config.getUrl("/exec/keys"));
       return;
     }
     String name = request.getParameter("name");

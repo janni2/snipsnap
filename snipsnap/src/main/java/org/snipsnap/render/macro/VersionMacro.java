@@ -26,8 +26,8 @@
 
 package org.snipsnap.render.macro;
 
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.util.ResourceManager;
-import org.snipsnap.api.app.Application;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -41,8 +41,12 @@ import java.io.Writer;
 
 public class VersionMacro extends Macro {
   private String version;
-  public VersionMacro() {
-    version = Application.get().getConfiguration().getVersion();
+
+  private final Configuration config;
+
+  public VersionMacro(Configuration config) {
+    this.config = config;
+    version = config.getVersion();
   }
 
   public String getDescription() {

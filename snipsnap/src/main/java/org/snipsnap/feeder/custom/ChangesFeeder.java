@@ -25,9 +25,9 @@
 
 package org.snipsnap.feeder.custom;
 
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.feeder.FeedEntry;
 import org.snipsnap.feeder.Feeder;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 
@@ -40,8 +40,10 @@ abstract class ChangesFeeder implements Feeder {
   private final static int CONSIDERED = 50;
 
   private final SnipSpace space;
+  private final Configuration config;
 
-  ChangesFeeder(SnipSpace space) {
+  ChangesFeeder(SnipSpace space, Configuration config) {
+    this.config = config;
     this.space = space;
   }
 
@@ -53,7 +55,7 @@ abstract class ChangesFeeder implements Feeder {
   }
 
   public Snip getContextSnip() {
-    return space.load(Application.get().getConfiguration().getStartSnip());
+    return space.load(config.getStartSnip());
   }
 
   static boolean isComment(Snip snip) {

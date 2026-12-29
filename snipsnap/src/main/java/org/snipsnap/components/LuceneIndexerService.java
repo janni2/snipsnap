@@ -47,7 +47,6 @@ import org.apache.lucene.search.TopDocs;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
 import org.snipsnap.lucene.SnipDocument;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 
@@ -74,9 +73,11 @@ public class LuceneIndexerService implements IndexerService {
   }
 
   private final ObjectProvider<SnipSpace> space;
+  private final Configuration config;
 
   /** @param space needs this service itself, so it can only be asked for later */
-  public LuceneIndexerService(ObjectProvider<SnipSpace> space) {
+  public LuceneIndexerService(ObjectProvider<SnipSpace> space, Configuration config) {
+    this.config = config;
     this.space = space;
   }
 
@@ -109,7 +110,7 @@ public class LuceneIndexerService implements IndexerService {
     }
   }
 
-  private static boolean isUsable() throws IOException {
+  private boolean isUsable() throws IOException {
     try (Directory directory = directory(); DirectoryReader reader = DirectoryReader.open(directory)) {
       return SnipDocument.LAYOUT.equals(reader.getIndexCommit().getUserData().get(LAYOUT));
     } catch (IndexNotFoundException | IndexFormatTooOldException e) {
@@ -178,7 +179,7 @@ public class LuceneIndexerService implements IndexerService {
     return new Term(SnipDocument.ID, snip.getName());
   }
 
-  private static Directory directory() throws IOException {
-    return FSDirectory.open(Application.get().getConfiguration().getIndexPath().toPath());
+  private Directory directory() throws IOException {
+    return FSDirectory.open(config.getIndexPath().toPath());
   }
 }

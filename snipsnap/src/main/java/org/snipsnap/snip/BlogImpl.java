@@ -25,7 +25,7 @@
 
 package org.snipsnap.snip;
 
-import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.user.Permissions;
 import org.snipsnap.user.Roles;
 
@@ -49,10 +49,13 @@ public class BlogImpl implements Blog {
   private Snip blog;
   private SnipSpace space;
 
-  public BlogImpl(SnipSpace space, String blogName) {
+  private final Configuration config;
+
+  public BlogImpl(SnipSpace space, String blogName, Configuration config) {
+    this.config = config;
     this.space = space;
     // May not be initialized, so set it to something sane
-    this.startName = Application.get().getConfiguration().getStartSnip();
+    this.startName = config.getStartSnip();
     if (blogName == null || "".equals(blogName)) {
       blogName = startName;
     }

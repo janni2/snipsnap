@@ -24,8 +24,8 @@
  */
 package org.snipsnap.net;
 
-import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.api.app.Application;
+import org.snipsnap.net.filter.RequestGuard;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.user.User;
 import org.snipsnap.security.Logins;
@@ -50,16 +50,16 @@ public class LoginServlet extends HttpServlet {
   private final static int TOO_MANY_REQUESTS = 429;
   private final AuthenticationService authentication;
   private final Logins logins;
+  private final Configuration config;
 
-  public LoginServlet(AuthenticationService authentication, Logins logins) {
+  public LoginServlet(AuthenticationService authentication, Logins logins, Configuration config) {
+    this.config = config;
     this.authentication = authentication;
     this.logins = logins;
   }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
           throws ServletException, IOException {
-    Configuration config = Application.get().getConfiguration();
-
     String login = request.getParameter("login");
     String password = request.getParameter("password");
     String referer = sanitize(request.getParameter("referer"));
@@ -86,7 +86,6 @@ public class LoginServlet extends HttpServlet {
       logins.login(request, response, user);
     }
 
-    config = Application.get().getConfiguration();
     response.sendRedirect(RequestGuard.localTarget(request, referer, config.getSnipUrl(config.getStartSnip())));
   }
 
@@ -101,7 +100,6 @@ public class LoginServlet extends HttpServlet {
           throws ServletException, IOException {
     String referer = request.getHeader("REFERER");
     if (referer == null || referer.length() == 0) {
-      Configuration config = Application.get().getConfiguration();
       referer = config.getSnipUrl(config.getStartSnip());
     }
 
@@ -114,7 +112,6 @@ public class LoginServlet extends HttpServlet {
       request.getSession().invalidate();
     }
 
-    Configuration config = Application.get().getConfiguration();
     response.sendRedirect(RequestGuard.localTarget(request, referer, config.getSnipUrl(config.getStartSnip())));
   }
 }

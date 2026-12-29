@@ -1,6 +1,6 @@
 package org.snipsnap.net;
 
-import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.snip.Modified;
@@ -35,8 +35,10 @@ public class PageTools {
   private final AttachmentStorage attachments;
   private final User user;
   private final String referer;
+  private final Configuration config;
 
-  PageTools(SnipSpace space, UserManager users, AttachmentStorage attachments, User user, String referer) {
+  PageTools(SnipSpace space, UserManager users, AttachmentStorage attachments, User user, String referer, Configuration config) {
+    this.config = config;
     this.space = space;
     this.users = users;
     this.attachments = attachments;
@@ -128,7 +130,6 @@ public class PageTools {
 
   /** HTML of the logo, which is attached to the configuration. */
   public String logo() throws IOException {
-    var config = Application.get().getConfiguration();
     return SnipLink.appendImageWithRoot(new StringWriter(), SnipLink.getSpaceRoot() + "/SnipSnap/config",
       config.getLogo(), config.getName(), null, null).toString();
   }

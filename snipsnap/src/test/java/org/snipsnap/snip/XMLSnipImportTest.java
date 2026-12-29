@@ -39,7 +39,7 @@ public class XMLSnipImportTest extends SnipTestSupport {
         }
         default -> throw new UnsupportedOperationException(method.getName());
       });
-    snipImport = new XMLSnipImport(null, manager, null, null);
+    snipImport = new XMLSnipImport(null, manager, null, null, null);
   }
 
   @Test

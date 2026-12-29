@@ -29,7 +29,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.dom4j.Document;
 import org.dom4j.Element;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
@@ -52,8 +51,10 @@ public class ThemeImageServlet extends HttpServlet {
   private static final Logger LOG = LoggerFactory.getLogger(ThemeImageServlet.class);
   private final AttachmentStorage storage;
   private final SnipSpace space;
+  private final Configuration config;
 
-  public ThemeImageServlet(AttachmentStorage storage, SnipSpace space) {
+  public ThemeImageServlet(AttachmentStorage storage, SnipSpace space, Configuration config) {
+    this.config = config;
     this.storage = storage;
     this.space = space;
   }
@@ -61,7 +62,6 @@ public class ThemeImageServlet extends HttpServlet {
   protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
     String name = request.getParameter("name");
 
-    Configuration config = Application.get().getConfiguration();
     Map<String, Object> installedThemes = ThemeHelper.getInstalledThemes(space);
     if(installedThemes.containsKey(name)) {
       Snip themeSnip = (Snip)installedThemes.get(name);

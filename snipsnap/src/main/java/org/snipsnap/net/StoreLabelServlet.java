@@ -24,8 +24,8 @@
  */
 package org.snipsnap.net;
 
-import org.snipsnap.security.Permission;
 import org.snipsnap.api.app.Application;
+import org.snipsnap.security.Permission;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.label.Label;
 import org.snipsnap.api.snip.Snip;
@@ -50,20 +50,19 @@ import java.util.Map;
  */
 public class StoreLabelServlet extends HttpServlet {
   private final SnipSpace space;
+  private final Configuration config;
 
-  public StoreLabelServlet(SnipSpace space) {
+  public StoreLabelServlet(SnipSpace space, Configuration config) {
+    this.config = config;
     this.space = space;
   }
 
   protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-    Configuration config = Application.get().getConfiguration();
     storeLabel(request, response);
   }
 
   private void storeLabel(HttpServletRequest request, HttpServletResponse response)
           throws IOException, ServletException {
-    Configuration config = Application.get().getConfiguration();
-
     String snipName = request.getParameter("snipname");
 
     // cancel pressed

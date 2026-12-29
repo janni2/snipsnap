@@ -53,9 +53,8 @@ public class AccessKeysTest {
   /** The storage in a database has to work without its table, as in a wiki that is older than the keys. */
   private void use(String kind) {
     if ("file".equals(kind)) {
-      Application.forceGet().setConfiguration((Configuration) Proxy.newProxyInstance(getClass().getClassLoader(),
+      storage = new FileAccessKeyStorage((Configuration) Proxy.newProxyInstance(getClass().getClassLoader(),
         new Class<?>[]{Configuration.class}, (proxy, method, arguments) -> directory.toString()));
-      storage = new FileAccessKeyStorage();
     } else {
       JdbcDataSource h2 = new JdbcDataSource();
       h2.setURL("jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");

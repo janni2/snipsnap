@@ -29,7 +29,6 @@ import org.snipsnap.snip.storage.FileSnipStorage;
 import org.snipsnap.util.SafeFile;
 import org.snipsnap.snip.attachment.Attachment;
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.api.app.Application;
 
 import java.io.*;
 
@@ -41,9 +40,13 @@ import java.io.*;
  */
 
 public class FileAttachmentStorage implements AttachmentStorage {
+  private final Configuration config;
+
+  public FileAttachmentStorage(Configuration config) {
+    this.config = config;
+  }
 
   private File getFile(Attachment attachment) {
-    Configuration config = Application.get().getConfiguration();
     File filePath = config.getFilePath();
 
     return resolve(filePath, attachment.getLocation());

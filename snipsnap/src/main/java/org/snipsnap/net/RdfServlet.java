@@ -26,12 +26,10 @@
 package org.snipsnap.net;
 
 import org.snipsnap.api.config.Configuration;
-import org.snipsnap.config.ConfigurationProxy;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.serialization.RdfWriter;
-import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,15 +44,12 @@ import javax.xml.stream.XMLStreamException;
  * @version $Id$
  */
 public class RdfServlet extends HttpServlet {
-    private Configuration config;
     private final SnipSpace space;
+    private final Configuration config;
 
-    public RdfServlet(SnipSpace space) {
+    public RdfServlet(SnipSpace space, Configuration config) {
+        this.config = config;
         this.space = space;
-    }
-
-    public void init(ServletConfig servletConfig) throws ServletException {
-        config = ConfigurationProxy.getInstance();
     }
 
     public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {

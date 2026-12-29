@@ -50,19 +50,20 @@ import java.io.IOException;
  */
 public class PostStoreServlet extends HttpServlet {
   private final SnipSpace space;
+  private final Configuration config;
 
-  public PostStoreServlet(SnipSpace space) {
+  public PostStoreServlet(SnipSpace space, Configuration config) {
+    this.config = config;
     this.space = space;
   }
 
   public void doPost(HttpServletRequest request, HttpServletResponse response)
     throws ServletException, IOException {
-    Configuration config = Application.get().getConfiguration();
     String title = request.getParameter("title");
     String content = request.getParameter("content");
     String snipName = request.getParameter("name");
     if (null == snipName || "".equals(snipName)) {
-      snipName = Application.get().getConfiguration().getStartSnip();
+      snipName = config.getStartSnip();
     }
 
     if (request.getParameter("preview") != null) {

@@ -35,8 +35,9 @@ Components are created by Spring and depend on each other by the parameters of t
 Servlets, macros, list formatters and feeders get them the same way. Snips and labels are data and
 get what they need with the call of a method. Only what has no other way uses `SnipSpaceFactory` or `SnipFormatter`. Components are registered in `ComponentConfiguration`.
 
-`Application.get()` belongs to the current thread, that is to the current request. It knows the user, the
-configuration and the parameters of the request.
+`Application.get()` belongs to the current thread, that is to the current request. It knows the user and the
+parameters of the request. The settings of the wiki come by constructor like a component, ask for
+`org.snipsnap.api.config.Configuration`. Every call returns the current value, so ask again instead of keeping values.
 
 == Rendering
 

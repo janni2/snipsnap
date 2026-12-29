@@ -27,7 +27,6 @@ package org.snipsnap.render.macro;
 
 import org.snipsnap.util.Encoder;
 import org.snipsnap.util.ResourceManager;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.render.links.BackLinks;
@@ -52,8 +51,10 @@ import java.util.List;
 
 public class WeblogMacro extends Macro {
   private final SnipSpace space;
+  private final Configuration config;
 
-  public WeblogMacro(SnipSpace space) {
+  public WeblogMacro(SnipSpace space, Configuration config) {
+    this.config = config;
     this.space = space;
   }
 
@@ -130,8 +131,6 @@ public class WeblogMacro extends Macro {
         writer.write("</div>");
       }
 
-      Configuration conf = Application.get().getConfiguration();
-
       writer.write(entry.getXMLContent());
       writer.write(" <a href=\"");
       SnipLink.appendUrl(writer, entry.getName());
@@ -148,7 +147,7 @@ public class WeblogMacro extends Macro {
       writer.write(entry.getComments().getPostString());
       writer.write("</div><p class=\"paragraph\"/>");
 
-      if ("true".equals(conf.getFeatureReferrerShow())) {
+      if ("true".equals(config.getFeatureReferrerShow())) {
         writer.write("<div class=\"snip-backlinks\">");
         BackLinks.appendTo(writer, entry.getAccess().getBackLinks(), 5);
         writer.write("</div>");

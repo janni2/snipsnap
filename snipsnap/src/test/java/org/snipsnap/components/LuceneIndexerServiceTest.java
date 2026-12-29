@@ -47,7 +47,7 @@ public class LuceneIndexerServiceTest extends SnipTestSupport {
     config.setGlobal(Globals.APP_FILE_STORE, directory.toString());
     SnipSpace space = (SnipSpace) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{SnipSpace.class},
       (proxy, method, args) -> "getAll".equals(method.getName()) ? snips : null);
-    index = new LuceneIndexerService(new StaticListableBeanFactory(Map.of("space", space)).getBeanProvider(SnipSpace.class));
+    index = new LuceneIndexerService(new StaticListableBeanFactory(Map.of("space", space)).getBeanProvider(SnipSpace.class), Application.get().getConfiguration());
   }
 
   @AfterEach

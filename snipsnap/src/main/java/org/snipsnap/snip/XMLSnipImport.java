@@ -26,6 +26,7 @@ package org.snipsnap.snip;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.snipsnap.api.app.Application;
 import org.snipsnap.versioning.VersionInfo;
 import org.snipsnap.snip.attachment.storage.FileAttachmentStorage;
 import org.snipsnap.util.SafeXml;
@@ -35,7 +36,6 @@ import org.dom4j.Element;
 import org.dom4j.ElementHandler;
 import org.dom4j.ElementPath;
 import org.dom4j.io.SAXReader;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.components.IndexerService;
 import org.snipsnap.api.user.User;
@@ -85,8 +85,10 @@ public class XMLSnipImport {
   private final UserManager users;
   private final VersionManager versionManager;
   private final IndexerService indexer;
+  private final Configuration config;
 
-  public XMLSnipImport(SnipSpace space, UserManager users, VersionManager versionManager, IndexerService indexer) {
+  public XMLSnipImport(SnipSpace space, UserManager users, VersionManager versionManager, IndexerService indexer, Configuration config) {
+    this.config = config;
     this.space = space;
     this.users = users;
     this.versionManager = versionManager;
@@ -250,8 +252,8 @@ public class XMLSnipImport {
   }
 
   /** Where the attached files belong, other places are refused. */
-  private static Map<Element, File> attachmentFiles(Element snipEl) {
-    File attRoot = Application.get().getConfiguration().getFilePath();
+  private Map<Element, File> attachmentFiles(Element snipEl) {
+    File attRoot = config.getFilePath();
     Map<Element, File> files = new LinkedHashMap<>();
     Element attachmentsEl = snipEl.element("attachments");
     if (null != attachmentsEl) {
@@ -262,7 +264,7 @@ public class XMLSnipImport {
     return files;
   }
 
-  private static void restoreAttachments(Element snipEl) {
+  private void restoreAttachments(Element snipEl) {
     attachmentFiles(snipEl).forEach((att, attFile) -> {
       Element data = att.element("data");
       if (data != null) {

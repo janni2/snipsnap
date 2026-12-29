@@ -221,11 +221,11 @@ public class McpServer {
 
   private ObjectNode listTools() {
     ObjectNode result = object();
-    ArrayNode tools = (ArrayNode) JSON.readTree(WikiTools.DESCRIPTION);
-    if (WikiTools.mayWrite()) {
-      tools.addAll((ArrayNode) JSON.readTree(WikiTools.WRITING));
+    ArrayNode offered = (ArrayNode) JSON.readTree(WikiTools.DESCRIPTION);
+    if (tools.mayWrite()) {
+      offered.addAll((ArrayNode) JSON.readTree(WikiTools.WRITING));
     }
-    result.set("tools", tools);
+    result.set("tools", offered);
     return result;
   }
 

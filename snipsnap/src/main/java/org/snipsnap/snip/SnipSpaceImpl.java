@@ -28,6 +28,7 @@ package org.snipsnap.snip;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.date.Times;
 import org.snipsnap.snip.attachment.storage.AttachmentStorage;
@@ -78,19 +79,21 @@ public class SnipSpaceImpl implements SnipSpace {
   private final AttachmentStorage attachmentStorage;
 
   private final Map<String, Blog> blogs = new ConcurrentHashMap<>();
+  private final Configuration config;
 
   public SnipSpaceImpl(SnipStorage storage,
                        VersionManager versionManager,
                        IndexerService indexer,
                        ApplicationEventPublisher events,
-                       AttachmentStorage attachmentStorage) {
+                       AttachmentStorage attachmentStorage, Configuration config) {
+    this.config = config;
     this.versionManager = versionManager;
     this.indexer = indexer;
     this.events = events;
     this.attachmentStorage = attachmentStorage;
 
     // a database can keep the snips that are not used and searches on its own, everything else needs all snips in memory
-    boolean onlyUsed = "cache".equals(Application.get().getConfiguration().getCache());
+    boolean onlyUsed = "cache".equals(config.getCache());
     this.storage = onlyUsed && storage instanceof SearchableSnipStorage searchable ? searchable : new MemorySnipStorage(storage);
 
     changed.fill(this.storage.storageByRecent(50));
@@ -126,7 +129,7 @@ public class SnipSpaceImpl implements SnipSpace {
   }
 
   public Blog getBlog() {
-    return getBlog(Application.get().getConfiguration().getStartSnip());
+    return getBlog(config.getStartSnip());
   }
 
   // Perhaps add getBlog(Snip)
@@ -134,7 +137,7 @@ public class SnipSpaceImpl implements SnipSpace {
     if (null == name) {
       return getBlog();
     }
-    return blogs.computeIfAbsent(name, key -> (Blog) Aspects.wrap(new BlogImpl(this, key)));
+    return blogs.computeIfAbsent(name, key -> (Blog) Aspects.wrap(new BlogImpl(this, key, config)));
   }
 
   // A snip is changed by the user (created, stored)

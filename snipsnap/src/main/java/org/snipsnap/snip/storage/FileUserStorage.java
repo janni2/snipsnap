@@ -27,7 +27,7 @@ package org.snipsnap.snip.storage;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.snipsnap.api.app.Application;
+import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.storage.UserStorage;
 import org.snipsnap.api.user.User;
 import org.snipsnap.date.Times;
@@ -57,6 +57,12 @@ public class FileUserStorage implements UserStorage {
   private static final String SUFFIX = ".properties";
 
   private final UserSerializer serializer = UserSerializer.getInstance();
+
+  private final Configuration config;
+
+  public FileUserStorage(Configuration config) {
+    this.config = config;
+  }
 
   public void storageStore(User user) {
     File file = file(user.getLogin());
@@ -114,11 +120,11 @@ public class FileUserStorage implements UserStorage {
     return users;
   }
 
-  private static File directory() {
-    return new File(Application.get().getConfiguration().getFileStore(), "users");
+  private File directory() {
+    return new File(config.getFileStore(), "users");
   }
 
-  private static File file(String login) {
+  private File file(String login) {
     return SafeFile.resolve(directory(), login + SUFFIX);
   }
 

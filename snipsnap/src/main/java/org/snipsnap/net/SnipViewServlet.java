@@ -55,8 +55,10 @@ public class SnipViewServlet extends HttpServlet {
   private final AuthenticationService authentication;
   private final SnipSpace space;
   private final ReferrerBlacklist blacklist;
+  private final Configuration config;
 
-  public SnipViewServlet(AuthenticationService authentication, SnipSpace space, ReferrerBlacklist blacklist) {
+  public SnipViewServlet(AuthenticationService authentication, SnipSpace space, ReferrerBlacklist blacklist, Configuration config) {
+    this.config = config;
     this.blacklist = blacklist;
     this.authentication = authentication;
     this.space = space;
@@ -70,7 +72,6 @@ public class SnipViewServlet extends HttpServlet {
   public void doGet(HttpServletRequest request, HttpServletResponse response)
           throws IOException, ServletException {
 
-    Configuration config = Application.get().getConfiguration();
     User user = Application.get().getUser();
 
     if (authentication.isAuthenticated(user)) {

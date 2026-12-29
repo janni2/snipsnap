@@ -204,8 +204,10 @@ public class WikiTools {
 
   private final SearchService search;
   private final SnipSpace space;
+  private final Configuration config;
 
-  public WikiTools(SearchService search, SnipSpace space) {
+  public WikiTools(SearchService search, SnipSpace space, Configuration config) {
+    this.config = config;
     this.search = search;
     this.space = space;
   }
@@ -225,9 +227,9 @@ public class WikiTools {
     };
   }
 
-  static boolean mayWrite() {
+  boolean mayWrite() {
     Application app = Application.get();
-    return app.getConfiguration().allow(Configuration.APP_PERM_AGENTSWRITE) && Permission.CREATE_SNIP.isAllowed(app.getUser(), null);
+    return config.allow(Configuration.APP_PERM_AGENTSWRITE) && Permission.CREATE_SNIP.isAllowed(app.getUser(), null);
   }
 
   /** Synchronized, so that two agents cannot create the same page. */
@@ -378,7 +380,7 @@ public class WikiTools {
       && Markdown.linkedPages(content).contains(page);
   }
 
-  private static Result list(List<Snip> found, JsonNode limit, String words) {
+  private Result list(List<Snip> found, JsonNode limit, String words) {
     List<String> pages = found.stream().limit(count(limit))
       .map(snip -> describe(snip) + "Excerpt: " + excerpt(snip.getContent(), words) + '\n').toList();
     return new Result(found.size() + " found, " + pages.size() + " shown\n\n" + String.join("\n", pages), false);
@@ -399,8 +401,7 @@ public class WikiTools {
       + (field.details().isEmpty() ? "" : ": " + String.join(", ", field.details())) + ")\n").collect(Collectors.joining());
   }
 
-  private static String describe(Snip snip) {
-    Configuration config = Application.get().getConfiguration();
+  private String describe(Snip snip) {
     return "Page: " + snip.getName() + '\n'
       + "Address: " + config.getSnipUrl(snip.getNameEncoded()) + '\n'
       + "Created: " + date(snip.getCTime()) + " by " + snip.getCUser() + '\n'

@@ -23,7 +23,6 @@
  * --LICENSE NOTICE--
  */
 package org.snipsnap.net;
-import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
@@ -42,8 +41,10 @@ import java.io.IOException;
  */
 public class ThemeImageServlet extends HttpServlet {
   private final SnipSpace space;
+  private final Configuration config;
 
-  public ThemeImageServlet(SnipSpace space) {
+  public ThemeImageServlet(SnipSpace space, Configuration config) {
+    this.config = config;
     this.space = space;
   }
 
@@ -53,7 +54,6 @@ public class ThemeImageServlet extends HttpServlet {
     String fileName = request.getPathInfo();
 
     if (fileName != null && fileName.length() > 1) {
-      Configuration config = Application.get().getConfiguration();
       Snip themeSnip = space.load("SnipSnap/themes/"+config.getTheme());
 
       if(themeSnip != null) {

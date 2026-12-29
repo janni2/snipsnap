@@ -71,7 +71,7 @@ public class McpServerTest extends SnipTestSupport {
       }
       return "heron".equals(args[0]) ? new SearchResult(List.of("Größe", "deleted"), 2) : SearchResult.EMPTY;
     });
-    server = new McpServer(new WikiTools(new SearchService(index), space), "1.2");
+    server = new McpServer(new WikiTools(new SearchService(index), space, Application.get().getConfiguration()), "1.2");
   }
 
   private static void addPage(Map<String, Snip> pages, String name, String content) {
