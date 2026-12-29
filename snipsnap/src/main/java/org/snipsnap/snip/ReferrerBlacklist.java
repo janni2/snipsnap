@@ -27,7 +27,6 @@ package org.snipsnap.snip;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
 
@@ -56,10 +55,15 @@ public class ReferrerBlacklist {
   private record Entries(Instant modified, List<Predicate<URL>> entries) {
   }
 
-  private static volatile Entries cache;
+  private final SnipSpace space;
+  private volatile Entries cache;
+
+  public ReferrerBlacklist(SnipSpace space) {
+    this.space = space;
+  }
 
   /** Addresses without a dot in the host are refused too, they are only known in a local network. */
-  public static boolean allows(String url) {
+  public boolean allows(String url) {
     try {
       URL address = new URL(url);
       return address.getHost().contains(".") && entries().stream().noneMatch(entry -> entry.test(address));
@@ -69,8 +73,8 @@ public class ReferrerBlacklist {
     }
   }
 
-  private static List<Predicate<URL>> entries() {
-    Snip snip = Components.getComponent(SnipSpace.class).load(NAME);
+  private List<Predicate<URL>> entries() {
+    Snip snip = space.load(NAME);
     if (null == snip) {
       return List.of();
     }

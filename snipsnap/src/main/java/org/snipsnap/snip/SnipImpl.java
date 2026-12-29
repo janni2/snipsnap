@@ -271,12 +271,6 @@ public class SnipImpl implements Snip {
     return SnipLink.createLink(this.name);
   }
 
-  public String getAttachmentString() {
-    // THIS IS FILE DEPENDENT!
-    // ABSTRACT TO ATTACHMENT STORAGE      \
-    return attachments.getLinks(name);
-  }
-
   public String toXML() {
     return SnipFormatter.toXML(null == proxy ? this : proxy, getContent());
   }

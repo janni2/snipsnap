@@ -28,6 +28,7 @@ import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipSpace;
+import org.snipsnap.snip.ReferrerBlacklist;
 import org.snipsnap.user.AuthenticationService;
 import org.snipsnap.api.user.User;
 
@@ -46,8 +47,10 @@ import java.io.PrintWriter;
 public class SnipRawServlet extends HttpServlet {
   private final AuthenticationService authentication;
   private final SnipSpace space;
+  private final ReferrerBlacklist blacklist;
 
-  public SnipRawServlet(AuthenticationService authentication, SnipSpace space) {
+  public SnipRawServlet(AuthenticationService authentication, SnipSpace space, ReferrerBlacklist blacklist) {
+    this.blacklist = blacklist;
     this.authentication = authentication;
     this.space = space;
   }
@@ -79,7 +82,7 @@ public class SnipRawServlet extends HttpServlet {
     PrintWriter out = response.getWriter();
     // Snip does not exist
     if (null != snip) {
-      snip.getAccess().handle(snip.getName(), request);
+      snip.getAccess().handle(snip.getName(), request, blacklist);
       space.delayedStore(snip);
       out.println(snip.getContent());
     } else {

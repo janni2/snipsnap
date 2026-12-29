@@ -30,6 +30,7 @@ import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.label.Labels;
 import org.snipsnap.date.Times;
+import org.snipsnap.snip.attachment.storage.AttachmentStorage;
 import org.snipsnap.user.Permissions;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.interceptor.Aspects;
@@ -74,16 +75,19 @@ public class SnipSpaceImpl implements SnipSpace {
   private VersionManager versionManager;
   private IndexerService indexer;
   private final ApplicationEventPublisher events;
+  private final AttachmentStorage attachmentStorage;
 
   private final Map<String, Blog> blogs = new ConcurrentHashMap<>();
 
   public SnipSpaceImpl(SnipStorage storage,
                        VersionManager versionManager,
                        IndexerService indexer,
-                       ApplicationEventPublisher events) {
+                       ApplicationEventPublisher events,
+                       AttachmentStorage attachmentStorage) {
     this.versionManager = versionManager;
     this.indexer = indexer;
     this.events = events;
+    this.attachmentStorage = attachmentStorage;
 
     // a database can keep the snips that are not used and searches on its own, everything else needs all snips in memory
     boolean onlyUsed = "cache".equals(Application.get().getConfiguration().getCache());
@@ -279,7 +283,7 @@ public class SnipSpaceImpl implements SnipSpace {
   public Snip copy(Snip snip, String newName) {
     Snip copy = create(newName, snip.getContent());
     copy.setLabels(new Labels(copy, snip.getLabels().toString()));
-    copy.setAttachments(snip.getAttachments().copy(copy.getName()));
+    copy.setAttachments(snip.getAttachments().copy(copy.getName(), attachmentStorage));
     store(copy);
     // last, because the copy may be locked for the user from here on
     copy.setPermissions(new Permissions(snip.getPermissions().toString()));

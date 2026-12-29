@@ -54,9 +54,11 @@ public class Maintenance implements SetupHandler {
   private static final Pattern OLD_POST = Pattern.compile("\\d{4}-\\d\\d-\\d\\d");
 
   private final ObjectProvider<SnipSpace> space;
+  private final ObjectProvider<ReferrerBlacklist> blacklist;
   private volatile Worker worker;
 
-  public Maintenance(ObjectProvider<SnipSpace> space) {
+  public Maintenance(ObjectProvider<SnipSpace> space, ObjectProvider<ReferrerBlacklist> blacklist) {
+    this.blacklist = blacklist;
     this.space = space;
   }
 
@@ -101,8 +103,8 @@ public class Maintenance implements SetupHandler {
     return isEmpty(snip.getParentName()) && OLD_POST.matcher(snip.getName()).matches();
   }
 
-  private static boolean isSpam(String url) {
-    return !ReferrerBlacklist.allows(url);
+  private boolean isSpam(String url) {
+    return !blacklist.getObject().allows(url);
   }
 
   private static boolean isEmpty(String name) {
@@ -141,7 +143,7 @@ public class Maintenance implements SetupHandler {
           space.systemStore(snip);
         });
         forEach(found.spam, snip -> {
-          if (snip.getBackLinks().removeIf(Maintenance::isSpam)) {
+          if (snip.getBackLinks().removeIf(Maintenance.this::isSpam)) {
             space.systemStore(snip);
           }
         });

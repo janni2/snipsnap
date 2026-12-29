@@ -47,11 +47,9 @@ import java.io.IOException;
  * @version $Id$
  */
 public class LabelsServlet extends HttpServlet {
-  private final LabelManager manager;
   private final SnipSpace space;
 
-  public LabelsServlet(LabelManager manager, SnipSpace space) {
-    this.manager = manager;
+  public LabelsServlet(SnipSpace space) {
     this.space = space;
   }
 
@@ -82,11 +80,11 @@ public class LabelsServlet extends HttpServlet {
     }
     request.setAttribute("snip", snip);
 
-    request.setAttribute("labelmanager", manager);
+    request.setAttribute("labeltypes", LabelManager.getTypes());
 
     if(null != request.getParameter("add")) {
       String labelType = request.getParameter("labeltype");
-      Label label = manager.getLabel(labelType);
+      Label label = LabelManager.getLabel(labelType);
       if (label == null) {
         response.sendError(HttpServletResponse.SC_BAD_REQUEST, "unknown label type");
         return;

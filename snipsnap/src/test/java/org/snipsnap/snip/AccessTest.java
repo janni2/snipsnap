@@ -41,6 +41,6 @@ public class AccessTest extends SnipTestSupport {
 
   @Test
   public void testLocalhost() {
-    assertTrue(!ReferrerBlacklist.allows("http://localhost"), "Host is local");
+    assertTrue(!new ReferrerBlacklist(null).allows("http://localhost"), "Host is local");
   }
 }

@@ -49,7 +49,9 @@ import org.snipsnap.snip.SnipSpaceImpl;
 import org.snipsnap.snip.XMLSnipExport;
 import org.snipsnap.snip.XMLSnipImport;
 import org.snipsnap.snip.attachment.storage.FileAttachmentStorage;
-import org.snipsnap.snip.label.LabelManager;
+import org.snipsnap.snip.ReferrerBlacklist;
+import org.snipsnap.snip.attachment.storage.AttachmentStorage;
+import org.snipsnap.user.CurrentUsers;
 import org.snipsnap.snip.storage.FileAccessKeyStorage;
 import org.snipsnap.snip.storage.JDBCAccessKeyStorage;
 import org.snipsnap.snip.storage.JDBCSnipStorage;
@@ -98,7 +100,7 @@ public class ComponentConfiguration {
     LoginThrottle.class, DefaultAuthenticationService.class, PasswordService.class, Logins.class, Visitors.class,
     AccessKeys.class, ProgramLogin.class,
     FileAttachmentStorage.class, PlainTextRenderEngine.class, LuceneIndexerService.class,
-    SearchService.class, ConfigurationManager.class, LabelManager.class,
+    SearchService.class, ConfigurationManager.class, CurrentUsers.class, ReferrerBlacklist.class,
     PostDaemon.class, Pages.class, Templates.class, HomePage.class, XMLSnipImport.class, XMLSnipExport.class, InitializeDatabase.class);
 
   @Bean(Components.DEFAULT_ENGINE)
@@ -107,8 +109,9 @@ public class ComponentConfiguration {
   }
 
   @Bean
-  SnipSpace snipSpace(SnipStorage storage, VersionManager versions, IndexerService indexer, ApplicationEventPublisher events) {
-    return (SnipSpace) Aspects.wrap(new SnipSpaceImpl(storage, versions, indexer, events),
+  SnipSpace snipSpace(SnipStorage storage, VersionManager versions, IndexerService indexer, ApplicationEventPublisher events,
+                     AttachmentStorage attachments) {
+    return (SnipSpace) Aspects.wrap(new SnipSpaceImpl(storage, versions, indexer, events, attachments),
                                     new MissingInterceptor(), new SnipSpaceACLInterceptor());
   }
 

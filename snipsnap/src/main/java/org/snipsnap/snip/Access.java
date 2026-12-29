@@ -44,7 +44,7 @@ public class Access {
   private int viewCount = 0;
 
   // DO NOT store snip in Acess this creates problems with Aspects
-  public void handle(String snipName, HttpServletRequest request) {
+  public void handle(String snipName, HttpServletRequest request, ReferrerBlacklist blacklist) {
     User user = Application.get().getUser();
     if (!user.isNonUser()) {
       incViewCount();
@@ -71,7 +71,7 @@ public class Access {
           // do not count localhosts, single hosts and ignored urls. Will
           // not find local network IPs and MacOS X
           // hosts like megid.local
-          if (ReferrerBlacklist.allows(referrer)) {
+          if (blacklist.allows(referrer)) {
             backLinks.addLink(referrer);
           }
         }

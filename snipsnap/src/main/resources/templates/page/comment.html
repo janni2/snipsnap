@@ -6,7 +6,7 @@
    <div class="comment-title">
     <a th:name="${comment.name}"></a>
     <h2 class="comment-name">
-     <a th:href="|raw/${comment.nameEncoded}|" th:utext="${tools.image('Icon-Comment')}"></a> <th:block th:utext="${comment.modified.short}"/>
+     <a th:href="|raw/${comment.nameEncoded}|" th:utext="${tools.image('Icon-Comment')}"></a> <th:block th:utext="${tools.modifiedShort(comment)}"/>
      <a th:href="|comments/${snip.nameEncoded}#${comment.name}|" th:utext="${tools.image('Icon-Permalink')}"></a>
     </h2>
     <div th:if="${tools.may('EDIT_COMMENT', comment)}" class="comment-buttons">[<a th:href="|exec/edit?name=${comment.nameEncoded}|" th:text="#{menu.edit}">edit</a>]

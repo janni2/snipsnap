@@ -3,6 +3,7 @@ package org.snipsnap.security;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.snipsnap.api.user.User;
+import org.snipsnap.user.CurrentUsers;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
@@ -15,13 +16,16 @@ import java.util.List;
 public class Logins {
   private final SecurityContextRepository sessions;
   private final RememberMe rememberMe;
+  private final CurrentUsers currentUsers;
 
-  public Logins(SecurityContextRepository sessions, RememberMe rememberMe) {
+  public Logins(SecurityContextRepository sessions, RememberMe rememberMe, CurrentUsers currentUsers) {
+    this.currentUsers = currentUsers;
     this.sessions = sessions;
     this.rememberMe = rememberMe;
   }
 
   public void login(HttpServletRequest request, HttpServletResponse response, User user) {
+    currentUsers.enter(user, request.getSession());
     Authentication login = UsernamePasswordAuthenticationToken.authenticated(new LoggedIn(user), null, List.of());
     SecurityContext context = SecurityContextHolder.createEmptyContext();
     context.setAuthentication(login);

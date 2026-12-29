@@ -27,7 +27,7 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Passwords |SHA-1 |PBKDF2 with salt
 |Login |own code for cookies, sessions and certificates |Spring Security
 |Unit tests |never started, `junit.jar` was missing |238
-|Tests over HTTP |none |340 checks, with files and with every database
+|Tests over HTTP |none |343 checks, with files and with every database
 |===
 
 == The rule: every step works

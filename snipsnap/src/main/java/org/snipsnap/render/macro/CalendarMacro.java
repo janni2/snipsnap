@@ -27,6 +27,7 @@ package org.snipsnap.render.macro;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.util.ResourceManager;
+import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.date.Month;
 
 import java.io.IOException;
@@ -41,6 +42,12 @@ import java.io.Writer;
 
 public class CalendarMacro extends Macro {
   private static final Logger LOG = LoggerFactory.getLogger(CalendarMacro.class);
+
+  private final SnipSpace space;
+
+  public CalendarMacro(SnipSpace space) {
+    this.space = space;
+  }
 
   public String getName() {
     return "calendar";
@@ -69,7 +76,7 @@ public class CalendarMacro extends Macro {
       LOG.warn("illegal number of arguments: {}", params.getLength());
     }
 
-    Month m = new Month();
+    Month m = new Month(space);
     if (-1 == year || -1 == month) {
       writer.write(m.getView(paramCount==2));
     } else {

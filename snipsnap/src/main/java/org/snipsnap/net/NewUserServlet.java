@@ -125,7 +125,6 @@ public class NewUserServlet extends HttpServlet {
         user = users.create(login, password, email);
         // a session id somebody else may know becomes worthless
         request.changeSessionId();
-        Application.get().setUser(user, session);
         homePage.create(login);
 
         // the session still belongs to the guest who registered

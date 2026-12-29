@@ -27,9 +27,9 @@ package org.snipsnap.user;
 
 import org.snipsnap.api.app.Application;
 
-import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpSessionEvent;
 import jakarta.servlet.http.HttpSessionListener;
+import org.springframework.beans.factory.ObjectProvider;
 
 /**
  * Gets called when a session gets a timeout and removes the
@@ -40,13 +40,18 @@ import jakarta.servlet.http.HttpSessionListener;
  */
 
 public class SessionListener implements HttpSessionListener {
+  private final ObjectProvider<CurrentUsers> currentUsers;
+
+  public SessionListener(ObjectProvider<CurrentUsers> currentUsers) {
+    this.currentUsers = currentUsers;
+  }
+
   public void sessionCreated(HttpSessionEvent event) {
     event.getSession().setMaxInactiveInterval(60*60);
   }
 
   public void sessionDestroyed(HttpSessionEvent event) {
-    HttpSession session = event.getSession();
     Application.forceGet();
-    Application.removeCurrentUser(session);
+    currentUsers.getObject().leave(event.getSession());
   }
 }

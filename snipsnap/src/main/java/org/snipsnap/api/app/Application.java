@@ -28,16 +28,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.config.ConfigurationProxy;
-import org.snipsnap.api.container.Components;
-import org.snipsnap.user.AuthenticationService;
-import org.snipsnap.user.UserManager;
 import org.snipsnap.api.user.User;
 
-import jakarta.servlet.http.HttpSession;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -51,8 +44,6 @@ public class Application {
 
   public final static String URL = "_url";
   public final static String REMOTE_ADDRESS = "_remoteAddress";
-
-  private static final Map<HttpSession, User> currentUsers = new ConcurrentHashMap<>();
 
   private static ThreadLocal<Application> instance = new ThreadLocal<>() {
     protected synchronized Application initialValue() {
@@ -105,46 +96,6 @@ public class Application {
 
   public void setParameters(Map<String, Object> parameters) {
     this.params = parameters;
-  }
-
-  public void setUser(User user, HttpSession session) {
-    if (this.user == user) {
-      return;
-    }
-
-    if (this.user != null) {
-      Application.removeCurrentUser(session);
-    }
-    setUser(user);
-    Application.addCurrentUser(user, session);
-    if(user.isGuest() || user.isNonUser()) {
-      session.setMaxInactiveInterval(120);
-    }
-    return;
-  }
-
-  public static synchronized void addCurrentUser(User user, HttpSession session) {
-    currentUsers.put(session, user);
-  }
-
-  public static List<User> getCurrentUsers() {
-    List<User> users = new ArrayList<>();
-    for (User user : currentUsers.values()) {
-      if (!(user.isGuest() || user.isNonUser() || users.contains(user))) {
-        users.add(user);
-      }
-    }
-    return users;
-  }
-
-  public static synchronized void removeCurrentUser(HttpSession session) {
-    User user = null == session ? null : currentUsers.remove(session);
-    if (null == user) {
-      LOG.debug("nobody to remove from session {}", session);
-    } else if (Components.getComponent(AuthenticationService.class).isAuthenticated(user)) {
-      LOG.debug("Removing authenticated user from session: {}", user);
-      Components.getComponent(UserManager.class).loggedOut(user);
-    }
   }
 
   public void storeObject(String key, Object value) {

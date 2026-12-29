@@ -61,7 +61,7 @@ public class Comments {
    */
   private void init() {
     if (null == comments) {
-      comments = SnipSpaceFactory.getInstance().getComments(snip);
+      comments = space.getComments(snip);
     }
 
     if (null == users) {

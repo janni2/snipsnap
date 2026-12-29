@@ -32,8 +32,8 @@ Names of classes tell what they are for:
 for example `SnipSpaceImpl`
 
 Components are created by Spring and depend on each other by the parameters of their constructors.
-Servlets, macros, list formatters and feeders get them the same way. Labels, snips and pages are not created
-by Spring and use `Components.getComponent(SnipSpace.class)`. Components are registered in `ComponentConfiguration`.
+Servlets, macros, list formatters and feeders get them the same way. Snips and labels are data and
+get what they need with the call of a method. Only what has no other way uses `SnipSpaceFactory` or `SnipFormatter`. Components are registered in `ComponentConfiguration`.
 
 `Application.get()` belongs to the current thread, that is to the current request. It knows the user, the
 configuration and the parameters of the request.
@@ -156,7 +156,7 @@ include::{examples}/ExamplesTest.java[tag=write]
 include::{examples}/ExamplesTest.java[tag=read]
 ----
 
-In SnipSnap the storage is a component: `Components.getComponent(AttachmentStorage.class)`. It keeps the files in a
+In SnipSnap the storage is a component, ask for `AttachmentStorage` in a constructor. It keeps the files in a
 directory. To keep them somewhere else, implement `AttachmentStorage` and replace `FileAttachmentStorage` in
 `ComponentConfiguration`. This one keeps them in memory:
 

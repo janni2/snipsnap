@@ -28,7 +28,6 @@ package org.snipsnap.api.label;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snipsnap.api.snip.Snip;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.snip.label.LabelManager;
 
 import java.util.*;
@@ -120,14 +119,14 @@ public class Labels {
   }
 
   private Label createDefaultLabel(String name, String value) {
-    Label label = (Components.getComponent(LabelManager.class)).getDefaultLabel();
+    Label label = LabelManager.getDefaultLabel();
     label.setName(name);
     label.setValue(value);
     return label;
   }
 
   private Label createLabel(String type, String name, String value) {
-    Label label = (Components.getComponent(LabelManager.class)).getLabel(type);
+    Label label = LabelManager.getLabel(type);
     if (label == null) {
       // the kind of label is gone, but what it says is worth keeping
       LOG.debug("unknown type of label: {}", type);

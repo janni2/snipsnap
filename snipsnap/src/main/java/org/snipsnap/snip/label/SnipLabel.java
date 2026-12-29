@@ -26,10 +26,9 @@
 package org.snipsnap.snip.label;
 
 import org.snipsnap.api.app.Application;
-import org.snipsnap.api.container.Components;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpaceFactory;
-import org.snipsnap.user.AuthenticationService;
+import org.snipsnap.api.user.User;
 
 /**
  * SnipLabel connects a Snip to another Snip (should it be possible to reference more than one Snip?)
@@ -87,11 +86,10 @@ public class SnipLabel extends BaseLabel {
   }
 
   private StringBuffer getSnipLink(StringBuffer buffer, String name) {
-    AuthenticationService service = Components.getComponent(AuthenticationService.class);
-
+    User user = Application.get().getUser();
     if (SnipSpaceFactory.getInstance().exists(name)) {
       SnipLink.appendLink(buffer, name, name);
-    } else if (!service.isAuthenticated(Application.get().getUser())) {
+    } else if (user.isGuest() || user.isNonUser()) {
       buffer.append(html(name));
     } else {
       SnipLink.appendCreateLink(buffer, name);

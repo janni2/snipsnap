@@ -32,6 +32,7 @@ import org.snipsnap.api.snip.Snip;
 import org.snipsnap.api.snip.SnipLink;
 import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.user.User;
+import org.snipsnap.snip.ReferrerBlacklist;
 import org.snipsnap.user.AuthenticationService;
 
 import jakarta.servlet.RequestDispatcher;
@@ -53,8 +54,10 @@ public class SnipViewServlet extends HttpServlet {
 
   private final AuthenticationService authentication;
   private final SnipSpace space;
+  private final ReferrerBlacklist blacklist;
 
-  public SnipViewServlet(AuthenticationService authentication, SnipSpace space) {
+  public SnipViewServlet(AuthenticationService authentication, SnipSpace space, ReferrerBlacklist blacklist) {
+    this.blacklist = blacklist;
     this.authentication = authentication;
     this.space = space;
   }
@@ -142,7 +145,7 @@ public class SnipViewServlet extends HttpServlet {
     Map<String, Object> params = app.getParameters();
     params.put("viewed", snip);
 
-    snip.getAccess().handle(snip.getName(), request);
+    snip.getAccess().handle(snip.getName(), request, blacklist);
     space.delayedStore(snip);
     RequestDispatcher dispatcher = request.getRequestDispatcher("/exec/snip.jsp");
     dispatcher.forward(request, response);

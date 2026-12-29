@@ -23,7 +23,7 @@
      </tr>
      <tr th:if="${#lists.isEmpty(snip.labels.all)}"><td colspan="5" th:text="#{snip.labels.nolabels}"></td></tr>
      <tr><td colspan="5" class="form-buttons">
-      <select name="labeltype"><option th:each="type : ${labelmanager.types}" th:text="${type}"></option></select>
+      <select name="labeltype"><option th:each="type : ${labeltypes}" th:text="${type}"></option></select>
       <input th:value="#{snip.labels.add}" name="add" type="submit"/><br/>
       <input th:value="#{snip.labels.delete}" name="delete" type="submit"/>
       <input th:value="#{dialog.back.to(${snip.name})}" name="cancel" type="submit"/>
