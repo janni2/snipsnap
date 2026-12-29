@@ -58,6 +58,7 @@ What users and administrators notice. How it was done is told in [docs/migration
 
 ### Fixed
 
+- A date format for the weblog that is not valid could make the start page fail
 - Removing a user, taking away a role or a new password counts at once, also for sessions that are open. Until now it had no effect until the
   next login, and the end of an old session could bring back the old password, the old roles and even a removed user
 - The server does not look up the addresses of Google and of linking sites anymore

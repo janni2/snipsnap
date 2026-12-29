@@ -27,7 +27,7 @@ to life, but its base image for Java 7 had disappeared in the meantime.
 |Passwords |SHA-1 |PBKDF2 with salt
 |Login |own code for cookies, sessions and certificates |Spring Security
 |Unit tests |never started, `junit.jar` was missing |238
-|Tests over HTTP |none |338 checks, with files and with every database
+|Tests over HTTP |none |340 checks, with files and with every database
 |===
 
 == The rule: every step works
@@ -68,6 +68,8 @@ in the Subversion archive of SnipSnap at SourceForge, which nobody had touched s
 the diagrams are the same pixel by pixel, except for the paragraph sign, which the JAR had in a wrong encoding
 * *A few lines instead of a library.* Of the XML-RPC library SnipSnap used a server and a client, of J2H the colours for Java
 code. There is no current version of either that fits, and what is needed fits into a few small classes
+* *One kind of time.* Pages, users and attachments used three classes for dates, two of them made for databases. Now it is `Instant` everywhere, and
+only `SqlTimes` knows the class of JDBC. A small program compared the dates of old and new code in eleven languages before
 * *XML-RPC did its duty.* In 2003 people wrote their weblogs with programs like w.bloggar, and all of them spoke the Blogger or MetaWeblog API.
 Today AI agents are the programs that read and write, with the Model Context Protocol. So the old interface could go, 1,600 lines
 * *Simplify only what a test holds in place.* Radeox brought its own regular expressions, a layer from the time

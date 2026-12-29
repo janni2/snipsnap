@@ -25,6 +25,8 @@
 
 package org.snipsnap.snip.storage;
 
+import org.snipsnap.date.Times;
+import org.snipsnap.jdbc.SqlTimes;
 import org.snipsnap.user.Roles;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.snipsnap.api.storage.UserStorage;
@@ -34,6 +36,7 @@ import javax.sql.DataSource;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -57,22 +60,24 @@ public class JDBCUserStorage implements UserStorage {
       "UPDATE SnipUser SET passwd=?, email=?, status=?, roles=?, " +
       "cTime=?, mTime=?, lastLogin=?, lastAccess=?, lastLogout=? WHERE login=?",
       user.getPasswd(), user.getEmail(), user.getStatus(), user.getRoles().toString(),
-      user.getCTime(), user.getMTime(), user.getLastLogin(), user.getLastAccess(), user.getLastLogout(),
+      SqlTimes.of(user.getCTime()), SqlTimes.of(user.getMTime()), SqlTimes.of(user.getLastLogin()),
+      SqlTimes.of(user.getLastAccess()), SqlTimes.of(user.getLastLogout()),
       user.getLogin());
   }
 
   public User storageCreate(String login, String passwd, String email) {
     User user = new User(login, passwd, email);
-    Timestamp now = new Timestamp(System.currentTimeMillis());
+    Instant now = Times.now();
     user.setCTime(now);
     user.setMTime(now);
     user.setLastLogin(now);
     user.setLastAccess(now);
     user.setLastLogout(now);
+    Timestamp sqlNow = SqlTimes.of(now);
     template.update(
       "INSERT INTO SnipUser (login, passwd, email, status, roles, " +
       "cTime, mTime, lastLogin, lastAccess, lastLogout) VALUES (?,?,?,?,?,?,?,?,?,?)",
-      user.getLogin(), user.getPasswd(), user.getEmail(), "", "", now, now, now, now, now);
+      user.getLogin(), user.getPasswd(), user.getEmail(), "", "", sqlNow, sqlNow, sqlNow, sqlNow, sqlNow);
     return user;
   }
 
@@ -99,11 +104,11 @@ public class JDBCUserStorage implements UserStorage {
     user.setPasswdHash(rs.getString("passwd"));
     user.setStatus(rs.getString("status"));
     user.setRoles(new Roles(rs.getString("roles")));
-    user.setCTime(rs.getTimestamp("cTime"));
-    user.setMTime(rs.getTimestamp("mTime"));
-    user.setLastLogin(rs.getTimestamp("lastLogin"));
-    user.setLastAccess(rs.getTimestamp("lastAccess"));
-    user.setLastLogout(rs.getTimestamp("lastLogout"));
+    user.setCTime(SqlTimes.get(rs, "cTime"));
+    user.setMTime(SqlTimes.get(rs, "mTime"));
+    user.setLastLogin(SqlTimes.get(rs, "lastLogin"));
+    user.setLastAccess(SqlTimes.get(rs, "lastAccess"));
+    user.setLastLogout(SqlTimes.get(rs, "lastLogout"));
     return user;
   }
 }

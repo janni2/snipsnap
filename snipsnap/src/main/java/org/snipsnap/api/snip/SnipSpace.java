@@ -26,7 +26,7 @@ package org.snipsnap.api.snip;
 
 import org.snipsnap.snip.Blog;
 
-import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -54,7 +54,7 @@ public interface SnipSpace  {
 
   public List<Snip> getAll();
 
-  public List<Snip> getSince(Timestamp date);
+  public List<Snip> getSince(Instant date);
 
   public List<Snip> getByDate(String nameSpace, String start, String end);
 

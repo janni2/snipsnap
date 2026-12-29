@@ -31,7 +31,7 @@ import org.snipsnap.api.storage.SnipStorage;
 import org.snipsnap.snip.SnipPostNameComparator;
 import org.snipsnap.snip.storage.query.QueryKit;
 
-import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -131,8 +131,8 @@ public class MemorySnipStorage implements SearchableSnipStorage {
     return QueryKit.querySorted(storageAll(), snip -> login.equals(snip.getCUser()), nameWithoutPathComparator);
   }
 
-  public List<Snip> storageByDateSince(final Timestamp date) {
-    return QueryKit.query(storageAll(), snip -> date.before(snip.getMTime()));
+  public List<Snip> storageByDateSince(final Instant date) {
+    return QueryKit.query(storageAll(), snip -> date.isBefore(snip.getMTime()));
   }
 
   public List<Snip> storageByRecent(int size) {

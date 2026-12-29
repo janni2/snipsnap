@@ -18,7 +18,7 @@
     <th:block th:unless="${#strings.isEmpty(user.status) or user.status == 'not set'}"><br/><th:block th:text="#{config.users.status}"/> <i th:text="${user.status}"></i></th:block></td>
    <td><a th:unless="${#strings.isEmpty(user.email)}" th:href="|mailto:${user.email}|" th:text="${user.email}"></a></td>
    <td th:text="${user.roles}"></td>
-   <td th:text="${#dates.format(user.lastLogin, 'yyyy-MM-dd HH:mm')}"></td>
+   <td th:text="${#temporals.format(user.lastLogin, 'yyyy-MM-dd HH:mm')}"></td>
    <td>[<a th:href="@{configure(step=users,edit=true,login=${user.login})}" th:text="#{config.users.edit}"></a>]</td>
    <td><button th:if="${user.login != app.user.login}" type="submit" name="remove" th:value="${user.login}" th:text="#{config.users.remove}"></button></td>
   </tr>

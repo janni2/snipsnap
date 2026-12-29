@@ -27,7 +27,7 @@ package org.snipsnap.api.storage;
 
 import org.snipsnap.api.snip.Snip;
 
-import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -48,7 +48,7 @@ public interface SearchableSnipStorage extends SnipStorage {
   /** Snips which this user created. */
   List<Snip> storageByUser(String login);
 
-  List<Snip> storageByDateSince(Timestamp date);
+  List<Snip> storageByDateSince(Instant date);
 
   List<Snip> storageByRecent(int size);
 

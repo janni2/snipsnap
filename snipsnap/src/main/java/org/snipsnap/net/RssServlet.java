@@ -47,7 +47,9 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 
@@ -118,6 +120,10 @@ public class RssServlet extends HttpServlet {
     }
   }
 
+  private static Date date(Instant time) {
+    return time == null ? null : Date.from(time);
+  }
+
   private static SyndFeed createFeed(String format, Feeder feeder, int count) {
     Configuration config = Application.get().getConfiguration();
     SyndFeed feed = new SyndFeedImpl();
@@ -139,8 +145,8 @@ public class RssServlet extends HttpServlet {
       entry.setLink(config.getUrl("/space/" + item.path()));
       entry.setUri(entry.getLink());
       entry.setAuthor(snip.getCUser());
-      entry.setPublishedDate(snip.getCTime());
-      entry.setUpdatedDate(snip.getMTime());
+      entry.setPublishedDate(date(snip.getCTime()));
+      entry.setUpdatedDate(date(snip.getMTime()));
       SyndContent description = new SyndContentImpl();
       description.setType("text/html");
       description.setValue(item.html());

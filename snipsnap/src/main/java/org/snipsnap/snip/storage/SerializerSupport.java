@@ -28,7 +28,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.dom4j.Element;
 
-import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -60,10 +60,10 @@ public class SerializerSupport {
    * @param value the string value
    * @return the timestamp
    */
-  protected Timestamp getTimestamp(String value) {
+  protected Instant getTimestamp(String value) {
     if(null != value && !"".equals(value)) {
       try {
-        return new Timestamp(Long.parseLong(value));
+        return Instant.ofEpochMilli(Long.parseLong(value));
       } catch (NumberFormatException e) {
         LOG.warn("timestamp value invalid: {}", value);
       }
@@ -76,9 +76,9 @@ public class SerializerSupport {
    * @param ts the timestamp
    * @return the string representation
    */
-  protected String getStringTimestamp(Timestamp ts) {
+  protected String getStringTimestamp(Instant ts) {
     if(null != ts) {
-      return "" + ts.getTime();
+      return "" + ts.toEpochMilli();
     }
     return "";
   }

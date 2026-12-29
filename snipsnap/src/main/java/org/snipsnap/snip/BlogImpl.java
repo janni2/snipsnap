@@ -26,13 +26,11 @@
 package org.snipsnap.snip;
 
 import org.snipsnap.api.app.Application;
-import org.snipsnap.date.Month;
 import org.snipsnap.user.Permissions;
 import org.snipsnap.user.Roles;
 
-import java.sql.Date;
-import java.util.Calendar;
-import java.util.GregorianCalendar;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 import org.snipsnap.api.snip.Snip;
@@ -71,12 +69,7 @@ public class BlogImpl implements Blog {
   }
 
   public Snip post(String content) {
-    Date date = new Date(new java.util.Date().getTime());
-    return post(content, date);
-  }
-
-  public Snip post(String content, Date date) {
-    String snipName = name + "/" + SnipUtil.toName(date);
+    String snipName = name + "/" + LocalDate.now();
     // every post is a snip of its own: start/2003-05-06/1, start/2003-05-06/2 ...
     Snip snip = space.create(snipName + "/" + (findMaxPost(snipName) + 1), content);
 
@@ -104,13 +97,8 @@ public class BlogImpl implements Blog {
   }
 
   public List<Snip> getPosts(int count) {
-    Calendar endC = new GregorianCalendar();
-    endC.setTime(new java.util.Date());
-    endC.add(Calendar.DAY_OF_MONTH, 1);
-    Calendar startC = new GregorianCalendar();
-    startC.setTimeInMillis(blog.getCTime().getTime());
-
-    List<Snip> posts = space.getByDate(blog.getName(), Month.toKey(startC), Month.toKey(endC));
+    LocalDate start = LocalDate.ofInstant(blog.getCTime(), ZoneId.systemDefault());
+    List<Snip> posts = space.getByDate(blog.getName(), start.toString(), LocalDate.now().plusDays(1).toString());
     return posts.subList(0, Math.min(posts.size(), count));
   }
 

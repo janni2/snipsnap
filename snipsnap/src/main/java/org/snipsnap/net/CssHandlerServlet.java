@@ -37,7 +37,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -50,7 +50,7 @@ public class CssHandlerServlet extends HttpServlet {
   private final static String THEME_NAME = "snipsnap.theme.name";
 
   private final Map<String, Snip> styleSheets = new ConcurrentHashMap<>();
-  private final Map<String, Timestamp> timeStamps = new ConcurrentHashMap<>();
+  private final Map<String, Instant> timeStamps = new ConcurrentHashMap<>();
   private final SnipSpace space;
 
   public CssHandlerServlet(SnipSpace space) {
@@ -63,20 +63,20 @@ public class CssHandlerServlet extends HttpServlet {
     String themeId = theme + id;
     // get cssSnip for the theme id
     Snip cssSnip = styleSheets.get(themeId);
-    Timestamp cssTimestamp = timeStamps.get(themeId);
-    if (null == cssSnip || null == cssTimestamp || cssSnip.getMTime().after(cssTimestamp)) {
+    Instant cssTimestamp = timeStamps.get(themeId);
+    if (null == cssSnip || null == cssTimestamp || cssSnip.getMTime().isAfter(cssTimestamp)) {
       String snipName = Configuration.SNIPSNAP_THEMES + "/" + theme + ("/default.css".equals(id) ? "/css" : id);
       cssSnip = space.load(snipName);
       styleSheets.put(themeId, cssSnip);
-      timeStamps.put(themeId, (Timestamp) cssSnip.getMTime().clone());
+      timeStamps.put(themeId, cssSnip.getMTime());
     }
 
     return cssSnip.getContent();
   }
 
   protected long getLastModified(HttpServletRequest request) {
-    Timestamp ts = timeStamps.get(getTheme(request) + request.getPathInfo());
-    return (ts != null ? ts.getTime() / 1000 * 1000 : super.getLastModified(request));
+    Instant ts = timeStamps.get(getTheme(request) + request.getPathInfo());
+    return (ts != null ? ts.toEpochMilli() / 1000 * 1000 : super.getLastModified(request));
   }
 
   private String getTheme(HttpServletRequest request) {

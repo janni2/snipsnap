@@ -27,6 +27,7 @@ package org.snipsnap.snip.attachment;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.snipsnap.date.Times;
 import org.snipsnap.util.SafeXml;
 import org.dom4j.Document;
 import org.dom4j.DocumentHelper;
@@ -44,7 +45,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.Date;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -93,7 +94,7 @@ public class Attachments {
   }
 
   public Attachment addAttachment(String name, String contentType, long size, String location) {
-    Attachment attachment = new Attachment(name, contentType, size, new Date(), location);
+    Attachment attachment = new Attachment(name, contentType, size, Times.now(), location);
     addAttachment(attachment);
     return attachment;
   }
@@ -161,7 +162,7 @@ public class Attachments {
               String name = attElement.element(NAME).getText();
               String contentType = attElement.element(CONTENTTYPE).getTextTrim();
               int size = Integer.parseInt(attElement.element(SIZE).getTextTrim());
-              Date date = new Date(Long.parseLong(attElement.element(DATE).getTextTrim()));
+              Instant date = Instant.ofEpochMilli(Long.parseLong(attElement.element(DATE).getTextTrim()));
               String location = attElement.element(LOCATION).getTextTrim();
               attachments.put(name, new Attachment(name, contentType, size, date, location));
             } catch (Exception e) {
@@ -186,7 +187,7 @@ public class Attachments {
       attachmentNode.addElement(NAME).addText(attachment.getName());
       attachmentNode.addElement(CONTENTTYPE).addText(attachment.getContentType());
       attachmentNode.addElement(SIZE).addText("" + attachment.getSize());
-      attachmentNode.addElement(DATE).addText("" + attachment.getDate().getTime());
+      attachmentNode.addElement(DATE).addText("" + attachment.getDate().toEpochMilli());
       attachmentNode.addElement(LOCATION).addText(attachment.getLocation());
     }
 

@@ -25,6 +25,7 @@
 
 package org.snipsnap.snip;
 
+import org.snipsnap.date.Times;
 import org.snipsnap.interceptor.Aspects;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.label.Labels;
@@ -32,7 +33,7 @@ import org.snipsnap.api.snip.Snip;
 import org.snipsnap.snip.attachment.Attachments;
 import org.snipsnap.user.Permissions;
 
-import java.sql.Timestamp;
+import java.time.Instant;
 
 
 /**
@@ -50,7 +51,7 @@ public class SnipFactory {
   /** A snip that has not been there yet, it belongs to the current user. */
   public static Snip createNewSnip(String name, String content) {
     String login = Application.get().getUser().getLogin();
-    Timestamp now = new Timestamp(System.currentTimeMillis());
+    Instant now = Times.now();
 
     Snip snip = createSnip(name, content);
     snip.setCTime(now);

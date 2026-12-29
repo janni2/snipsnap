@@ -25,7 +25,7 @@
 
 package org.snipsnap.versioning;
 
-import java.sql.Timestamp;
+import java.time.Instant;
 
 /**
  * Information about a Snip version
@@ -37,7 +37,7 @@ import java.sql.Timestamp;
 public class VersionInfo {
   private int version;
   private String mUser;
-  private Timestamp mTime;
+  private Instant mTime;
   private long size;
   private int viewCount;
 
@@ -57,11 +57,11 @@ public class VersionInfo {
     this.mUser = mUser;
   }
 
-  public Timestamp getMTime() {
+  public Instant getMTime() {
     return mTime;
   }
 
-  public void setMTime(Timestamp mTime) {
+  public void setMTime(Instant mTime) {
     this.mTime = mTime;
   }
 

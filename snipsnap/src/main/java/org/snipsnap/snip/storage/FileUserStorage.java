@@ -30,6 +30,7 @@ import org.slf4j.LoggerFactory;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.storage.UserStorage;
 import org.snipsnap.api.user.User;
+import org.snipsnap.date.Times;
 import org.snipsnap.util.SafeFile;
 
 import java.io.File;
@@ -38,7 +39,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
-import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -66,7 +67,7 @@ public class FileUserStorage implements UserStorage {
   public User storageCreate(String login, String passwd, String email) {
     File file = file(login);
     User user = new User(login, passwd, email);
-    Timestamp now = new Timestamp(System.currentTimeMillis());
+    Instant now = Times.now();
     user.setCTime(now);
     user.setMTime(now);
     user.setLastLogin(now);

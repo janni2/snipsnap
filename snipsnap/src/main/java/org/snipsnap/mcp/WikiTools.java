@@ -40,8 +40,9 @@ import org.snipsnap.components.SearchResult;
 import org.snipsnap.components.SearchService;
 import tools.jackson.databind.JsonNode;
 
-import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -341,18 +342,18 @@ public class WikiTools {
     if (!isLimit(limit)) {
       return WRONG_LIMIT;
     }
-    Timestamp start = new Timestamp(0);
+    Instant start = Instant.EPOCH;
     if (since != null && !since.isNull()) {
       try {
-        start = Timestamp.valueOf(LocalDate.parse(since.asString()).atStartOfDay());
+        start = LocalDate.parse(since.asString()).atStartOfDay(ZoneId.systemDefault()).toInstant();
       } catch (DateTimeParseException e) {
         return new Result("The argument \"since\" has to be a date like 2026-12-28.", true);
       }
     }
-    Timestamp first = start;
+    Instant first = start;
     // the configuration and the themes say nothing about the team
     List<Snip> found = space.getAll().stream()
-      .filter(snip -> snip.getMTime() != null && !snip.getMTime().before(first) && !snip.getName().startsWith("SnipSnap/"))
+      .filter(snip -> snip.getMTime() != null && !snip.getMTime().isBefore(first) && !snip.getName().startsWith("SnipSnap/"))
       .sorted(Comparator.comparing(Snip::getMTime).reversed()).toList();
     return found.isEmpty() ? new Result("Nothing was changed.", false) : list(found, limit, "");
   }
@@ -416,8 +417,8 @@ public class WikiTools {
     return label.getName() + "=" + label.getValue();
   }
 
-  private static String date(Timestamp time) {
-    return time == null ? "unknown" : time.toInstant().truncatedTo(ChronoUnit.SECONDS).toString();
+  private static String date(Instant time) {
+    return time == null ? "unknown" : time.truncatedTo(ChronoUnit.SECONDS).toString();
   }
 
   /** The part of the text around the first of the words. */

@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -20,7 +20,7 @@ class PageStatusTest extends SnipTestSupport {
   private static Snip page(String name, String content) {
     Snip snip = SnipFactory.createSnip(name, content);
     snip.setLabels(new Labels(snip, ""));
-    snip.setMTime(Timestamp.valueOf(LocalDateTime.of(2026, 12, 28, 23, 0)));
+    snip.setMTime(LocalDateTime.of(2026, 12, 28, 23, 0).atZone(ZoneId.systemDefault()).toInstant());
     return snip;
   }
 

@@ -25,6 +25,7 @@
 
 package org.snipsnap.versioning;
 
+import org.snipsnap.jdbc.SqlTimes;
 import org.snipsnap.snip.SnipImpl;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.snipsnap.api.label.Labels;
@@ -53,7 +54,7 @@ public class JDBCVersionStorage implements VersionStorage {
         Snip old = new SnipImpl(snip.getName(), "");
         old.setVersion(rs.getInt("version"));
         old.setContent(rs.getString("content"));
-        old.setMTime(rs.getTimestamp("mTime"));
+        old.setMTime(SqlTimes.get(rs, "mTime"));
         old.setMUser(rs.getString("mUser"));
         old.setLabels(new Labels(old, rs.getString("labels")));
         old.setViewCount(rs.getInt("viewCount"));
@@ -71,7 +72,7 @@ public class JDBCVersionStorage implements VersionStorage {
         "INSERT INTO SnipVersion (name, version, content, mTime, mUser, labels, viewCount) " +
         "VALUES (?,?,?,?,?,?,?)",
         snip.getName(), snip.getVersion(), snip.getContent(),
-        snip.getMTime(), snip.getMUser(), snip.getLabels().toString(), snip.getViewCount());
+        SqlTimes.of(snip.getMTime()), snip.getMUser(), snip.getLabels().toString(), snip.getViewCount());
     }
   }
 
@@ -81,7 +82,7 @@ public class JDBCVersionStorage implements VersionStorage {
       "WHERE name=? ORDER BY version DESC", (rs, row) -> {
         VersionInfo info = new VersionInfo();
         info.setVersion(rs.getInt("version"));
-        info.setMTime(rs.getTimestamp("mTime"));
+        info.setMTime(SqlTimes.get(rs, "mTime"));
         info.setMUser(rs.getString("mUser"));
         info.setViewCount(rs.getInt("viewCount"));
         info.setSize(rs.getString("content").length());

@@ -32,11 +32,12 @@ import org.snipsnap.api.snip.SnipSpace;
 import org.snipsnap.api.snip.SnipSpaceFactory;
 import org.snipsnap.util.ResourceManager;
 
-import java.text.DateFormatSymbols;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.format.TextStyle;
 import java.time.temporal.WeekFields;
-import java.util.Calendar;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -47,11 +48,7 @@ import java.util.stream.Collectors;
  * @version $Id$
  */
 public class Month {
-  private final DateFormatSymbols names = new DateFormatSymbols(ResourceManager.getLocale("i18n.messages"));
-
-  public static String toKey(Calendar calendar) {
-    return toKey(calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH) + 1, calendar.get(Calendar.DAY_OF_MONTH));
-  }
+  private final Locale locale = ResourceManager.getLocale("i18n.messages");
 
   public static String toKey(int year, int month, int day) {
     return "%d-%02d-%02d".formatted(year, month, day);
@@ -93,7 +90,7 @@ public class Month {
     if (navigation) {
       view.append(link(viewed, viewed, month.minusMonths(1), "<")).append(" ");
     }
-    view.append(names.getMonths()[monthNumber - 1]).append(" ").append(year).append(" ");
+    view.append(month.getMonth().getDisplayName(TextStyle.FULL, locale)).append(" ").append(year).append(" ");
     if (navigation) {
       view.append(link(viewed, viewed, month.plusMonths(1), ">"));
     }
@@ -135,10 +132,9 @@ public class Month {
   private String getHeader(WeekFields week) {
     StringBuilder header = new StringBuilder("<tr>");
     for (int i = 0; i < 7; i++) {
-      // these names start with Sunday at 1
-      int day = week.getFirstDayOfWeek().plus(i).getValue() % 7 + 1;
-      header.append("<th abbr=\"").append(names.getWeekdays()[day]).append("\">");
-      header.append(names.getShortWeekdays()[day]).append("</th>");
+      DayOfWeek day = week.getFirstDayOfWeek().plus(i);
+      header.append("<th abbr=\"").append(day.getDisplayName(TextStyle.FULL, locale)).append("\">");
+      header.append(day.getDisplayName(TextStyle.SHORT, locale)).append("</th>");
     }
     return header.append("</tr>").toString();
   }

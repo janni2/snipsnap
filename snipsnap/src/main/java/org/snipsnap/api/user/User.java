@@ -27,12 +27,12 @@ package org.snipsnap.api.user;
 import org.snipsnap.api.app.Application;
 import org.snipsnap.api.config.Configuration;
 import org.snipsnap.api.snip.SnipLink;
+import org.snipsnap.date.Times;
 import org.snipsnap.render.macro.list.Linkable;
 import org.snipsnap.user.Roles;
 import org.snipsnap.user.PasswordHash;
 
-import java.sql.Timestamp;
-import java.util.Date;
+import java.time.Instant;
 
 
 /**
@@ -49,8 +49,8 @@ public class User implements Linkable {
   private String status;
   private Roles roles;
 
-  private Timestamp lastLogin, lastAccess, lastLogout;
-  private Timestamp cTime, mTime;
+  private Instant lastLogin, lastAccess, lastLogout;
+  private Instant cTime, mTime;
 
   private boolean guest = false;
   private boolean nonUser = false;
@@ -67,19 +67,19 @@ public class User implements Linkable {
   }
 
 
-  public Timestamp getCTime() {
+  public Instant getCTime() {
     return cTime;
   }
 
-  public void setCTime(Timestamp cTime) {
+  public void setCTime(Instant cTime) {
     this.cTime = cTime;
   }
 
-  public Timestamp getMTime() {
+  public Instant getMTime() {
     return mTime;
   }
 
-  public void setMTime(Timestamp mTime) {
+  public void setMTime(Instant mTime) {
     this.mTime = mTime;
   }
 
@@ -89,34 +89,34 @@ public class User implements Linkable {
    * to find snips since his last access.
    */
   public void lastAccess() {
-    this.lastAccess = new Timestamp(new Date().getTime());
+    this.lastAccess = Times.now();
   }
 
-  public Timestamp getLastLogout() {
+  public Instant getLastLogout() {
     return lastLogout;
   }
 
-  public void setLastLogout(Timestamp lastLogout) {
+  public void setLastLogout(Instant lastLogout) {
     this.lastLogout = lastLogout;
   }
 
-  public Timestamp getLastAccess() {
+  public Instant getLastAccess() {
     return this.lastAccess;
   }
 
-  public void setLastAccess(Timestamp lastAccess) {
+  public void setLastAccess(Instant lastAccess) {
     this.lastAccess = lastAccess;
   }
 
-  public Timestamp getLastLogin() {
+  public Instant getLastLogin() {
     return lastLogin;
   }
 
   public void lastLogin() {
-    setLastLogin(new Timestamp(new Date().getTime()));
+    setLastLogin(Times.now());
   }
 
-  public void setLastLogin(Timestamp lastLogin) {
+  public void setLastLogin(Instant lastLogin) {
     this.lastLogin = lastLogin;
   }
 

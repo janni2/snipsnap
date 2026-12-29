@@ -49,7 +49,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.file.Files;
-import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -300,7 +300,7 @@ public class XMLSnipImport {
     }
 
     List<VersionInfo> history = versionManager.getHistory(snip);
-    Set<Timestamp> times = new HashSet<>();
+    Set<Instant> times = new HashSet<>();
     int last = 0;
     for (VersionInfo info : history) {
       times.add(info.getMTime());

@@ -62,7 +62,7 @@ public class FileDownloadServlet extends HttpServlet {
       Attachment attachment = snip.getAttachments().getAttachment(fileName);
       // make sure the attachment exists
       if (attachment != null) {
-        return attachment.getDate().getTime();
+        return attachment.getDate().toEpochMilli();
       }
     }
     return super.getLastModified(request);
@@ -109,7 +109,7 @@ public class FileDownloadServlet extends HttpServlet {
           response.setHeader("Content-Disposition", "attachment");
         }
         response.setContentLength((int) attachment.getSize());
-        response.setDateHeader("Last-Modified", attachment.getDate().getTime());
+        response.setDateHeader("Last-Modified", attachment.getDate().toEpochMilli());
         BufferedOutputStream out = new BufferedOutputStream(response.getOutputStream());
         BufferedInputStream in = new BufferedInputStream(attachmentStorage.getInputStream(attachment));
         byte buf[] = new byte[4096];
