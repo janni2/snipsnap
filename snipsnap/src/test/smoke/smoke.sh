@@ -182,6 +182,16 @@ admin -o /dev/null -F name=ServerList --form-string 'content={pages:Server|Owner
 hasnt "a list can be limited by a field" "$(anon "$BASE/space/ServerList")" ">ServerTest</a></td>"
 has "agents find pages by type and field" "$(mcp -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"find_pages","arguments":{"type":"Server","fields":{"State":"broken"}}}}')" "Page: ServerTest"
 has "a wrong value gives a hint" "$(admin "$BASE/exec/edit?name=ServerTest")" 'class="field-hint"'
+PAGE=$(admin "$BASE/space/snipsnap-upkeep")
+has "upkeep: a page without links to it is listed" "$PAGE" "<td>no page links to it</td>"
+has "upkeep: the list leads to the page" "$PAGE" ">ServerList</a></td>"
+hasnt "upkeep: a link in a field is enough" "$PAGE" ">SmokeTest</a></td>"
+hasnt "upkeep: a list of the type is enough" "$PAGE" ">ServerTest</a></td>"
+hasnt "upkeep: pages of the program are not listed" "$PAGE" ">snipsnap-help</a></td>"
+has "upkeep: the menu leads to the list" "$PAGE" '<a href="space/snipsnap-upkeep">upkeep</a>'
+hasnt "upkeep: guests do not need it in the menu" "$(anon "$BASE/space/SmokeTest")" 'href="space/snipsnap-upkeep"'
+has "upkeep: agents have to give a number" "$(mcp_call pages_to_check days 180)" 'has to be a number'
+has "upkeep: agents get the reasons" "$(mcp -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"pages_to_check","arguments":{"limit":50}}}')" "Needs care: no page links to it"
 admin -o /dev/null -F name=ScriptTest -F "referer=$BASE/" --form-string "content=<script>alert(1)</script>" "$BASE/exec/store"
 hasnt "script tags are escaped" "$(anon "$BASE/space/ScriptTest")" "<script>alert(1)"
 

@@ -36,6 +36,7 @@ import org.snipsnap.snip.PageQuery;
 import org.snipsnap.security.Permission;
 import org.snipsnap.snip.PageStatus;
 import org.snipsnap.snip.PageType;
+import org.snipsnap.snip.Upkeep;
 import org.snipsnap.components.SearchResult;
 import org.snipsnap.components.SearchService;
 import tools.jackson.databind.JsonNode;
@@ -153,6 +154,21 @@ public class WikiTools {
         "additionalProperties": false
       },
       "annotations": {"readOnlyHint": true, "openWorldHint": false}
+    }, {
+      "name": "pages_to_check",
+      "title": "List pages that need care",
+      "description": "Returns wiki pages somebody should look after, the most urgent first, each with the reasons: marked as outdated, \
+    written by an AI agent and not checked by a person, not changed or checked for a long time, or no page links to it. Use it if the user \
+    wants to tidy up. Suggest what to correct, to link or to merge, only a person can mark a page as checked.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "days": {"type": "integer", "minimum": 0, "maximum": 99999, "default": 180, "description": "A page is old after so many days without a change or a check"},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10, "description": "How many pages to return"}
+        },
+        "additionalProperties": false
+      },
+      "annotations": {"readOnlyHint": true, "openWorldHint": false}
     }]""";
 
   /** Only offered to users who may write, and only if the administrator allows it. */
@@ -221,6 +237,7 @@ public class WikiTools {
       case "find_pages" -> find(arguments.get("type"), arguments.get("fields"), arguments.get("limit"));
       case "recent_changes" -> changes(arguments.get("since"), arguments.get("limit"));
       case "find_links" -> links(arguments.get("name"), arguments.get("limit"));
+      case "pages_to_check" -> toCheck(arguments.get("days"), arguments.get("limit"));
       case "create_page" -> mayWrite() ? create(arguments.get("name"), arguments.get("content")) : NOT_ALLOWED;
       case "append_to_page" -> mayWrite() ? append(arguments.get("name"), arguments.get("content")) : NOT_ALLOWED;
       default -> null;
@@ -372,6 +389,32 @@ public class WikiTools {
       .sorted(Comparator.comparing(Snip::getName, String.CASE_INSENSITIVE_ORDER)).toList();
     String missing = space.exists(page) ? "" : "There is no page with this name. ";
     return found.isEmpty() ? new Result(missing + "No page links to it.", !missing.isEmpty()) : list(found, limit, page);
+  }
+
+  private Result toCheck(JsonNode days, JsonNode limit) {
+    if (!isLimit(limit)) {
+      return WRONG_LIMIT;
+    }
+    boolean missing = days == null || days.isNull();
+    if (!missing && !(days.isIntegralNumber() && days.canConvertToInt() && days.intValue() >= 0 && days.intValue() <= 99999)) {
+      return new Result("The argument \"days\" has to be a number from 0 to 99999.", true);
+    }
+    List<Upkeep> found = Upkeep.find(space, config.getStartSnip(), LocalDate.now(), missing ? Upkeep.DAYS : days.intValue());
+    if (found.isEmpty()) {
+      return new Result("No page needs care.", false);
+    }
+    List<String> pages = found.stream().limit(count(limit)).map(upkeep -> describe(upkeep.page()) + "Needs care: "
+      + upkeep.reasons().stream().map(WikiTools::describe).collect(Collectors.joining(", ")) + '\n').toList();
+    return new Result(found.size() + " found, " + pages.size() + " shown\n\n" + String.join("\n", pages), false);
+  }
+
+  private static String describe(Upkeep.Reason reason) {
+    return switch (reason) {
+      case OUTDATED -> "marked as outdated";
+      case BY_AGENT -> "not checked by a person";
+      case OLD -> "not changed or checked for a long time";
+      case UNLINKED -> "no page links to it";
+    };
   }
 
   private static boolean isLinked(String page, String content) {

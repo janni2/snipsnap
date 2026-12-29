@@ -19,3 +19,4 @@ org.snipsnap.render.macro.LabelSearchMacro
 org.snipsnap.render.macro.SnipXrefMacro
 org.snipsnap.render.macro.MacroListMacro
 org.snipsnap.render.macro.PagesMacro
+org.snipsnap.render.macro.UpkeepMacro
